@@ -2,6 +2,14 @@
 
 장면 문서의 스키마 버전(`schemaVersion`)은 SDK 버전과 따로 올립니다. 지금 스키마 버전은 1입니다.
 
+## 1.0.0-alpha08 (개발 중)
+
+### 새 기능
+
+- `KCircularSlider`의 `trackColors`와 `thumbShowsValueColor`: 트랙을 위치별 색으로 칠하고(색상환이면 `{ Color.hsv(it * 360f, 1f, 1f) }`) 손잡이 안쪽을 지금 위치의 색으로 칠합니다. 주지 않으면 전과 같습니다.
+- `KSlider`의 `lensKeepsThumb`: `lens`일 때 쉬는 손잡이를 캡슐 대신 `thumb` 모양 그대로 둡니다. 잡는 동안에는 그 손잡이가 옅어지며 렌즈가 그 자리를 맡습니다.
+- 바뀐 함수(`KCircularSlider`, `KSlider`)의 1.0.0-alpha07 시그니처는 바이너리 호환을 위해 숨긴 오버로드로 남깁니다.
+
 ## 1.0.0-alpha07
 
 ### 새 기능

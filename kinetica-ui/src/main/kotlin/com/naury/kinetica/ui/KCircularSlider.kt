@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -81,6 +82,9 @@ import kotlin.math.roundToInt
  * @param formatValue 가운데에 보여 주고 TalkBack이 읽을 값 글자
  * @param thickness 트랙 두께. 손잡이 지름은 이보다 조금 작다.
  * @param enabled `false`면 터치, 키보드, TalkBack으로 값을 바꿀 수 없고 흐리게 그린다.
+ * @param trackColors 트랙을 칠할 색. 트랙 시작에서 0, 끝에서 1인 위치를 받아 그 자리 색을 돌려준다. 주면 강조색 진행 원호 대신
+ *   트랙 전체를 이 색으로 칠한다. 색상환이면 `{ Color.hsv(it * 360f, 1f, 1f) }`. 함수가 바뀔 때만 색을 다시 만든다.
+ * @param thumbShowsValueColor `true`이고 [trackColors]가 있으면 손잡이 안쪽을 지금 위치의 색으로 칠한다.
  * @param content 링 안쪽 가운데 슬롯. 지금 값을 받는다. 기본값은 큰 값 글자와 [label]이다.
  */
 @Composable
@@ -100,6 +104,8 @@ public fun KCircularSlider(
     enabled: Boolean = true,
     accent: Color = KineticaTheme.colors.accent,
     surface: SurfaceStyle = KineticaTheme.surface,
+    trackColors: ((fraction: Float) -> Color)? = null,
+    thumbShowsValueColor: Boolean = false,
     content: @Composable BoxScope.(value: Float) -> Unit = { CircleCenterValue(formatValue(it), label, surface) },
 ) {
     val dial = remember(valueRange, startAngle, sweepAngle, step, ticks) {
@@ -136,17 +142,60 @@ public fun KCircularSlider(
                 direction != null
             }
             .then(if (enabled) Modifier.singleCircleDrag(control, thickness) else Modifier)
-            .drawBehind {
-                val m = circleMetrics(size, thickness.toPx(), 0f)
-                val v = shownState.value
-                drawCircleTrack(dial, m, ink, dial.startAngle, dial.relOf(v))
-                drawCircleThumb(m, dial.angleOf(v), ink, null, focused)
-            },
+            .singleCircleDrawing(dial, ink, CircleColors(trackColors, thumbShowsValueColor, thickness), { shownState.value }, { focused }),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalKineticaContentColor provides surface.contentColor) {
             Box(Modifier.padding(thickness + CENTER_GAP), contentAlignment = Alignment.Center) { content(shown) }
         }
+    }
+}
+
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun KCircularSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    valueRange: ClosedFloatingPointRange<Float> = PERCENT_RANGE,
+    step: Float = 0f,
+    ticks: Int = 0,
+    startAngle: Float = TWELVE_O_CLOCK,
+    sweepAngle: Float = 360f,
+    onValueChangeFinished: (() -> Unit)? = null,
+    formatValue: (Float) -> String = { it.roundToInt().toString() },
+    thickness: Dp = 24.dp,
+    enabled: Boolean = true,
+    accent: Color = KineticaTheme.colors.accent,
+    surface: SurfaceStyle = KineticaTheme.surface,
+    content: @Composable BoxScope.(value: Float) -> Unit = { CircleCenterValue(formatValue(it), label, surface) },
+) {
+    KCircularSlider(
+        value, onValueChange, label, modifier, valueRange, step, ticks, startAngle, sweepAngle, onValueChangeFinished, formatValue,
+        thickness, enabled, accent, surface, content = content,
+    )
+}
+
+/** 트랙을 칠할 위치별 색, 손잡이 안쪽을 지금 색으로 칠할지, 트랙 두께 */
+private class CircleColors(val track: ((Float) -> Color)?, val thumbShowsValue: Boolean, val thickness: Dp)
+
+/** 손잡이 하나짜리 원형 슬라이더의 트랙과 손잡이를 그린다. 값과 초점은 그리기 단계에서만 읽는다. 색 그라디언트는 크기나 색 함수가 바뀔 때만 만든다. */
+private fun Modifier.singleCircleDrawing(
+    dial: CircleDial,
+    ink: CircleInk,
+    colors: CircleColors,
+    value: () -> Float,
+    focused: () -> Boolean,
+): Modifier = drawWithCache {
+    val m = circleMetrics(size, colors.thickness.toPx(), 0f)
+    val track = colors.track
+    val brush = track?.let { circleTrackBrush(m.center, dial.sweep, it) }
+    onDrawBehind {
+        val v = value()
+        if (brush != null) drawCircleColorTrack(dial, m, ink, brush) else drawCircleTrack(dial, m, ink, dial.startAngle, dial.relOf(v))
+        drawCircleThumb(m, dial.angleOf(v), ink, null, focused())
+        if (colors.thumbShowsValue && track != null) drawCircleThumbFill(m, dial.angleOf(v), track(dial.relOf(v) / dial.sweep))
     }
 }
 

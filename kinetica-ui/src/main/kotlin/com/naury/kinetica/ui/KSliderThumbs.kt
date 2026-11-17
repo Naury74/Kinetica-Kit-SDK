@@ -25,36 +25,37 @@ internal class ThumbPaint(
     val track: Color = Color.Transparent,
 )
 
-/** [style] 손잡이를 [center]에 그린다. [grab]은 잡은 정도(0..1)다. */
-internal fun DrawScope.drawSliderThumb(style: KSliderThumb, center: Offset, grab: Float, paint: ThumbPaint) {
+/** [style] 손잡이를 [center]에 그린다. [grab]은 잡은 정도(0..1), [alpha]는 손잡이 전체 불투명도다. */
+internal fun DrawScope.drawSliderThumb(style: KSliderThumb, center: Offset, grab: Float, paint: ThumbPaint, alpha: Float = 1f) {
+    if (alpha <= 0f) return
     when (style) {
         KSliderThumb.Pill -> {
             val w = PILL_WIDTH.toPx() * (1f + PILL_GROW * grab)
             val h = PILL_HEIGHT.toPx() * (1f + PILL_GROW * grab)
             val topLeft = Offset(center.x - w / 2, center.y - h / 2)
             val radius = CornerRadius(h / 2)
-            drawRoundRect(Color.Black.copy(alpha = SHADOW_ALPHA), topLeft + Offset(0f, DROP.toPx()), Size(w, h), radius)
+            drawRoundRect(Color.Black.copy(alpha = SHADOW_ALPHA), topLeft + Offset(0f, DROP.toPx()), Size(w, h), radius, alpha = alpha)
             // 잡은 동안에는 손잡이를 반투명하게 해 뒤의 트랙이 비쳐 보이게 한다.
-            drawRoundRect(Color.White.copy(alpha = 1f - PILL_CLEAR * grab), topLeft, Size(w, h), radius)
+            drawRoundRect(Color.White.copy(alpha = 1f - PILL_CLEAR * grab), topLeft, Size(w, h), radius, alpha = alpha)
         }
 
         KSliderThumb.Circle -> {
             val r = CIRCLE.toPx() / 2 * (1f + CIRCLE_GROW * grab)
-            drawCircle(Color.Black.copy(alpha = SHADOW_ALPHA), r, center + Offset(0f, DROP.toPx()))
-            drawCircle(if (paint.dark) Color(DARK_KNOB) else Color.White, r, center)
+            drawCircle(Color.Black.copy(alpha = SHADOW_ALPHA), r, center + Offset(0f, DROP.toPx()), alpha = alpha)
+            drawCircle(if (paint.dark) Color(DARK_KNOB) else Color.White, r, center, alpha = alpha)
         }
 
         KSliderThumb.Bar -> {
             val w = BAR_WIDTH.toPx() * (1f - BAR_THIN * grab)
             val h = BAR_HEIGHT.toPx()
-            drawRoundRect(paint.accent, Offset(center.x - w / 2, center.y - h / 2), Size(w, h), CornerRadius(w / 2))
+            drawRoundRect(paint.accent, Offset(center.x - w / 2, center.y - h / 2), Size(w, h), CornerRadius(w / 2), alpha = alpha)
         }
 
         KSliderThumb.Ring -> {
             val outer = RING_OUTER.toPx() / 2
-            drawCircle(paint.ink.copy(alpha = RING_EDGE), outer + 1.dp.toPx(), center)
-            drawCircle(if (paint.dark) Color(DARK_KNOB) else Color.White, outer, center)
-            drawCircle(paint.accent, RING_DOT.toPx() / 2 * (1f + RING_GROW * grab), center)
+            drawCircle(paint.ink.copy(alpha = RING_EDGE), outer + 1.dp.toPx(), center, alpha = alpha)
+            drawCircle(if (paint.dark) Color(DARK_KNOB) else Color.White, outer, center, alpha = alpha)
+            drawCircle(paint.accent, RING_DOT.toPx() / 2 * (1f + RING_GROW * grab), center, alpha = alpha)
         }
 
         KSliderThumb.Square -> {
@@ -62,9 +63,15 @@ internal fun DrawScope.drawSliderThumb(style: KSliderThumb, center: Offset, grab
             val stroke = paint.border.toPx().coerceAtLeast(1f)
             val drop = SQUARE_DROP.toPx()
             val topLeft = Offset(center.x - s / 2, center.y - s / 2)
-            drawRect(paint.ink, topLeft + Offset(drop, drop), Size(s, s))
-            drawRect(paint.fill, topLeft, Size(s, s))
-            drawRect(paint.ink, topLeft + Offset(stroke / 2, stroke / 2), Size(s - stroke, s - stroke), style = Stroke(stroke))
+            drawRect(paint.ink, topLeft + Offset(drop, drop), Size(s, s), alpha = alpha)
+            drawRect(paint.fill, topLeft, Size(s, s), alpha = alpha)
+            drawRect(
+                paint.ink,
+                topLeft + Offset(stroke / 2, stroke / 2),
+                Size(s - stroke, s - stroke),
+                style = Stroke(stroke),
+                alpha = alpha,
+            )
         }
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +59,7 @@ import kotlinx.coroutines.delay
 internal fun LazyListScope.controlsDemos() {
     item { WavyProgressCard() }
     item { CircularSliderCard() }
+    item { HueRingCard() }
     item { SleepRangeCard() }
     item { ShapeMorphCard() }
     item { StackedCardsCard() }
@@ -89,6 +92,25 @@ private fun WavyProgressCard() {
         }
         Label("진행 정도를 모를 때", 13, color = LocalKineticaContentColor.current.copy(alpha = 0.7f))
         KWavyProgressBar(Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun HueRingCard() {
+    var hue by rememberSaveable { mutableFloatStateOf(210f) }
+    DemoCard("색상환", "trackColors로 트랙을 색상환으로 칠하고, 손잡이 안쪽은 지금 고른 색입니다. 편집기의 '직접 고르기' 색에 씁니다.") {
+        KCircularSlider(
+            hue,
+            { hue = it },
+            "색상",
+            Modifier.fillMaxWidth(HUE_RING_WIDTH).align(Alignment.CenterHorizontally),
+            valueRange = 0f..360f,
+            formatValue = { "${it.roundToInt()}°" },
+            trackColors = { Color.hsv(it * 360f, 1f, 1f) },
+            thumbShowsValueColor = true,
+        ) {
+            Box(Modifier.fillMaxSize(HUE_SWATCH).clip(CircleShape).background(Color.hsv(it.coerceIn(0f, 359.9f), 1f, 1f)))
+        }
     }
 }
 
@@ -223,3 +245,6 @@ private fun ScratchCardCard() {
         }
     }
 }
+
+private const val HUE_RING_WIDTH = 0.6f
+private const val HUE_SWATCH = 0.55f

@@ -7,11 +7,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -168,6 +170,30 @@ internal fun circleMetrics(size: Size, stroke: Float, slack: Float): CircleMetri
 /** 원형 슬라이더 그림 색 */
 internal class CircleInk(val accent: Color, val track: Color, val tick: Color, val thumb: Color, val focus: Color)
 
+/**
+ * 트랙 시작에서 0, 끝에서 1인 위치마다 [colors]의 색을 놓은 원형 그라디언트. 3시 방향이 0이라 그릴 때 트랙 시작 각도만큼 돌린다.
+ * 한 바퀴보다 짧은 트랙은 끝 뒤를 끝 색으로 둔다.
+ */
+internal fun circleTrackBrush(center: Offset, sweep: Float, colors: (Float) -> Color): Brush {
+    val span = (sweep / FULL_TURN).coerceIn(MIN_SPAN, 1f)
+    val list = List(TRACK_COLOR_STOPS + 1) { i -> colors((i / TRACK_COLOR_STOPS.toFloat() / span).coerceAtMost(1f)) }
+    return Brush.sweepGradient(list, center)
+}
+
+/** [brush]로 트랙 전체를 칠하고 눈금을 그린다. 진행 원호는 그리지 않는다. */
+internal fun DrawScope.drawCircleColorTrack(dial: CircleDial, m: CircleMetrics, ink: CircleInk, brush: Brush) {
+    val topLeft = Offset(m.center.x - m.radius, m.center.y - m.radius)
+    val arc = Size(m.radius * 2, m.radius * 2)
+    val cap = if (dial.sweep >= FULL_TURN) StrokeCap.Butt else StrokeCap.Round
+    rotate(dial.startAngle, m.center) { drawArc(brush, 0f, dial.sweep, false, topLeft, arc, style = Stroke(m.stroke, cap = cap)) }
+    if (dial.ticks > 0) drawCircleTicks(dial, m, ink.tick)
+}
+
+/** 손잡이 안쪽을 [fill]로 채운다. 흰 테가 남아야 같은 색 트랙 위에서도 손잡이가 보인다. */
+internal fun DrawScope.drawCircleThumbFill(m: CircleMetrics, angle: Float, fill: Color) {
+    drawCircle(fill, m.stroke / 2 * THUMB_SCALE * THUMB_FILL_SCALE, pointOn(m.center, m.radius, angle))
+}
+
 /** 트랙, 눈금, 진행 원호. 진행 원호는 [fromAngle]부터 [sweep]도다. */
 internal fun DrawScope.drawCircleTrack(dial: CircleDial, m: CircleMetrics, ink: CircleInk, fromAngle: Float, sweep: Float) {
     val topLeft = Offset(m.center.x - m.radius, m.center.y - m.radius)
@@ -258,3 +284,7 @@ private const val ICON_SCALE = 1.1f
 
 /** 손가락 굵기를 생각해 트랙 띠보다 넓게 받는 여유 */
 internal val CIRCLE_TOUCH_SLACK: Dp = 14.dp
+
+private const val TRACK_COLOR_STOPS = 60
+private const val THUMB_FILL_SCALE = 0.72f
+private const val MIN_SPAN = 0.01f

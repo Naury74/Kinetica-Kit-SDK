@@ -148,6 +148,7 @@ public enum class KSliderBadgePosition {
  * @param lens true면 손잡이를 잡는 동안(키보드 초점을 받은 동안도) 손잡이가 유리 렌즈로 부풀어 아래 트랙을 확대하고 굴절시키며,
  *   놓으면 불투명 손잡이로 돌아온다([glassLens]). 이때 손잡이는 [thumb]와 상관없이 캡슐로 그리고, 트랙은 [thumb]의 트랙을 쓴다.
  *   렌즈 확대는 Android 13(API 33)부터이고, 그 아래에서는 반투명 방울만 부푼다.
+ * @param lensKeepsThumb [lens]일 때 쉬는 손잡이를 캡슐 대신 [thumb] 모양 그대로 둔다. 잡는 동안에는 그 손잡이가 옅어지며 렌즈가 그 자리를 맡는다.
  */
 @Composable
 public fun KSlider(
@@ -175,6 +176,7 @@ public fun KSlider(
     labelTextStyle: TextStyle? = null,
     labelSpacing: Dp = 4.dp,
     lens: Boolean = false,
+    lensKeepsThumb: Boolean = false,
 ) {
     require(steps >= 0) { "steps는 0 이상이어야 합니다." }
     require(labelSpacing.value >= 0f) { "labelSpacing은 0 이상이어야 합니다." }
@@ -219,7 +221,13 @@ public fun KSlider(
         .then(if (lens) Modifier.sliderLens(rtl, { model.glide.shown(fraction) }, grab::value, stretch::value) else Modifier)
         .drawBehind {
             drawSlider(
-                SliderLook(model.glide.shown(fraction), grab.value, stretch.value, rtl, SliderForm(thumb, trackThickness, lens)),
+                SliderLook(
+                    model.glide.shown(fraction),
+                    grab.value,
+                    stretch.value,
+                    rtl,
+                    SliderForm(thumb, trackThickness, lens, lensKeepsThumb),
+                ),
                 paint,
             )
         }
@@ -227,6 +235,42 @@ public fun KSlider(
     SliderFrame(modifier, core, SliderDecor(valueBadge, badgePosition, header, surface, labelTextStyle, labelSpacing), value) {
         model.glide.shown(fraction)
     }
+}
+
+/** 1.0.0-alpha07까지의 시그니처. 컴파일된 호출자를 위해 남긴다. */
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun KSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    enabled: Boolean = true,
+    onValueChangeFinished: (() -> Unit)? = null,
+    accent: Color = KineticaTheme.colors.accent,
+    surface: SurfaceStyle = KineticaTheme.surface,
+    thumb: KSliderThumb = KineticaTheme.design.controls.sliderThumb,
+    snap: KSliderSnap? = null,
+    resetValue: Float? = null,
+    valueBadge: (@Composable (value: Float) -> Unit)? = null,
+    badgePosition: KSliderBadgePosition = KSliderBadgePosition.AboveThumb,
+    inactiveTrackColor: Color = Color.Unspecified,
+    excludeSystemGestures: Boolean = false,
+    rubberBand: Boolean = true,
+    label: String? = null,
+    stateDescription: ((value: Float) -> String?)? = null,
+    minHeight: Dp = 44.dp,
+    trackThickness: Dp = 6.dp,
+    labelTextStyle: TextStyle? = null,
+    labelSpacing: Dp = 4.dp,
+    lens: Boolean = false,
+) {
+    KSlider(
+        value, onValueChange, modifier, valueRange, steps, enabled, onValueChangeFinished, accent, surface, thumb, snap, resetValue,
+        valueBadge, badgePosition, inactiveTrackColor, excludeSystemGestures, rubberBand, label, stateDescription, minHeight,
+        trackThickness, labelTextStyle, labelSpacing, lens, lensKeepsThumb = false,
+    )
 }
 
 /** 1.0.0-alpha05까지의 시그니처. 컴파일된 호출자를 위해 남긴다. */
@@ -637,10 +681,11 @@ private class SliderLook(val fraction: Float, val grab: Float, val stretch: Floa
     val thumb = form.thumb
     val thickness = form.thickness
     val lens = form.lens
+    val keepThumb = form.keepThumb
 }
 
 /** 손잡이 모양, 트랙 굵기, 렌즈 손잡이인지. 구성할 때 정해지는 값이다. */
-private class SliderForm(val thumb: KSliderThumb, val thickness: Dp, val lens: Boolean)
+private class SliderForm(val thumb: KSliderThumb, val thickness: Dp, val lens: Boolean, val keepThumb: Boolean = false)
 
 private fun DrawScope.drawSlider(look: SliderLook, paint: ThumbPaint) {
     val fraction = look.fraction
@@ -656,7 +701,10 @@ private fun DrawScope.drawSlider(look: SliderLook, paint: ThumbPaint) {
         val filled = inset + (size.width - inset * 2) * fraction
         val center = if (rtl) size.width - filled else filled
         drawSliderTrack(look.thumb, center, trackHeight, paint, rtl)
-        if (look.lens) {
+        if (look.lens && look.keepThumb) {
+            // 쉬는 동안은 원래 손잡이를 그대로 두고, 잡는 만큼 옅게 해 렌즈가 그 자리를 맡게 한다.
+            drawSliderThumb(look.thumb, Offset(center, size.height / 2), 0f, paint, 1f - grab.coerceIn(0f, 1f))
+        } else if (look.lens) {
             val knob = if (paint.dark) Color(LENS_DARK_KNOB) else Color.White
             val thumbSize = Size(KLensDefaults.ThumbSize.width.toPx(), KLensDefaults.ThumbSize.height.toPx())
             drawLensKnob(Offset(center, size.height / 2), thumbSize, 1f - grab.coerceIn(0f, 1f), knob)
