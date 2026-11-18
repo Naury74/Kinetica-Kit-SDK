@@ -6,13 +6,15 @@ Compose 앱에 Kinetica UI 키트와 효과를 붙이는 가장 빠른 방법을
 
 ```kotlin
 dependencies {
-    implementation("com.naurylab:kinetica-ui:1.0.0-alpha07")             // UI 컴포넌트와 효과 수정자. 보통은 이것만 있으면 됩니다
-    implementation("com.naurylab:kinetica-render-compose:1.0.0-alpha07") // 필요하면: Modifier.kineticaEffects, 화면 전환, 숫자 애니메이션
-    implementation("com.naurylab:kinetica-presets:1.0.0-alpha07")        // 필요하면: EffectPresets
+    implementation("com.naurylab:kinetica-ui:1.0.0-alpha06")             // UI 컴포넌트와 효과 수정자. 보통은 이것만 있으면 됩니다
+    implementation("com.naurylab:kinetica-render-compose:1.0.0-alpha06") // 필요하면: Modifier.kineticaEffects, 화면 전환, 숫자 애니메이션
+    implementation("com.naurylab:kinetica-presets:1.0.0-alpha06")        // 필요하면: EffectPresets
 }
 ```
 
 `kinetica-ui`는 Compose foundation 위에 만들었고 Material 3에 의존하지 않습니다. Material 3을 쓰는 앱에 함께 넣어도 됩니다.
+
+1.0.0-alpha07에 새로 넣은 컴포넌트(AI 채팅, 업무 도구, 차트 더 보기 등)는 아직 Maven Central에 공개되지 않았습니다. 무엇이 들어가는지는 [CHANGELOG](../CHANGELOG.md)에 있습니다.
 
 ## 2. 테마와 표면 스타일
 

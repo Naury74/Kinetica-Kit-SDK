@@ -29,10 +29,12 @@
 ## 시작하기
 
 ```kotlin
-implementation("com.naurylab:kinetica-ui:1.0.0-alpha07")
+implementation("com.naurylab:kinetica-ui:1.0.0-alpha06")
 ```
 
 Compose foundation 위에 만들었고 Material 3에는 의존하지 않는다. Material 3 앱에 함께 넣어도 된다. 폴더블 정보를 읽으려고 `androidx.window`를 함께 가져온다.
+
+1.0.0-alpha07에 새로 넣은 컴포넌트(AI 채팅, 업무 도구, 차트 더 보기 등)는 아직 Maven Central에 공개되지 않았다. 무엇이 들어가는지는 [CHANGELOG](../CHANGELOG.md)에 있다.
 
 이름은 다음 규칙을 따른다.
 
