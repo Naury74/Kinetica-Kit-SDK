@@ -59,6 +59,8 @@ Kinetica SDK 모듈 14개를 `com.naurylab:<모듈>:<버전>` 좌표로 Maven Ce
 
 올리지 않고 번들만 만들어 내용을 보려면 `./gradlew cleanCentralStaging centralBundle --no-configuration-cache`를 실행합니다.
 
+번들에는 Central이 요구하는 md5와 sha1 체크섬만 넣고 sha256과 sha512는 뺍니다. 조직에 월 파일 수 한도가 있어서, 이렇게 하면 한 판이 710개에서 426개로 줄어듭니다. 번들을 만들면 파일 수가 로그에 나옵니다.
+
 ## 배포 전에 다른 프로젝트에서 시험하기
 
 공식 배포 없이 고친 판을 다른 프로젝트에서 바로 받아 보려면 개발 판을 씁니다. mavenLocal과 따로 두는 파일 저장소라서, 받는 쪽이 켰을 때만 쓰이고 올리는 즉시 반영됩니다.
@@ -89,7 +91,7 @@ dependencyResolutionManagement {
 }
 
 // app/build.gradle.kts
-val kineticaVersion = providers.gradleProperty("kineticaVersion").getOrElse("1.0.0-alpha07")
+val kineticaVersion = providers.gradleProperty("kineticaVersion").getOrElse("1.0.0-alpha06")
 dependencies {
     implementation("com.naurylab:kinetica-ui:$kineticaVersion")
 }
@@ -139,3 +141,4 @@ dependencies {
 | 검증 실패: namespace not verified | `com.naurylab` 네임스페이스 인증이 아직 끝나지 않았습니다 |
 | 검증 실패: invalid signature | 공개 키를 키 서버에 올리지 않았습니다 |
 | 검증 실패: version already exists | 이미 올린 버전입니다. `KINETICA_VERSION`을 올려서 다시 배포합니다 |
+| `Publishing blocked: your organization has reached its monthly file count limit` | 조직의 월 파일 수 한도를 넘었습니다. 다음 달 1일에 초기화되면 같은 버전으로 다시 올립니다. 사용량은 포털의 Publishing > Usage에서 봅니다 |
