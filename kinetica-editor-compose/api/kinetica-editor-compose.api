@@ -1,0 +1,81 @@
+public final class com/naury/kinetica/editor/HostViewOption {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;DD)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;DD)Lcom/naury/kinetica/editor/HostViewOption;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/editor/HostViewOption;Ljava/lang/String;Ljava/lang/String;DDILjava/lang/Object;)Lcom/naury/kinetica/editor/HostViewOption;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()D
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getWidth ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/editor/KineticaEditorKt {
+	public static final field CANVAS_TAG Ljava/lang/String;
+	public static final fun KineticaEditor (Lcom/naury/kinetica/history/KineticaSession;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/render/SceneImageProvider;Lcom/naury/kinetica/editor/StudioTheme;Lcom/naury/kinetica/editor/StudioConfig;Ljava/util/Map;Ljava/util/List;Lcom/naury/kinetica/core/scene/SceneData;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/naury/kinetica/editor/StudioConfig {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (ZLjava/lang/Double;D)V
+	public synthetic fun <init> (ZLjava/lang/Double;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/lang/Double;
+	public final fun component3 ()D
+	public final fun copy (ZLjava/lang/Double;D)Lcom/naury/kinetica/editor/StudioConfig;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/editor/StudioConfig;ZLjava/lang/Double;DILjava/lang/Object;)Lcom/naury/kinetica/editor/StudioConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGridSize ()Ljava/lang/Double;
+	public final fun getRotationSnapDegrees ()D
+	public final fun getSnapping ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/editor/StudioTheme {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/editor/StudioTheme$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (JJJJJJZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2-0d7_KjU ()J
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun component5-0d7_KjU ()J
+	public final fun component6-0d7_KjU ()J
+	public final fun component7 ()Z
+	public final fun copy-nl4AeYM (JJJJJJZ)Lcom/naury/kinetica/editor/StudioTheme;
+	public static synthetic fun copy-nl4AeYM$default (Lcom/naury/kinetica/editor/StudioTheme;JJJJJJZILjava/lang/Object;)Lcom/naury/kinetica/editor/StudioTheme;
+	public static final fun dark ()Lcom/naury/kinetica/editor/StudioTheme;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccent-0d7_KjU ()J
+	public final fun getCanvasBackground-0d7_KjU ()J
+	public final fun getOnPanel-0d7_KjU ()J
+	public final fun getPanel-0d7_KjU ()J
+	public final fun getSelection-0d7_KjU ()J
+	public final fun getWarning-0d7_KjU ()J
+	public fun hashCode ()I
+	public final fun isDark ()Z
+	public static final fun light ()Lcom/naury/kinetica/editor/StudioTheme;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/editor/StudioTheme$Companion {
+	public final fun dark ()Lcom/naury/kinetica/editor/StudioTheme;
+	public final fun light ()Lcom/naury/kinetica/editor/StudioTheme;
+	public final fun system (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/editor/StudioTheme;
+}
+
+public final class com/naury/kinetica/editor/StudioToolbarKt {
+	public static final fun StudioToolbarButton (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun StudioToolbarGroup (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+

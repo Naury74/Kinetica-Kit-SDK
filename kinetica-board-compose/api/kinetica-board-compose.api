@@ -1,0 +1,316 @@
+public abstract interface class com/naury/kinetica/board/BoardArrangement {
+}
+
+public final class com/naury/kinetica/board/BoardArrangement$Free : com/naury/kinetica/board/BoardArrangement {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (F)V
+	public synthetic fun <init> (FILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()F
+	public final fun copy (F)Lcom/naury/kinetica/board/BoardArrangement$Free;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/board/BoardArrangement$Free;FILjava/lang/Object;)Lcom/naury/kinetica/board/BoardArrangement$Free;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGapDp ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/board/BoardArrangement$Grid : com/naury/kinetica/board/BoardArrangement {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (I)V
+	public fun <init> (IF)V
+	public fun <init> (IFF)V
+	public fun <init> (IFFLcom/naury/kinetica/board/GridColumns;)V
+	public synthetic fun <init> (IFFLcom/naury/kinetica/board/GridColumns;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun columnsFor (F)I
+	public final fun component1 ()I
+	public final fun component2 ()F
+	public final fun component3 ()F
+	public final fun component4 ()Lcom/naury/kinetica/board/GridColumns;
+	public final fun copy (IFFLcom/naury/kinetica/board/GridColumns;)Lcom/naury/kinetica/board/BoardArrangement$Grid;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/board/BoardArrangement$Grid;IFFLcom/naury/kinetica/board/GridColumns;ILjava/lang/Object;)Lcom/naury/kinetica/board/BoardArrangement$Grid;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumns ()I
+	public final fun getColumnsByWidth ()Lcom/naury/kinetica/board/GridColumns;
+	public final fun getGapDp ()F
+	public final fun getRowHeightRatio ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/board/BoardColors {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/board/BoardColors$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (JJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2-0d7_KjU ()J
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun copy-jRlVdoo (JJJJ)Lcom/naury/kinetica/board/BoardColors;
+	public static synthetic fun copy-jRlVdoo$default (Lcom/naury/kinetica/board/BoardColors;JJJJILjava/lang/Object;)Lcom/naury/kinetica/board/BoardColors;
+	public fun equals (Ljava/lang/Object;)Z
+	public static final fun fromAccent (I)Lcom/naury/kinetica/board/BoardColors;
+	public final fun getAccent-0d7_KjU ()J
+	public final fun getOnAccent-0d7_KjU ()J
+	public final fun getOutline-0d7_KjU ()J
+	public final fun getZone-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/board/BoardColors$Companion {
+	public final fun fromAccent (I)Lcom/naury/kinetica/board/BoardColors;
+	public final fun fromMaterialTheme (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/board/BoardColors;
+}
+
+public final class com/naury/kinetica/board/BoardPermissions {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public fun <init> (ZZ)V
+	public fun <init> (ZZZ)V
+	public fun <init> (ZZZZ)V
+	public synthetic fun <init> (ZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun copy (ZZZZ)Lcom/naury/kinetica/board/BoardPermissions;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/board/BoardPermissions;ZZZZILjava/lang/Object;)Lcom/naury/kinetica/board/BoardPermissions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdd ()Z
+	public final fun getMove ()Z
+	public final fun getRemove ()Z
+	public final fun getResize ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/board/BoardStacks {
+	public static final fun stack (Lcom/naury/kinetica/board/KineticaBoardState;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static final fun stackMembers (Lcom/naury/kinetica/board/KineticaBoardState;Ljava/lang/String;)Ljava/util/List;
+	public static final fun unstack (Lcom/naury/kinetica/board/KineticaBoardState;Ljava/lang/String;)Z
+}
+
+public final class com/naury/kinetica/board/BoardStates {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/naury/kinetica/board/BoardStates;
+	public static final fun obtain (Landroidx/lifecycle/ViewModelStoreOwner;Ljava/util/List;Lcom/naury/kinetica/board/BoardStorage;)Lcom/naury/kinetica/board/KineticaBoardState;
+	public static final fun obtain (Landroidx/lifecycle/ViewModelStoreOwner;Ljava/util/List;Lcom/naury/kinetica/board/BoardStorage;Lcom/naury/kinetica/board/BoardArrangement;)Lcom/naury/kinetica/board/KineticaBoardState;
+	public static final fun obtain (Landroidx/lifecycle/ViewModelStoreOwner;Ljava/util/List;Lcom/naury/kinetica/board/BoardStorage;Lcom/naury/kinetica/board/BoardArrangement;Ljava/lang/String;)Lcom/naury/kinetica/board/KineticaBoardState;
+	public static synthetic fun obtain$default (Landroidx/lifecycle/ViewModelStoreOwner;Ljava/util/List;Lcom/naury/kinetica/board/BoardStorage;Lcom/naury/kinetica/board/BoardArrangement;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/board/KineticaBoardState;
+}
+
+public abstract interface class com/naury/kinetica/board/BoardStorage {
+	public static final field Companion Lcom/naury/kinetica/board/BoardStorage$Companion;
+	public abstract fun load ()Ljava/lang/String;
+	public abstract fun save (Ljava/lang/String;)V
+	public static fun sharedPreferences (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lcom/naury/kinetica/board/BoardStorage;
+}
+
+public final class com/naury/kinetica/board/BoardStorage$Companion {
+	public final fun sharedPreferences (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lcom/naury/kinetica/board/BoardStorage;
+}
+
+public abstract interface class com/naury/kinetica/board/BoardViewFactory {
+	public abstract fun create (Ljava/lang/String;Landroid/content/Context;)Landroid/view/View;
+}
+
+public final class com/naury/kinetica/board/BoardWidget {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;F)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;FF)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;FFI)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;FFII)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;FFIIZ)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;FFIIZZ)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;FFIIZZZ)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;FFIIZZZLcom/naury/kinetica/core/scene/NodeEffects;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;FFIIZZZLcom/naury/kinetica/core/scene/NodeEffects;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Lcom/naury/kinetica/core/scene/NodeEffects;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()F
+	public final fun component4 ()F
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun component7 ()Z
+	public final fun component8 ()Z
+	public final fun component9 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;FFIIZZZLcom/naury/kinetica/core/scene/NodeEffects;)Lcom/naury/kinetica/board/BoardWidget;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/board/BoardWidget;Ljava/lang/String;Ljava/lang/String;FFIIZZZLcom/naury/kinetica/core/scene/NodeEffects;ILjava/lang/Object;)Lcom/naury/kinetica/board/BoardWidget;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumnSpan ()I
+	public final fun getEffects ()Lcom/naury/kinetica/core/scene/NodeEffects;
+	public final fun getHeightDp ()F
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getMultiple ()Z
+	public final fun getPlacedByDefault ()Z
+	public final fun getRemovable ()Z
+	public final fun getRowSpan ()I
+	public final fun getWidthDp ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/board/Breakpoint {
+	public static final field $stable I
+	public fun <init> (FI)V
+	public final fun component1 ()F
+	public final fun component2 ()I
+	public final fun copy (FI)Lcom/naury/kinetica/board/Breakpoint;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/board/Breakpoint;FIILjava/lang/Object;)Lcom/naury/kinetica/board/Breakpoint;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumns ()I
+	public final fun getMinWidthDp ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/board/GridCell {
+	public static final field $stable I
+	public fun <init> (IIII)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (IIII)Lcom/naury/kinetica/board/GridCell;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/board/GridCell;IIIIILjava/lang/Object;)Lcom/naury/kinetica/board/GridCell;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()I
+	public final fun getColumnSpan ()I
+	public final fun getRow ()I
+	public final fun getRowSpan ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/naury/kinetica/board/GridColumns {
+	public static final field Companion Lcom/naury/kinetica/board/GridColumns$Companion;
+	public static fun breakpoints ([Lkotlin/Pair;)Lcom/naury/kinetica/board/GridColumns$Breakpoints;
+}
+
+public final class com/naury/kinetica/board/GridColumns$Adaptive : com/naury/kinetica/board/GridColumns {
+	public static final field $stable I
+	public fun <init> (F)V
+	public fun <init> (FI)V
+	public synthetic fun <init> (FIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()F
+	public final fun component2 ()I
+	public final fun copy (FI)Lcom/naury/kinetica/board/GridColumns$Adaptive;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/board/GridColumns$Adaptive;FIILjava/lang/Object;)Lcom/naury/kinetica/board/GridColumns$Adaptive;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxColumns ()I
+	public final fun getMinCellWidthDp ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/board/GridColumns$Breakpoints : com/naury/kinetica/board/GridColumns {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;)V
+	public fun <init> ([Lcom/naury/kinetica/board/Breakpoint;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/naury/kinetica/board/GridColumns$Breakpoints;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/board/GridColumns$Breakpoints;Ljava/util/List;ILjava/lang/Object;)Lcom/naury/kinetica/board/GridColumns$Breakpoints;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSteps ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/board/GridColumns$Companion {
+	public final fun breakpoints ([Lkotlin/Pair;)Lcom/naury/kinetica/board/GridColumns$Breakpoints;
+}
+
+public final class com/naury/kinetica/board/KineticaBoardKt {
+	public static final field BOARD_WIDGET_TAG Ljava/lang/String;
+	public static final fun KineticaBoard-gMrHQkA (Lcom/naury/kinetica/board/KineticaBoardState;Landroidx/compose/ui/Modifier;ZLcom/naury/kinetica/board/BoardPermissions;Lcom/naury/kinetica/board/BoardColors;Lkotlin/jvm/functions/Function0;JFLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/naury/kinetica/board/KineticaBoardState {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/board/KineticaBoardState$Companion;
+	public static final field REFERENCE_WIDTH D
+	public synthetic fun <init> (Ljava/util/List;Lcom/naury/kinetica/board/BoardArrangement;Lcom/naury/kinetica/history/KineticaSession;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun add (Ljava/lang/String;)Z
+	public final fun addItem (Ljava/lang/String;)Ljava/lang/String;
+	public final fun bringToFront (Ljava/lang/String;)Z
+	public final fun close ()V
+	public static final fun create (Ljava/util/List;)Lcom/naury/kinetica/board/KineticaBoardState;
+	public static final fun create (Ljava/util/List;Lcom/naury/kinetica/board/BoardArrangement;)Lcom/naury/kinetica/board/KineticaBoardState;
+	public static final fun create (Ljava/util/List;Lcom/naury/kinetica/board/BoardArrangement;Ljava/lang/String;)Lcom/naury/kinetica/board/KineticaBoardState;
+	public final fun getActiveColumns ()I
+	public final fun getArrangement ()Lcom/naury/kinetica/board/BoardArrangement;
+	public final fun getAvailableWidgets ()Ljava/util/List;
+	public final fun getCatalog ()Ljava/util/List;
+	public final fun getDocument ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getHistory ()Lcom/naury/kinetica/history/HistoryController;
+	public final fun getItemIds ()Ljava/util/Set;
+	public final fun getPlacedKeys ()Ljava/util/List;
+	public final fun getRestoreFailed ()Z
+	public final fun moveBy (Ljava/lang/String;FF)Z
+	public final fun place (Ljava/lang/String;Lcom/naury/kinetica/core/geometry/Rect;)Z
+	public final fun rectOf (Ljava/lang/String;)Lcom/naury/kinetica/core/geometry/Rect;
+	public final fun remove (Ljava/lang/String;)Z
+	public final fun resizeBy (Ljava/lang/String;FF)Z
+	public final fun toJson ()Ljava/lang/String;
+	public final fun widgetKeyOf (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/board/KineticaBoardState$Companion {
+	public final fun create (Ljava/util/List;)Lcom/naury/kinetica/board/KineticaBoardState;
+	public final fun create (Ljava/util/List;Lcom/naury/kinetica/board/BoardArrangement;)Lcom/naury/kinetica/board/KineticaBoardState;
+	public final fun create (Ljava/util/List;Lcom/naury/kinetica/board/BoardArrangement;Ljava/lang/String;)Lcom/naury/kinetica/board/KineticaBoardState;
+	public static synthetic fun create$default (Lcom/naury/kinetica/board/KineticaBoardState$Companion;Ljava/util/List;Lcom/naury/kinetica/board/BoardArrangement;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/board/KineticaBoardState;
+}
+
+public final class com/naury/kinetica/board/KineticaBoardView : android/widget/FrameLayout {
+	public static final field $stable I
+	public fun <init> (Landroid/content/Context;)V
+	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
+	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
+	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;II)V
+	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getColors ()Lcom/naury/kinetica/board/BoardColors;
+	public final fun getColumnsByWidth ()Lcom/naury/kinetica/board/GridColumns;
+	public final fun getPermissions ()Lcom/naury/kinetica/board/BoardPermissions;
+	public final fun getStackAutoAdvanceMs ()J
+	public final fun getWidgetCornerRadiusDp ()F
+	public final fun isEditing ()Z
+	public final fun setBoard (Lcom/naury/kinetica/board/KineticaBoardState;Lcom/naury/kinetica/board/BoardViewFactory;)V
+	public final fun setColors (Lcom/naury/kinetica/board/BoardColors;)V
+	public final fun setColumnsByWidth (Lcom/naury/kinetica/board/GridColumns;)V
+	public final fun setEditing (Z)V
+	public final fun setOnLongPressListener (Lcom/naury/kinetica/board/OnBoardLongPressListener;)V
+	public final fun setPermissions (Lcom/naury/kinetica/board/BoardPermissions;)V
+	public final fun setStackAutoAdvanceMs (J)V
+	public final fun setWidgetCornerRadiusDp (F)V
+}
+
+public abstract interface class com/naury/kinetica/board/OnBoardLongPressListener {
+	public abstract fun onLongPress ()V
+}
+
+public final class com/naury/kinetica/board/RememberBoardStateKt {
+	public static final fun rememberKineticaBoardState (Ljava/util/List;Lcom/naury/kinetica/board/BoardStorage;Lcom/naury/kinetica/board/BoardArrangement;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/board/KineticaBoardState;
+}
+
+public final class com/naury/kinetica/board/SnapZone : java/lang/Enum {
+	public static final field BottomLeft Lcom/naury/kinetica/board/SnapZone;
+	public static final field BottomRight Lcom/naury/kinetica/board/SnapZone;
+	public static final field LeftHalf Lcom/naury/kinetica/board/SnapZone;
+	public static final field Maximize Lcom/naury/kinetica/board/SnapZone;
+	public static final field RightHalf Lcom/naury/kinetica/board/SnapZone;
+	public static final field TopLeft Lcom/naury/kinetica/board/SnapZone;
+	public static final field TopRight Lcom/naury/kinetica/board/SnapZone;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/board/SnapZone;
+	public static fun values ()[Lcom/naury/kinetica/board/SnapZone;
+}
+

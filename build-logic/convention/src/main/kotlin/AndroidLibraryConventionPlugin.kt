@@ -29,6 +29,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 }
             }
             configureSdkKotlin()
+            configureAndroidAbi()
             dependencies {
                 "testImplementation"(libs.library("junit4"))
                 "testImplementation"(libs.library("truth"))

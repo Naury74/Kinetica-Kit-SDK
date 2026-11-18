@@ -1,0 +1,87 @@
+public final class com/naury/kinetica/gestures/CanvasGestureController {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/gestures/CanvasGestureController$Companion;
+	public static final field DOUBLE_TAP_MILLIS J
+	public fun <init> (Lcom/naury/kinetica/gestures/GestureHost;Lcom/naury/kinetica/gestures/GestureConfig;Lcom/naury/kinetica/gestures/DragSnapFactory;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcom/naury/kinetica/gestures/GestureHost;Lcom/naury/kinetica/gestures/GestureConfig;Lcom/naury/kinetica/gestures/DragSnapFactory;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getMarquee ()Lcom/naury/kinetica/core/geometry/Rect;
+	public final fun getMode ()Lcom/naury/kinetica/gestures/InteractionMode;
+	public final fun getOnChange ()Lkotlin/jvm/functions/Function0;
+	public final fun getOnDoubleTap ()Lkotlin/jvm/functions/Function1;
+	public final fun onCancel ()V
+	public final fun onDown (JLcom/naury/kinetica/core/geometry/Vec2;)V
+	public final fun onMove (JLcom/naury/kinetica/core/geometry/Vec2;)V
+	public final fun onScroll (Lcom/naury/kinetica/core/geometry/Vec2;D)V
+	public final fun onUp (JLjava/lang/Long;)V
+	public static synthetic fun onUp$default (Lcom/naury/kinetica/gestures/CanvasGestureController;JLjava/lang/Long;ILjava/lang/Object;)V
+	public final fun setOnChange (Lkotlin/jvm/functions/Function0;)V
+	public final fun setOnDoubleTap (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/naury/kinetica/gestures/CanvasGestureController$Companion {
+}
+
+public final class com/naury/kinetica/gestures/CanvasGestureModifierKt {
+	public static final fun canvasGestures (Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/gestures/CanvasGestureController;)Landroidx/compose/ui/Modifier;
+}
+
+public abstract interface class com/naury/kinetica/gestures/DragSnap {
+	public abstract fun adjust (Lcom/naury/kinetica/core/geometry/Vec2;D)Lcom/naury/kinetica/core/geometry/Vec2;
+	public abstract fun finish ()V
+}
+
+public abstract interface class com/naury/kinetica/gestures/DragSnapFactory {
+	public abstract fun start (Lcom/naury/kinetica/core/scene/SceneGraph;Ljava/util/List;)Lcom/naury/kinetica/gestures/DragSnap;
+}
+
+public final class com/naury/kinetica/gestures/GestureConfig {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/gestures/GestureConfig$Companion;
+	public fun <init> (DDDDD)V
+	public synthetic fun <init> (DDDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun component5 ()D
+	public final fun copy (DDDDD)Lcom/naury/kinetica/gestures/GestureConfig;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/gestures/GestureConfig;DDDDDILjava/lang/Object;)Lcom/naury/kinetica/gestures/GestureConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHandleTouchRadiusPx ()D
+	public final fun getHitSlopPx ()D
+	public final fun getRotateHandleOffsetPx ()D
+	public final fun getRotationSnapDegrees ()D
+	public final fun getTouchSlopPx ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/gestures/GestureConfig$Companion {
+	public final fun forDensity (F)Lcom/naury/kinetica/gestures/GestureConfig;
+}
+
+public abstract interface class com/naury/kinetica/gestures/GestureHost {
+	public abstract fun beginTransaction (Ljava/lang/String;)Z
+	public abstract fun commitTransaction ()V
+	public abstract fun execute (Lcom/naury/kinetica/core/command/SceneCommand;)Z
+	public abstract fun getDocument ()Lcom/naury/kinetica/core/scene/SceneDocument;
+	public abstract fun getSelection ()Ljava/util/List;
+	public abstract fun getViewport ()Lcom/naury/kinetica/core/geometry/Viewport;
+	public abstract fun rollbackTransaction ()V
+	public abstract fun select (Ljava/util/List;)V
+	public abstract fun setViewport (Lcom/naury/kinetica/core/geometry/Viewport;)V
+}
+
+public final class com/naury/kinetica/gestures/InteractionMode : java/lang/Enum {
+	public static final field DragNode Lcom/naury/kinetica/gestures/InteractionMode;
+	public static final field Idle Lcom/naury/kinetica/gestures/InteractionMode;
+	public static final field PressPending Lcom/naury/kinetica/gestures/InteractionMode;
+	public static final field ResizeNode Lcom/naury/kinetica/gestures/InteractionMode;
+	public static final field RotateNode Lcom/naury/kinetica/gestures/InteractionMode;
+	public static final field SelectMarquee Lcom/naury/kinetica/gestures/InteractionMode;
+	public static final field TransformCanvas Lcom/naury/kinetica/gestures/InteractionMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/gestures/InteractionMode;
+	public static fun values ()[Lcom/naury/kinetica/gestures/InteractionMode;
+}
+

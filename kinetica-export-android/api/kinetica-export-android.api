@@ -1,0 +1,109 @@
+public final class com/naury/kinetica/export/DeviceFrame : java/lang/Enum {
+	public static final field Browser Lcom/naury/kinetica/export/DeviceFrame;
+	public static final field Foldable Lcom/naury/kinetica/export/DeviceFrame;
+	public static final field Phone Lcom/naury/kinetica/export/DeviceFrame;
+	public static final field Tablet Lcom/naury/kinetica/export/DeviceFrame;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/export/DeviceFrame;
+	public static fun values ()[Lcom/naury/kinetica/export/DeviceFrame;
+}
+
+public final class com/naury/kinetica/export/ExportError : java/lang/Enum {
+	public static final field DimensionsExceeded Lcom/naury/kinetica/export/ExportError;
+	public static final field EncoderFailure Lcom/naury/kinetica/export/ExportError;
+	public static final field InvalidSize Lcom/naury/kinetica/export/ExportError;
+	public static final field OutOfMemoryPrevented Lcom/naury/kinetica/export/ExportError;
+	public static final field WriteFailed Lcom/naury/kinetica/export/ExportError;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/export/ExportError;
+	public static fun values ()[Lcom/naury/kinetica/export/ExportError;
+}
+
+public final class com/naury/kinetica/export/ExportRequest {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/export/ExportRequest$Companion;
+	public static final field DEFAULT_MAX_PIXELS J
+	public fun <init> (IDZJLcom/naury/kinetica/export/MockupFrame;)V
+	public synthetic fun <init> (IDZJLcom/naury/kinetica/export/MockupFrame;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()D
+	public final fun component3 ()Z
+	public final fun component4 ()J
+	public final fun component5 ()Lcom/naury/kinetica/export/MockupFrame;
+	public final fun copy (IDZJLcom/naury/kinetica/export/MockupFrame;)Lcom/naury/kinetica/export/ExportRequest;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/export/ExportRequest;IDZJLcom/naury/kinetica/export/MockupFrame;ILjava/lang/Object;)Lcom/naury/kinetica/export/ExportRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxPixels ()J
+	public final fun getMockup ()Lcom/naury/kinetica/export/MockupFrame;
+	public final fun getTimeMs ()D
+	public final fun getTransparentBackground ()Z
+	public final fun getWidthPx ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/export/ExportRequest$Companion {
+}
+
+public abstract interface class com/naury/kinetica/export/ExportResult {
+}
+
+public final class com/naury/kinetica/export/ExportResult$Failure : com/naury/kinetica/export/ExportResult {
+	public static final field $stable I
+	public fun <init> (Lcom/naury/kinetica/export/ExportError;)V
+	public final fun component1 ()Lcom/naury/kinetica/export/ExportError;
+	public final fun copy (Lcom/naury/kinetica/export/ExportError;)Lcom/naury/kinetica/export/ExportResult$Failure;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/export/ExportResult$Failure;Lcom/naury/kinetica/export/ExportError;ILjava/lang/Object;)Lcom/naury/kinetica/export/ExportResult$Failure;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lcom/naury/kinetica/export/ExportError;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/export/ExportResult$Success : com/naury/kinetica/export/ExportResult {
+	public static final field $stable I
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lcom/naury/kinetica/export/ExportResult$Success;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/export/ExportResult$Success;IIILjava/lang/Object;)Lcom/naury/kinetica/export/ExportResult$Success;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeightPx ()I
+	public final fun getWidthPx ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/export/MockupFrame {
+	public static final field $stable I
+	public static final field DEFAULT_BACKGROUND I
+	public static final field MAX_PADDING D
+	public fun <init> ()V
+	public synthetic fun <init> (Lcom/naury/kinetica/export/DeviceFrame;IDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/naury/kinetica/export/DeviceFrame;IDZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/naury/kinetica/export/DeviceFrame;
+	public final fun component2-VCHL7K8 ()I
+	public final fun component3 ()D
+	public final fun component4 ()Z
+	public final fun copy-AAlmNEU (Lcom/naury/kinetica/export/DeviceFrame;IDZ)Lcom/naury/kinetica/export/MockupFrame;
+	public static synthetic fun copy-AAlmNEU$default (Lcom/naury/kinetica/export/MockupFrame;Lcom/naury/kinetica/export/DeviceFrame;IDZILjava/lang/Object;)Lcom/naury/kinetica/export/MockupFrame;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackground-VCHL7K8 ()I
+	public final fun getDevice ()Lcom/naury/kinetica/export/DeviceFrame;
+	public final fun getPaddingRatio ()D
+	public final fun getShadow ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/export/PngExporter {
+	public static final field $stable I
+	public static final field BYTES_PER_PIXEL J
+	public static final field PNG_QUALITY I
+	public fun <init> (Landroid/content/Context;Lcom/naury/kinetica/render/SceneImageProvider;Lcom/naury/kinetica/render/SceneFonts;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlinx/coroutines/CoroutineDispatcher;)V
+	public synthetic fun <init> (Landroid/content/Context;Lcom/naury/kinetica/render/SceneImageProvider;Lcom/naury/kinetica/render/SceneFonts;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlinx/coroutines/CoroutineDispatcher;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun export (Lcom/naury/kinetica/core/scene/SceneDocument;Lcom/naury/kinetica/export/ExportRequest;Ljava/io/OutputStream;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun exportToFile (Lcom/naury/kinetica/core/scene/SceneDocument;Lcom/naury/kinetica/export/ExportRequest;Ljava/io/File;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun exportToUri (Lcom/naury/kinetica/core/scene/SceneDocument;Lcom/naury/kinetica/export/ExportRequest;Landroid/content/ContentResolver;Landroid/net/Uri;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
