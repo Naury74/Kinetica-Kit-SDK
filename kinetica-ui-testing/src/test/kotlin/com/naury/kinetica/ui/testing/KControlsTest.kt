@@ -1,16 +1,25 @@
 package com.naury.kinetica.ui.testing
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import com.naury.kinetica.ui.KCheckboxRow
 import com.naury.kinetica.ui.KCircularSlider
@@ -53,6 +62,30 @@ class KControlsTest {
         compose.setKContent { KCircularSlider(temperature, { temperature = it }, label = "온도", valueRange = 10f..30f) }
         compose.onKSlider("온도").performKSetValue(24f)
         assertThat(temperature).isWithin(0.01f).of(24f)
+    }
+
+    @Test
+    fun `비활성 슬라이더의 값 설정은 실패하고 값이 바뀌지 않는다`() {
+        var volume by mutableFloatStateOf(20f)
+        compose.setKContent { KSlider(volume, { volume = it }, valueRange = 0f..100f, enabled = false, label = "음량") }
+        val error = runCatching { compose.onKSlider("음량").performKSetValue(65f) }.exceptionOrNull()
+        assertThat(error).isInstanceOf(AssertionError::class.java)
+        assertThat(volume).isEqualTo(20f)
+    }
+
+    @Test
+    fun `값 설정 동작이 값을 받아들이지 않으면 실패한다`() {
+        compose.setKContent {
+            Box(
+                Modifier.size(100.dp).semantics {
+                    contentDescription = "고정"
+                    progressBarRangeInfo = ProgressBarRangeInfo(0.5f, 0f..1f)
+                    setProgress { false }
+                },
+            )
+        }
+        val error = runCatching { compose.onKSlider("고정").performKSetValue(0.8f) }.exceptionOrNull()
+        assertThat(error).isInstanceOf(AssertionError::class.java)
     }
 
     @Test

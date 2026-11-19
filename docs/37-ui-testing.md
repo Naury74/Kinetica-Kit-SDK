@@ -50,19 +50,19 @@ fun 음량을_바꾼다() {
 | 하는 일 | 함수 |
 | --- | --- |
 | 테스트용 테마 | `KineticaTestTheme { }`, `compose.setKContent { }` |
-| 떠 있는 컴포넌트 찾기 | `onKSheet(title)`, `onKDialog(title)`, `onKToast(text)`, `onKSnackbar(text)`, `onKIsland(text)` |
+| 떠 있는 컴포넌트 찾기 | `onKSheet(title)`, `onKDetentSheet(title)`, `onKDialog(title)`, `onKToast(text)`, `onKSnackbar(text)`, `onKIsland(text)` |
 | 떠 있는지 확인 | `assertKSheetShown`, `assertNoKSheet`, `assertKDialogShown`, `assertNoKDialog`, `assertKToastShown`, `assertNoKToast`, `assertKSnackbarShown`, `assertNoKSnackbar`, `assertKIslandShown`, `assertNoKIsland` |
 | 닫기 | `performKDismiss()`, `dismissKSheet(title)`, `dismissKDialog(title)` |
-| 직접 조합하는 조건 | `isKSheet()`, `isKDialog()`, `isKToast()`, `isKSnackbar()`, `isKIsland()`, `isKSlider()`, `hasKText(text)` |
+| 직접 조합하는 조건 | `isKSheet()`, `isKDetentSheet()`, `isKDialog()`, `isKToast()`, `isKSnackbar()`, `isKIsland()`, `isKSlider()`, `hasKText(text)` |
 | 슬라이더 값 | `onKSlider(label)`, `performKSetValue(value)`, `kValue()`, `assertKValue(expected)` |
 | 켜고 끄기, 고르기 | `onKToggle(label)`, `toggleK(label)`, `onKOption(label)`, `selectK(label)` |
-| 시계 | `advanceKTime(ms)`, `withKPausedClock { }` |
+| 시계 | `advanceKTime(ms, stepMillis)`, `withKPausedClock { }` |
 | TalkBack 읽기 | `kSpokenText()`, `kTalkBackStops()`, `assertKReadOnce(text)` |
 
-- 시트는 `KSheet`, `KDetentSheet`, `KActionSheet`, 시트로 뜬 `KAlertDialog`입니다. 다이얼로그는 `KDialog`와 카드로 뜬 `KAlertDialog`입니다. `KineticaScaffold` 안이든 밖(별도 창)이든 찾습니다.
+- 시트(`onKSheet`, `isKSheet`, `assertNoKSheet`)는 열고 닫는 모달 시트인 `KSheet`, `KActionSheet`, 시트로 뜬 `KAlertDialog`입니다. 화면에 늘 붙어 있을 수 있는 `KDetentSheet`는 따로 `onKDetentSheet`, `isKDetentSheet`로 찾고 시트로 세지 않으므로, 그 위에 `KSheet`를 띄워도 `onKSheet()`는 하나만 맞고 닫은 뒤 `assertNoKSheet()`도 통과합니다. 다이얼로그는 `KDialog`와 카드로 뜬 `KAlertDialog`입니다. `KineticaScaffold` 안이든 밖(별도 창)이든 찾습니다.
 - 컴포넌트에 붙인 `Modifier.testTag`는 그대로 쓸 수 있습니다. `onNode(isKSheet() and hasTestTag("share"))`처럼 섞어도 됩니다.
 - `performKDismiss()`는 TalkBack 닫기 동작을 보냅니다. 바깥을 누르거나 뒤로 가기를 누른 것처럼 `onDismissRequest`가 불립니다.
-- `performKSetValue`는 `valueRange` 단위 값을 받습니다. 단계(`steps`)가 있으면 가까운 단계로 맞춥니다. 손잡이가 둘인 `KCircularSlider`와 `KRangeSlider`는 `onAllNodes(isKSlider())[i]`로 고릅니다.
+- `performKSetValue`는 `valueRange` 단위 값을 받습니다. 단계(`steps`)가 있으면 가까운 단계로 맞춥니다. 비활성(`enabled = false`) 슬라이더이거나 값 설정 동작이 값을 받아들이지 않으면 `AssertionError`로 실패합니다. 손잡이가 둘인 `KCircularSlider`와 `KRangeSlider`는 `onAllNodes(isKSlider())[i]`로 고릅니다.
 - `onKToggle`과 `onKOption`의 `label`은 컨트롤이나 그것을 묶은 행의 글자, 또는 contentDescription입니다. 상태는 Compose의 `assertIsOn()`, `assertIsSelected()`로 확인합니다.
 
 ## 테스트 테마
@@ -89,7 +89,7 @@ compose.withKPausedClock {
 }
 ```
 
-`advanceKTime`은 먼저 밀린 재구성을 끝낸 뒤, 한 프레임(16ms)씩 넘기며 매번 기다립니다. 바로 전에 바꾼 상태에서 시작한 애니메이션도 처음부터 계산되고, 알림이 닫힌 뒤 창을 정리하는 일까지 한 번에 이어집니다. `withKPausedClock`은 끝나면 시계 자동 진행을 원래대로 돌립니다.
+`advanceKTime`은 먼저 밀린 재구성을 끝낸 뒤, 한 프레임(16ms)씩 넘기며 매번 기다립니다. 마지막에 16ms보다 짧게 남은 조각도 올려 잡지 않으므로 `advanceKTime(10)`은 정확히 10ms를 넘깁니다. 단계마다 `waitForIdle()`을 부르므로 긴 시간은 느립니다. 10초를 넘기면서 그 사이를 프레임마다 볼 필요가 없으면 `advanceKTime(60_000, stepMillis = 1_000)`처럼 단계를 키웁니다. 바로 전에 바꾼 상태에서 시작한 애니메이션도 처음부터 계산되고, 알림이 닫힌 뒤 창을 정리하는 일까지 한 번에 이어집니다. `withKPausedClock`은 끝나면 시계 자동 진행을 원래대로 돌립니다.
 
 ## TalkBack 읽기
 
@@ -109,7 +109,7 @@ compose.assertKReadOnce("1:47")
 assertThat(compose.kTalkBackStops()).hasSize(3) // "설정", "와이파이, …", "1:47"
 ```
 
-멈추는 노드는 Compose가 화면 낭독기 초점 대상으로 내보내는 규칙을 따릅니다. 자식을 묶은 노드(누를 수 있는 요소 포함)는 읽을 것이 있거나 누를 수 있으면 멈추고, 묶지 않은 잎 노드는 읽을 것이 있을 때만 멈춥니다. 묶지 않은 노드에 이름만 붙이고 자식이 있으면 건너뜁니다.
+멈추는 노드는 Compose가 화면 낭독기 초점 대상으로 내보내는 규칙을 따릅니다. 자식을 묶은 노드(누를 수 있는 요소 포함)는 읽을 것이 있거나 조작할 수 있으면 멈추고, 묶지 않은 노드는 누를 수 있거나 읽을 것이 있거나 조작할 수 있는 잎일 때 멈춥니다. 조작할 수 있다는 것은 글 입력(빈 입력란 포함), 값 설정(이름 없는 슬라이더 포함), 켜고 끄기 상태가 있다는 뜻이고, 읽을 글이 없으면 빈 문구로 넣습니다. 키보드 포커스만 받는 노드는 TalkBack이 멈추지 않으므로 넣지 않습니다. 묶지 않은 노드에 이름만 붙이고 자식이 있으면 건너뜁니다.
 
 ## 주의
 

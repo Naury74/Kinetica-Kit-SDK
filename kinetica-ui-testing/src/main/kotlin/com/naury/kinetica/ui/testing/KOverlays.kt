@@ -13,13 +13,17 @@ private fun withPaneTitle(base: SemanticsMatcher, title: String?): SemanticsMatc
 private fun withText(base: SemanticsMatcher, text: String?): SemanticsMatcher = if (text == null) base else base and hasKText(text)
 
 /**
- * 떠 있는 시트 하나. [KineticaScaffold][com.naury.kinetica.ui.KineticaScaffold] 안이든 밖(대화 상자 창)이든 찾는다.
- * 시트가 없거나 둘 이상 맞으면 그 다음 단언이나 동작에서 실패한다.
+ * 떠 있는 모달 시트 하나([isKSheet]). [KineticaScaffold][com.naury.kinetica.ui.KineticaScaffold] 안이든 밖(대화 상자 창)이든 찾는다.
+ * 시트가 없거나 둘 이상 맞으면 그 다음 단언이나 동작에서 실패한다. 화면에 붙은 `KDetentSheet`는 세지 않는다.
  *
  * @param title 시트의 `title`(TalkBack 창 제목)과 정확히 같아야 한다. null이면 제목을 보지 않는다.
  */
 public fun SemanticsNodeInteractionsProvider.onKSheet(title: String? = null): SemanticsNodeInteraction =
     onNode(withPaneTitle(isKSheet(), title))
+
+/** `KDetentSheet` 하나. [title]은 [onKSheet]와 같다. */
+public fun SemanticsNodeInteractionsProvider.onKDetentSheet(title: String? = null): SemanticsNodeInteraction =
+    onNode(withPaneTitle(isKDetentSheet(), title))
 
 /** 떠 있는 다이얼로그 하나. [title]은 [onKSheet]와 같다. */
 public fun SemanticsNodeInteractionsProvider.onKDialog(title: String? = null): SemanticsNodeInteraction =

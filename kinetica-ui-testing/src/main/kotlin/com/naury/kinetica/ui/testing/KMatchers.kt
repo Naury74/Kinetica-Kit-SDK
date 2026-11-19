@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasText
 // kinetica-ui의 KPartKey 이름과 KParts 값. 그 모듈의 internal 상수라 직접 참조할 수 없어 이름으로 찾는다.
 internal const val PART_KEY = "KineticaPart"
 internal const val PART_SHEET = "sheet"
+internal const val PART_DETENT_SHEET = "detentSheet"
 internal const val PART_DIALOG = "dialog"
 internal const val PART_TOAST = "toast"
 internal const val PART_SNACKBAR = "snackbar"
@@ -19,8 +20,14 @@ internal fun isKPart(part: String, label: String): SemanticsMatcher = SemanticsM
     node.config.any { (key, value) -> key.name == PART_KEY && value == part }
 }
 
-/** 바텀 시트 패널. [com.naury.kinetica.ui.KSheet], `KDetentSheet`, `KActionSheet`와 시트로 뜬 `KAlertDialog`가 해당한다. */
+/**
+ * 열고 닫는 모달 바텀 시트 패널. [com.naury.kinetica.ui.KSheet], `KActionSheet`와 시트로 뜬 `KAlertDialog`가 해당한다.
+ * 화면에 늘 붙어 있을 수 있는 `KDetentSheet`는 맞지 않으므로 그 위에 띄운 모달 시트도 하나로 찾는다. `KDetentSheet`는 [isKDetentSheet]로 찾는다.
+ */
 public fun isKSheet(): SemanticsMatcher = isKPart(PART_SHEET, "Kinetica 시트")
+
+/** 여러 높이에 멈추는 `KDetentSheet` 패널. [isKSheet]에는 맞지 않는다. */
+public fun isKDetentSheet(): SemanticsMatcher = isKPart(PART_DETENT_SHEET, "Kinetica 높이 단계 시트")
 
 /** 다이얼로그 패널. [com.naury.kinetica.ui.KDialog]와 카드로 뜬 `KAlertDialog`가 해당한다. */
 public fun isKDialog(): SemanticsMatcher = isKPart(PART_DIALOG, "Kinetica 다이얼로그")

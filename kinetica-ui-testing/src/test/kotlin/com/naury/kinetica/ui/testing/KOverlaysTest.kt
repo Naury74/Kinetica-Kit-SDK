@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import com.google.common.truth.Truth.assertThat
 import com.naury.kinetica.ui.KAlertDialog
 import com.naury.kinetica.ui.KButton
+import com.naury.kinetica.ui.KDetentSheet
 import com.naury.kinetica.ui.KDialog
 import com.naury.kinetica.ui.KDialogAction
 import com.naury.kinetica.ui.KIslandContent
@@ -28,6 +30,7 @@ import com.naury.kinetica.ui.KSheet
 import com.naury.kinetica.ui.KSnackbarHost
 import com.naury.kinetica.ui.KToaster
 import com.naury.kinetica.ui.KineticaScaffold
+import com.naury.kinetica.ui.rememberKDetentSheetState
 import com.naury.kinetica.ui.rememberKIslandState
 import com.naury.kinetica.ui.rememberKSnackbarState
 import com.naury.kinetica.ui.rememberKToasterState
@@ -165,6 +168,31 @@ class KOverlaysTest {
             }
         }
         compose.onNode(isKSheet() and hasTestTag("hostSheet")).assertExists()
+    }
+
+    @Test
+    fun `늘 붙은 높이 단계 시트는 모달 시트로 세지 않는다`() {
+        var open by mutableStateOf(false)
+        compose.setKContent {
+            KineticaScaffold {
+                Box(Modifier.fillMaxSize()) {
+                    KDetentSheet(rememberKDetentSheetState(), title = "주변 장소") { KListItem("카페") }
+                }
+                KSheet(open, onDismissRequest = { open = false }, title = "공유하기") { KListItem("링크 복사") }
+            }
+        }
+        compose.assertNoKSheet()
+        compose.onKDetentSheet("주변 장소").assertExists()
+        compose.onAllNodes(isKDetentSheet()).assertCountEquals(1)
+
+        open = true
+        compose.waitForIdle()
+        compose.onKSheet().assertExistsWithText("링크 복사")
+        compose.assertKSheetShown("공유하기")
+        compose.dismissKSheet()
+        compose.waitForIdle()
+        compose.assertNoKSheet()
+        compose.onKDetentSheet().assertExists()
     }
 }
 

@@ -24,12 +24,18 @@ public fun SemanticsNodeInteractionsProvider.onKSlider(label: String? = null): S
 
 /**
  * TalkBack 값 설정 동작(SetProgress)으로 값을 [value]로 바꾼다. 끌기 제스처 없이 `onValueChange`가 불리고,
- * 범위 밖 값과 단계(steps) 사이 값은 컴포넌트가 맞춘다. 비활성이거나 값 설정 동작이 없는 노드면 실패한다.
+ * 범위 밖 값과 단계(steps) 사이 값은 컴포넌트가 맞춘다.
+ *
+ * 비활성(`enabled = false`)인 노드, 값 설정 동작이 없는 노드, 동작이 값을 받아들이지 않은(false를 돌려준) 노드면 [AssertionError]로 실패한다.
  *
  * @param value 컴포넌트의 `valueRange` 단위 값(0..1 비율이 아니다).
  */
 public fun SemanticsNodeInteraction.performKSetValue(value: Float): SemanticsNodeInteraction {
-    performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> setProgress(value) }
+    val config = fetchSemanticsNode("값을 바꿀 슬라이더를 찾지 못했다").config
+    if (config.contains(SemanticsProperties.Disabled)) throw AssertionError("비활성 슬라이더라 값을 $value(으)로 바꿀 수 없다")
+    var accepted = false
+    performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> accepted = setProgress(value) }
+    if (!accepted) throw AssertionError("슬라이더가 값 $value 설정 동작을 받아들이지 않았다")
     return this
 }
 

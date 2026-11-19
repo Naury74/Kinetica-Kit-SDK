@@ -23,8 +23,10 @@ public fun SemanticsNodeInteraction.kSpokenText(): String = fetchSemanticsNode()
  * 대화 상자 창이나 팝업 창에 뜬 내용도 그 창 순서대로 이어서 넣는다.
  *
  * 멈추는 노드는 Compose가 화면 낭독기 초점 대상으로 내보내는 규칙을 따른다. 자식을 묶은 노드(누를 수 있는 요소 포함)는
- * 읽을 것이 있거나 누를 수 있으면 멈추고, 묶지 않은 잎 노드는 읽을 것이 있을 때만 멈춘다. 묶지 않은 노드에 이름만 붙이고 자식이 있으면
- * 건너뛴다. 접근성에서 숨긴 노드와 크기가 0인 노드는 뺀다. 순서는 형제 사이에서 traversalIndex, 위쪽, 왼쪽 순으로 정하므로
+ * 읽을 것이 있거나 조작할 수 있으면 멈추고, 묶지 않은 노드는 누를 수 있거나 읽을 것이 있거나 조작할 수 있는 잎일 때 멈춘다.
+ * 조작할 수 있다는 것은 글 입력(빈 입력란 포함), 값 설정이나 진행 값(이름 없는 슬라이더 포함), 켜고 끄기 상태 중 하나가 있다는 뜻이고,
+ * 이런 노드는 읽을 글이 없으면 빈 문구로 넣는다. 키보드 포커스만 받는 노드는 TalkBack이 멈추지 않으므로 넣지 않는다.
+ * 묶지 않은 노드에 이름만 붙이고 자식이 있으면 건너뛴다. 접근성에서 숨긴 노드와 크기가 0인 노드는 뺀다. 순서는 형제 사이에서 traversalIndex, 위쪽, 왼쪽 순으로 정하므로
  * 실제 TalkBack의 기하 정렬과 겹치는 배치에서 조금 다를 수 있다. 실기기 확인을 대신하지는 않는다.
  */
 public fun SemanticsNodeInteractionsProvider.kTalkBackStops(): List<String> {
@@ -52,16 +54,27 @@ private fun collectStops(node: SemanticsNode, into: MutableList<String>) {
     if (config.contains(SemanticsProperties.HideFromAccessibility)) return
     if (node.size.width > 0 && node.size.height > 0) {
         val spoken = config.spoken()
-        val actionable = config.contains(SemanticsActions.OnClick) || config.contains(SemanticsActions.OnLongClick)
+        val clickable = config.isClickable()
+        val control = config.isControl()
         val stops = if (config.isMergingSemanticsOfDescendants) {
-            spoken.isNotEmpty() || actionable
+            spoken.isNotEmpty() || clickable || control
         } else {
-            (node.children.isEmpty() && spoken.isNotEmpty()) || actionable
+            (node.children.isEmpty() && (spoken.isNotEmpty() || control)) || clickable
         }
         if (stops) into += spoken
     }
     node.sortedChildren().forEach { collectStops(it, into) }
 }
+
+private fun SemanticsConfiguration.isClickable(): Boolean = contains(SemanticsActions.OnClick) || contains(SemanticsActions.OnLongClick)
+
+// 글자 없이도 멈추는 컨트롤: 빈 입력란, 이름 없는 슬라이더, 켜고 끄는 컨트롤. Compose가 이런 잎을 읽을 것이 있는 노드로 내보낸다.
+// 키보드 포커스만 있는 노드는 TalkBack이 멈추지 않으므로(에뮬레이터 TalkBack 16에서 확인) 넣지 않는다.
+private fun SemanticsConfiguration.isControl(): Boolean = contains(SemanticsActions.SetText) ||
+    contains(SemanticsProperties.EditableText) ||
+    contains(SemanticsActions.SetProgress) ||
+    contains(SemanticsProperties.ProgressBarRangeInfo) ||
+    contains(SemanticsProperties.ToggleableState)
 
 private fun SemanticsNode.sortedChildren(): List<SemanticsNode> = children.sortedWith(
     compareBy<SemanticsNode>(

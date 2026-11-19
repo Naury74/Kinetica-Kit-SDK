@@ -14,6 +14,7 @@ public final class com/naury/kinetica/ui/testing/KControlsKt {
 public final class com/naury/kinetica/ui/testing/KMatchersKt {
 	public static final fun hasKText (Ljava/lang/String;Z)Landroidx/compose/ui/test/SemanticsMatcher;
 	public static synthetic fun hasKText$default (Ljava/lang/String;ZILjava/lang/Object;)Landroidx/compose/ui/test/SemanticsMatcher;
+	public static final fun isKDetentSheet ()Landroidx/compose/ui/test/SemanticsMatcher;
 	public static final fun isKDialog ()Landroidx/compose/ui/test/SemanticsMatcher;
 	public static final fun isKIsland ()Landroidx/compose/ui/test/SemanticsMatcher;
 	public static final fun isKSheet ()Landroidx/compose/ui/test/SemanticsMatcher;
@@ -43,6 +44,8 @@ public final class com/naury/kinetica/ui/testing/KOverlaysKt {
 	public static synthetic fun dismissKDialog$default (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;ILjava/lang/Object;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
 	public static final fun dismissKSheet (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
 	public static synthetic fun dismissKSheet$default (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;ILjava/lang/Object;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+	public static final fun onKDetentSheet (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+	public static synthetic fun onKDetentSheet$default (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;ILjava/lang/Object;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
 	public static final fun onKDialog (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
 	public static synthetic fun onKDialog$default (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;ILjava/lang/Object;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
 	public static final fun onKIsland (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
@@ -63,7 +66,8 @@ public final class com/naury/kinetica/ui/testing/KTalkBackKt {
 
 public final class com/naury/kinetica/ui/testing/KineticaTestThemeKt {
 	public static final fun KineticaTestTheme (ZLcom/naury/kinetica/ui/SurfaceStyle;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
-	public static final fun advanceKTime (Landroidx/compose/ui/test/junit4/ComposeTestRule;J)V
+	public static final fun advanceKTime (Landroidx/compose/ui/test/junit4/ComposeTestRule;JJ)V
+	public static synthetic fun advanceKTime$default (Landroidx/compose/ui/test/junit4/ComposeTestRule;JJILjava/lang/Object;)V
 	public static final fun setKContent (Landroidx/compose/ui/test/junit4/ComposeContentTestRule;ZLkotlin/jvm/functions/Function2;)V
 	public static synthetic fun setKContent$default (Landroidx/compose/ui/test/junit4/ComposeContentTestRule;ZLkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 	public static final fun withKPausedClock (Landroidx/compose/ui/test/junit4/ComposeTestRule;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;

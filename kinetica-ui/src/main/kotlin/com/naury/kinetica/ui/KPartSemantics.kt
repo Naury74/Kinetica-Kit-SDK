@@ -18,7 +18,11 @@ internal val KPartKey = SemanticsPropertyKey<String>(
 internal var SemanticsPropertyReceiver.kPart by KPartKey
 
 internal object KParts {
+    // 열고 닫는 모달 시트(KSheet, KActionSheet, 시트로 뜬 KAlertDialog)
     const val SHEET = "sheet"
+
+    // 화면에 늘 붙어 있을 수 있는 KDetentSheet. 모달 시트와 함께 떠도 서로 헷갈리지 않게 나눈다.
+    const val DETENT_SHEET = "detentSheet"
     const val DIALOG = "dialog"
     const val TOAST = "toast"
     const val SNACKBAR = "snackbar"

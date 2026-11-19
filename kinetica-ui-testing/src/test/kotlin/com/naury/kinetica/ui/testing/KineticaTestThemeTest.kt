@@ -74,6 +74,32 @@ class KineticaTestThemeTest {
         }
         assertThat(compose.mainClock.autoAdvance).isTrue()
     }
+
+    @Test
+    fun `프레임보다 짧게 남은 시간은 올려 잡지 않고 정확히 넘긴다`() {
+        compose.withKPausedClock {
+            compose.setKContent { Text("준비") }
+            val start = compose.mainClock.currentTime
+            compose.advanceKTime(10)
+            assertThat(compose.mainClock.currentTime - start).isEqualTo(10)
+            compose.advanceKTime(40)
+            assertThat(compose.mainClock.currentTime - start).isEqualTo(50)
+        }
+    }
+
+    @Test
+    fun `단계 크기를 키워 긴 시간을 넘기고 잘못된 단계는 거부한다`() {
+        compose.withKPausedClock {
+            compose.setKContent { Text("준비") }
+            val start = compose.mainClock.currentTime
+            compose.advanceKTime(60_000, stepMillis = 1_000)
+            assertThat(compose.mainClock.currentTime - start).isEqualTo(60_000)
+            compose.advanceKTime(1_010, stepMillis = 250)
+            assertThat(compose.mainClock.currentTime - start).isEqualTo(61_010)
+        }
+        val error = runCatching { compose.advanceKTime(100, stepMillis = 0) }.exceptionOrNull()
+        assertThat(error).isInstanceOf(IllegalArgumentException::class.java)
+    }
 }
 
 private fun androidx.compose.ui.test.SemanticsNodeInteraction.assertExistsCompat() = assertExists()

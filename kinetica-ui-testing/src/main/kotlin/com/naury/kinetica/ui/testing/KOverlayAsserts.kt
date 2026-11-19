@@ -4,11 +4,14 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
 
-/** 시트가 정확히 하나 떠 있는지 확인한다. [title]은 [onKSheet]와 같다. */
+/** 모달 시트가 정확히 하나 떠 있는지 확인한다. [title]은 [onKSheet]와 같다. `KDetentSheet`는 세지 않는다. */
 public fun SemanticsNodeInteractionsProvider.assertKSheetShown(title: String? = null): SemanticsNodeInteraction =
     onKSheet(title).assertExists("Kinetica 시트가 떠 있지 않다${title?.let { "(제목 $it)" }.orEmpty()}")
 
-/** 시트가 하나도 없는지 확인한다. 자동으로 흐르는 시계에서는 닫힘 애니메이션이 끝날 때까지 기다린 뒤 센다. */
+/**
+ * 모달 시트가 하나도 없는지 확인한다. 화면에 붙은 `KDetentSheet`는 세지 않는다.
+ * 자동으로 흐르는 시계에서는 닫힘 애니메이션이 끝날 때까지 기다린 뒤 센다.
+ */
 public fun SemanticsNodeInteractionsProvider.assertNoKSheet() {
     onAllNodes(isKSheet()).assertCountEquals(0)
 }

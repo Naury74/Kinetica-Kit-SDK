@@ -1,14 +1,20 @@
 package com.naury.kinetica.ui.testing
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import com.naury.kinetica.ui.KButton
+import com.naury.kinetica.ui.KSlider
 import com.naury.kinetica.ui.KSwitchRow
 import com.naury.kinetica.ui.RollingText
 import org.junit.Rule
@@ -66,5 +72,22 @@ class KTalkBackTest {
             }
         }
         assertThat(compose.kTalkBackStops()).containsExactly("안쪽 글자")
+    }
+
+    @Test
+    fun `글자 없는 입력란과 슬라이더도 멈추고 키보드 포커스만 받는 노드는 건너뛴다`() {
+        compose.setKContent {
+            Column {
+                Text("위")
+                BasicTextField("", {}, Modifier.size(200.dp, 40.dp))
+                KSlider(0.5f, {})
+                Box(Modifier.size(40.dp).focusable())
+                Text("아래")
+            }
+        }
+        val stops = compose.kTalkBackStops()
+        assertThat(stops).hasSize(4)
+        assertThat(stops.first()).isEqualTo("위")
+        assertThat(stops.last()).isEqualTo("아래")
     }
 }

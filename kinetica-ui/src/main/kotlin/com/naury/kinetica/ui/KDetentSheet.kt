@@ -446,7 +446,7 @@ private fun Modifier.sheetSemantics(state: KDetentSheetState, title: String?, sc
     val up = state.higher()
     val down = state.lower(includeHidden = false)
     return semantics {
-        kPart = KParts.SHEET
+        kPart = KParts.DETENT_SHEET
         title?.let { paneTitle = it }
         stateDescription = stateText
         customActions = listOfNotNull(
