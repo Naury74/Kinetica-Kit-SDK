@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_chat_today">Hari ini</string>
+    <string name="kinetica_ui_chat_yesterday">Kemarin</string>
+    <string name="kinetica_ui_chat_you">Anda</string>
+    <string name="kinetica_ui_chat_reply">Balas</string>
+    <string name="kinetica_ui_chat_replying_to">Membalas %1$s</string>
+    <string name="kinetica_ui_chat_in_reply_to">Balasan untuk %1$s</string>
+    <string name="kinetica_ui_chat_cancel_reply">Batalkan balasan</string>
+    <string name="kinetica_ui_chat_retry">Kirim ulang</string>
+    <string name="kinetica_ui_chat_scroll_bottom">Gulir ke bawah</string>
+    <string name="kinetica_ui_chat_loading_earlier">Memuat pesan sebelumnya</string>
+    <string name="kinetica_ui_emoji_search">Cari emoji</string>
+    <string name="kinetica_ui_emoji_no_results">Emoji tidak ditemukan</string>
+    <string name="kinetica_ui_emoji_skin_tone">Pilih warna kulit</string>
+    <string name="kinetica_ui_emoji_recent">Terakhir digunakan</string>
+    <string name="kinetica_ui_emoji_people">Smiley dan orang</string>
+    <string name="kinetica_ui_emoji_nature">Hewan dan alam</string>
+    <string name="kinetica_ui_emoji_food">Makanan dan minuman</string>
+    <string name="kinetica_ui_emoji_activity">Aktivitas</string>
+    <string name="kinetica_ui_emoji_travel">Perjalanan dan tempat</string>
+    <string name="kinetica_ui_emoji_objects">Objek</string>
+    <string name="kinetica_ui_emoji_symbols">Simbol</string>
+    <string name="kinetica_ui_emoji_flags">Bendera</string>
+    <string name="kinetica_ui_emoji_tone_default">Warna kulit default</string>
+    <string name="kinetica_ui_emoji_tone_light">Kulit terang</string>
+    <string name="kinetica_ui_emoji_tone_medium_light">Kulit agak terang</string>
+    <string name="kinetica_ui_emoji_tone_medium">Kulit sedang</string>
+    <string name="kinetica_ui_emoji_tone_medium_dark">Kulit agak gelap</string>
+    <string name="kinetica_ui_emoji_tone_dark">Kulit gelap</string>
+    <plurals name="kinetica_ui_chat_new_messages">
+        <item quantity="other">%1$d pesan baru</item>
+    </plurals>
+</resources>

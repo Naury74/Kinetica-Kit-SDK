@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_chat_today">今天</string>
+    <string name="kinetica_ui_chat_yesterday">昨天</string>
+    <string name="kinetica_ui_chat_you">我</string>
+    <string name="kinetica_ui_chat_reply">回覆</string>
+    <string name="kinetica_ui_chat_replying_to">回覆 %1$s</string>
+    <string name="kinetica_ui_chat_in_reply_to">回覆 %1$s 的訊息</string>
+    <string name="kinetica_ui_chat_cancel_reply">取消回覆</string>
+    <string name="kinetica_ui_chat_retry">重新傳送</string>
+    <string name="kinetica_ui_chat_scroll_bottom">捲動到底部</string>
+    <string name="kinetica_ui_chat_loading_earlier">正在載入較早的訊息</string>
+    <string name="kinetica_ui_emoji_search">搜尋表情符號</string>
+    <string name="kinetica_ui_emoji_no_results">找不到表情符號</string>
+    <string name="kinetica_ui_emoji_skin_tone">選擇膚色</string>
+    <string name="kinetica_ui_emoji_recent">最近使用</string>
+    <string name="kinetica_ui_emoji_people">笑臉和人物</string>
+    <string name="kinetica_ui_emoji_nature">動物和大自然</string>
+    <string name="kinetica_ui_emoji_food">食物和飲料</string>
+    <string name="kinetica_ui_emoji_activity">活動</string>
+    <string name="kinetica_ui_emoji_travel">旅遊和地點</string>
+    <string name="kinetica_ui_emoji_objects">物品</string>
+    <string name="kinetica_ui_emoji_symbols">符號</string>
+    <string name="kinetica_ui_emoji_flags">旗幟</string>
+    <string name="kinetica_ui_emoji_tone_default">預設膚色</string>
+    <string name="kinetica_ui_emoji_tone_light">淺膚色</string>
+    <string name="kinetica_ui_emoji_tone_medium_light">中淺膚色</string>
+    <string name="kinetica_ui_emoji_tone_medium">中等膚色</string>
+    <string name="kinetica_ui_emoji_tone_medium_dark">中深膚色</string>
+    <string name="kinetica_ui_emoji_tone_dark">深膚色</string>
+    <plurals name="kinetica_ui_chat_new_messages">
+        <item quantity="other">%1$d 則新訊息</item>
+    </plurals>
+</resources>

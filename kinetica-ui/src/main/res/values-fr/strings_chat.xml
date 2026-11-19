@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_chat_today">Aujourd’hui</string>
+    <string name="kinetica_ui_chat_yesterday">Hier</string>
+    <string name="kinetica_ui_chat_you">Vous</string>
+    <string name="kinetica_ui_chat_reply">Répondre</string>
+    <string name="kinetica_ui_chat_replying_to">Réponse à %1$s</string>
+    <string name="kinetica_ui_chat_in_reply_to">En réponse à %1$s</string>
+    <string name="kinetica_ui_chat_cancel_reply">Annuler la réponse</string>
+    <string name="kinetica_ui_chat_retry">Renvoyer</string>
+    <string name="kinetica_ui_chat_scroll_bottom">Aller en bas</string>
+    <string name="kinetica_ui_chat_loading_earlier">Chargement des messages précédents</string>
+    <string name="kinetica_ui_emoji_search">Rechercher un emoji</string>
+    <string name="kinetica_ui_emoji_no_results">Aucun emoji trouvé</string>
+    <string name="kinetica_ui_emoji_skin_tone">Choisir la couleur de peau</string>
+    <string name="kinetica_ui_emoji_recent">Récents</string>
+    <string name="kinetica_ui_emoji_people">Smileys et personnes</string>
+    <string name="kinetica_ui_emoji_nature">Animaux et nature</string>
+    <string name="kinetica_ui_emoji_food">Nourriture et boissons</string>
+    <string name="kinetica_ui_emoji_activity">Activités</string>
+    <string name="kinetica_ui_emoji_travel">Voyages et lieux</string>
+    <string name="kinetica_ui_emoji_objects">Objets</string>
+    <string name="kinetica_ui_emoji_symbols">Symboles</string>
+    <string name="kinetica_ui_emoji_flags">Drapeaux</string>
+    <string name="kinetica_ui_emoji_tone_default">Peau par défaut</string>
+    <string name="kinetica_ui_emoji_tone_light">Peau claire</string>
+    <string name="kinetica_ui_emoji_tone_medium_light">Peau moyennement claire</string>
+    <string name="kinetica_ui_emoji_tone_medium">Peau intermédiaire</string>
+    <string name="kinetica_ui_emoji_tone_medium_dark">Peau moyennement foncée</string>
+    <string name="kinetica_ui_emoji_tone_dark">Peau foncée</string>
+    <plurals name="kinetica_ui_chat_new_messages">
+        <item quantity="one">%1$d nouveau message</item>
+        <item quantity="other">%1$d nouveaux messages</item>
+    </plurals>
+</resources>

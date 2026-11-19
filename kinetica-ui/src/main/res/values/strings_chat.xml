@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_chat_today">Today</string>
+    <string name="kinetica_ui_chat_yesterday">Yesterday</string>
+    <string name="kinetica_ui_chat_you">You</string>
+    <string name="kinetica_ui_chat_reply">Reply</string>
+    <string name="kinetica_ui_chat_replying_to">Replying to %1$s</string>
+    <string name="kinetica_ui_chat_in_reply_to">In reply to %1$s</string>
+    <string name="kinetica_ui_chat_cancel_reply">Cancel reply</string>
+    <string name="kinetica_ui_chat_retry">Resend</string>
+    <string name="kinetica_ui_chat_scroll_bottom">Scroll to bottom</string>
+    <string name="kinetica_ui_chat_loading_earlier">Loading earlier messages</string>
+    <string name="kinetica_ui_emoji_search">Search emoji</string>
+    <string name="kinetica_ui_emoji_no_results">No emoji found</string>
+    <string name="kinetica_ui_emoji_skin_tone">Choose skin tone</string>
+    <string name="kinetica_ui_emoji_recent">Recently used</string>
+    <string name="kinetica_ui_emoji_people">Smileys and people</string>
+    <string name="kinetica_ui_emoji_nature">Animals and nature</string>
+    <string name="kinetica_ui_emoji_food">Food and drink</string>
+    <string name="kinetica_ui_emoji_activity">Activities</string>
+    <string name="kinetica_ui_emoji_travel">Travel and places</string>
+    <string name="kinetica_ui_emoji_objects">Objects</string>
+    <string name="kinetica_ui_emoji_symbols">Symbols</string>
+    <string name="kinetica_ui_emoji_flags">Flags</string>
+    <string name="kinetica_ui_emoji_tone_default">Default skin tone</string>
+    <string name="kinetica_ui_emoji_tone_light">Light skin tone</string>
+    <string name="kinetica_ui_emoji_tone_medium_light">Medium-light skin tone</string>
+    <string name="kinetica_ui_emoji_tone_medium">Medium skin tone</string>
+    <string name="kinetica_ui_emoji_tone_medium_dark">Medium-dark skin tone</string>
+    <string name="kinetica_ui_emoji_tone_dark">Dark skin tone</string>
+    <plurals name="kinetica_ui_chat_new_messages">
+        <item quantity="one">%1$d new message</item>
+        <item quantity="other">%1$d new messages</item>
+    </plurals>
+</resources>

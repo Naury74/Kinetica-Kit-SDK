@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_chat_today">Сегодня</string>
+    <string name="kinetica_ui_chat_yesterday">Вчера</string>
+    <string name="kinetica_ui_chat_you">Вы</string>
+    <string name="kinetica_ui_chat_reply">Ответить</string>
+    <string name="kinetica_ui_chat_replying_to">Ответ для %1$s</string>
+    <string name="kinetica_ui_chat_in_reply_to">В ответ %1$s</string>
+    <string name="kinetica_ui_chat_cancel_reply">Отменить ответ</string>
+    <string name="kinetica_ui_chat_retry">Отправить ещё раз</string>
+    <string name="kinetica_ui_chat_scroll_bottom">Вниз</string>
+    <string name="kinetica_ui_chat_loading_earlier">Загрузка предыдущих сообщений</string>
+    <string name="kinetica_ui_emoji_search">Поиск эмодзи</string>
+    <string name="kinetica_ui_emoji_no_results">Эмодзи не найдены</string>
+    <string name="kinetica_ui_emoji_skin_tone">Выбрать оттенок кожи</string>
+    <string name="kinetica_ui_emoji_recent">Недавние</string>
+    <string name="kinetica_ui_emoji_people">Смайлики и люди</string>
+    <string name="kinetica_ui_emoji_nature">Животные и природа</string>
+    <string name="kinetica_ui_emoji_food">Еда и напитки</string>
+    <string name="kinetica_ui_emoji_activity">Занятия</string>
+    <string name="kinetica_ui_emoji_travel">Путешествия и места</string>
+    <string name="kinetica_ui_emoji_objects">Предметы</string>
+    <string name="kinetica_ui_emoji_symbols">Символы</string>
+    <string name="kinetica_ui_emoji_flags">Флаги</string>
+    <string name="kinetica_ui_emoji_tone_default">Оттенок кожи по умолчанию</string>
+    <string name="kinetica_ui_emoji_tone_light">Светлый оттенок кожи</string>
+    <string name="kinetica_ui_emoji_tone_medium_light">Умеренно светлый оттенок кожи</string>
+    <string name="kinetica_ui_emoji_tone_medium">Средний оттенок кожи</string>
+    <string name="kinetica_ui_emoji_tone_medium_dark">Умеренно тёмный оттенок кожи</string>
+    <string name="kinetica_ui_emoji_tone_dark">Тёмный оттенок кожи</string>
+    <plurals name="kinetica_ui_chat_new_messages">
+        <item quantity="one">%1$d новое сообщение</item>
+        <item quantity="few">%1$d новых сообщения</item>
+        <item quantity="many">%1$d новых сообщений</item>
+        <item quantity="other">%1$d нового сообщения</item>
+    </plurals>
+</resources>

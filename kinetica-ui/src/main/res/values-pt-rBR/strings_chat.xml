@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_chat_today">Hoje</string>
+    <string name="kinetica_ui_chat_yesterday">Ontem</string>
+    <string name="kinetica_ui_chat_you">Você</string>
+    <string name="kinetica_ui_chat_reply">Responder</string>
+    <string name="kinetica_ui_chat_replying_to">Respondendo a %1$s</string>
+    <string name="kinetica_ui_chat_in_reply_to">Em resposta a %1$s</string>
+    <string name="kinetica_ui_chat_cancel_reply">Cancelar resposta</string>
+    <string name="kinetica_ui_chat_retry">Reenviar</string>
+    <string name="kinetica_ui_chat_scroll_bottom">Ir para o fim</string>
+    <string name="kinetica_ui_chat_loading_earlier">Carregando mensagens anteriores</string>
+    <string name="kinetica_ui_emoji_search">Pesquisar emoji</string>
+    <string name="kinetica_ui_emoji_no_results">Nenhum emoji encontrado</string>
+    <string name="kinetica_ui_emoji_skin_tone">Escolher tom de pele</string>
+    <string name="kinetica_ui_emoji_recent">Usados recentemente</string>
+    <string name="kinetica_ui_emoji_people">Carinhas e pessoas</string>
+    <string name="kinetica_ui_emoji_nature">Animais e natureza</string>
+    <string name="kinetica_ui_emoji_food">Comidas e bebidas</string>
+    <string name="kinetica_ui_emoji_activity">Atividades</string>
+    <string name="kinetica_ui_emoji_travel">Viagens e lugares</string>
+    <string name="kinetica_ui_emoji_objects">Objetos</string>
+    <string name="kinetica_ui_emoji_symbols">Símbolos</string>
+    <string name="kinetica_ui_emoji_flags">Bandeiras</string>
+    <string name="kinetica_ui_emoji_tone_default">Tom de pele padrão</string>
+    <string name="kinetica_ui_emoji_tone_light">Pele clara</string>
+    <string name="kinetica_ui_emoji_tone_medium_light">Pele morena clara</string>
+    <string name="kinetica_ui_emoji_tone_medium">Pele morena</string>
+    <string name="kinetica_ui_emoji_tone_medium_dark">Pele morena escura</string>
+    <string name="kinetica_ui_emoji_tone_dark">Pele escura</string>
+    <plurals name="kinetica_ui_chat_new_messages">
+        <item quantity="one">%1$d nova mensagem</item>
+        <item quantity="other">%1$d novas mensagens</item>
+    </plurals>
+</resources>

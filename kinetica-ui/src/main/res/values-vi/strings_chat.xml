@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_chat_today">Hôm nay</string>
+    <string name="kinetica_ui_chat_yesterday">Hôm qua</string>
+    <string name="kinetica_ui_chat_you">Bạn</string>
+    <string name="kinetica_ui_chat_reply">Trả lời</string>
+    <string name="kinetica_ui_chat_replying_to">Đang trả lời %1$s</string>
+    <string name="kinetica_ui_chat_in_reply_to">Trả lời %1$s</string>
+    <string name="kinetica_ui_chat_cancel_reply">Hủy trả lời</string>
+    <string name="kinetica_ui_chat_retry">Gửi lại</string>
+    <string name="kinetica_ui_chat_scroll_bottom">Cuộn xuống cuối</string>
+    <string name="kinetica_ui_chat_loading_earlier">Đang tải tin nhắn trước đó</string>
+    <string name="kinetica_ui_emoji_search">Tìm biểu tượng cảm xúc</string>
+    <string name="kinetica_ui_emoji_no_results">Không tìm thấy biểu tượng cảm xúc</string>
+    <string name="kinetica_ui_emoji_skin_tone">Chọn màu da</string>
+    <string name="kinetica_ui_emoji_recent">Dùng gần đây</string>
+    <string name="kinetica_ui_emoji_people">Mặt cười và con người</string>
+    <string name="kinetica_ui_emoji_nature">Động vật và thiên nhiên</string>
+    <string name="kinetica_ui_emoji_food">Đồ ăn và thức uống</string>
+    <string name="kinetica_ui_emoji_activity">Hoạt động</string>
+    <string name="kinetica_ui_emoji_travel">Du lịch và địa điểm</string>
+    <string name="kinetica_ui_emoji_objects">Đồ vật</string>
+    <string name="kinetica_ui_emoji_symbols">Ký hiệu</string>
+    <string name="kinetica_ui_emoji_flags">Cờ</string>
+    <string name="kinetica_ui_emoji_tone_default">Màu da mặc định</string>
+    <string name="kinetica_ui_emoji_tone_light">Da sáng</string>
+    <string name="kinetica_ui_emoji_tone_medium_light">Da sáng vừa</string>
+    <string name="kinetica_ui_emoji_tone_medium">Da trung bình</string>
+    <string name="kinetica_ui_emoji_tone_medium_dark">Da tối vừa</string>
+    <string name="kinetica_ui_emoji_tone_dark">Da tối</string>
+    <plurals name="kinetica_ui_chat_new_messages">
+        <item quantity="other">%1$d tin nhắn mới</item>
+    </plurals>
+</resources>

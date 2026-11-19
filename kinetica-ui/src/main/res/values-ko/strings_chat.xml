@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_chat_today">오늘</string>
+    <string name="kinetica_ui_chat_yesterday">어제</string>
+    <string name="kinetica_ui_chat_you">나</string>
+    <string name="kinetica_ui_chat_reply">답장</string>
+    <string name="kinetica_ui_chat_replying_to">%1$s 님에게 답장</string>
+    <string name="kinetica_ui_chat_in_reply_to">%1$s 님에게 보낸 답장</string>
+    <string name="kinetica_ui_chat_cancel_reply">답장 취소</string>
+    <string name="kinetica_ui_chat_retry">다시 보내기</string>
+    <string name="kinetica_ui_chat_scroll_bottom">맨 아래로</string>
+    <string name="kinetica_ui_chat_loading_earlier">이전 메시지 불러오는 중</string>
+    <string name="kinetica_ui_emoji_search">이모지 검색</string>
+    <string name="kinetica_ui_emoji_no_results">찾은 이모지가 없습니다</string>
+    <string name="kinetica_ui_emoji_skin_tone">피부색 고르기</string>
+    <string name="kinetica_ui_emoji_recent">최근 사용</string>
+    <string name="kinetica_ui_emoji_people">표정과 사람</string>
+    <string name="kinetica_ui_emoji_nature">동물과 자연</string>
+    <string name="kinetica_ui_emoji_food">음식과 음료</string>
+    <string name="kinetica_ui_emoji_activity">활동</string>
+    <string name="kinetica_ui_emoji_travel">여행과 장소</string>
+    <string name="kinetica_ui_emoji_objects">사물</string>
+    <string name="kinetica_ui_emoji_symbols">기호</string>
+    <string name="kinetica_ui_emoji_flags">깃발</string>
+    <string name="kinetica_ui_emoji_tone_default">기본 피부색</string>
+    <string name="kinetica_ui_emoji_tone_light">밝은 피부색</string>
+    <string name="kinetica_ui_emoji_tone_medium_light">조금 밝은 피부색</string>
+    <string name="kinetica_ui_emoji_tone_medium">중간 피부색</string>
+    <string name="kinetica_ui_emoji_tone_medium_dark">조금 어두운 피부색</string>
+    <string name="kinetica_ui_emoji_tone_dark">어두운 피부색</string>
+    <plurals name="kinetica_ui_chat_new_messages">
+        <item quantity="other">새 메시지 %1$d개</item>
+    </plurals>
+</resources>

@@ -1049,6 +1049,42 @@ public final class com/naury/kinetica/ui/KChatInputKt {
 	public static final fun KChatInput (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/lang/String;IZLcom/naury/kinetica/ui/SurfaceStyle;Ljava/lang/Integer;ZZLjava/lang/String;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 }
 
+public final class com/naury/kinetica/ui/KChatMessage {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/Object;Lcom/naury/kinetica/ui/KChatSender;Lcom/naury/kinetica/ui/KChatSide;JLjava/lang/String;Lcom/naury/kinetica/ui/KChatStatus;Lcom/naury/kinetica/ui/KChatQuote;)V
+	public synthetic fun <init> (Ljava/lang/Object;Lcom/naury/kinetica/ui/KChatSender;Lcom/naury/kinetica/ui/KChatSide;JLjava/lang/String;Lcom/naury/kinetica/ui/KChatStatus;Lcom/naury/kinetica/ui/KChatQuote;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Ljava/lang/Object;
+	public final fun getReplyTo ()Lcom/naury/kinetica/ui/KChatQuote;
+	public final fun getSender ()Lcom/naury/kinetica/ui/KChatSender;
+	public final fun getSide ()Lcom/naury/kinetica/ui/KChatSide;
+	public final fun getStatus ()Lcom/naury/kinetica/ui/KChatStatus;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTimeMillis ()J
+	public fun hashCode ()I
+	public final fun toQuote ()Lcom/naury/kinetica/ui/KChatQuote;
+}
+
+public final class com/naury/kinetica/ui/KChatQuote {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Ljava/lang/Object;
+	public final fun getSenderName ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+}
+
+public final class com/naury/kinetica/ui/KChatSender {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lcom/naury/kinetica/ui/KAvatarData;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAvatar ()Lcom/naury/kinetica/ui/KAvatarData;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+}
+
 public final class com/naury/kinetica/ui/KChatSide : java/lang/Enum {
 	public static final field Received Lcom/naury/kinetica/ui/KChatSide;
 	public static final field Sent Lcom/naury/kinetica/ui/KChatSide;
@@ -1066,6 +1102,38 @@ public final class com/naury/kinetica/ui/KChatStatus : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KChatStatus;
 	public static fun values ()[Lcom/naury/kinetica/ui/KChatStatus;
+}
+
+public final class com/naury/kinetica/ui/KChatThreadDefaults {
+	public static final field $stable I
+	public static final field GROUP_WINDOW_MILLIS J
+	public static final field INSTANCE Lcom/naury/kinetica/ui/KChatThreadDefaults;
+	public static final field LOAD_EARLIER_THRESHOLD I
+}
+
+public final class com/naury/kinetica/ui/KChatThreadKt {
+	public static final fun KChatThread-ZSrRDQQ (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KChatThreadState;Lkotlin/jvm/functions/Function2;ZZZLkotlin/jvm/functions/Function0;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ZLjava/time/ZoneId;JLandroidx/compose/foundation/layout/PaddingValues;FLcom/naury/kinetica/ui/SurfaceStyle;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/naury/kinetica/ui/KChatThreadModelKt {
+	public static final fun rememberKChatThreadState (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/KChatThreadState;
+}
+
+public final class com/naury/kinetica/ui/KChatThreadPartsKt {
+	public static final fun KChatReplyPreview (Lcom/naury/kinetica/ui/KChatQuote;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/naury/kinetica/ui/KChatThreadState {
+	public static final field $stable I
+	public final fun cancelReply ()V
+	public final fun getListState ()Landroidx/compose/foundation/lazy/LazyListState;
+	public final fun getNewMessageCount ()I
+	public final fun getReplyTo ()Lcom/naury/kinetica/ui/KChatMessage;
+	public final fun isAtBottom ()Z
+	public final fun scrollToBottom (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun scrollToBottom$default (Lcom/naury/kinetica/ui/KChatThreadState;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun scrollToMessage (Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun startReply (Lcom/naury/kinetica/ui/KChatMessage;)V
 }
 
 public final class com/naury/kinetica/ui/KCheckboxKt {
@@ -1559,6 +1627,83 @@ public final class com/naury/kinetica/ui/KDropdownMenuDefaults {
 
 public final class com/naury/kinetica/ui/KDropdownMenuKt {
 	public static final fun KDropdownMenu-PfoAEA0 (ZLkotlin/jvm/functions/Function0;Ljava/util/List;Landroidx/compose/ui/Modifier;ZFLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/naury/kinetica/ui/KEmoji {
+	public static final field $stable I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCategory ()Lcom/naury/kinetica/ui/KEmojiCategory;
+	public final fun getKoreanName ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSupportsSkinTone ()Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun label (Ljava/util/Locale;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public final fun withSkinTone (Lcom/naury/kinetica/ui/KEmojiSkinTone;)Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KEmojiCategory : java/lang/Enum {
+	public static final field Activity Lcom/naury/kinetica/ui/KEmojiCategory;
+	public static final field Flags Lcom/naury/kinetica/ui/KEmojiCategory;
+	public static final field Food Lcom/naury/kinetica/ui/KEmojiCategory;
+	public static final field Nature Lcom/naury/kinetica/ui/KEmojiCategory;
+	public static final field Objects Lcom/naury/kinetica/ui/KEmojiCategory;
+	public static final field People Lcom/naury/kinetica/ui/KEmojiCategory;
+	public static final field Recent Lcom/naury/kinetica/ui/KEmojiCategory;
+	public static final field Symbols Lcom/naury/kinetica/ui/KEmojiCategory;
+	public static final field Travel Lcom/naury/kinetica/ui/KEmojiCategory;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KEmojiCategory;
+	public static fun values ()[Lcom/naury/kinetica/ui/KEmojiCategory;
+}
+
+public final class com/naury/kinetica/ui/KEmojiKt {
+	public static final fun rememberKEmojiPickerState (Ljava/util/List;ILcom/naury/kinetica/ui/KEmojiSkinTone;Landroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/ui/KEmojiPickerState;
+}
+
+public final class com/naury/kinetica/ui/KEmojiPickerDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/naury/kinetica/ui/KEmojiPickerDefaults;
+	public static final field MAX_RECENT I
+	public final fun getCellSize-D9Ej5fM ()F
+}
+
+public final class com/naury/kinetica/ui/KEmojiPickerKt {
+	public static final fun KEmojiPicker-WH-ejsw (Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KEmojiPickerState;ZFLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/naury/kinetica/ui/KEmojiPickerState {
+	public static final field $stable I
+	public final fun clearRecent ()V
+	public final fun getMaxRecent ()I
+	public final fun getQuery ()Ljava/lang/String;
+	public final fun getRecent ()Ljava/util/List;
+	public final fun getSkinTone ()Lcom/naury/kinetica/ui/KEmojiSkinTone;
+	public final fun record (Ljava/lang/String;)V
+	public final fun setQuery (Ljava/lang/String;)V
+	public final fun setSkinTone (Lcom/naury/kinetica/ui/KEmojiSkinTone;)V
+}
+
+public final class com/naury/kinetica/ui/KEmojiSkinTone : java/lang/Enum {
+	public static final field Dark Lcom/naury/kinetica/ui/KEmojiSkinTone;
+	public static final field Default Lcom/naury/kinetica/ui/KEmojiSkinTone;
+	public static final field Light Lcom/naury/kinetica/ui/KEmojiSkinTone;
+	public static final field Medium Lcom/naury/kinetica/ui/KEmojiSkinTone;
+	public static final field MediumDark Lcom/naury/kinetica/ui/KEmojiSkinTone;
+	public static final field MediumLight Lcom/naury/kinetica/ui/KEmojiSkinTone;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KEmojiSkinTone;
+	public static fun values ()[Lcom/naury/kinetica/ui/KEmojiSkinTone;
+}
+
+public final class com/naury/kinetica/ui/KEmojis {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/naury/kinetica/ui/KEmojis;
+	public final fun find (Ljava/lang/String;)Lcom/naury/kinetica/ui/KEmoji;
+	public final fun getAll ()Ljava/util/List;
+	public final fun inCategory (Lcom/naury/kinetica/ui/KEmojiCategory;)Ljava/util/List;
+	public final fun search (Ljava/lang/String;)Ljava/util/List;
 }
 
 public final class com/naury/kinetica/ui/KEmptyIconKind : java/lang/Enum {

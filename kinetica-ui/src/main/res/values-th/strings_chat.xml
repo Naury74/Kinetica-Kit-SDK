@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_chat_today">วันนี้</string>
+    <string name="kinetica_ui_chat_yesterday">เมื่อวาน</string>
+    <string name="kinetica_ui_chat_you">คุณ</string>
+    <string name="kinetica_ui_chat_reply">ตอบกลับ</string>
+    <string name="kinetica_ui_chat_replying_to">ตอบกลับ %1$s</string>
+    <string name="kinetica_ui_chat_in_reply_to">ตอบกลับถึง %1$s</string>
+    <string name="kinetica_ui_chat_cancel_reply">ยกเลิกการตอบกลับ</string>
+    <string name="kinetica_ui_chat_retry">ส่งอีกครั้ง</string>
+    <string name="kinetica_ui_chat_scroll_bottom">เลื่อนลงล่างสุด</string>
+    <string name="kinetica_ui_chat_loading_earlier">กำลังโหลดข้อความก่อนหน้า</string>
+    <string name="kinetica_ui_emoji_search">ค้นหาอีโมจิ</string>
+    <string name="kinetica_ui_emoji_no_results">ไม่พบอีโมจิ</string>
+    <string name="kinetica_ui_emoji_skin_tone">เลือกสีผิว</string>
+    <string name="kinetica_ui_emoji_recent">ใช้ล่าสุด</string>
+    <string name="kinetica_ui_emoji_people">หน้ายิ้มและผู้คน</string>
+    <string name="kinetica_ui_emoji_nature">สัตว์และธรรมชาติ</string>
+    <string name="kinetica_ui_emoji_food">อาหารและเครื่องดื่ม</string>
+    <string name="kinetica_ui_emoji_activity">กิจกรรม</string>
+    <string name="kinetica_ui_emoji_travel">การเดินทางและสถานที่</string>
+    <string name="kinetica_ui_emoji_objects">วัตถุ</string>
+    <string name="kinetica_ui_emoji_symbols">สัญลักษณ์</string>
+    <string name="kinetica_ui_emoji_flags">ธง</string>
+    <string name="kinetica_ui_emoji_tone_default">สีผิวเริ่มต้น</string>
+    <string name="kinetica_ui_emoji_tone_light">ผิวขาว</string>
+    <string name="kinetica_ui_emoji_tone_medium_light">ผิวขาวปานกลาง</string>
+    <string name="kinetica_ui_emoji_tone_medium">ผิวสีกลาง</string>
+    <string name="kinetica_ui_emoji_tone_medium_dark">ผิวคล้ำปานกลาง</string>
+    <string name="kinetica_ui_emoji_tone_dark">ผิวคล้ำ</string>
+    <plurals name="kinetica_ui_chat_new_messages">
+        <item quantity="other">ข้อความใหม่ %1$d ข้อความ</item>
+    </plurals>
+</resources>

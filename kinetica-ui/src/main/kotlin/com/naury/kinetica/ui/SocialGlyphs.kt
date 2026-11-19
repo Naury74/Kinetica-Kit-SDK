@@ -71,6 +71,15 @@ internal object SocialGlyphs {
         lineTo(19.5f, 14.5f)
     }
 
+    val Reply: ImageVector = glyph("reply", mirrored = true) {
+        moveTo(9.5f, 5.5f)
+        lineTo(4f, 11f)
+        lineTo(9.5f, 16.5f)
+        moveTo(4.5f, 11f)
+        lineTo(13f, 11f)
+        curveTo(17f, 11f, 20f, 13.5f, 20f, 18.5f)
+    }
+
     val Retry: ImageVector = glyph("retry") {
         moveTo(19f, 12f)
         arcToRelative(7f, 7f, 0f, true, true, -2.05f, -4.95f)
