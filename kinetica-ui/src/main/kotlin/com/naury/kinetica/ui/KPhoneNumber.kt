@@ -25,8 +25,8 @@ public class KPhoneNumber(
     public val country: KPhoneCountry,
     digits: String,
 ) {
-    /** 국내 번호 숫자. 숫자가 아닌 글자는 빼고 받는다. */
-    public val digits: String = digits.filter { it in '0'..'9' }
+    /** 국내 번호 숫자. 아랍-인도 숫자 같은 다른 문자 체계의 숫자는 `0`~`9`로 바꾸고, 숫자가 아닌 글자는 빼고 받는다. */
+    public val digits: String = asciiDigits(digits)
 
     /** 국내 접두를 뺀 번호(국제 번호에서 국가 번호 뒤에 오는 부분) */
     public val nationalNumber: String get() = PhoneFormatter.split(country.format, digits).national
@@ -63,11 +63,11 @@ public class KPhoneNumber(
         /**
          * 글을 전화번호로 읽는다. `+82 10-1234-5678`, `+1 (415) 555-0100`, `0082 10 1234 5678`처럼 `+`나 `00`으로 시작하면
          * 국가 번호를 찾아 그 나라 번호로 읽고, 국내 접두를 붙여 보이는 나라(한국, 일본, 영국 등)는 접두를 되살린다.
-         * 그 밖에는 [defaultCountry]의 국내 번호로 읽는다. 숫자가 아닌 글자는 버린다. 국가 번호를 찾지 못하면 숫자를 [defaultCountry]의 번호로 둔다.
+         * 그 밖에는 [defaultCountry]의 국내 번호로 읽는다. 다른 문자 체계의 숫자는 `0`~`9`로 읽고, 숫자가 아닌 글자는 버린다. 국가 번호를 찾지 못하면 숫자를 [defaultCountry]의 번호로 둔다.
          */
         public fun parse(text: String, defaultCountry: KPhoneCountry = KPhoneCountries.forDevice()): KPhoneNumber {
             val trimmed = text.trim()
-            val numeric = trimmed.filter { it in '0'..'9' }
+            val numeric = asciiDigits(trimmed)
             val international = trimmed.startsWith("+") || trimmed.startsWith("00")
             if (!international) return KPhoneNumber(defaultCountry, numeric)
             val rest = if (trimmed.startsWith("+")) numeric else numeric.drop(2)
@@ -91,7 +91,16 @@ public class KPhoneNumber(
     }
 }
 
-private const val MAX_DIAL_LENGTH = 3
+internal const val MAX_DIAL_LENGTH = 3
+private const val DECIMAL = 10
+
+/** 숫자만 남기고 `0`~`9`로 바꾼다. 아랍어나 페르시아어 키보드는 `٠`~`٩`, `۰`~`۹`를 보낸다. */
+internal fun asciiDigits(text: CharSequence): String = buildString(text.length) {
+    for (char in text) {
+        val digit = Character.digit(char, DECIMAL)
+        if (digit >= 0) append('0' + digit)
+    }
+}
 
 /** 국내 번호를 접두와 나머지로 나누고 자리 묶음 서식을 입힌다. */
 internal object PhoneFormatter {
@@ -131,7 +140,7 @@ internal object PhoneFormatter {
     private fun patternFor(format: PhoneFormat, national: String): String? {
         if (national.isEmpty()) return null
         val (prefixed, plain) = format.patterns.partition { ':' in it }
-        val candidates = prefixed.filter { national.startsWith(it.substringBefore(':')) } + plain
+        val candidates = prefixed.filter { pattern -> pattern.substringBefore(':').split('/').any(national::startsWith) } + plain
         return candidates.map { it.substringAfter(':') }.firstOrNull { pattern -> pattern.count { it == '#' } >= national.length }
     }
 

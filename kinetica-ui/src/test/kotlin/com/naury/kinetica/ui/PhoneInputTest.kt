@@ -1,10 +1,15 @@
 package com.naury.kinetica.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -12,7 +17,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.google.common.truth.Truth.assertThat
 import java.util.Locale
 import org.junit.Rule
@@ -101,10 +110,10 @@ class PhoneInputTest {
     @Test
     fun `붙여 넣은 국제 번호는 국가를 바꾸고 자릿수는 그 나라 최대에서 자른다`() {
         val us = KPhoneNumber.empty(country("US"))
-        val pasted = phoneInput(us, "+82 10 1234 5678")
+        val pasted = phoneInput(us, "+82 10 1234 5678").number
         assertThat(pasted.country.regionCode).isEqualTo("KR")
         assertThat(pasted.e164).isEqualTo("+821012345678")
-        assertThat(phoneInput(us, "415-555-0100-999").digits).isEqualTo("41555501009")
+        assertThat(phoneInput(us, "415-555-0100-999").number.digits).isEqualTo("41555501009")
     }
 
     @Test
@@ -158,5 +167,91 @@ class PhoneInputTest {
             androidx.compose.runtime.saveable.SaverScope { true }.save(KPhoneNumber(country("GB"), "07700900123"))
         }
         assertThat(KPhoneNumber.Saver.restore(checkNotNull(saved))).isEqualTo(KPhoneNumber(country("GB"), "07700900123"))
+    }
+
+    @Test
+    fun `숫자 뒤에 친 더하기는 무시하고 빈 칸에 친 더하기는 국가 번호를 다 칠 때까지 들고 있다`() {
+        val kr = KPhoneNumber(country("KR"), "010")
+        val typedAfter = phoneInput(kr, "010+")
+        assertThat(typedAfter.number).isEqualTo(kr)
+        assertThat(typedAfter.pending).isNull()
+        assertThat(phoneInput(kr, "01+0").number).isEqualTo(kr)
+        val us = KPhoneNumber.empty(country("US"))
+        assertThat(phoneInput(us, "+").pending).isEmpty()
+        assertThat(phoneInput(us, "+8").pending).isEqualTo("8")
+        val dialed = phoneInput(us, "+82")
+        assertThat(dialed.pending).isNull()
+        assertThat(dialed.number.country.regionCode).isEqualTo("KR")
+        assertThat(dialed.number.isEmpty).isTrue()
+        // 국가 번호를 고르기 전에 지운 더하기는 그냥 국내 번호 숫자가 된다.
+        assertThat(phoneInput(us, "8").number.digits).isEqualTo("8")
+        // 전체를 골라 더하기를 치면 기존 숫자는 비운다.
+        assertThat(phoneInput(KPhoneNumber(country("US"), "4155"), "+").number.isEmpty).isTrue()
+    }
+
+    @Test
+    fun `손으로 친 국제 번호로 국가를 바꾼다`() {
+        var phone by mutableStateOf(KPhoneNumber.empty(country("US")))
+        compose.setContent { KPhoneInput(phone, { phone = it }) }
+        val field = compose.onNode(hasSetTextAction())
+        field.performTextInput("+")
+        compose.waitForIdle()
+        assertThat(field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text).isEqualTo("+")
+        field.performTextInput("8")
+        compose.waitForIdle()
+        assertThat(phone.country.regionCode).isEqualTo("US")
+        field.performTextInput("2")
+        compose.waitForIdle()
+        assertThat(phone.country.regionCode).isEqualTo("KR")
+        field.performTextInput("1012345678")
+        compose.waitForIdle()
+        assertThat(phone.e164).isEqualTo("+821012345678")
+        field.performTextInput("+")
+        compose.waitForIdle()
+        assertThat(phone.e164).isEqualTo("+821012345678")
+        compose.onNodeWithContentDescription("South Korea, +82").assertExists()
+    }
+
+    @Test
+    fun `아랍-인도 숫자로 친 번호도 받는다`() {
+        val kr = KPhoneNumber.empty(country("KR"))
+        assertThat(phoneInput(kr, "٠١٠١٢٣٤٥٦٧٨").number.e164).isEqualTo("+821012345678")
+        assertThat(phoneInput(kr, "۰۱۰۱۲۳۴۵۶۷۸").number.digits).isEqualTo("01012345678")
+        assertThat(KPhoneNumber.parse("+٨٢ ١٠ ١٢٣٤ ٥٦٧٨", country("US")).e164).isEqualTo("+821012345678")
+        assertThat(KPhoneNumber(country("KR"), "٠١٠").digits).isEqualTo("010")
+        assertThat(countryMatches(country("KR"), "+٨٢", Locale.ENGLISH)).isTrue()
+    }
+
+    @Test
+    fun `짧은 유선 번호와 아르헨티나 휴대폰과 베이징 번호를 맞게 다룬다`() {
+        assertThat(KPhoneNumber(country("DE"), "03012345").isPossible).isTrue()
+        assertThat(KPhoneNumber(country("DE"), "0331123").isPossible).isTrue()
+        assertThat(KPhoneNumber(country("AT"), "0512345").isPossible).isTrue()
+        val ar = KPhoneNumber.parse("+54 9 11 1234-5678", country("US"))
+        assertThat(ar.country.regionCode).isEqualTo("AR")
+        assertThat(ar.isPossible).isTrue()
+        assertThat(ar.e164).isEqualTo("+5491112345678")
+        assertThat(ar.formatted).isEqualTo("9 11 1234-5678")
+        assertThat(KPhoneNumber(country("AR"), "1112345678").formatted).isEqualTo("11 1234-5678")
+        val beijing = KPhoneNumber(country("CN"), "01012345678")
+        assertThat(beijing.formatted).isEqualTo("0 10 1234 5678")
+        assertThat(beijing.e164).isEqualTo("+861012345678")
+        assertThat(KPhoneNumber(country("CN"), "13812345678").formatted).isEqualTo("138 1234 5678")
+    }
+
+    @Test
+    fun `국가 버튼은 입력란 편집 노드 밖에 있고 RTL에서도 번호는 LTR로 놓인다`() {
+        var phone by mutableStateOf(KPhoneNumber(country("US"), "4155550100"))
+        compose.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { KPhoneInput(phone, { phone = it }) }
+        }
+        compose.onNode(hasContentDescription("United States, +1") and hasClickAction()).assertExists()
+        compose.onNode(hasContentDescription("United States, +1") and hasAnyAncestor(hasSetTextAction())).assertDoesNotExist()
+        val results = mutableListOf<TextLayoutResult>()
+        compose.onNode(hasSetTextAction()).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        assertThat(results.single().layoutInput.style.textDirection).isEqualTo(TextDirection.Ltr)
+        compose.onNode(hasSetTextAction()).performTextReplacement("")
+        compose.waitForIdle()
+        assertThat(phone.isEmpty).isTrue()
     }
 }

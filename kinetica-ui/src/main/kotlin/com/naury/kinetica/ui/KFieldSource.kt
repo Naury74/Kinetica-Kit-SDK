@@ -13,10 +13,15 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.then
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 
 /**
  * 입력란 글자를 어디에 두는지. String 값과 콜백을 받는 입력란과 [TextFieldState]를 받는 입력란이 장식, 애니메이션, 글자 수 표시를
@@ -87,6 +92,12 @@ internal class FieldBasics(
     val input: FieldInput = FieldInput(KeyboardOptions.Default, null),
 )
 
+/**
+ * true면 입력한 글자를 늘 왼쪽에서 오른쪽으로 놓는다. 전화번호처럼 숫자와 기호가 섞인 값은 RTL 문단에서 `(415) 555-0100`의 괄호와 묶음이 뒤집혀 보인다.
+ * 라벨과 도움말은 그대로 화면 방향을 따른다.
+ */
+internal val LocalFieldLtrInput = staticCompositionLocalOf { false }
+
 /** [source] 방식에 맞는 BasicTextField를 그린다. [decoration]은 두 방식이 같이 쓰는 장식이다. */
 @Composable
 internal fun SourceTextField(
@@ -96,6 +107,13 @@ internal fun SourceTextField(
     decoration: @Composable (innerTextField: @Composable () -> Unit) -> Unit,
 ) {
     val lines = basics.lines
+    val textStyle = if (LocalFieldLtrInput.current) {
+        // 글자는 LTR로 놓되 줄의 시작 쪽(RTL이면 오른쪽)에 붙인다.
+        val align = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left
+        basics.textStyle.copy(textDirection = TextDirection.Ltr, textAlign = align)
+    } else {
+        basics.textStyle
+    }
     when (source) {
         is FieldSource.Value -> BasicTextField(
             source.value,
@@ -103,7 +121,7 @@ internal fun SourceTextField(
             modifier,
             enabled = basics.enabled,
             readOnly = basics.readOnly,
-            textStyle = basics.textStyle,
+            textStyle = textStyle,
             keyboardOptions = basics.input.keyboardOptions,
             keyboardActions = source.keyboardActions,
             singleLine = lines.single,
@@ -121,7 +139,7 @@ internal fun SourceTextField(
             enabled = basics.enabled,
             readOnly = basics.readOnly,
             inputTransformation = source.inputTransformation,
-            textStyle = basics.textStyle,
+            textStyle = textStyle,
             keyboardOptions = basics.input.keyboardOptions,
             onKeyboardAction = source.onKeyboardAction,
             lineLimits = if (lines.single) {
