@@ -1233,6 +1233,65 @@ KChatInput(draft, { draft = it }, onSend = { draft = "" }, placeholder = "메시
 
 다이얼로그나 바텀 시트 안에서 받은 말풍선은 그림자 없이 옅게 그린다. 판 위에서도 떠 보이게 하려면 `variant = KVariant.Elevated`를 넘긴다.
 
+### 대화 목록과 이모지
+
+| 컴포넌트 | 하는 일 | 주요 파라미터 |
+| --- | --- | --- |
+| `KChatThread` + `rememberKChatThreadState()` | `KChatBubble`, `KTypingIndicator`, `KChatReplyPreview`를 엮은 메신저 대화 목록. 아래가 가장 새 메시지이고 날이 바뀌면 구분선을 넣는다. 같은 사람이 3분 안에 이어 보낸 메시지는 묶어서 아바타는 묶음 끝에, 이름은 묶음 처음에 둔다 | `messages`(오래된 것부터), `input`, `showSenderNames`, `typing`, `onLoadEarlier`, `loadingEarlier`, `onMessageLongClick`, `onRetry`, `bubbleContent` |
+| `KChatReplyPreview` | 입력줄 위 답장 인용. `KChatThread`는 `input`이 있으면 알아서 그리므로 입력줄을 따로 배치할 때만 쓴다 | `quote`, `onCancel` |
+| `KEmojiPicker` + `rememberKEmojiPickerState()` | 검색창, 분류 탭, 이모지 격자. 격자를 스크롤하면 탭이 따라가고 탭을 누르면 그 분류로 옮긴다. 손과 사람 이모지는 길게 눌러 피부색을 고른다 | `onPick`, `state`, `searchable`, `cellSize` |
+| `KEmojis` | 내장 이모지 표(자주 쓰는 약 600개). 분류별 목록, 이름 검색, 피부색을 입힌 글자로 찾기 | `all`, `inCategory`, `search`, `find` |
+
+메시지는 호스트 데이터를 그대로 넘기지 않고 `KChatMessage`에 화면에 필요한 값만 옮겨 담는다. `key`는 `LazyColumn` 키로 쓰므로 String이나 Long처럼 `Bundle`에 넣을 수 있는 값이어야 한다.
+`text`는 사진처럼 다른 내용을 `bubbleContent`로 그릴 때도 TalkBack과 답장 인용이 읽으므로 '사진' 같은 설명을 넣는다.
+
+```kotlin
+val thread = rememberKChatThreadState()
+val draft = rememberTextFieldState()
+KChatThread(
+    messages = chat.map { KChatMessage(it.id, KChatSender(it.userId, KAvatarData(it.userName)), it.side, it.sentAt, it.text, it.status, it.quote) },
+    modifier = Modifier.fillMaxSize().imePadding(),
+    state = thread,
+    showSenderNames = true,
+    onLoadEarlier = if (hasMore) ::loadEarlier else null,
+    loadingEarlier = loading,
+    onMessageLongClick = ::openReactions,
+    onRetry = ::resend,
+    input = {
+        KChatInput(draft, onSend = {
+            send(draft.text.toString(), replyTo = thread.replyTo?.toQuote())
+            draft.clearText()
+            thread.cancelReply()
+        })
+    },
+)
+```
+
+- 말풍선을 끝 방향(LTR이면 오른쪽)으로 밀면 답장 아이콘이 드러나고, 끝까지 밀면 진동이 한 번 울린다. 그 상태로 손을 떼면 `thread.replyTo`가 정해지고 입력줄 위에 인용이 나타난다. 보낸 뒤에는 `thread.cancelReply()`로 지운다.
+- 맨 아래를 보고 있거나 내가 보낸 메시지가 붙으면 목록이 맨 아래로 따라간다. 위로 올려 둔 동안 받은 메시지는 `thread.newMessageCount`로 세고 '새 메시지 N개' 버튼을 띄운다. 누르면 맨 아래로 가고 0이 된다.
+- `onLoadEarlier`는 위 끝에서 5행 안쪽까지 올라오면 한 번 부르고, 행 수가 바뀔 때까지 다시 부르지 않는다. 더 불러올 메시지가 없으면 null을 넘긴다.
+- 인용(`KChatQuote`)은 원래 메시지의 이름과 글을 함께 들고 있어 원래 메시지가 아직 불러오지 않은 오래된 것이어도 그대로 그린다. 인용을 누르면 원래 메시지가 목록에 있을 때 그 자리로 스크롤한다.
+- 넓은 화면에서는 대화가 `maxContentWidth`(기본 640dp) 폭으로 가운데에 모이고, 말풍선은 그 폭의 78%를 넘지 않는다.
+- TalkBack은 메시지 하나를 '민지, 내일 몇 시에 볼까요?, 오후 2:14'처럼 보낸 사람, 내용, 시각, 상태 순서로 한 번에 읽는다. 답장, 옵션 더보기, 다시 보내기는 사용자 정의 동작이다. 날짜 구분선은 제목이라 제목 단위로 건너뛸 수 있다.
+
+`KEmojiPicker`는 격자라서 높이가 정해진 자리에 넣는다. 바텀 시트 안이면 `Modifier.height(360.dp)`처럼 높이를 주고, 입력줄 아래에 붙이면 키보드 높이쯤으로 둔다.
+최근 목록은 상태가 들고 있으므로 앱을 다시 켜도 남기려면 `recent`를 저장했다가 `initialRecent`로 돌려준다.
+
+```kotlin
+val picker = rememberKEmojiPickerState(initialRecent = prefs.recentEmoji)
+LaunchedEffect(picker) { snapshotFlow { picker.recent.toList() }.collect { prefs.recentEmoji = it } }
+KEmojiPicker(
+    onPick = { emoji -> draft.edit { insert(selection.start, emoji) } },
+    modifier = Modifier.fillMaxWidth().height(300.dp),
+    state = picker,
+)
+```
+
+- 검색은 영어 이름과 한국어 이름을 모두 찾고 대소문자와 띄어쓰기를 가리지 않는다. 이모지 글자를 그대로 넣어도 찾는다.
+- 손과 사람 이모지는 칸 아래 끝에 작은 삼각형이 있다. 길게 눌러 피부색을 고르면 그 색이 `skinTone`이 되어 다음부터는 그냥 눌러도 그 색으로 고른다. TalkBack에서는 '피부색 고르기' 동작으로 연다.
+- TalkBack은 칸마다 이모지 이름을 읽는다. 이름은 한국어 화면에서 한국어, 그 밖의 언어에서는 영어다.
+- 내장 표는 리소스 크기를 줄이려고 유니코드 15 전체가 아니라 자주 쓰는 대표 세트만 담았다. 더 많은 이모지가 필요하면 `KReactionPicker`처럼 직접 고른 목록을 쓰거나 표에 없는 글자를 입력란에 그대로 넣는다.
+
 ### AI 채팅
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
