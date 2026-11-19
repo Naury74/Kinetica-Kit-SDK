@@ -3,6 +3,15 @@
 
 package com.naury.kinetica.showcase
 
+import android.Manifest
+import android.app.Notification
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.graphics.drawable.Icon
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -33,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -46,12 +56,16 @@ import com.naury.kinetica.ui.KIcons
 import com.naury.kinetica.ui.KIslandDefaults
 import com.naury.kinetica.ui.KLiveActivity
 import com.naury.kinetica.ui.KLiveActivityHost
+import com.naury.kinetica.ui.KLiveActivityNotification
+import com.naury.kinetica.ui.KLiveActivityNotificationEffect
+import com.naury.kinetica.ui.KLiveActivityNotifications
 import com.naury.kinetica.ui.KLiveActivityPosition
 import com.naury.kinetica.ui.KLiveActivityState
 import com.naury.kinetica.ui.KLiveWaveform
 import com.naury.kinetica.ui.KPillProgress
 import com.naury.kinetica.ui.KSegmentedControl
 import com.naury.kinetica.ui.KSurface
+import com.naury.kinetica.ui.KSwitchRow
 import com.naury.kinetica.ui.KTimePill
 import com.naury.kinetica.ui.KVoiceRecorderButton
 import com.naury.kinetica.ui.KVoiceRecordingBar
@@ -80,6 +94,8 @@ internal fun LazyListScope.liveActivityDemos() {
 private fun LiveActivityCard() {
     val live = rememberKLiveActivityState()
     var position by rememberSaveable { mutableIntStateOf(1) }
+    var timerEnds by remember { mutableLongStateOf(0L) }
+    var recStarted by remember { mutableLongStateOf(0L) }
     val delivery = remember { Animatable(0.15f) }
     val delivering = live.activities.any { it.id == "delivery" }
     LaunchedEffect(delivering) {
@@ -95,10 +111,17 @@ private fun LiveActivityCard() {
         KSegmentedControl(listOf("화면 위", "화면 아래"), position, { position = it }, Modifier.fillMaxWidth())
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ToggleActivity(live, "delivery", "배달") { deliveryActivity(live, delivery) }
-            ToggleActivity(live, "timer", "타이머") { timerActivity(live) }
-            ToggleActivity(live, "rec", "녹음") { recordingActivity(live) }
+            ToggleActivity(live, "timer", "타이머") {
+                timerEnds = System.currentTimeMillis() + TIMER_MS
+                timerActivity(live, timerEnds)
+            }
+            ToggleActivity(live, "rec", "녹음") {
+                recStarted = System.currentTimeMillis()
+                recordingActivity(live, recStarted)
+            }
         }
         Label("켠 활동: ${live.activities.size}개", 13, color = LocalKineticaContentColor.current.copy(alpha = 0.7f))
+        SystemNotificationToggle(live, { timerEnds }, { recStarted })
         KLiveActivityHost(
             live,
             position = if (position == 0) KLiveActivityPosition.Top else KLiveActivityPosition.Bottom,
@@ -140,9 +163,8 @@ private fun DeliveryPanel(onDone: () -> Unit) {
     }
 }
 
-private fun timerActivity(live: KLiveActivityState): KLiveActivity {
-    val total = 5 * 60_000L
-    val ends = System.currentTimeMillis() + total
+private fun timerActivity(live: KLiveActivityState, ends: Long): KLiveActivity {
+    val total = TIMER_MS
     return KLiveActivity(
         "timer",
         "타이머",
@@ -160,28 +182,109 @@ private fun timerActivity(live: KLiveActivityState): KLiveActivity {
     )
 }
 
-private fun recordingActivity(live: KLiveActivityState): KLiveActivity {
-    val started = System.currentTimeMillis()
-    return KLiveActivity(
-        "rec",
-        "음성 녹음",
-        "녹음 중",
-        leading = { ShowcaseIcon(KIcons.Mic, 18.dp, Color(0xFFFF453A)) },
-        trailing = { KTimePill(started, dotColor = Color(0xFFFF453A)) },
-        minimal = { ShowcaseIcon(KIcons.Mic, 18.dp, Color(0xFFFF453A)) },
-        expanded = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Label("음성 녹음", 16, FontWeight.SemiBold, Modifier.weight(1f))
-                    KTimePill(started, label = "녹음 시간", dotColor = Color(0xFFFF453A))
-                }
-                val level = rememberFakeLevel(active = true)
-                KLiveWaveform({ level.floatValue }, Modifier.fillMaxWidth().height(36.dp), color = Color(0xFFFF453A))
-                Pill("녹음 끝내기", filled = true) { live.end("rec") }
+private fun recordingActivity(live: KLiveActivityState, started: Long): KLiveActivity = KLiveActivity(
+    "rec",
+    "음성 녹음",
+    "녹음 중",
+    leading = { ShowcaseIcon(KIcons.Mic, 18.dp, Color(0xFFFF453A)) },
+    trailing = { KTimePill(started, dotColor = Color(0xFFFF453A)) },
+    minimal = { ShowcaseIcon(KIcons.Mic, 18.dp, Color(0xFFFF453A)) },
+    expanded = {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Label("음성 녹음", 16, FontWeight.SemiBold, Modifier.weight(1f))
+                KTimePill(started, label = "녹음 시간", dotColor = Color(0xFFFF453A))
+            }
+            val level = rememberFakeLevel(active = true)
+            KLiveWaveform({ level.floatValue }, Modifier.fillMaxWidth().height(36.dp), color = Color(0xFFFF453A))
+            Pill("녹음 끝내기", filled = true) { live.end("rec") }
+        }
+    },
+)
+
+/**
+ * 켠 활동을 상태 표시줄과 잠금 화면 알림으로도 보인다. 권한 요청과 채널 만들기는 앱이 하고, 라이브러리는 상태를 알림으로 옮기기만 한다.
+ * Android 16부터는 진행 구간과 지점이 있는 Live Update로 올라간다.
+ */
+@Composable
+private fun SystemNotificationToggle(live: KLiveActivityState, timerEnds: () -> Long, recStarted: () -> Long) {
+    val context = LocalContext.current
+    var enabled by rememberSaveable { mutableStateOf(false) }
+    var denied by remember { mutableStateOf(false) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        enabled = granted
+        denied = !granted
+    }
+    LaunchedEffect(Unit) { KLiveActivityNotifications.createChannel(context, LIVE_CHANNEL, "진행 중인 활동") }
+    KSwitchRow(
+        "시스템 알림으로도 보이기",
+        enabled,
+        { on ->
+            if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !KLiveActivityNotifications.canPost(context)) {
+                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                enabled = on
+                denied = false
             }
         },
+        subtitle = "앱을 나가도 상태 표시줄과 잠금 화면에서 진행을 봅니다.",
     )
+    if (enabled || denied) Label(notificationNote(context, denied), 13, color = LocalKineticaContentColor.current.copy(alpha = 0.7f))
+    val open = remember(context) {
+        PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, ShowcaseActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+    // 내용이 같은지 equals로 비교하므로 아이콘은 한 번만 만든다.
+    val tracker = remember(context) { Icon.createWithResource(context, R.drawable.ic_stat_live) }
+    KLiveActivityNotificationEffect(
+        live,
+        LIVE_CHANNEL,
+        enabled = enabled,
+        // 배달은 끝나도 '받았어요' 알림을 잠깐 남기고, 나머지는 바로 내린다.
+        onEnd = { activity ->
+            if (activity.id == "delivery") {
+                KLiveActivityNotifications.from(activity, R.drawable.ic_stat_live, open)
+                    .copy(text = "배달을 받았어요", progress = 1f, segments = DELIVERY_SEGMENTS, timeoutMillis = 10_000L)
+            } else {
+                null
+            }
+        },
+    ) { activity ->
+        val base = KLiveActivityNotifications.from(activity, R.drawable.ic_stat_live, open)
+        when (activity.id) {
+            "delivery" -> base.copy(
+                shortText = "12분",
+                segments = DELIVERY_SEGMENTS,
+                points = listOf(KLiveActivityNotification.Point(0.25f, Color(0xFFFFB340))),
+                trackerIcon = tracker,
+            )
+
+            "timer" -> base.copy(shortText = "타이머", chronometerBaseMillis = timerEnds(), countDown = true)
+
+            "rec" -> base.copy(shortText = "녹음", chronometerBaseMillis = recStarted(), category = Notification.CATEGORY_STATUS)
+
+            else -> base
+        }
+    }
 }
+
+private fun notificationNote(context: Context, denied: Boolean): String = when {
+    denied || !KLiveActivityNotifications.canPost(context, LIVE_CHANNEL) -> "알림이 꺼져 있어요. 설정에서 알림을 허용해야 보입니다."
+    KLiveActivityNotifications.canPostPromoted(context) -> "Live Update로 상태 표시줄 칩에도 보입니다."
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA -> "Live Update가 꺼져 있어 일반 알림으로 보입니다."
+    else -> "이 기기에서는 진행 막대가 있는 일반 알림으로 보입니다."
+}
+
+private const val LIVE_CHANNEL = "showcase.live"
+private const val TIMER_MS = 5 * 60_000L
+private val DELIVERY_SEGMENTS = listOf(
+    KLiveActivityNotification.Segment(1, Color(0xFFFFB340)),
+    KLiveActivityNotification.Segment(3, Color(0xFF30D158)),
+)
 
 @Composable
 private fun TimePillsCard() {
