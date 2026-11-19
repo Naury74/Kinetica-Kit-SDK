@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
+import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +13,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import java.time.Duration
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -33,9 +35,12 @@ class LiveActivityNotificationSyncTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private class Sink : LiveNotificationSink {
+    private class Sink(override val key: Any = "live") : LiveNotificationSink {
         val posts = mutableListOf<Pair<Int, KLiveActivityNotification>>()
         val cancels = mutableListOf<Int>()
+        var shown = listOf<Int>()
+
+        override fun shownOngoing(): List<Int> = shown
 
         override fun post(id: Int, content: KLiveActivityNotification): Boolean {
             posts += id to content
@@ -52,6 +57,8 @@ class LiveActivityNotificationSyncTest {
 
     private fun content(activity: KLiveActivity) = KLiveActivityNotifications.from(activity, android.R.drawable.stat_sys_download)
 
+    private fun TestScope.handoff() = LiveNotificationHandoff(backgroundScope, 5_000L)
+
     private fun TestScope.settle() {
         Snapshot.sendApplyNotifications()
         runCurrent()
@@ -62,7 +69,8 @@ class LiveActivityNotificationSyncTest {
         val sink = Sink()
         val state = KLiveActivityState()
         val job = launch {
-            syncLiveNotifications(sink, state, 1_000L, { it.hashCode() }, { content(it).copy(text = "끝났어요") }, ::content)
+            val onEnd = { a: KLiveActivity -> content(a).copy(text = "끝났어요") }
+            syncLiveNotifications(sink, state, LiveSyncOptions(1_000L), handoff(), { it.hashCode() }, onEnd, ::content)
         }
         settle()
         state.start(activity("a", "0"))
@@ -118,7 +126,9 @@ class LiveActivityNotificationSyncTest {
         val progress = mutableFloatStateOf(0f)
         var hidden by mutableStateOf(false)
         val job = launch {
-            syncLiveNotifications(sink, state, 1_000L, { it.hashCode() }, { null }) { if (hidden) null else content(it) }
+            syncLiveNotifications(sink, state, LiveSyncOptions(1_000L), handoff(), { it.hashCode() }, { null }) {
+                if (hidden) null else content(it)
+            }
         }
         settle()
         state.start(activity("d", "배달") { progress.floatValue })
@@ -150,6 +160,189 @@ class LiveActivityNotificationSyncTest {
     }
 
     @Test
+    fun `취소되면 ongoing을 끈 알림은 남기고 진행 중 알림만 내린다`() = runTest {
+        val sink = Sink()
+        val state = KLiveActivityState()
+        val job = launch {
+            syncLiveNotifications(sink, state, LiveSyncOptions(0L), handoff(), { it.hashCode() }, { null }) {
+                if (it.id == "done") content(it).copy(ongoing = false) else content(it)
+            }
+        }
+        settle()
+        state.start(activity("live", "진행"))
+        state.start(activity("done", "다 됐어요"))
+        settle()
+        assertThat(sink.posts).hasSize(2)
+
+        job.cancel()
+        runCurrent()
+        assertThat(sink.cancels).containsExactly("live".hashCode())
+    }
+
+    @Test
+    fun `새 동기화는 프로세스가 죽으며 남긴 진행 중 알림을 내리고 지금 활동의 알림은 남긴다`() = runTest {
+        val sink = Sink()
+        val state = KLiveActivityState()
+        state.start(activity("a", "진행"))
+        // 앞 프로세스가 올린 채 죽은 알림 둘. a는 지금 활동이라 이어서 쓰고, 7은 아무도 맡지 않는다.
+        sink.shown = listOf("a".hashCode(), 7)
+        val job = launch { syncLiveNotifications(sink, state, LiveSyncOptions(0L), handoff(), { it.hashCode() }, { null }, ::content) }
+        settle()
+        assertThat(sink.cancels).containsExactly(7)
+        assertThat(sink.posts.map { it.first }).containsExactly("a".hashCode())
+
+        // 정리는 시작할 때 한 번만 한다.
+        sink.shown = listOf(8)
+        state.start(activity("b", "진행"))
+        settle()
+        assertThat(sink.cancels).containsExactly(7)
+        job.cancel()
+    }
+
+    @Test
+    fun `다른 동기화가 맡은 알림은 시작할 때 정리하지 않는다`() = runTest {
+        val handoff = handoff()
+        val first = Sink()
+        val firstState = KLiveActivityState().apply { start(activity("a", "진행")) }
+        val one = launch { syncLiveNotifications(first, firstState, LiveSyncOptions(0L), handoff, { it.hashCode() }, { null }, ::content) }
+        settle()
+        val second = Sink().apply { shown = listOf("a".hashCode()) }
+        val two = launch {
+            syncLiveNotifications(second, KLiveActivityState(), LiveSyncOptions(0L), handoff, { it.hashCode() }, { null }, ::content)
+        }
+        settle()
+        assertThat(second.cancels).isEmpty()
+        one.cancel()
+        two.cancel()
+    }
+
+    @Test
+    fun `미룬 정리는 새 동기화가 같은 id를 이어받으면 내리지도 다시 올리지도 않는다`() = runTest {
+        val handoff = handoff()
+        val sink = Sink()
+        val state = KLiveActivityState().apply { start(activity("a", "진행")) }
+        val deferred = LiveSyncOptions(0L, deferRelease = { true })
+        val old = launch { syncLiveNotifications(sink, state, deferred, handoff, { it.hashCode() }, { null }, ::content) }
+        settle()
+        assertThat(sink.posts).hasSize(1)
+        // 액티비티가 다시 만들어지는 동안 앞 동기화가 끝난다.
+        old.cancel()
+        runCurrent()
+        assertThat(sink.cancels).isEmpty()
+        advanceTimeBy(1_000)
+
+        sink.shown = listOf("a".hashCode())
+        val next = launch { syncLiveNotifications(sink, state, deferred, handoff, { it.hashCode() }, { null }, ::content) }
+        settle()
+        advanceTimeBy(10_000)
+        runCurrent()
+        assertThat(sink.cancels).isEmpty()
+        assertThat(sink.posts).hasSize(1)
+
+        // 바뀐 내용은 같은 id로 갱신한다.
+        state.update(activity("a", "거의 다 왔어요"))
+        settle()
+        assertThat(sink.posts.map { it.first }).containsExactly("a".hashCode(), "a".hashCode())
+        assertThat(sink.cancels).isEmpty()
+        next.cancel()
+    }
+
+    @Test
+    fun `미룬 정리는 아무도 이어받지 않으면 유예 뒤에 내리고 채널이 바뀌면 같은 id로 다시 올린다`() = runTest {
+        val handoff = handoff()
+        val sink = Sink("live")
+        val state = KLiveActivityState().apply { start(activity("a", "진행")) }
+        val deferred = LiveSyncOptions(0L, deferRelease = { true })
+        val old = launch { syncLiveNotifications(sink, state, deferred, handoff, { it.hashCode() }, { null }, ::content) }
+        settle()
+        old.cancel()
+        runCurrent()
+        advanceTimeBy(4_900)
+        runCurrent()
+        assertThat(sink.cancels).isEmpty()
+        advanceTimeBy(200)
+        runCurrent()
+        assertThat(sink.cancels).containsExactly("a".hashCode())
+
+        val loud = Sink("live-loud")
+        val again = launch { syncLiveNotifications(sink, state, deferred, handoff, { it.hashCode() }, { null }, ::content) }
+        settle()
+        again.cancel()
+        runCurrent()
+        val moved = launch { syncLiveNotifications(loud, state, deferred, handoff, { it.hashCode() }, { null }, ::content) }
+        settle()
+        assertThat(loud.posts.map { it.first }).containsExactly("a".hashCode())
+        advanceTimeBy(10_000)
+        runCurrent()
+        assertThat(sink.cancels).containsExactly("a".hashCode())
+        moved.cancel()
+    }
+
+    @Test
+    fun `진행 중 알림에는 고아 제한 시간을 붙이고 살아 있는 동안 절반마다 다시 올린다`() = runTest {
+        val sink = Sink()
+        val state = KLiveActivityState()
+        val options = LiveSyncOptions(0L, orphanTimeoutMillis = 60_000L)
+        val job = launch {
+            syncLiveNotifications(sink, state, options, handoff(), { it.hashCode() }, { content(it).copy(text = "끝") }) {
+                if (it.id == "own") content(it).copy(timeoutMillis = 5_000L) else content(it)
+            }
+        }
+        settle()
+        state.start(activity("a", "진행"))
+        state.start(activity("own", "진행"))
+        settle()
+        assertThat(sink.posts.map { it.second.timeoutMillis }).containsExactly(60_000L, 5_000L)
+
+        advanceTimeBy(30_001)
+        runCurrent()
+        // 직접 제한 시간을 준 알림은 다시 올리지 않는다.
+        assertThat(sink.posts.map { it.second.timeoutMillis }).containsExactly(60_000L, 5_000L, 60_000L)
+
+        // 끝 알림은 사용자가 지울 수 있으므로 제한 시간을 붙이지 않는다.
+        state.end("a")
+        settle()
+        assertThat(sink.posts.last().second.ongoing).isFalse()
+        assertThat(sink.posts.last().second.timeoutMillis).isNull()
+        job.cancel()
+    }
+
+    @Test
+    fun `효과는 남은 tag 알림을 시작할 때 정리하고 채널이 바뀌어도 알림을 내리지 않는다`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        KLiveActivityNotifications.createChannel(app, "live", "진행 중인 활동")
+        KLiveActivityNotifications.createChannel(app, "live-2", "진행 중인 활동 2")
+        val system = app.getSystemService(NotificationManager::class.java)
+        val manager = shadowOf(system)
+        // 앞 프로세스가 남긴 진행 중 알림, 사용자가 지울 수 있는 끝 알림, 호스트가 tag 없이 올린 알림
+        val stale = KLiveActivityNotifications.build(app, "live", content(activity("old", "진행")))
+        val done = KLiveActivityNotifications.build(app, "live", content(activity("done", "끝")).copy(ongoing = false))
+        system.notify(KLiveActivityNotifications.TAG, 1, stale)
+        system.notify(KLiveActivityNotifications.TAG, 2, done)
+        system.notify(3, stale)
+
+        val state = KLiveActivityState()
+        var channel by mutableStateOf("live")
+        compose.setContent { KLiveActivityNotificationEffect(state, channel) { content(it) } }
+        compose.waitForIdle()
+        assertThat(system.activeNotifications.map { it.tag to it.id })
+            .containsExactly(KLiveActivityNotifications.TAG to 2, null to 3)
+
+        compose.runOnIdle { state.start(activity("delivery", "도착까지 12분")) }
+        compose.waitForIdle()
+        val id = KLiveActivityNotifications.notificationIdOf("delivery")
+        assertThat(manager.getNotification(KLiveActivityNotifications.TAG, id)).isNotNull()
+
+        compose.runOnIdle { channel = "live-2" }
+        compose.waitForIdle()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        val moved = manager.getNotification(KLiveActivityNotifications.TAG, id)
+        assertThat(moved).isNotNull()
+        assertThat(moved.channelId).isEqualTo("live-2")
+    }
+
+    @Test
     fun `효과 컴포저블은 활동을 알림으로 올리고 꺼지면 내린다`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
@@ -164,7 +357,7 @@ class LiveActivityNotificationSyncTest {
         compose.waitForIdle()
 
         val id = KLiveActivityNotifications.notificationIdOf("delivery")
-        val n = manager.getNotification(id)
+        val n = manager.getNotification(KLiveActivityNotifications.TAG, id)
         assertThat(n.extras.getCharSequence(Notification.EXTRA_TEXT).toString()).isEqualTo("도착까지 12분")
         assertThat(n.extras.getInt(Notification.EXTRA_PROGRESS)).isEqualTo(400)
         assertThat(n.flags and Notification.FLAG_ONGOING_EVENT).isNotEqualTo(0)

@@ -1009,7 +1009,13 @@ API 레벨마다 이렇게 보인다.
 - Live Update 승격을 바라면 `android.permission.POST_PROMOTED_NOTIFICATIONS`도 넣는다. Android 16 QPR2(API 36.1)부터 쓰는 일반 권한이라 실행 중 요청은 없다. 사용자가 앱의 승격을 껐는지는 `canPostPromoted(context)`로 보고, 설정 화면은 `promotionSettingsIntent(context)`로 연다.
 - 승격되려면 채널 중요도가 `IMPORTANCE_MIN`보다 높아야 하고 제목이 비어 있으면 안 된다. 만든 알림이 조건을 갖췄는지는 `isPromotable(notification)`으로 확인한다.
 
-`enabled`가 false가 되거나 효과가 컴포지션에서 빠지면 진행 중인 알림을 모두 내린다. 앱 안 상태가 사라진 뒤 지울 수 없는 알림이 남지 않게 하려는 것이다. 화면이 없어도 이어져야 하는 활동(배달 추적, 녹음)은 포그라운드 서비스에서 `KLiveActivityNotifications.build`나 `notify`, `cancel`을 직접 부른다. Compose 없이 상태를 따라가려면 코루틴에서 `KLiveActivityNotifications.sync(context, state, channelId) { … }`를 부른다.
+`enabled`가 false가 되거나 효과가 컴포지션에서 빠지면 진행 중인 알림(`ongoing`이 true인 것)을 모두 내린다. 앱 안 상태가 사라진 뒤 지울 수 없는 알림이 남지 않게 하려는 것이다. `ongoing = false`로 준 알림은 사용자가 지울 수 있으므로 남긴다.
+
+화면 회전이나 폴더블 접기로 액티비티가 다시 만들어질 때, 그리고 `channelId`, `minIntervalMillis`, `orphanTimeoutMillis`가 바뀔 때는 알림을 곧바로 내리지 않고 몇 초 기다린다. 새 화면의 효과가 같은 알림 id를 이어받으면 같은 알림을 그대로 쓰거나 갱신하므로 상태 표시줄 칩이 깜빡이지 않고, 중요도가 높은 채널이어도 헤드업 알림과 소리가 다시 나지 않는다.
+
+앱 프로세스가 갑자기 죽으면 알림을 내릴 기회가 없다. 그래서 효과와 `sync`는 알림을 라이브러리 전용 tag로 올리고, 다음에 시작할 때 그 tag로 남은 진행 중 알림을 내린다. 앱을 다시 열지 않는 경우를 위해 진행 중 알림에는 `orphanTimeoutMillis`(기본 10분)를 시스템 제한 시간으로 붙이고, 살아 있는 동안은 그 절반마다 같은 내용으로 다시 올려 시간을 늘린다. 내용에 `timeoutMillis`를 직접 준 알림은 그 값을 쓰고, `orphanTimeoutMillis = 0`이면 끈다. tag가 다르므로 `KLiveActivityNotifications.notify`로 직접 올린 알림과 id가 같아도 서로 덮지 않는다.
+
+`KLiveActivityNotification`과 그 안의 `Segment`, `Point`, `Action`은 data class가 아니다. 나중 판에서 값이 늘어도 컴파일된 호출자가 깨지지 않게 하려는 것이고, 일부만 바꾼 값은 위 예처럼 `copy`로 만든다. 구조 분해(`val (title, text) = …`)는 쓸 수 없다. 화면이 없어도 이어져야 하는 활동(배달 추적, 녹음)은 포그라운드 서비스에서 `KLiveActivityNotifications.build`나 `notify`, `cancel`을 직접 부른다. Compose 없이 상태를 따라가려면 코루틴에서 `KLiveActivityNotifications.sync(context, state, channelId) { … }`를 부른다.
 
 TalkBack은 토스트, 스낵바, 배너, 아일랜드가 나타나거나 내용이 바뀌면 읽어 준다. `KStatus.Error`는 읽던 것을 끊고 바로 읽고(assertive), 나머지는 읽던 것이 끝난 뒤 읽는다(polite).
 토스트의 표시 시간은 접근성 설정의 '조치를 취할 시간'이 더 길면 그 값을 따른다. 펼친 토스트는 실제 높이로 늘어놓으므로 글자 2배와 RTL에서도 겹치지 않는다.

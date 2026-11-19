@@ -40,35 +40,81 @@ import androidx.compose.ui.graphics.Color
  * @property requestPromoted Live Update 승격을 요청할지. [ongoing]이 false이면 요청하지 않는다. API 36 미만에서는 효과가 없다.
  * @property timeoutMillis 올린 뒤 이 시간(밀리초)이 지나면 시스템이 알림을 지운다. null이면 지우지 않는다. 끝난 활동의 마지막 알림에 쓴다.
  * @property category 알림 분류(`Notification.CATEGORY_*`). 시스템이 방해 금지와 정렬에 쓴다.
+ *
+ * 나중 판에서 값이 늘어도 컴파일된 호출자가 깨지지 않도록 data class가 아니다. 일부만 바꾼 값은 [copy]로 만든다.
+ * 같은지는 모든 값으로 보며, `Icon`은 같은 객체여야 같다.
  */
+// 시스템 알림 설정을 기본값과 함께 생성자에서 한 번에 받는다. 묶음 클래스로 나누면 호스트가 옮겨 담기 더 번거롭다.
+@Suppress("LongParameterList")
 @Immutable
-public data class KLiveActivityNotification(
-    @DrawableRes val smallIcon: Int,
-    val title: String,
-    val text: String,
-    val shortText: String? = null,
-    val progress: Float? = null,
-    val indeterminate: Boolean = false,
-    val segments: List<Segment> = emptyList(),
-    val points: List<Point> = emptyList(),
-    val trackerIcon: Icon? = null,
-    val startIcon: Icon? = null,
-    val endIcon: Icon? = null,
-    val color: Color = Color.Unspecified,
-    val chronometerBaseMillis: Long? = null,
-    val countDown: Boolean = false,
-    val contentIntent: PendingIntent? = null,
-    val deleteIntent: PendingIntent? = null,
-    val actions: List<Action> = emptyList(),
-    val ongoing: Boolean = true,
-    val requestPromoted: Boolean = true,
-    val timeoutMillis: Long? = null,
-    val category: String? = Notification.CATEGORY_PROGRESS,
+public class KLiveActivityNotification(
+    @DrawableRes public val smallIcon: Int,
+    public val title: String,
+    public val text: String,
+    public val shortText: String? = null,
+    public val progress: Float? = null,
+    public val indeterminate: Boolean = false,
+    public val segments: List<Segment> = emptyList(),
+    public val points: List<Point> = emptyList(),
+    public val trackerIcon: Icon? = null,
+    public val startIcon: Icon? = null,
+    public val endIcon: Icon? = null,
+    public val color: Color = Color.Unspecified,
+    public val chronometerBaseMillis: Long? = null,
+    public val countDown: Boolean = false,
+    public val contentIntent: PendingIntent? = null,
+    public val deleteIntent: PendingIntent? = null,
+    public val actions: List<Action> = emptyList(),
+    public val ongoing: Boolean = true,
+    public val requestPromoted: Boolean = true,
+    public val timeoutMillis: Long? = null,
+    public val category: String? = Notification.CATEGORY_PROGRESS,
 ) {
     init {
         require(actions.size <= MAX_ACTIONS) { "알림 동작 버튼은 최대 ${MAX_ACTIONS}개입니다: ${actions.size}개" }
         require(timeoutMillis == null || timeoutMillis > 0) { "timeoutMillis는 0보다 커야 합니다: $timeoutMillis" }
     }
+
+    /** 주지 않은 값은 이 객체의 값을 그대로 쓴 복사본. 생성자와 같은 조건을 어기면 [IllegalArgumentException]을 던진다. */
+    @Suppress("LongParameterList") // 값마다 하나씩 바꿀 수 있어야 한다.
+    public fun copy(
+        @DrawableRes smallIcon: Int = this.smallIcon,
+        title: String = this.title,
+        text: String = this.text,
+        shortText: String? = this.shortText,
+        progress: Float? = this.progress,
+        indeterminate: Boolean = this.indeterminate,
+        segments: List<Segment> = this.segments,
+        points: List<Point> = this.points,
+        trackerIcon: Icon? = this.trackerIcon,
+        startIcon: Icon? = this.startIcon,
+        endIcon: Icon? = this.endIcon,
+        color: Color = this.color,
+        chronometerBaseMillis: Long? = this.chronometerBaseMillis,
+        countDown: Boolean = this.countDown,
+        contentIntent: PendingIntent? = this.contentIntent,
+        deleteIntent: PendingIntent? = this.deleteIntent,
+        actions: List<Action> = this.actions,
+        ongoing: Boolean = this.ongoing,
+        requestPromoted: Boolean = this.requestPromoted,
+        timeoutMillis: Long? = this.timeoutMillis,
+        category: String? = this.category,
+    ): KLiveActivityNotification = KLiveActivityNotification(
+        smallIcon, title, text, shortText, progress, indeterminate, segments, points, trackerIcon, startIcon, endIcon, color,
+        chronometerBaseMillis, countDown, contentIntent, deleteIntent, actions, ongoing, requestPromoted, timeoutMillis, category,
+    )
+
+    private fun values(): List<Any?> = listOf(
+        smallIcon, title, text, shortText, progress, indeterminate, segments, points, trackerIcon, startIcon, endIcon, color,
+        chronometerBaseMillis, countDown, contentIntent, deleteIntent, actions, ongoing, requestPromoted, timeoutMillis, category,
+    )
+
+    override fun equals(other: Any?): Boolean = other is KLiveActivityNotification && values() == other.values()
+
+    override fun hashCode(): Int = values().hashCode()
+
+    override fun toString(): String =
+        "KLiveActivityNotification(title=$title, text=$text, shortText=$shortText, progress=$progress, ongoing=$ongoing)"
 
     /**
      * 진행 막대의 한 구간.
@@ -77,10 +123,16 @@ public data class KLiveActivityNotification(
      * @property color 구간 색. 지정하지 않으면 알림 강조색이다.
      */
     @Immutable
-    public data class Segment(val length: Int, val color: Color = Color.Unspecified) {
+    public class Segment(public val length: Int, public val color: Color = Color.Unspecified) {
         init {
             require(length >= 1) { "구간 길이는 1 이상이어야 합니다: $length" }
         }
+
+        override fun equals(other: Any?): Boolean = other is Segment && length == other.length && color == other.color
+
+        override fun hashCode(): Int = length * HASH + color.hashCode()
+
+        override fun toString(): String = "Segment(length=$length, color=$color)"
     }
 
     /**
@@ -90,7 +142,13 @@ public data class KLiveActivityNotification(
      * @property color 지점 색. 지정하지 않으면 시스템 기본색이다.
      */
     @Immutable
-    public data class Point(val position: Float, val color: Color = Color.Unspecified)
+    public class Point(public val position: Float, public val color: Color = Color.Unspecified) {
+        override fun equals(other: Any?): Boolean = other is Point && position == other.position && color == other.color
+
+        override fun hashCode(): Int = position.hashCode() * HASH + color.hashCode()
+
+        override fun toString(): String = "Point(position=$position, color=$color)"
+    }
 
     /**
      * 알림 아래 동작 버튼 하나.
@@ -100,7 +158,14 @@ public data class KLiveActivityNotification(
      * @property intent 눌렀을 때 보낼 intent.
      */
     @Immutable
-    public data class Action(@DrawableRes val icon: Int, val title: String, val intent: PendingIntent)
+    public class Action(@DrawableRes public val icon: Int, public val title: String, public val intent: PendingIntent) {
+        override fun equals(other: Any?): Boolean = other is Action && icon == other.icon && title == other.title && intent == other.intent
+
+        override fun hashCode(): Int = (icon * HASH + title.hashCode()) * HASH + intent.hashCode()
+
+        override fun toString(): String = "Action(title=$title)"
+    }
 }
 
 private const val MAX_ACTIONS = 3
+private const val HASH = 31

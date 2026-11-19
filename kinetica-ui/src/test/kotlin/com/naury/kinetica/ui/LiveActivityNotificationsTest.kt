@@ -134,6 +134,28 @@ class LiveActivityNotificationsTest {
     }
 
     @Test
+    fun `알림 내용은 값으로 비교하고 copy는 준 값만 바꾼다`() {
+        val a = delivery()
+        // 아이콘은 같은 객체여야 같다.
+        assertThat(delivery()).isNotEqualTo(a)
+        val b = delivery().copy(trackerIcon = a.trackerIcon)
+        assertThat(b).isEqualTo(a)
+        assertThat(b.hashCode()).isEqualTo(a.hashCode())
+
+        val shorter = a.copy(shortText = "3분", timeoutMillis = 1_000L)
+        assertThat(shorter.shortText).isEqualTo("3분")
+        assertThat(shorter.timeoutMillis).isEqualTo(1_000L)
+        assertThat(shorter.segments).isEqualTo(a.segments)
+        assertThat(shorter.actions).isEqualTo(a.actions)
+        assertThat(shorter.copy(shortText = "12분", timeoutMillis = null)).isEqualTo(a)
+        assertThat(a.toString()).contains("배달")
+
+        assertThat(KLiveActivityNotification.Segment(2, Color.Red)).isEqualTo(KLiveActivityNotification.Segment(2, Color.Red))
+        assertThat(KLiveActivityNotification.Point(0.5f)).isNotEqualTo(KLiveActivityNotification.Point(0.6f))
+        assertThrows(IllegalArgumentException::class.java) { a.copy(timeoutMillis = 0L) }
+    }
+
+    @Test
     fun `동작 버튼은 셋까지이고 구간 길이는 1 이상이다`() {
         val action = KLiveActivityNotification.Action(android.R.drawable.ic_menu_close_clear_cancel, "취소", intent(3))
         assertThrows(IllegalArgumentException::class.java) { delivery().copy(actions = List(4) { action }) }

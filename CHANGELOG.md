@@ -9,7 +9,7 @@
 - 새 모듈 `kinetica-ui-testing`: 앱의 Compose 테스트에서 시트, 다이얼로그, 토스트, 스낵바, 아일랜드를 찾고 닫으며, 슬라이더 값과 스위치, 세그먼트를 바꾸고, 테스트 테마(단색 표면, 애니메이션 줄이기)와 멈춘 시계, TalkBack 읽기 문구를 확인하는 도우미. 배포 모듈은 15개가 됩니다([docs/37](docs/37-ui-testing.md)).
 - `KCircularSlider`의 `trackColors`와 `thumbShowsValueColor`: 트랙을 위치별 색으로 칠하고(색상환이면 `{ Color.hsv(it * 360f, 1f, 1f) }`) 손잡이 안쪽을 지금 위치의 색으로 칠합니다. 주지 않으면 전과 같습니다.
 - `KSlider`의 `lensKeepsThumb`: `lens`일 때 쉬는 손잡이를 캡슐 대신 `thumb` 모양 그대로 둡니다. 잡는 동안에는 그 손잡이가 옅어지며 렌즈가 그 자리를 맡습니다.
-- `KLiveActivityNotificationEffect`와 `KLiveActivityNotifications`: 앱 안 라이브 활동을 시스템 알림으로도 보입니다. Android 16부터는 진행 구간과 지점이 있는 `ProgressStyle` 알림으로 Live Update 승격을 요청하고, 그 아래에서는 일반 진행 알림입니다. 갱신은 초당 한 번으로 묶고, 권한은 호스트가 요청합니다.
+- `KLiveActivityNotificationEffect`와 `KLiveActivityNotifications`: 앱 안 라이브 활동을 시스템 알림으로도 보입니다. Android 16부터는 진행 구간과 지점이 있는 `ProgressStyle` 알림으로 Live Update 승격을 요청하고, 그 아래에서는 일반 진행 알림입니다. 갱신은 초당 한 번으로 묶고, 권한은 호스트가 요청합니다. 회전이나 접기로 화면이 다시 만들어져도 같은 알림을 이어받고, 프로세스가 죽어 남은 진행 중 알림은 다음 시작 때 정리하거나 제한 시간(기본 10분) 뒤 시스템이 지웁니다.
 - `KImageCropper`, `KCropControls`, `rememberKCropState`: 손잡이로 틀을 바꾸고 끌어 옮기고 두 손가락으로 확대하는 이미지 자르기. 비율 고정, 90° 회전과 ±45° 미세 회전, 좌우 뒤집기를 하고, 결과는 원본 픽셀 좌표와 정규화 좌표로 받습니다. 비트맵은 `ImageBitmap.cropTo`로 자릅니다.
 - `KScannerOverlay`, `KQuad`: 카메라 미리 보기 위에 찾은 문서의 네 꼭짓점을 그리는 덮개. 미리 보기와 같은 `Fit`, `Fill` 맞춤을 하고, 안정되면 틀이 붙으며 자동 촬영 진행을 채움으로 보여 줍니다. 터치를 받지 않고 TalkBack에서 숨습니다.
 - `KQuadEditor`: 찍은 문서의 꼭짓점을 돋보기를 보며 끌어 맞추는 편집기. 꼭짓점마다 키보드 초점과 TalkBack 옮기기 동작이 있습니다.
