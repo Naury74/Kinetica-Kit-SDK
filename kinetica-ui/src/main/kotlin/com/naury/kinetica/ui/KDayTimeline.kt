@@ -137,8 +137,8 @@ private fun rememberTimeFormats(): TimeFormats {
     val is24 = DateFormat.is24HourFormat(context)
     return remember(locale, is24) {
         TimeFormats(
-            DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (is24) "H" else "ha"), locale),
-            DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (is24) "Hm" else "hma"), locale),
+            bestDateTimeFormatter(locale, if (is24) "H" else "ha"),
+            bestDateTimeFormatter(locale, if (is24) "Hm" else "hma"),
         )
     }
 }

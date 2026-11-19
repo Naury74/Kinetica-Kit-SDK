@@ -1,6 +1,5 @@
 package com.naury.kinetica.ui
 
-import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
@@ -418,7 +417,7 @@ private fun CalendarHeader(state: KCalendarState, look: CalendarLook, onPage: (I
 @Composable
 private fun MonthTitle(month: YearMonth, look: CalendarLook, modifier: Modifier) {
     val locale = look.env.locale
-    val formatter = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMMMM"), locale) }
+    val formatter = remember(locale) { bestDateTimeFormatter(locale, "yMMMM") }
     val weight = KineticaTheme.design.label(FontWeight.SemiBold)
     val text = TextStyle(color = look.surface.contentColor, fontSize = TITLE_SIZE, fontWeight = weight)
     AnimatedContent(

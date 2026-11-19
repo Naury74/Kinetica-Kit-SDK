@@ -237,7 +237,7 @@ private class TimeLabels(locale: Locale, is24Hour: Boolean) {
     }
     val minutes: List<String> = (0 until MINUTES_PER_HOUR).map { String.format(locale, "%02d", it) }
     val amPm: List<String> = DateFormatSymbols.getInstance(locale).amPmStrings.toList()
-    val amPmFirst: Boolean = amPmComesFirst(DateFormat.getBestDateTimePattern(locale, "hm"))
+    val amPmFirst: Boolean = amPmComesFirst(bestJavaTimePattern(locale, "hm"))
 }
 
 private fun LocalDate.clampTo(range: ClosedRange<LocalDate>): LocalDate = when {
@@ -246,8 +246,7 @@ private fun LocalDate.clampTo(range: ClosedRange<LocalDate>): LocalDate = when {
     else -> this
 }
 
-private fun formatter(locale: Locale, skeleton: String): DateTimeFormatter =
-    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+private fun formatter(locale: Locale, skeleton: String): DateTimeFormatter = bestDateTimeFormatter(locale, skeleton)
 
 /**
  * 휠 묶음을 [WHEELS_MAX_WIDTH] 안에 가운데로 모은다. 펼친 폴더블이나 태블릿에서 휠이 화면 폭만큼 벌어지면

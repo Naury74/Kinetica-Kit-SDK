@@ -178,7 +178,7 @@ public fun KTimeRangeDialog(
     val locale = LocalConfiguration.current.locales.get(0) ?: Locale.ROOT
     val formatter =
         remember(locale, is24Hour) {
-            DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (is24Hour) "Hm" else "hm"), locale)
+            bestDateTimeFormatter(locale, if (is24Hour) "Hm" else "hm")
         }
     KDialog(visible, onDismissRequest, modifier, surface, title = heading) {
         var from by remember(visible) { mutableStateOf(start) }
