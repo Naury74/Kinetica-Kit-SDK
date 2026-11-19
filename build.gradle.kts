@@ -150,8 +150,9 @@ val centralBundle = tasks.register<Zip>("centralBundle") {
             .filter { !java.io.File(it.path + ".asc").exists() }.toList()
         check(unsigned.isEmpty()) { "서명되지 않은 파일이 있습니다. 서명 키 설정(~/.gradle/gradle.properties)을 확인하세요: ${unsigned.take(3)}" }
     }
-    // Central은 md5와 sha1만 요구한다. 조직 월 파일 수 한도가 있어 선택 항목인 sha256과 sha512는 묶음에서 뺀다.
-    from(centralStaging) { exclude("**/maven-metadata*", "**/*.sha256", "**/*.sha512") }
+    // Central은 md5와 sha1만 요구하고 서명(.asc)에는 체크섬을 요구하지 않는다.
+    // 조직 월 파일 수 한도가 있어 요구하지 않는 파일은 묶음에서 뺀다.
+    from(centralStaging) { exclude("**/maven-metadata*", "**/*.sha256", "**/*.sha512", "**/*.asc.md5", "**/*.asc.sha1") }
     archiveFileName.set("central-bundle.zip")
     val bundleFile = layout.buildDirectory.file("central-bundle.zip")
     doLast { logger.lifecycle("묶음 파일 수: ${java.util.zip.ZipFile(bundleFile.get().asFile).use { zip -> zip.entries().asSequence().count { !it.isDirectory } }}") }

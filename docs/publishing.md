@@ -59,7 +59,7 @@ Kinetica SDK 모듈 14개를 `com.naurylab:<모듈>:<버전>` 좌표로 Maven Ce
 
 올리지 않고 번들만 만들어 내용을 보려면 `./gradlew cleanCentralStaging centralBundle --no-configuration-cache`를 실행합니다.
 
-번들에는 Central이 요구하는 md5와 sha1 체크섬만 넣고 sha256과 sha512는 뺍니다. 조직에 월 파일 수 한도가 있어서, 이렇게 하면 한 판이 710개에서 426개로 줄어듭니다. 번들을 만들면 파일 수가 로그에 나옵니다.
+번들에는 Central이 요구하는 파일만 넣습니다. 체크섬은 md5와 sha1만 넣고, 서명 파일(.asc)에는 체크섬을 붙이지 않습니다. 조직에 월 파일 수 한도가 있어서, 이렇게 하면 한 판이 710개에서 284개로 줄어듭니다. 번들을 만들면 파일 수가 로그에 나옵니다.
 
 ## 배포 전에 다른 프로젝트에서 시험하기
 
