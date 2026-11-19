@@ -28,10 +28,13 @@ import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -270,7 +273,7 @@ class FormKitTest {
         val restore = StateRestorationTester(compose)
         lateinit var form: KFormState
         restore.setContent {
-            form = rememberKFormState(messages = KFormDefaults.messages().copy(required = "채워 주세요")) {
+            form = rememberKFormState(messages = KFormDefaults.messages { required = "채워 주세요" }) {
                 field("email", KFormRules.required())
                 field("password", KFormRules.required(), saveValue = false)
             }
@@ -303,6 +306,171 @@ class FormKitTest {
         compose.runOnIdle {
             assertThat(messages.required).isEqualTo("This field is required")
             assertThat(messages.minLength).contains("%1\$d")
+        }
+    }
+
+    @Test
+    fun `숫자 범위는 지수와 16진수와 꼬리 글자와 NaN과 무한을 숫자로 보지 않는다`() {
+        val c = context()
+        for (text in listOf("1e5", "12f", "12d", "0x1p3", "NaN", "Infinity", "-Infinity", "1_000", "--3", "+", ".")) {
+            assertThat(KFormRules.numberRange().validate(text, c)).isEqualTo("숫자")
+        }
+        for (text in listOf("-3", "+2", "1,000.5", "0.25", ".5")) {
+            assertThat(KFormRules.numberRange().validate(text, c)).isNull()
+        }
+        assertThat(parseNumber("1.234,5", Locale.GERMANY)).isEqualTo(1234.5)
+        assertThat(parseNumber("1e5", Locale.GERMANY)).isNull()
+    }
+
+    @Test
+    fun `문구는 블록에서 일부만 바꾸고 구성 밖에서도 만든다`() {
+        val app = RuntimeEnvironment.getApplication()
+        val base = KFormDefaults.messages(app)
+        assertThat(base.required).isEqualTo("This field is required")
+        val edited = KFormDefaults.messages(app) { email = "메일 확인" }
+        assertThat(edited.email).isEqualTo("메일 확인")
+        assertThat(edited.required).isEqualTo(base.required)
+        val copied = messages.copy { phone = "번호" }
+        assertThat(copied.phone).isEqualTo("번호")
+        assertThat(copied.sameAs).isEqualTo("다름")
+        assertThat(messages.phone).isEqualTo("전화")
+    }
+
+    @Test
+    fun `수정자를 붙이지 않은 첫 오류 필드는 건너뛰고 붙인 필드로 포커스를 옮긴다`() {
+        lateinit var form: KFormState
+        compose.setContent {
+            form = rememberKFormState {
+                field("hidden", KFormRules.required())
+                field("email", KFormRules.required())
+            }
+            KTextField(form["email"], { form["email"] = it }, "Email", Modifier.testTag("email").kFormField(form, "email"))
+        }
+        compose.runOnIdle { form.submit {} }
+        compose.waitForIdle()
+        compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("email"))).assertIsFocused()
+    }
+
+    @Test
+    fun `비어 있는 선택 입력란은 비동기 규칙을 부르지 않고 폼을 막지 않는다`() {
+        lateinit var form: KFormState
+        val calls = mutableListOf<String>()
+        var submits = 0
+        compose.setContent {
+            form = rememberKFormState {
+                field(
+                    "referral",
+                    async = KFormAsyncRule { value, _ ->
+                        calls += value
+                        null
+                    },
+                )
+            }
+        }
+        compose.runOnIdle {
+            assertThat(form.isValid).isTrue()
+            form["referral"] = "AB"
+            form["referral"] = ""
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { form.submit { submits++ } }
+        compose.waitForIdle()
+        assertThat(submits).isEqualTo(1)
+        assertThat(calls).isEmpty()
+    }
+
+    @Test
+    fun `제출 검사 중에 값을 고치면 고친 값으로 다시 묻고 그 오류 칸으로 포커스를 옮긴다`() {
+        lateinit var form: KFormState
+        val calls = mutableListOf<String>()
+        val gate = CompletableDeferred<Unit>()
+        var submits = 0
+        compose.setContent {
+            form = rememberKFormState(asyncDelayMillis = 0) {
+                field(
+                    "nick",
+                    KFormRules.required(),
+                    async = KFormAsyncRule { value, _ ->
+                        calls += value
+                        if (value == "first") gate.await()
+                        if (value == "taken") "이미 쓰는 이름" else null
+                    },
+                )
+            }
+            KTextField(form["nick"], { form["nick"] = it }, "Nick", Modifier.testTag("nick").kFormField(form, "nick"))
+        }
+        compose.mainClock.autoAdvance = false
+        compose.runOnIdle {
+            form["nick"] = "first"
+            form.submit { submits++ }
+        }
+        compose.mainClock.advanceTimeBy(100)
+        compose.runOnIdle { form["nick"] = "taken" }
+        compose.mainClock.autoAdvance = true
+        gate.complete(Unit)
+        compose.waitForIdle()
+        assertThat(submits).isEqualTo(0)
+        assertThat(calls).contains("taken")
+        assertThat(form.errorOf("nick")).isEqualTo("이미 쓰는 이름")
+        assertThat(form.isSubmitting).isFalse()
+        compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("nick"))).assertIsFocused()
+    }
+
+    @Test
+    fun `초기화하면 진행 중인 검사와 제출을 취소하고 취소를 무시한 규칙의 결과도 버린다`() {
+        lateinit var form: KFormState
+        val gate = CompletableDeferred<Unit>()
+        var submits = 0
+        compose.setContent {
+            form = rememberKFormState {
+                field(
+                    "nick",
+                    async = KFormAsyncRule { _, _ ->
+                        withContext(NonCancellable) { gate.await() }
+                        "이미 쓰는 이름"
+                    },
+                    initial = "kim",
+                )
+            }
+        }
+        compose.runOnIdle { form.submit { submits++ } }
+        compose.runOnIdle {
+            assertThat(form.isSubmitting).isTrue()
+            form.reset()
+            assertThat(form.isSubmitting).isFalse()
+        }
+        gate.complete(Unit)
+        compose.waitForIdle()
+        assertThat(submits).isEqualTo(0)
+        assertThat(form.isSubmitting).isFalse()
+        assertThat(form.currentErrorOf("nick")).isNull()
+    }
+
+    @Test
+    fun `회전 뒤에는 검사를 마친 값을 다시 묻지 않는다`() {
+        val restore = StateRestorationTester(compose)
+        lateinit var form: KFormState
+        val calls = mutableListOf<String>()
+        restore.setContent {
+            form = rememberKFormState(asyncDelayMillis = 0) {
+                field(
+                    "nick",
+                    async = KFormAsyncRule { value, _ ->
+                        calls += value
+                        if (value == "taken") "이미 쓰는 이름" else null
+                    },
+                )
+            }
+        }
+        compose.runOnIdle { form["nick"] = "taken" }
+        compose.waitForIdle()
+        assertThat(calls).containsExactly("taken")
+        restore.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertThat(calls).containsExactly("taken")
+        compose.runOnIdle {
+            assertThat(form.currentErrorOf("nick")).isEqualTo("이미 쓰는 이름")
+            assertThat(form.isValidating("nick")).isFalse()
         }
     }
 }

@@ -1825,7 +1825,9 @@ public final class com/naury/kinetica/ui/KFormDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/naury/kinetica/ui/KFormDefaults;
 	public final fun getAsyncDelayMillis ()J
-	public final fun messages (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/KFormMessages;
+	public final fun messages (Landroid/content/Context;Lkotlin/jvm/functions/Function1;)Lcom/naury/kinetica/ui/KFormMessages;
+	public final fun messages (Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/ui/KFormMessages;
+	public static synthetic fun messages$default (Lcom/naury/kinetica/ui/KFormDefaults;Landroid/content/Context;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KFormMessages;
 }
 
 public final class com/naury/kinetica/ui/KFormErrorSummaryKt {
@@ -1834,9 +1836,7 @@ public final class com/naury/kinetica/ui/KFormErrorSummaryKt {
 
 public final class com/naury/kinetica/ui/KFormMessages {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/naury/kinetica/ui/KFormMessages;
-	public static synthetic fun copy$default (Lcom/naury/kinetica/ui/KFormMessages;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KFormMessages;
+	public final fun copy (Lkotlin/jvm/functions/Function1;)Lcom/naury/kinetica/ui/KFormMessages;
 	public final fun getEmail ()Ljava/lang/String;
 	public final fun getMaxLength ()Ljava/lang/String;
 	public final fun getMinLength ()Ljava/lang/String;
@@ -1848,6 +1848,32 @@ public final class com/naury/kinetica/ui/KFormMessages {
 	public final fun getPhone ()Ljava/lang/String;
 	public final fun getRequired ()Ljava/lang/String;
 	public final fun getSameAs ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KFormMessages$Builder {
+	public static final field $stable I
+	public final fun getEmail ()Ljava/lang/String;
+	public final fun getMaxLength ()Ljava/lang/String;
+	public final fun getMinLength ()Ljava/lang/String;
+	public final fun getNumber ()Ljava/lang/String;
+	public final fun getNumberMax ()Ljava/lang/String;
+	public final fun getNumberMin ()Ljava/lang/String;
+	public final fun getNumberRange ()Ljava/lang/String;
+	public final fun getPattern ()Ljava/lang/String;
+	public final fun getPhone ()Ljava/lang/String;
+	public final fun getRequired ()Ljava/lang/String;
+	public final fun getSameAs ()Ljava/lang/String;
+	public final fun setEmail (Ljava/lang/String;)V
+	public final fun setMaxLength (Ljava/lang/String;)V
+	public final fun setMinLength (Ljava/lang/String;)V
+	public final fun setNumber (Ljava/lang/String;)V
+	public final fun setNumberMax (Ljava/lang/String;)V
+	public final fun setNumberMin (Ljava/lang/String;)V
+	public final fun setNumberRange (Ljava/lang/String;)V
+	public final fun setPattern (Ljava/lang/String;)V
+	public final fun setPhone (Ljava/lang/String;)V
+	public final fun setRequired (Ljava/lang/String;)V
+	public final fun setSameAs (Ljava/lang/String;)V
 }
 
 public abstract interface class com/naury/kinetica/ui/KFormRule {

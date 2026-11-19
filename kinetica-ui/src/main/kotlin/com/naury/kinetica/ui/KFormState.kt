@@ -3,6 +3,7 @@ package com.naury.kinetica.ui
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -20,8 +21,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 /** [rememberKFormState]의 필드 등록 블록 */
@@ -62,8 +66,11 @@ public class KFormState internal constructor(
     private val restored: Map<String, String>,
     private val restoredTouched: Set<String>,
     restoredSubmits: Int,
+    private val restoredChecks: Map<String, String?> = emptyMap(),
 ) {
     private val fields = LinkedHashMap<String, FormField>()
+    private val initialChecks = LinkedHashSet<String>()
+    private var submitJob: Job? = null
     internal var messages: KFormMessages? = null
     internal var locale: Locale = Locale.getDefault()
     internal var asyncDelayMillis: Long = KFormDefaults.AsyncDelayMillis
@@ -125,8 +132,12 @@ public class KFormState internal constructor(
         fieldFor(name).touched = true
     }
 
-    /** 모든 값을 처음 값으로 되돌리고 건드림 표시, 비동기 결과, 제출 횟수를 지운다. */
+    /** 모든 값을 처음 값으로 되돌리고 건드림 표시, 비동기 결과, 제출 횟수를 지운다. 진행 중인 검사와 제출도 취소한다. */
     public fun reset() {
+        submitJob?.cancel()
+        submitJob = null
+        isSubmitting = false
+        initialChecks.clear()
         fields.values.forEach { field ->
             field.cancelAsync()
             field.value = field.initial
@@ -141,12 +152,17 @@ public class KFormState internal constructor(
 
     /**
      * 모든 필드의 오류를 보이게 하고, 지금 값으로 검사하지 않은 비동기 규칙을 끝날 때까지 기다린 뒤 결과를 돌려준다.
-     * 포커스는 옮기지 않는다.
+     * 기다리는 동안 값이 바뀌면 바뀐 값으로 다시 검사한다. 빈 값은 비동기 규칙에 넘기지 않는다. 포커스는 옮기지 않는다.
      */
     public suspend fun validate(): Boolean {
         showAll = true
-        val pending = fields.values.filter { it.async != null && !it.settled && it.error(context) == null }
-        for (field in pending) field.async?.let { field.settle(it, context) }
+        do {
+            val pending = fields.values.filter { it.async != null && !it.settled && it.error(context) == null }
+            val asked = pending.map { it.value }
+            for (field in pending) field.async?.let { field.settle(scope, it, context) }
+            // 검사하는 동안 사용자가 고친 값은 결과가 버려지므로, 그 값으로 한 번 더 돈다.
+            val changed = pending.zip(asked).any { (field, value) -> field.value != value }
+        } while (changed)
         return isValid
     }
 
@@ -159,13 +175,16 @@ public class KFormState internal constructor(
         if (isSubmitting) return
         isSubmitting = true
         submitCount++
-        scope.launch {
+        val mine = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 if (validate()) onValid(values) else focusFirstError()
             } finally {
-                isSubmitting = false
+                // reset() 뒤 새 제출이 시작됐으면 취소된 옛 제출이 그 표시를 끄지 않게 한다.
+                if (submitJob === coroutineContext[Job]) isSubmitting = false
             }
         }
+        submitJob = mine
+        mine.start()
     }
 
     /**
@@ -176,42 +195,61 @@ public class KFormState internal constructor(
     public suspend fun focusFirstError(): String? {
         for (field in fields.values.toList()) {
             if (field.error(context) == null) continue
-            field.bring.bringIntoView()
-            // 수정자를 붙이지 않은 필드면 요청할 대상이 없어 실패하므로 다음 필드로 넘어간다.
-            if (runCatching { field.focus.requestFocus() }.isSuccess) return field.name
+            // 수정자를 붙이지 않은 필드는 요청할 대상이 없어 false가 돌아오므로(옛 판은 예외) 다음 필드로 넘어간다.
+            if (runCatching { field.focus.requestFocus() }.getOrDefault(false)) {
+                field.bring.bringIntoView()
+                return field.name
+            }
         }
         return null
     }
 
-    internal fun fieldFor(name: String): FormField = fields.getOrPut(name) {
-        FormField(name, restored[name] ?: "").also { it.touched = name in restoredTouched }
+    internal fun fieldFor(name: String, initial: String = ""): FormField = fields.getOrPut(name) {
+        FormField(name, restored[name] ?: initial).also { field ->
+            field.touched = name in restoredTouched
+            // 되살린 값을 이미 검사했으면 그 결과를 써서 서버에 다시 묻지 않는다.
+            if (name in restoredChecks && restored[name] != null) {
+                field.asyncChecked = field.value
+                field.asyncError = restoredChecks[name]
+            }
+        }
     }
 
     internal fun register(name: String, rules: List<KFormRule>, async: KFormAsyncRule?, initial: String, saveValue: Boolean) {
         val isNew = name !in fields
-        val field = fields.getOrPut(name) {
-            FormField(name, restored[name] ?: initial).also { it.touched = name in restoredTouched }
-        }
+        val field = fieldFor(name, initial)
         field.initial = initial
         field.rules = rules
         field.async = async
         field.saveValue = saveValue
-        if (isNew && async != null && field.value.isNotEmpty()) field.schedule(scope, asyncDelayMillis, context)
+        if (isNew && async != null && !field.settled) initialChecks += name
     }
 
-    internal fun saved(): List<Any> {
-        val kept = fields.values.filter { it.saveValue }
-        return listOf(
-            ArrayList(kept.map { it.name }),
-            ArrayList(kept.map { it.value }),
-            ArrayList(fields.values.filter { it.touched }.map { it.name }),
-            submitCount,
-        )
+    /** 구성 중에 새로 등록한, 처음 값이 있는 비동기 필드를 검사한다. 구성 중에는 작업을 띄우지 않으려고 구성이 끝난 뒤 부른다. */
+    internal fun runInitialChecks() {
+        if (initialChecks.isEmpty()) return
+        val names = initialChecks.toList()
+        initialChecks.clear()
+        for (name in names) {
+            val field = fields[name] ?: continue
+            if (!field.settled && field.job == null) field.schedule(scope, asyncDelayMillis, context)
+        }
     }
 
     internal companion object {
         fun saver(scope: CoroutineScope): Saver<KFormState, Any> = listSaver(
-            save = { it.saved() },
+            save = { state ->
+                val kept = state.fields.values.filter { it.saveValue }
+                val checked = kept.filter { it.async != null && it.asyncChecked == it.value && it.value.isNotBlank() }
+                listOf(
+                    ArrayList(kept.map { it.name }),
+                    ArrayList(kept.map { it.value }),
+                    ArrayList(state.fields.values.filter { it.touched }.map { it.name }),
+                    state.submitCount,
+                    ArrayList(checked.map { it.name }),
+                    ArrayList(checked.map { it.asyncError }),
+                )
+            },
             restore = { list ->
                 @Suppress("UNCHECKED_CAST")
                 val names = list[0] as List<String>
@@ -221,7 +259,19 @@ public class KFormState internal constructor(
 
                 @Suppress("UNCHECKED_CAST")
                 val touched = list[2] as List<String>
-                KFormState(scope, names.zip(values).toMap(), touched.toSet(), list[SAVED_SUBMITS] as Int)
+
+                @Suppress("UNCHECKED_CAST")
+                val checkedNames = list[SAVED_CHECKED] as List<String>
+
+                @Suppress("UNCHECKED_CAST")
+                val checkedErrors = list[SAVED_CHECK_ERRORS] as List<String?>
+                KFormState(
+                    scope,
+                    names.zip(values).toMap(),
+                    touched.toSet(),
+                    list[SAVED_SUBMITS] as Int,
+                    checkedNames.zip(checkedErrors).toMap(),
+                )
             },
         )
     }
@@ -260,17 +310,17 @@ internal class FormField(val name: String, initialValue: String) {
         for (rule in rules) {
             rule.validate(value, context)?.let { return it }
         }
-        return if (async != null && asyncChecked == value) asyncError else null
+        return if (async != null && asyncChecked == value && value.isNotBlank()) asyncError else null
     }
 
-    /** 비동기 규칙이 없거나 지금 값으로 검사를 마쳤으면 true */
-    val settled: Boolean get() = async == null || asyncChecked == value
+    /** 비동기 규칙이 없거나, 값이 비었거나, 지금 값으로 검사를 마쳤으면 true. 빈 선택 입력란이 폼을 막지 않게 빈 값은 묻지 않는다. */
+    val settled: Boolean get() = async == null || value.isBlank() || asyncChecked == value
 
-    /** 입력이 [delayMillis] 동안 멈추면 비동기 검사를 한다. 동기 규칙에 걸리는 값은 검사하지 않는다. */
+    /** 입력이 [delayMillis] 동안 멈추면 비동기 검사를 한다. 빈 값과 동기 규칙에 걸리는 값은 검사하지 않는다. */
     fun schedule(scope: CoroutineScope, delayMillis: Long, context: KFormRuleContext) {
         cancelAsync()
         val rule = async ?: return
-        if (rules.any { it.validate(value, context) != null }) return
+        if (value.isBlank() || rules.any { it.validate(value, context) != null }) return
         val checking = value
         jobValue = checking
         job = scope.launch {
@@ -279,13 +329,20 @@ internal class FormField(val name: String, initialValue: String) {
         }
     }
 
-    /** 지금 값을 이미 묻는 중이면 끝날 때까지 기다리고, 입력 멈춤을 기다리는 중이면 바로 검사한다. 같은 값을 두 번 묻지 않는다. */
-    suspend fun settle(rule: KFormAsyncRule, context: KFormRuleContext) {
+    /**
+     * 지금 값을 이미 묻는 중이면 끝날 때까지 기다리고, 입력 멈춤을 기다리는 중이면 바로 검사한다. 같은 값을 두 번 묻지 않는다.
+     * 검사는 [job]으로 띄워, 값이 바뀌거나 [KFormState.reset]이 [cancelAsync]를 부르면 함께 취소된다.
+     */
+    suspend fun settle(scope: CoroutineScope, rule: KFormAsyncRule, context: KFormRuleContext) {
         val asking = job?.takeIf { it.isActive && validating }
         if (asking != null && jobValue == value) asking.join()
-        if (asyncChecked == value) return
+        if (settled) return
         cancelAsync()
-        check(rule, value, context)
+        val checking = value
+        jobValue = checking
+        val mine = scope.launch { check(rule, checking, context) }
+        job = mine
+        mine.join()
     }
 
     /** [checking] 값을 검사해 결과를 남긴다. 그 사이 값이 바뀌었으면 결과를 버린다. */
@@ -295,6 +352,8 @@ internal class FormField(val name: String, initialValue: String) {
         try {
             val result = runCatching { rule.validate(checking, context) }
             result.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            // 취소를 무시한 규칙이 끝까지 가도, 취소된 검사의 결과는 남기지 않는다.
+            currentCoroutineContext().ensureActive()
             if (value == checking) {
                 asyncError = result.getOrNull()
                 asyncChecked = checking
@@ -314,12 +373,14 @@ internal class FormField(val name: String, initialValue: String) {
 }
 
 private const val SAVED_SUBMITS = 3
+private const val SAVED_CHECKED = 4
+private const val SAVED_CHECK_ERRORS = 5
 
 /**
- * 입력 검증 상태를 만들고 화면 회전과 프로세스 종료 뒤에도 값, 건드림 여부, 제출 횟수를 되살린다.
+ * 입력 검증 상태를 만들고 화면 회전과 프로세스 종료 뒤에도 값, 건드림 여부, 제출 횟수, 저장한 값의 비동기 검사 결과를 되살린다.
  * [fields]는 구성마다 다시 불러 규칙을 바꾸므로, 규칙 안에서 바뀌는 바깥 값을 읽어도 된다. 값은 바뀌지 않는다.
  *
- * @param messages 규칙이 문구를 따로 받지 않았을 때 쓰는 오류 문구. 일부만 바꾸려면 `KFormDefaults.messages().copy(required = "…")`.
+ * @param messages 규칙이 문구를 따로 받지 않았을 때 쓰는 오류 문구. 일부만 바꾸려면 `KFormDefaults.messages { required = "…" }`.
  * @param asyncDelayMillis 입력이 멈춘 뒤 비동기 규칙을 부르기까지 기다리는 시간(밀리초). 0 이상이어야 하고, 음수면 0으로 본다.
  * @param fields 필드 등록. [KFormScope.field]를 부른다.
  */
@@ -340,6 +401,7 @@ public fun rememberKFormState(
         }
     }
     registrar.fields()
+    SideEffect { state.runInitialChecks() }
     return state
 }
 

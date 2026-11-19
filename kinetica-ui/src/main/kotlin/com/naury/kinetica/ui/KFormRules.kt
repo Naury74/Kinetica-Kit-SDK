@@ -1,8 +1,11 @@
 package com.naury.kinetica.ui
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.text.ParsePosition
 import java.util.Locale
@@ -51,12 +54,17 @@ public interface KFormRuleContext {
 }
 
 /**
- * [KFormRules]가 쓰는 기본 오류 문구. [KFormDefaults.messages]가 기기 언어의 문자열 리소스로 만들고, 호스트는 [copy]로 일부만 바꾼다.
+ * [KFormRules]가 쓰는 기본 오류 문구. [KFormDefaults.messages]가 기기 언어의 문자열 리소스로 만들고, 호스트는 일부만 바꿔 쓴다.
  * `%1$d`, `%1$s`, `%2$s` 자리에는 길이나 숫자 범위를 넣는다.
+ *
+ * ```kotlin
+ * val messages = KFormDefaults.messages { required = "채워 주세요" }
+ * ```
  */
 @Immutable
+public class KFormMessages
 @Suppress("LongParameterList") // 규칙마다 문구가 하나씩 있다.
-public class KFormMessages(
+internal constructor(
     /** 비어 있을 때 */
     public val required: String,
     /** 짧을 때. `%1$d`는 최소 글자 수 */
@@ -80,41 +88,73 @@ public class KFormMessages(
     /** 전화번호로 읽을 수 없을 때 */
     public val phone: String,
 ) {
-    /** 주지 않은 문구는 이 객체의 값을 그대로 쓴 복사본 */
-    @Suppress("LongParameterList") // 문구마다 하나씩 바꿀 수 있어야 한다.
-    public fun copy(
-        required: String = this.required,
-        minLength: String = this.minLength,
-        maxLength: String = this.maxLength,
-        pattern: String = this.pattern,
-        email: String = this.email,
-        number: String = this.number,
-        numberMin: String = this.numberMin,
-        numberMax: String = this.numberMax,
-        numberRange: String = this.numberRange,
-        sameAs: String = this.sameAs,
-        phone: String = this.phone,
-    ): KFormMessages =
-        KFormMessages(required, minLength, maxLength, pattern, email, number, numberMin, numberMax, numberRange, sameAs, phone)
+    /** [edit]에서 바꾼 문구만 다르고 나머지는 이 객체의 값을 그대로 쓴 복사본 */
+    public fun copy(edit: Builder.() -> Unit): KFormMessages = Builder(this).apply(edit).build()
+
+    /** 문구를 하나씩 바꾸는 곳. [KFormDefaults.messages]와 [copy]의 블록에서 받는다. 바꾸지 않은 문구는 원래 값이다. */
+    public class Builder internal constructor(from: KFormMessages) {
+        /** 비어 있을 때 */
+        public var required: String = from.required
+
+        /** 짧을 때. `%1$d`는 최소 글자 수 */
+        public var minLength: String = from.minLength
+
+        /** 길 때. `%1$d`는 최대 글자 수 */
+        public var maxLength: String = from.maxLength
+
+        /** 정규식과 맞지 않을 때 */
+        public var pattern: String = from.pattern
+
+        /** 이메일 주소 형식이 아닐 때 */
+        public var email: String = from.email
+
+        /** 숫자가 아닐 때 */
+        public var number: String = from.number
+
+        /** 최솟값보다 작을 때. `%1$s`는 최솟값 */
+        public var numberMin: String = from.numberMin
+
+        /** 최댓값보다 클 때. `%1$s`는 최댓값 */
+        public var numberMax: String = from.numberMax
+
+        /** 범위를 벗어났을 때. `%1$s`는 최솟값, `%2$s`는 최댓값 */
+        public var numberRange: String = from.numberRange
+
+        /** 다른 필드와 값이 다를 때 */
+        public var sameAs: String = from.sameAs
+
+        /** 전화번호로 읽을 수 없을 때 */
+        public var phone: String = from.phone
+
+        internal fun build(): KFormMessages =
+            KFormMessages(required, minLength, maxLength, pattern, email, number, numberMin, numberMax, numberRange, sameAs, phone)
+    }
 }
 
 /** 폼 검증의 기본값 */
 public object KFormDefaults {
-    /** 기기 언어의 기본 오류 문구 */
+    /** 기기 언어의 기본 오류 문구. [edit]에서 일부 문구만 바꿀 수 있다. 언어가 바뀌면 다시 만든다. */
     @Composable
-    public fun messages(): KFormMessages = KFormMessages(
-        required = stringResource(R.string.kinetica_ui_form_required),
-        minLength = stringResource(R.string.kinetica_ui_form_min_length),
-        maxLength = stringResource(R.string.kinetica_ui_form_max_length),
-        pattern = stringResource(R.string.kinetica_ui_form_pattern),
-        email = stringResource(R.string.kinetica_ui_form_email),
-        number = stringResource(R.string.kinetica_ui_form_number),
-        numberMin = stringResource(R.string.kinetica_ui_form_number_min),
-        numberMax = stringResource(R.string.kinetica_ui_form_number_max),
-        numberRange = stringResource(R.string.kinetica_ui_form_number_range),
-        sameAs = stringResource(R.string.kinetica_ui_form_same_as),
-        phone = stringResource(R.string.kinetica_ui_form_phone),
-    )
+    public fun messages(edit: KFormMessages.Builder.() -> Unit = {}): KFormMessages {
+        // 언어 설정이 바뀌면 문구를 다시 읽도록 구성 설정을 읽어 둔다.
+        LocalConfiguration.current
+        return messages(LocalContext.current, edit)
+    }
+
+    /** [context] 언어의 기본 오류 문구. 구성 밖(뷰 모델, 단위 테스트)에서 쓴다. [edit]에서 일부 문구만 바꿀 수 있다. */
+    public fun messages(context: Context, edit: KFormMessages.Builder.() -> Unit = {}): KFormMessages = KFormMessages(
+        required = context.getString(R.string.kinetica_ui_form_required),
+        minLength = context.getString(R.string.kinetica_ui_form_min_length),
+        maxLength = context.getString(R.string.kinetica_ui_form_max_length),
+        pattern = context.getString(R.string.kinetica_ui_form_pattern),
+        email = context.getString(R.string.kinetica_ui_form_email),
+        number = context.getString(R.string.kinetica_ui_form_number),
+        numberMin = context.getString(R.string.kinetica_ui_form_number_min),
+        numberMax = context.getString(R.string.kinetica_ui_form_number_max),
+        numberRange = context.getString(R.string.kinetica_ui_form_number_range),
+        sameAs = context.getString(R.string.kinetica_ui_form_same_as),
+        phone = context.getString(R.string.kinetica_ui_form_phone),
+    ).copy(edit)
 
     /** 입력이 멈춘 뒤 [KFormAsyncRule]을 부르기까지 기다리는 시간(밀리초) */
     public val AsyncDelayMillis: Long get() = ASYNC_DELAY_MILLIS
@@ -174,6 +214,7 @@ public object KFormRules {
 
     /**
      * 숫자로 읽히고 [min] 이상 [max] 이하여야 한다. 숫자는 기기 언어의 형식(천 단위 구분 기호, 소수점)으로도, `1234.5`처럼 그대로도 읽는다.
+     * 앞의 부호, 숫자, 소수점, 천 단위 구분 기호 말고 다른 글자가 있으면(`1e5`, `12f`, `NaN`, `Infinity` 등) 숫자로 보지 않는다.
      * 둘 다 null이면 숫자인지만 본다. [min]이 [max]보다 크면 [IllegalArgumentException]을 던진다.
      */
     public fun numberRange(min: Double? = null, max: Double? = null, message: String? = null): KFormRule {
@@ -214,12 +255,23 @@ private const val MAX_FRACTION_DIGITS = 6
 
 private fun String.codePointLength(): Int = codePointCount(0, length)
 
-/** 기기 언어의 형식으로 먼저 읽고, 안 되면 `1234.5` 꼴로 읽는다. 끝까지 읽히지 않으면 null이다. */
+/**
+ * 기기 언어의 형식으로 먼저 읽고, 안 되면 `1234.5` 꼴로 읽는다. 끝까지 읽히지 않거나 유한한 값이 아니면 null이다.
+ * `toDoubleOrNull`은 지수, 16진수, `f`/`d` 꼬리, `NaN`까지 받으므로 먼저 글자를 거른다.
+ */
 internal fun parseNumber(text: String, locale: Locale): Double? {
+    if (!looksLikePlainNumber(text, DecimalFormatSymbols.getInstance(locale))) return null
     val position = ParsePosition(0)
     val parsed = NumberFormat.getNumberInstance(locale).parse(text, position)
-    if (parsed != null && position.index == text.length) return parsed.toDouble()
-    return text.toDoubleOrNull()
+    val number = if (parsed != null && position.index == text.length) parsed.toDouble() else text.toDoubleOrNull()
+    return number?.takeIf { it.isFinite() }
+}
+
+/** 앞에 부호 하나가 올 수 있고, 그 뒤는 숫자와 소수점, 천 단위 구분 기호뿐이며 숫자가 하나 이상 있으면 true */
+private fun looksLikePlainNumber(text: String, symbols: DecimalFormatSymbols): Boolean {
+    val body = if (text.firstOrNull()?.let { it == '-' || it == '+' || it == symbols.minusSign } == true) text.drop(1) else text
+    if (body.none(Char::isDigit)) return false
+    return body.all { it.isDigit() || it == '.' || it == symbols.decimalSeparator || it == symbols.groupingSeparator }
 }
 
 /** 범위 밖일 때의 기본 문구. 양쪽 끝이 다 있으면 범위를, 한쪽만 있으면 그쪽 한계를 말한다. */
