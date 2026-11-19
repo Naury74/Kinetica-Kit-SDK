@@ -49,11 +49,12 @@ import com.naury.kinetica.ui.rememberSignaturePadState
 import java.util.Locale
 import kotlinx.coroutines.delay
 
-/** 입력 탭: 인증번호, 태그, 색 선택, 눈금 다이얼, 서명, 비밀번호. */
+/** 입력 탭: 폼 검증, 전화번호, 목록 끝 불러오기, 인증번호, 태그, 색 선택, 눈금 다이얼, 서명, 비밀번호. */
 @Composable
 internal fun InputTab(padding: PaddingValues, connection: NestedScrollConnection) {
     ComponentTabList(padding, connection) {
         formsAndLists()
+        formKitDemos()
         item { CodeCard() }
         item { TagCard() }
         item { ColorCard() }
