@@ -30,6 +30,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.consumer.recent.NewKitM3Activity
 import com.example.consumer.recent.NewKitScaffoldActivity
 import com.example.consumer.recent.NewKitXmlActivity
+import com.naury.kinetica.ui.testing.assertKValue
+import com.naury.kinetica.ui.testing.performKSetValue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -135,7 +137,7 @@ class NewKitScaffoldTest {
     @Test
     fun circularSliderScratchStackAndTableWork() {
         scrollTo("circular")
-        rule.onNodeWithTag("circular").performSemanticsAction(SemanticsActions.SetProgress) { it(40f) }
+        rule.onNodeWithTag("circular").performKSetValue(40f).assertKValue(40f, tolerance = 0.01f)
         rule.waitForIdle()
         assertEquals(40f, rule.activity.timer, 0.01f)
 
@@ -173,7 +175,7 @@ class NewKitScaffoldTest {
     @Test
     fun stateSurvivesRecreate() {
         scrollTo("circular")
-        rule.onNodeWithTag("circular").performSemanticsAction(SemanticsActions.SetProgress) { it(15f) }
+        rule.onNodeWithTag("circular").performKSetValue(15f)
         rule.waitForIdle()
         rule.activityRule.scenario.recreate()
         rule.waitForIdle()

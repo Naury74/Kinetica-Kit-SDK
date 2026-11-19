@@ -16,6 +16,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.consumer.TestSupport.back
 import com.example.consumer.m3.M3EdgeActivity
 import com.example.consumer.m3.M3NoEdgeActivity
+import com.naury.kinetica.ui.testing.advanceKTime
+import com.naury.kinetica.ui.testing.assertKSheetShown
+import com.naury.kinetica.ui.testing.assertKSnackbarShown
+import com.naury.kinetica.ui.testing.assertKToastShown
+import com.naury.kinetica.ui.testing.assertNoKSheet
+import com.naury.kinetica.ui.testing.assertNoKSnackbar
+import com.naury.kinetica.ui.testing.withKPausedClock
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -50,8 +57,10 @@ abstract class M3AppTest<A : ComponentActivity>(type: Class<A>) {
     fun kSheetButtonReceivesClick() {
         rule.onNodeWithTag("openKSheet").performClick()
         rule.waitTag("kSheetOk")
+        rule.assertKSheetShown("글래스 시트")
         rule.onNodeWithTag("kSheetOk").performClick()
         rule.waitGone("kSheetBody")
+        rule.assertNoKSheet()
         rule.onNodeWithTag("lastEvent").assertTextContains("sheet-ok", substring = true)
     }
 
@@ -88,20 +97,18 @@ abstract class M3AppTest<A : ComponentActivity>(type: Class<A>) {
      */
     @Test
     fun toastAndSnackbarShowAndActionReturns() {
-        rule.mainClock.autoAdvance = false
-        try {
+        rule.withKPausedClock {
             rule.onNodeWithTag("showToast").performClick()
-            rule.mainClock.advanceTimeBy(1_000)
-            rule.onNodeWithText("저장했어요").assertExists()
+            rule.advanceKTime(1_000)
+            rule.assertKToastShown("저장했어요")
             rule.onNodeWithTag("showSnackbar").performClick()
-            rule.mainClock.advanceTimeBy(2_000)
-            rule.onNodeWithText("항목을 지웠어요", substring = true).assertExists()
+            rule.advanceKTime(2_000)
+            rule.assertKSnackbarShown("항목을 지웠어요")
             // 터치 주입 대신 접근성 클릭 동작으로 누른다(TalkBack 두 번 탭과 같은 경로).
             rule.onNodeWithText("되돌리기").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-            repeat(20) { rule.mainClock.advanceTimeBy(100) }
+            rule.advanceKTime(2_000)
             assertTrue("스낵바 동작 결과가 오지 않았다: ${lastEvent()}", lastEvent() == "snackbar-action")
-        } finally {
-            rule.mainClock.autoAdvance = true
+            rule.assertNoKSnackbar()
         }
     }
 

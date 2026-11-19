@@ -56,6 +56,8 @@ dependencies {
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    // Kinetica 컴포넌트를 찾고 조작하는 테스트 도우미. 호스트 앱이 쓰는 방식 그대로 받는다.
+    androidTestImplementation("com.naurylab:kinetica-ui-testing:$kineticaVersion")
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test:rules:1.7.0")
