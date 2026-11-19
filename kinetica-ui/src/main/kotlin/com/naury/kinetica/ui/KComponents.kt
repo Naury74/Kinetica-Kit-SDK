@@ -175,6 +175,7 @@ public fun KDialog(
                         }
                         .kSurface(surface.forPopup(), shape)
                         .semantics {
+                            kPart = KParts.DIALOG
                             title?.let { paneTitle = it }
                             dismiss {
                                 onDismissRequest()
@@ -380,6 +381,7 @@ private fun SheetPanel(
             .fillMaxWidth()
             .kSurface(surface.forPopup(), design.shapes.topShape(design.shapes.sheet))
             .semantics {
+                kPart = KParts.SHEET
                 frame.title?.let { paneTitle = it }
                 dismiss {
                     frame.onDismiss()

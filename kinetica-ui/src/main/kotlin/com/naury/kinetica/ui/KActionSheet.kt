@@ -183,6 +183,7 @@ private fun ActionSheetLayer(spec: ActionSheetSpec, transition: Transition<Boole
                 )
                 .settleAfterRelease({ drag.value > 0f && !drag.isSettling }) { settle(0f) }
                 .semantics {
+                    kPart = KParts.SHEET
                     spec.header.title?.let { paneTitle = it }
                     dismiss {
                         dismiss()

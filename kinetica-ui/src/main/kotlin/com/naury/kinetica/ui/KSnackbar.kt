@@ -194,6 +194,7 @@ private fun SnackbarPill(data: SnackbarData, surface: SurfaceStyle, appear: Stat
             }
             .kSurface(surface, shapeFor { toast })
             .semantics {
+                kPart = KParts.SNACKBAR
                 liveRegion = if (data.status == KStatus.Error) LiveRegionMode.Assertive else LiveRegionMode.Polite
                 dismiss(dismissLabel) {
                     data.result.complete(KSnackbarResult.Dismissed)

@@ -343,6 +343,7 @@ private fun Modifier.toastSemantics(entry: ToastEntry, state: KToasterState): Mo
             },
         )
         .semantics(mergeDescendants = true) {
+            kPart = KParts.TOAST
             liveRegion = if (entry.status == KStatus.Error) LiveRegionMode.Assertive else LiveRegionMode.Polite
             dismiss(dismissLabel) {
                 state.dismiss(entry.id)

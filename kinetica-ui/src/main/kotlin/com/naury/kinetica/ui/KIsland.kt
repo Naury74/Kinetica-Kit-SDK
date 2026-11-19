@@ -458,6 +458,7 @@ private fun Modifier.islandSemantics(state: KIslandState, content: KIslandConten
     val dismissLabel = stringResource(R.string.kinetica_ui_notify_dismiss)
     val clickLabel = stringResource(if (state.expanded) R.string.kinetica_ui_notify_open else R.string.kinetica_ui_notify_expand)
     return semantics(mergeDescendants = true) {
+        kPart = KParts.ISLAND
         // live region 노드에 역할이 있으면 TalkBack이 알림 앞에 "버튼"부터 읽는다. 누르기는 onClick 이름("열기")으로 안내된다.
         liveRegion = LiveRegionMode.Polite
         // compact 모드에서는 제목이 화면에 없으므로 따로 알려 준다. 펼치면 제목과 부제 글자가 합쳐져 읽힌다.
