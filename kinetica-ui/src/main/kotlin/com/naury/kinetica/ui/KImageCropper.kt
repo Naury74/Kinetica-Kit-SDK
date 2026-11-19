@@ -1,11 +1,12 @@
 package com.naury.kinetica.ui
 
+import android.content.res.Resources
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
@@ -14,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -38,12 +40,18 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.ObserverModifierNode
+import androidx.compose.ui.node.SemanticsModifierNode
+import androidx.compose.ui.node.invalidateSemantics
+import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -110,12 +118,14 @@ public fun KImageCropper(
             .onKeyEvent { event -> enabled && event.type == KeyEventType.KeyDown && cropKey(state, event.key) }
             .then(if (enabled) Modifier.cropGestures(state, view, scope) else Modifier)
             .drawBehind { drawCropper(state, view, image, look, grid) },
+        // 틀은 화면 좌표로 그리므로 RTL에서도 손잡이 자리를 뒤집지 않는다.
+        contentAlignment = AbsoluteAlignment.TopLeft,
     ) {
         // 손잡이 자리만 시스템 제스처에서 뺀다. 자리를 offset 람다로 놓아 틀이 움직이면 제외 영역도 따라 다시 잡힌다.
         for (handle in EXCLUDED_HANDLES) {
             Box(
                 Modifier
-                    .offset { handleSpot(state, view, handle) }
+                    .absoluteOffset { handleSpot(state, view, handle) }
                     .size(HANDLE_TOUCH * 2)
                     .systemGestureExclusion(),
             )
@@ -267,44 +277,138 @@ private fun handleSpot(state: KCropState, view: CropViewport, handle: CropHandle
     return IntOffset((p.x - view.touch).roundToInt(), (p.y - view.touch).roundToInt())
 }
 
+/**
+ * 이름, 상태 글자, 사용자 정의 동작. 상태는 끄는 프레임마다 바뀌므로 구성에서 읽지 않고 노드가 지켜보다가
+ * 반올림한 값이 바뀔 때만 접근성 정보를 다시 만든다.
+ */
 @Composable
 private fun Modifier.cropSemantics(state: KCropState, enabled: Boolean, label: String?): Modifier {
-    val name = label ?: stringResource(R.string.kinetica_ui_crop)
-    val r = state.result
-    val base = stringResource(
-        R.string.kinetica_ui_crop_state,
-        r.outputWidth.roundToInt(),
-        r.outputHeight.roundToInt(),
-        r.rotation.roundToInt(),
+    val texts = CropTexts(
+        label ?: stringResource(R.string.kinetica_ui_crop),
+        stringResource(R.string.kinetica_ui_crop_flipped),
+        LocalResources.current,
     )
-    val flippedText = stringResource(R.string.kinetica_ui_crop_flipped)
-    val status = if (r.flipped) "$base, $flippedText" else base
-    val actions = cropActions(state)
-    return semantics {
-        contentDescription = name
-        stateDescription = status
+    val labels = cropActionLabels()
+    val actions = remember(state, labels) { cropActions(state, labels) }
+    return this then CropSemanticsElement(state, enabled, texts, actions)
+}
+
+private data class CropTexts(val name: String, val flipped: String, val resources: Resources) {
+    fun describe(s: CropStatus): String {
+        val base = resources.getString(R.string.kinetica_ui_crop_state, s.width, s.height, s.rotation)
+        return if (s.flipped) "$base, $flipped" else base
+    }
+}
+
+/** TalkBack이 읽는 결과 값. 반올림해 두어 같은 글자면 같은 값이다. */
+private data class CropStatus(val width: Int, val height: Int, val rotation: Int, val flipped: Boolean) {
+    companion object {
+        fun of(r: KCropResult) = CropStatus(r.outputWidth.roundToInt(), r.outputHeight.roundToInt(), r.rotation.roundToInt(), r.flipped)
+    }
+}
+
+private class CropSemanticsElement(
+    val state: KCropState,
+    val enabled: Boolean,
+    val texts: CropTexts,
+    val actions: List<CustomAccessibilityAction>,
+) : ModifierNodeElement<CropSemanticsNode>() {
+    override fun create(): CropSemanticsNode = CropSemanticsNode(state, enabled, texts, actions)
+
+    override fun update(node: CropSemanticsNode) {
+        node.update(state, enabled, texts, actions)
+    }
+
+    override fun equals(other: Any?): Boolean = other is CropSemanticsElement &&
+        other.state === state &&
+        other.enabled == enabled &&
+        other.texts == texts &&
+        other.actions == actions
+
+    override fun hashCode(): Int {
+        var h = System.identityHashCode(state)
+        h = 31 * h + enabled.hashCode()
+        h = 31 * h + texts.hashCode()
+        return 31 * h + actions.hashCode()
+    }
+}
+
+private class CropSemanticsNode(
+    var state: KCropState,
+    var enabled: Boolean,
+    var texts: CropTexts,
+    var actions: List<CustomAccessibilityAction>,
+) : Modifier.Node(),
+    SemanticsModifierNode,
+    ObserverModifierNode {
+    private var status: CropStatus? = null
+
+    fun update(state: KCropState, enabled: Boolean, texts: CropTexts, actions: List<CustomAccessibilityAction>) {
+        val stateChanged = state !== this.state
+        this.state = state
+        this.enabled = enabled
+        this.texts = texts
+        this.actions = actions
+        if (stateChanged) observeStatus()
+    }
+
+    override fun onAttach() {
+        observeStatus()
+    }
+
+    override fun onObservedReadsChanged() {
+        observeStatus()
+    }
+
+    private fun observeStatus() {
+        var next: CropStatus? = null
+        observeReads { next = CropStatus.of(state.result) }
+        if (next != status) {
+            status = next
+            if (isAttached) invalidateSemantics()
+        }
+    }
+
+    override fun SemanticsPropertyReceiver.applySemantics() {
+        contentDescription = texts.name
+        stateDescription = texts.describe(status ?: CropStatus.of(state.result))
         if (enabled) customActions = actions
     }
 }
 
-/** TalkBack 사용자 정의 동작. 방향키·+/- 키와 같은 일에 90° 돌리기, 뒤집기, 초기화를 더한다. */
 @Composable
-private fun cropActions(state: KCropState): List<CustomAccessibilityAction> {
-    fun action(label: String, block: () -> Unit) = CustomAccessibilityAction(label) {
-        block()
-        true
-    }
-    return listOf(
-        action(stringResource(R.string.kinetica_ui_crop_move_up)) { state.nudge(Offset(0f, -1f)) },
-        action(stringResource(R.string.kinetica_ui_crop_move_down)) { state.nudge(Offset(0f, 1f)) },
-        action(stringResource(R.string.kinetica_ui_crop_move_left)) { state.nudge(Offset(-1f, 0f)) },
-        action(stringResource(R.string.kinetica_ui_crop_move_right)) { state.nudge(Offset(1f, 0f)) },
-        action(stringResource(R.string.kinetica_ui_crop_zoom_in)) { state.resizeBy(1f / CROP_ZOOM_STEP) },
-        action(stringResource(R.string.kinetica_ui_crop_zoom_out)) { state.resizeBy(CROP_ZOOM_STEP) },
-        action(stringResource(R.string.kinetica_ui_crop_rotate)) { state.rotateQuarter() },
-        action(stringResource(R.string.kinetica_ui_crop_flip)) { state.flip() },
-        action(stringResource(R.string.kinetica_ui_crop_reset)) { state.reset() },
+private fun cropActionLabels(): List<String> = listOf(
+    stringResource(R.string.kinetica_ui_crop_move_up),
+    stringResource(R.string.kinetica_ui_crop_move_down),
+    stringResource(R.string.kinetica_ui_crop_move_left),
+    stringResource(R.string.kinetica_ui_crop_move_right),
+    stringResource(R.string.kinetica_ui_crop_zoom_in),
+    stringResource(R.string.kinetica_ui_crop_zoom_out),
+    stringResource(R.string.kinetica_ui_crop_rotate),
+    stringResource(R.string.kinetica_ui_crop_flip),
+    stringResource(R.string.kinetica_ui_crop_reset),
+)
+
+/** TalkBack 사용자 정의 동작. 방향키·+/- 키와 같은 일에 90° 돌리기, 뒤집기, 초기화를 더한다. [labels]는 [cropActionLabels] 순서다. */
+@Suppress("MagicNumber")
+private fun cropActions(state: KCropState, labels: List<String>): List<CustomAccessibilityAction> {
+    val blocks = listOf<() -> Unit>(
+        { state.nudge(Offset(0f, -1f)) },
+        { state.nudge(Offset(0f, 1f)) },
+        { state.nudge(Offset(-1f, 0f)) },
+        { state.nudge(Offset(1f, 0f)) },
+        { state.resizeBy(1f / CROP_ZOOM_STEP) },
+        { state.resizeBy(CROP_ZOOM_STEP) },
+        { state.rotateQuarter() },
+        { state.flip() },
+        { state.reset() },
     )
+    return labels.zip(blocks) { label, block ->
+        CustomAccessibilityAction(label) {
+            block()
+            true
+        }
+    }
 }
 
 /** 방향키는 영역을 옮기고 +, - 키는 확대·축소한다. 화면 기준 방향이라 RTL에서도 뒤집지 않는다. */

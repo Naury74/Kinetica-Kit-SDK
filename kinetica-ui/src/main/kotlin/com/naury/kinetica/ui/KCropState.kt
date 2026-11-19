@@ -52,7 +52,8 @@ public class KCropState(public val imageSize: IntSize, initialAspect: KCropAspec
     internal var box: CropBox by mutableStateOf(CropBox(image.width / 2, image.height / 2, image.width, image.height))
 
     // 미세 회전을 시작하기 전 상자. 각도를 되돌리면 줄어든 상자가 다시 커지도록 이 상자에서 매번 다시 맞춘다.
-    private var straightenBase: CropBox? = null
+    internal var straightenBase: CropBox? = null
+        private set
 
     init {
         if (initial == null) reset() else restore(initial)
@@ -95,8 +96,9 @@ public class KCropState(public val imageSize: IntSize, initialAspect: KCropAspec
     public fun flip() {
         flipped = !flipped
         angleValue = -angle
+        // 뒤집기와 각도 부호를 함께 바꾸면 축은 행 부호만 바뀌어 원본 안 영역이 그대로다. 그래서 미세 회전 전 상자도 그대로 남겨
+        // 뒤집은 뒤 각도를 되돌려도 확대가 풀린다.
         box = cropFitInside(box, axes, image)
-        straightenBase = null
     }
 
     /**
@@ -175,11 +177,12 @@ public class KCropState(public val imageSize: IntSize, initialAspect: KCropAspec
         aspectValue = KCropAspect.restore(width, height, code)
     }
 
-    internal fun restoreRaw(quarter: Int, flip: Boolean, degrees: Float, saved: CropBox) {
+    internal fun restoreRaw(quarter: Int, flip: Boolean, degrees: Float, saved: CropBox, base: CropBox?) {
         quarterTurns = quarter
         flipped = flip
         angleValue = degrees
         box = saved
+        straightenBase = base?.takeIf { it.isUsable }
     }
 }
 
@@ -190,7 +193,9 @@ private val CropStateSaver = Saver<KCropState, ArrayList<Float>>(
             s.quarterTurns.toFloat(), if (s.flipped) 1f else 0f, s.angle,
             s.box.cx, s.box.cy, s.box.width, s.box.height,
             s.aspect.code.toFloat(), s.aspect.width.toFloat(), s.aspect.height.toFloat(),
-        )
+        ).apply {
+            s.straightenBase?.let { addAll(listOf(it.cx, it.cy, it.width, it.height)) }
+        }
     },
     restore = { v ->
         KCropState(IntSize(v[0].toInt(), v[1].toInt())).apply {
@@ -200,6 +205,11 @@ private val CropStateSaver = Saver<KCropState, ArrayList<Float>>(
                 v[SAVED_FLIP] != 0f,
                 v[SAVED_FLIP + 1],
                 CropBox(v[SAVED_BOX], v[SAVED_BOX + 1], v[SAVED_BOX + 2], v[SAVED_BOX + SAVED_BOX_LAST]),
+                if (v.size >= SAVED_BASE + SAVED_BOX_LAST + 1) {
+                    CropBox(v[SAVED_BASE], v[SAVED_BASE + 1], v[SAVED_BASE + 2], v[SAVED_BASE + SAVED_BOX_LAST])
+                } else {
+                    null
+                },
             )
         }
     },
@@ -226,3 +236,4 @@ private const val SAVED_FLIP = 3
 private const val SAVED_BOX = 5
 private const val SAVED_BOX_LAST = 3
 private const val SAVED_ASPECT = 9
+private const val SAVED_BASE = 12

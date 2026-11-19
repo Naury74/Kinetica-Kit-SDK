@@ -162,13 +162,14 @@ public class KCropAspect private constructor(public val width: Int, public val h
         public val Original: KCropAspect = KCropAspect(0, 0, KIND_ORIGINAL)
 
         /**
-         * 결과 가로:세로를 [width]:[height]로 고정한다.
+         * 결과 가로:세로를 [width]:[height]로 고정한다. 약분해 두므로 `ratio(2, 2)`는 `ratio(1, 1)`과 같고 [KCropAspect.width]는 1이다.
          *
          * @throws IllegalArgumentException 두 값 중 하나라도 1보다 작을 때
          */
         public fun ratio(width: Int, height: Int): KCropAspect {
             require(width >= 1 && height >= 1) { "width와 height는 1 이상이어야 합니다." }
-            return KCropAspect(width, height, KIND_RATIO)
+            val g = gcd(width, height)
+            return KCropAspect(width / g, height / g, KIND_RATIO)
         }
 
         /** 자유, 원본, 1:1, 4:3, 3:4, 16:9, 9:16. [KCropControls]의 기본 목록이다. */
@@ -188,6 +189,8 @@ public class KCropAspect private constructor(public val width: Int, public val h
             KIND_ORIGINAL -> Original
             else -> ratio(width.coerceAtLeast(1), height.coerceAtLeast(1))
         }
+
+        private tailrec fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
 
         private const val KIND_FREE = 0
         private const val KIND_ORIGINAL = 1
@@ -255,7 +258,8 @@ internal fun cropCovers(box: CropBox, axes: CropAxes, image: Size): Boolean {
 internal fun cropFitInside(box: CropBox, axes: CropAxes, image: Size): CropBox {
     val e = axes.halfExtents(box.width, box.height)
     val k = min(1f, min(if (e.x > 0f) image.width / 2 / e.x else 1f, if (e.y > 0f) image.height / 2 / e.y else 1f))
-    val sized = if (k < 1f) box.scaled(k) else box
+    // 줄인 상자를 다시 재면 float 반올림으로 원본을 한 ulp 넘을 수 있어, 줄일 때는 아주 조금 더 줄인다.
+    val sized = if (k < 1f) box.scaled(k * (1f - FIT_MARGIN)) else box
     val half = axes.halfExtents(sized.width, sized.height)
     return sized.copy(
         cx = sized.cx.coerceIn(half.x, max(half.x, image.width - half.x)),
@@ -380,6 +384,7 @@ internal const val QUARTER_DEGREES = 90
 private const val QUARTERS = 4
 private const val LAST_QUARTER = 3
 private const val COVER_EPSILON = 1e-4f
+private const val FIT_MARGIN = 1e-6f
 private val QUARTER_0 = floatArrayOf(1f, 0f, 0f, 1f)
 private val QUARTER_1 = floatArrayOf(0f, -1f, 1f, 0f)
 private val QUARTER_2 = floatArrayOf(-1f, 0f, 0f, -1f)

@@ -23,25 +23,39 @@ import androidx.compose.ui.input.pointer.positionChanged
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-/** 손잡이를 잡으면 틀 크기를, 그 밖을 잡으면 이미지 이동과 확대를 다룬다. */
+/**
+ * 손잡이를 잡으면 틀 크기를, 그 밖을 잡으면 이미지 이동과 확대를 다룬다. 손길이 어떻게 끝나든(탭, 다른 손길, [enabled]가 꺼지거나
+ * 키가 바뀌어 이 코루틴이 취소돼도) 끄는 표시를 끄고 상자를 원본 안으로 맞춘 뒤 틀을 화면에 맞춘다.
+ */
 internal suspend fun PointerInputScope.cropPointer(state: KCropState, view: CropViewport, scope: CoroutineScope) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
-        // 놓은 뒤 움직이던 애니메이션은 그 자리에서 멈추고 이어 잡는다.
-        view.job?.cancel()
+        // 놓은 뒤 움직이던 애니메이션은 그 자리에서 멈추고 이어 잡는다. 멈춘 정착은 이번 손길 끝에서 다시 한다.
+        view.job?.cancel(CropGrabbed())
         val place = view.placement(state.box)
         val frame = view.frame(state.box, place)
         val handle = hitHandle(frame, down.position, view.touch)
-        if (handle != null) {
-            resizeFrame(state, view, down, CropGrab(handle, place, frame))
-            releaseFrame(state, view, scope)
-        } else if (moveImage(state, view, down)) {
-            settleBox(state, view, scope)
-        } else {
-            releaseFrame(state, view, scope)
+        try {
+            if (handle != null) {
+                resizeFrame(state, view, down, CropGrab(handle, place, frame))
+            } else {
+                // 커지던 틀을 멈춘 채 두면 확대해도 화면 배율이 그대로라, 커지기를 이어 가며 이미지를 다룬다.
+                if (view.held != null) releaseFrame(state, view, scope)
+                moveImage(state, view, down)
+            }
+        } finally {
+            view.dragging = false
+            if (handle != null) {
+                state.commit(state.box)
+                releaseFrame(state, view, scope)
+            } else {
+                settleBox(state, view, scope)
+            }
         }
     }
 }
@@ -70,8 +84,6 @@ private suspend fun AwaitPointerEventScope.resizeFrame(state: KCropState, view: 
         state.show(boxOf(next))
         view.held = CropPlacement(scale, next.center)
     }
-    view.dragging = false
-    state.commit(state.box)
 }
 
 /** [from]에서 [to]로 가는 길에서 [covers]를 지키는 가장 먼 틀. [from]부터 어긋나 있으면 [to]를 그대로 쓴다. */
@@ -86,16 +98,14 @@ internal fun coveredFrame(from: Rect, to: Rect, covers: (Rect) -> Boolean): Rect
     return lerpRect(from, to, lo)
 }
 
-/** 이미지를 옮기고 확대한다. 터치 슬롭을 넘기 전에 손을 떼면 false를 돌려준다. */
-private suspend fun AwaitPointerEventScope.moveImage(state: KCropState, view: CropViewport, down: PointerInputChange): Boolean {
+/** 이미지를 옮기고 확대한다. 마지막 손가락을 떼거나 다른 손길이 가져가면 끝난다. */
+private suspend fun AwaitPointerEventScope.moveImage(state: KCropState, view: CropViewport, down: PointerInputChange) {
     val pinch = CropPinch(state.box, viewConfiguration.touchSlop)
     do {
         val event = awaitPointerEvent()
         if (event.changes.any { it.isConsumed && it.id != down.id }) break
         if (pinch.follow(event, state, view)) view.dragging = true
     } while (event.changes.any { it.pressed })
-    view.dragging = false
-    return pinch.moving
 }
 
 /** 한 번의 이동·확대 손길. 터치 슬롭을 넘은 뒤부터 [raw] 상자를 바꾸고, 원본 밖으로 나간 만큼은 고무줄처럼 덜 보여 준다. */
@@ -148,7 +158,7 @@ internal fun transformedBox(box: CropBox, axes: CropAxes, place: CropPlacement, 
 internal fun releaseFrame(state: KCropState, view: CropViewport, scope: CoroutineScope) {
     val from = view.held ?: return
     view.job?.cancel()
-    if (view.reduced) {
+    if (view.reduced || !scope.isActive) {
         view.held = null
         return
     }
@@ -161,24 +171,38 @@ internal fun releaseFrame(state: KCropState, view: CropViewport, scope: Coroutin
     }
 }
 
-/** 끄는 동안 원본 밖으로 나간 상자를 손을 뗀 뒤 안으로 되돌린다. 틀이 고정돼 있었으면 이어서 화면에 맞춘다. */
+/**
+ * 끄는 동안 원본 밖으로 나간 상자를 손을 뗀 뒤 안으로 되돌린다. 틀이 고정돼 있었으면 이어서 화면에 맞춘다.
+ * 탭처럼 상자가 이미 원본 안이면 맞추지 않아 미세 회전 전 상자를 지우지 않는다.
+ */
 internal fun settleBox(state: KCropState, view: CropViewport, scope: CoroutineScope) {
+    view.job?.cancel()
     val from = state.box
     val to = cropFitInside(from, state.axes, state.image)
-    view.job?.cancel()
-    if (view.reduced || from == to) {
-        state.commit(from)
+    if (from == to) {
         releaseFrame(state, view, scope)
         return
     }
-    view.job = scope.launch {
+    if (view.reduced || !scope.isActive) {
+        state.commit(to)
+        releaseFrame(state, view, scope)
+        return
+    }
+    val job = scope.launch {
         animate(0f, 1f, animationSpec = spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)) { t, _ ->
             state.show(lerpBox(from, to, t))
         }
         state.commit(to)
+        view.job = null
         releaseFrame(state, view, scope)
     }
+    // 화면이 사라져 범위가 닫히며 멈춰도 상태는 남으므로 목표로 맞춰 둔다. 다시 잡아 멈춘 것은 그 손길 끝에서 다시 정착한다.
+    job.invokeOnCompletion { cause -> if (cause != null && cause !is CropGrabbed) state.commit(to) }
+    view.job = job
 }
+
+/** 손으로 다시 잡아 멈춘 애니메이션. 이렇게 멈춘 정착은 목표로 건너뛰지 않는다. */
+private class CropGrabbed : CancellationException("다시 잡음")
 
 internal fun lerpBox(from: CropBox, to: CropBox, t: Float): CropBox = CropBox(
     from.cx + (to.cx - from.cx) * t,

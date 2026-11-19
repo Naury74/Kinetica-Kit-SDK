@@ -1,8 +1,12 @@
 package com.naury.kinetica.ui
 
 import android.graphics.Bitmap
+import android.view.View
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -12,9 +16,12 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,6 +30,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import kotlin.math.abs
@@ -284,5 +292,215 @@ class MediaCropTest {
         assertThat(cropCovers(state.box, state.axes, image)).isTrue()
         // 손가락을 왼쪽으로 밀면 영역은 원본 오른쪽 끝에 붙는다.
         assertThat(abs(state.result.rect.right - 400f)).isLessThan(0.5f)
+    }
+
+    @Test
+    fun `비율은 약분해 같은 비율이면 같다`() {
+        assertThat(KCropAspect.ratio(2, 2)).isEqualTo(KCropAspect.ratio(1, 1))
+        assertThat(KCropAspect.ratio(32, 18)).isEqualTo(KCropAspect.ratio(16, 9))
+        assertThat(KCropAspect.ratio(4, 6).width).isEqualTo(2)
+        assertThat(KCropAspect.ratio(4, 6).turned()).isEqualTo(KCropAspect.ratio(3, 2))
+    }
+
+    @Test
+    fun `뒤집은 뒤 각도를 되돌려도 확대가 풀린다`() {
+        val state = KCropState(size)
+        state.setAngle(20f)
+        state.flip()
+        assertThat(state.angle).isEqualTo(-20f)
+        state.setAngle(0f)
+        assertThat(state.box.width).isWithin(0.01f).of(400f)
+        assertThat(state.isChanged).isTrue()
+        state.flip()
+        assertThat(state.isChanged).isFalse()
+    }
+
+    @Test
+    fun `되살린 뒤에도 각도를 되돌리면 확대가 풀린다`() {
+        val restorer = StateRestorationTester(compose)
+        var state: KCropState? = null
+        restorer.setContent { state = rememberKCropState(size) }
+        state!!.setAngle(25f)
+        restorer.emulateSavedInstanceStateRestore()
+        compose.runOnIdle { state!!.setAngle(0f) }
+        assertThat(state!!.box.width).isWithin(0.01f).of(400f)
+    }
+
+    @Test
+    fun `원본 안으로 맞춘 상자는 허용 오차 없이 원본 안이고 자른 크기는 안쪽으로 내린다`() {
+        for (angle in listOf(0f, 7.3f, -29f, 45f)) {
+            for (q in 0..3) {
+                val axes = cropAxes(q, false, angle)
+                val fitted = cropFitInside(CropBox(123.4f, 87.6f, 977.7f, 611.3f), axes, image)
+                val e = axes.halfExtents(fitted.width, fitted.height)
+                assertThat(fitted.cx - e.x).isAtLeast(0f)
+                assertThat(fitted.cx + e.x).isAtMost(image.width)
+                assertThat(fitted.cy - e.y).isAtLeast(0f)
+                assertThat(fitted.cy + e.y).isAtMost(image.height)
+            }
+        }
+        assertThat(inwardPixels(399.6f)).isEqualTo(399)
+        assertThat(inwardPixels(399.9999f)).isEqualTo(400)
+        assertThat(inwardPixels(0.2f)).isEqualTo(1)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `원본 끝에 붙은 소수 영역을 잘라도 가장자리가 투명하지 않다`() {
+        val bitmap = Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888)
+        bitmap.eraseColor(android.graphics.Color.RED)
+        val out = bitmap.asImageBitmap().cropTo(KCropResult(Rect(0.4f, 0f, 10f, 10f), IntSize(10, 10))).asAndroidBitmap()
+        assertThat(out.width).isEqualTo(9)
+        assertThat(android.graphics.Color.alpha(out.getPixel(out.width - 1, 5))).isEqualTo(255)
+        assertThat(android.graphics.Color.alpha(out.getPixel(0, 5))).isEqualTo(255)
+    }
+
+    private var exclusionView: View? = null
+
+    private fun setLiveCropper(state: KCropState, reduced: Boolean, enabled: () -> Boolean = { true }, rtl: Boolean = false) {
+        compose.setContent {
+            exclusionView = LocalView.current
+            CompositionLocalProvider(
+                LocalKineticaReducedMotion provides reduced,
+                LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+            ) {
+                KImageCropper(state, ColorPainter(Color.Gray), Modifier.size(300.dp).testTag("crop"), enabled = enabled())
+            }
+        }
+    }
+
+    /** 왼쪽 손잡이 세 개의 시스템 제스처 제외 영역 중 가장 왼쪽 x(px). */
+    private fun leftmostExclusion(): Int = exclusionView!!.systemGestureExclusionRects.minOf { it.left }
+
+    @Test
+    fun `정착하던 중 탭해도 이미지가 틀을 덮도록 끝난다`() {
+        val state = KCropState(size)
+        state.setAspect(KCropAspect.ratio(1, 1))
+        setLiveCropper(state, reduced = false)
+        val density = compose.density.density
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("crop").performTouchInput {
+            down(Offset(150f, 150f) * density)
+            moveBy(Offset(-150f, 0f) * density)
+            moveBy(Offset(-150f, 0f) * density)
+            up()
+        }
+        compose.mainClock.advanceTimeByFrame()
+        assertThat(cropCovers(state.box, state.axes, image)).isFalse()
+        compose.onNodeWithTag("crop").performTouchInput { click(Offset(150f, 150f) * density) }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertThat(cropCovers(state.box, state.axes, image)).isTrue()
+        assertThat(abs(state.result.rect.right - 400f)).isLessThan(0.5f)
+    }
+
+    @Test
+    fun `끄는 도중 꺼져도 상자를 원본 안으로 맞춘다`() {
+        val state = KCropState(size)
+        var enabled by mutableStateOf(true)
+        setLiveCropper(state, reduced = true, enabled = { enabled })
+        val density = compose.density.density
+        compose.onNodeWithTag("crop").performTouchInput {
+            down(Offset(150f, 150f) * density)
+            moveBy(Offset(-150f, 0f) * density)
+            moveBy(Offset(-150f, 0f) * density)
+        }
+        compose.waitForIdle()
+        enabled = false
+        compose.waitForIdle()
+        assertThat(cropCovers(state.box, state.axes, image)).isTrue()
+        enabled = true
+        compose.waitForIdle()
+        // 틀을 끄던 중 꺼진 경우도 같다.
+        state.setAspect(KCropAspect.ratio(1, 1))
+        compose.waitForIdle()
+        compose.onNodeWithTag("crop").performTouchInput {
+            up()
+            down(Offset(150f - 126f + 1f, 150f) * density)
+            moveBy(Offset(40f, 0f) * density)
+            moveBy(Offset(40f, 0f) * density)
+        }
+        compose.waitForIdle()
+        enabled = false
+        compose.waitForIdle()
+        assertThat(cropCovers(state.box, state.axes, image)).isTrue()
+        assertThat(state.result.outputWidth).isLessThan(300f)
+    }
+
+    @Test
+    fun `끄는 도중 자르기 화면이 사라져도 상태는 원본 안으로 맞춰 둔다`() {
+        val state = KCropState(size)
+        var shown by mutableStateOf(true)
+        compose.setContent {
+            CompositionLocalProvider(LocalKineticaReducedMotion provides false) {
+                if (shown) KImageCropper(state, ColorPainter(Color.Gray), Modifier.size(300.dp).testTag("crop"))
+            }
+        }
+        val density = compose.density.density
+        compose.onNodeWithTag("crop").performTouchInput {
+            down(Offset(150f, 150f) * density)
+            moveBy(Offset(-150f, 0f) * density)
+            moveBy(Offset(-150f, 0f) * density)
+        }
+        compose.waitForIdle()
+        assertThat(cropCovers(state.box, state.axes, image)).isFalse()
+        shown = false
+        compose.waitForIdle()
+        assertThat(cropCovers(state.box, state.axes, image)).isTrue()
+    }
+
+    @Test
+    fun `커지던 틀을 잡고 이미지를 끌어도 틀은 계속 화면에 맞춰 커진다`() {
+        val state = KCropState(size)
+        setLiveCropper(state, reduced = false)
+        val density = compose.density.density
+        compose.mainClock.autoAdvance = false
+        // 틀은 24..276dp, 왼쪽 위 꼭짓점을 오른쪽으로 100dp 끌어 좁힌다.
+        compose.onNodeWithTag("crop").performTouchInput {
+            down(Offset(24f, 55.5f) * density)
+            moveBy(Offset(50f, 0f) * density)
+            moveBy(Offset(50f, 0f) * density)
+            up()
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("crop").performTouchInput {
+            down(Offset(200f, 150f) * density)
+            moveBy(Offset(0f, 15f) * density)
+            moveBy(Offset(0f, 15f) * density)
+        }
+        compose.mainClock.advanceTimeBy(2_000)
+        // 좁힌 틀(152×189)을 252dp 정사각형에 맞추면 왼쪽 끝이 약 49dp이고 손잡이 자리는 그보다 24dp 왼쪽이다.
+        assertThat(leftmostExclusion() / density).isLessThan(40f)
+        compose.onNodeWithTag("crop").performTouchInput { up() }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `RTL에서도 손잡이 제스처 제외 영역은 틀의 실제 자리에 있다`() {
+        val state = KCropState(size)
+        setLiveCropper(state, reduced = true, rtl = true)
+        val density = compose.density.density
+        compose.onNodeWithTag("crop").performTouchInput {
+            down(Offset(24f, 55.5f) * density)
+            moveBy(Offset(30f, 0f) * density)
+            moveBy(Offset(30f, 0f) * density)
+        }
+        compose.waitForIdle()
+        // 끄는 동안 왼쪽 손잡이는 손가락을 따라 84dp에 있고, 제외 영역은 그 24dp 왼쪽에서 시작한다.
+        assertThat(leftmostExclusion() / density).isWithin(2f).of(60f)
+        compose.onNodeWithTag("crop").performTouchInput { up() }
+    }
+
+    @Test
+    fun `상태 글자는 영역이 바뀌면 따라 바뀐다`() {
+        val state = KCropState(size)
+        setCropper(state)
+        compose.runOnIdle { state.setAspect(KCropAspect.ratio(1, 1)) }
+        val config = compose.onNodeWithTag("crop").fetchSemanticsNode().config
+        assertThat(config[SemanticsProperties.StateDescription]).isEqualTo("300 by 300, rotated 0 degrees")
+        compose.runOnIdle { state.flip() }
+        assertThat(compose.onNodeWithTag("crop").fetchSemanticsNode().config[SemanticsProperties.StateDescription])
+            .isEqualTo("300 by 300, rotated 0 degrees, flipped")
     }
 }
