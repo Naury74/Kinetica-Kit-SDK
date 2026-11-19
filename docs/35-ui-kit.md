@@ -464,6 +464,59 @@ val draft = rememberTextFieldState()
 KChatInput(draft, onSend = { send(draft.text.toString()); draft.clearText() }, maxLength = 500, showCounter = true)
 ```
 
+### 폼 검증
+
+`rememberKFormState`는 필드를 이름으로 등록하고 규칙을 붙이는 입력 검증 상태다. 값과 오류는 기존 입력란의 `value`, `onValueChange`, `error`에 그대로 넘기고,
+`Modifier.kFormField(form, name)`을 붙여 포커스를 따라가게 한다. 입력 컴포넌트의 시그니처는 바뀌지 않는다.
+
+```kotlin
+val form = rememberKFormState {
+    field("email", KFormRules.required(), KFormRules.email(), async = KFormAsyncRule { value, _ -> api.emailTaken(value)?.let { "이미 가입한 이메일입니다" } })
+    field("password", KFormRules.required(), KFormRules.minLength(8), saveValue = false)
+    field("confirm", KFormRules.sameAs("password"), saveValue = false)
+}
+KTextField(form["email"], { form["email"] = it }, "이메일", Modifier.kFormField(form, "email"), error = form.errorOf("email"))
+KPasswordField(form["password"], { form["password"] = it }, "비밀번호", Modifier.kFormField(form, "password"), error = form.errorOf("password"))
+KFormErrorSummary(form)
+KButton("가입", onClick = { form.submit { values -> signUp(values) } }, loading = form.isSubmitting)
+```
+
+| 규칙 | 검사하는 것 |
+| --- | --- |
+| `KFormRules.required()` | 비었거나 공백뿐인 값 |
+| `minLength(n)`, `maxLength(n)` | 글자 수. 이모지 하나를 한 글자로 센다 |
+| `pattern(regex)` | 값 전체가 정규식과 맞는지 |
+| `email()` | `이름@도메인.최상위` 꼴인지. 앞뒤 공백은 자르고 본다 |
+| `numberRange(min, max)` | 숫자로 읽히는지와 범위. 기기 언어의 천 단위 구분 기호를 읽는다 |
+| `sameAs(otherField)` | 다른 필드와 같은 값인지 |
+| `phone()` | 그 나라 번호 길이에 맞는 전화번호인지. 국제 형식이 아니면 기기 지역 번호로 읽는다 |
+| `check(message) { … }`, `KFormRule { value, context -> … }` | 직접 만든 검사. `context.valueOf(name)`으로 다른 필드를 읽는다 |
+| `KFormAsyncRule { value, context -> … }` | 서버 확인처럼 오래 걸리는 검사. 동기 규칙을 모두 통과한 값만 묻는다 |
+
+- 오류는 사용자가 그 입력란을 처음 떠난 뒤부터 입력할 때마다 바뀌어 보이고, `submit`이나 `validate`를 부른 뒤에는 모든 필드에 보인다. 처음 입력하는 동안에는 빨간 글이 나오지 않는다.
+- `required`를 뺀 규칙은 빈 값을 통과시키므로 선택 입력란에도 붙인다. 여러 규칙에 걸리면 앞에 둔 규칙의 문구 하나만 보인다.
+- 비동기 규칙은 입력이 멈추고 `asyncDelayMillis`(기본 400ms)가 지나면 부르고, 그 사이 값이 바뀌면 취소한다. 검사하는 동안 `isValidating(name)`이 true다. 제출할 때 아직 묻지 않은 값이면 그 자리에서 묻고 끝날 때까지 기다린다. 규칙이 예외를 던지면 제출을 막지 않는다.
+- `submit`은 검사가 실패하면 등록 순서로 첫 오류 칸을 화면에 보이게 스크롤하고 포커스를 옮긴다. 그 칸의 오류 문구는 TalkBack이 바로 읽고, `KFormErrorSummary`를 두었으면 '확인할 항목 N개'를 한 번 더 알린다. 검사하는 동안 다시 눌러도 한 번만 넘긴다.
+- 값, 떠남 여부, 제출 횟수는 화면 회전과 프로세스 종료 뒤에도 되살린다. 비밀번호처럼 기기에 남기면 안 되는 값은 `saveValue = false`로 둔다.
+- 기본 문구는 기기 언어의 문자열 리소스다. 규칙마다 `message`로 바꾸거나, 폼 전체는 `rememberKFormState(messages = KFormDefaults.messages().copy(required = "…"))`로 바꾼다.
+- `KPasswordField`, `KTagInput`처럼 `fieldModifier`가 따로 있는 컴포넌트는 `kFormField`를 바깥 묶음인 `modifier`에 붙여야 오류 문구까지 보이게 스크롤한다. `KCodeInput`은 `error`가 Boolean이라 `error = form.errorOf("code") != null`로 넘기고, 키패드로 받는 `KAmountInput`처럼 포커스가 없는 입력은 값을 고른 뒤 `form.markTouched(name)`을 부른다.
+
+### 전화번호 입력
+
+`KPhoneInput`은 국가 선택이 붙은 전화번호 입력란이다. 앞쪽의 국기와 국가 번호를 누르면 국가 이름, 영어 이름, 지역 코드, 국가 번호로 검색하는 시트가 열린다.
+값은 `KPhoneNumber`(국가와 국내 번호 숫자)이고, `e164`로 `+821012345678` 같은 값을 얻는다. 처음 국가는 `KPhoneNumber.empty()`가 기기 지역으로 정한다.
+
+```kotlin
+var phone by rememberSaveable(stateSaver = KPhoneNumber.Saver) { mutableStateOf(KPhoneNumber.empty()) }
+KPhoneInput(phone, { phone = it; form["phone"] = it.e164 }, Modifier.kFormField(form, "phone"), error = form.errorOf("phone"))
+```
+
+- 주요 국가 50곳 가까이는 그 나라 자리 묶음으로 보인다(한국 `010-1234-5678`, 미국 `(415) 555-0100`, 영국 `07700 900123`). 나머지 나라는 숫자를 묶지 않는다. 값에는 숫자만 들어간다.
+- 한국처럼 국내 접두 0을 붙여 쓰는 나라는 0을 친 그대로 보이고 `e164`에서는 뺀다. 미국에서 맨 앞에 1을 치면 `1 (415) …`처럼 띄워 보인다.
+- `+82 10-1234-5678`처럼 `+`가 든 글을 붙여 넣거나 자동 채우기로 받으면 국가 번호를 읽어 국가도 바꾼다. 코드에서는 `KPhoneNumber.parse(text, defaultCountry)`로 같은 해석을 쓴다(`00`으로 시작하는 국제 형식도 읽는다).
+- `isPossible`은 자릿수만 본다. 실제로 개통된 번호인지, 휴대폰인지는 알 수 없다. 번호 표는 라이브러리 안에 들어 있고 libphonenumber를 쓰지 않는다.
+- 국가 이름은 `java.util.Locale`의 표시 이름이라 기기 언어를 따른다. `countries`로 시트에 보일 국가를 줄일 수 있다.
+
 ### 날짜와 시간
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
@@ -571,6 +624,29 @@ AvatarStack(listOf(KAvatarData("민지"), KAvatarData("준호"), KAvatarData("�
 KIconButton(Icons.Rounded.Bell, "알림", onClick = ::openInbox, modifier = Modifier.kBadge(unread))
 KStatusBadge("배송 중", KStatus.Info)
 ```
+
+### 목록 끝 자동 불러오기
+
+`rememberKLoadMoreState`는 `LazyColumn`, `LazyVerticalGrid`, `LazyVerticalStaggeredGrid`의 끝에서 `threshold`개 이하가 남으면 다음 쪽을 부른다. 목록 끝에는 `kLoadMoreFooter(state)`를 둔다.
+
+```kotlin
+val list = rememberLazyListState()
+val more = rememberKLoadMoreState(list, threshold = 5) {
+    val page = repository.next()
+    items += page.items
+    page.hasMore
+}
+LazyColumn(state = list) {
+    items(items, key = { it.id }) { ItemRow(it) }
+    kLoadMoreFooter(more, loading = { KSkeletonListItem() })
+}
+```
+
+- `onLoadMore`는 다음 쪽을 목록에 더하고 더 있으면 true, 끝이면 false를 돌려준다. 예외를 던지면 바닥글에 '다시 시도' 버튼이 나오고, 누르기 전에는 다시 부르지 않는다.
+- 한 번에 하나만 부른다. 스크롤이 끝을 여러 번 건드려도, `loadMore()`를 여러 번 불러도 겹치지 않는다.
+- 불러온 뒤에도 화면이 덜 차면 찰 때까지 이어서 부른다. 그래서 빈 목록으로 시작해 첫 쪽도 이것으로 받을 수 있다. 끝 판단은 새 항목이 배치된 뒤에 하므로 같은 쪽을 두 번 부르지 않는다.
+- 바닥글은 불러오는 중에 `KLoadingIndicator` 점 세 개를, 실패하면 안내와 다시 시도 버튼을, 끝이면 '모두 불러왔습니다'를 보인다. `loading`으로 스켈레톤을 넣고, `showEnd = false`나 `endText`로 끝 문구를 바꾼다. 격자에서는 한 줄을 모두 차지한다.
+- 당겨서 새로 고침으로 처음부터 다시 받을 때는 목록을 비운 뒤 `state.reset()`을 부른다. 끝 상태와 실패 상태가 풀리고, 비어 있으면 첫 쪽을 다시 부른다.
 
 ## 내비게이션과 앱 바
 
