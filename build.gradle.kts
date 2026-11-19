@@ -21,6 +21,7 @@ val sdkModules = mapOf(
     "kinetica-board-compose" to "사용자가 위젯을 옮기고 크기를 바꾸는 홈 화면 보드",
     "kinetica-export-android" to "장면을 PNG로 내보내기",
     "kinetica-ui" to "Compose UI와 모션 키트: 글래스, 단색, 톤 표면의 컴포넌트 200여 개와 효과",
+    "kinetica-ui-testing" to "kinetica-ui 컴포넌트를 호스트 앱의 Compose 테스트에서 찾고 조작하는 도우미",
 )
 
 val projectUrl = "https://github.com/Naury74/Kinetica-Kit-SDK"
