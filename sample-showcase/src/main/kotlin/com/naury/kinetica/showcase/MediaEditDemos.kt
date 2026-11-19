@@ -7,11 +7,14 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import com.naury.kinetica.ui.KButton
 import com.naury.kinetica.ui.KButtonSize
 import com.naury.kinetica.ui.KCropControls
+import com.naury.kinetica.ui.KCropState
+import com.naury.kinetica.ui.KFullScreenModal
 import com.naury.kinetica.ui.KImageCropper
 import com.naury.kinetica.ui.KQuad
 import com.naury.kinetica.ui.KQuadEditor
@@ -65,24 +70,45 @@ internal fun LazyListScope.mediaEditDemos() {
 private fun CropCard() {
     val photo = remember { ScenePhoto() }
     val crop = rememberKCropState(IntSize(1600, 1200))
+    var editing by rememberSaveable { mutableStateOf(false) }
     DemoCard(
         "이미지 자르기",
         "모서리와 변 손잡이로 틀을 바꾸고, 틀 안을 끌거나 두 손가락으로 벌려 사진을 옮깁니다. 놓으면 틀이 다시 꽉 차고, 사진은 늘 틀을 덮습니다.",
     ) {
+        // 자르기 화면은 세로로 끌어도 사진을 옮기므로 목록 안에서는 보기만 하고, 편집은 전체 화면에서 한다.
         KImageCropper(
             crop,
             photo,
-            Modifier.fillMaxWidth().aspectRatio(1f).clip(innerShape).background(Color(0xFF101014)),
+            Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(innerShape).background(Color(0xFF101014)),
+            enabled = false,
         )
-        KCropControls(crop)
-        val r = crop.result
-        val n = crop.normalizedRect
-        Note(
-            "결과 ${r.outputWidth.roundToInt()}×${r.outputHeight.roundToInt()}px, 회전 ${r.rotation.roundToInt()}°" +
-                (if (r.flipped) ", 뒤집힘" else "") +
-                " · 정규화 (${"%.2f".format(n.left)}, ${"%.2f".format(n.top)}) ~ (${"%.2f".format(n.right)}, ${"%.2f".format(n.bottom)})",
-        )
+        KButton("자르기 화면 열기", { editing = true }, variant = KVariant.Tonal, size = KButtonSize.Small)
+        CropNote(crop)
     }
+    KFullScreenModal(editing, { editing = false }, dragToDismiss = false, title = "이미지 자르기") {
+        Column(
+            Modifier.fillMaxSize().systemBarsPadding().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { CropNote(crop) }
+                KButton("완료", { editing = false }, size = KButtonSize.Small)
+            }
+            KImageCropper(crop, photo, Modifier.fillMaxWidth().weight(1f).clip(innerShape).background(Color(0xFF101014)))
+            KCropControls(crop)
+        }
+    }
+}
+
+@Composable
+private fun CropNote(crop: KCropState) {
+    val r = crop.result
+    val n = crop.normalizedRect
+    Note(
+        "결과 ${r.outputWidth.roundToInt()}×${r.outputHeight.roundToInt()}px, 회전 ${r.rotation.roundToInt()}°" +
+            (if (r.flipped) ", 뒤집힘" else "") +
+            " · 정규화 (${"%.2f".format(n.left)}, ${"%.2f".format(n.top)}) ~ (${"%.2f".format(n.right)}, ${"%.2f".format(n.bottom)})",
+    )
 }
 
 @Composable
