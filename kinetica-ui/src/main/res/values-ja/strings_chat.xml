@@ -7,6 +7,7 @@
     <string name="kinetica_ui_chat_replying_to">%1$sさんに返信</string>
     <string name="kinetica_ui_chat_in_reply_to">%1$sさんへの返信</string>
     <string name="kinetica_ui_chat_cancel_reply">返信をキャンセル</string>
+    <string name="kinetica_ui_chat_go_to_quote">引用元のメッセージへ移動</string>
     <string name="kinetica_ui_chat_retry">再送信</string>
     <string name="kinetica_ui_chat_scroll_bottom">一番下へ</string>
     <string name="kinetica_ui_chat_loading_earlier">以前のメッセージを読み込み中</string>

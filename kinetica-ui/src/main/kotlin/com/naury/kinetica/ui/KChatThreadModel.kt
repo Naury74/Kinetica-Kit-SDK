@@ -105,10 +105,16 @@ public object KChatThreadDefaults {
 
 /**
  * [KChatThread]의 스크롤, 답장 대상, 아직 보지 않은 새 메시지 수.
- * [rememberKChatThreadState]로 만들며, 스크롤 자리는 화면을 회전해도 유지된다.
+ * [rememberKChatThreadState]로 만들며, 화면을 회전하거나 프로세스가 다시 만들어져도 스크롤 자리와 답장 대상, 새 메시지 수가 유지된다.
  */
 @Stable
-public class KChatThreadState internal constructor(firstIndex: Int, firstOffset: Int) {
+public class KChatThreadState internal constructor(
+    firstIndex: Int,
+    firstOffset: Int,
+    restoredReplyKey: Any? = null,
+    restoredNewCount: Int = 0,
+    restoredNewestKey: Any? = null,
+) {
     /** 메시지 목록의 스크롤 상태. 목록은 아래가 처음(`reverseLayout`)이라 0번 항목이 가장 새 메시지다. */
     public val listState: LazyListState = LazyListState(firstIndex, firstOffset)
 
@@ -117,7 +123,7 @@ public class KChatThreadState internal constructor(firstIndex: Int, firstOffset:
         private set
 
     /** 위로 스크롤해 있는 동안 도착한 새 메시지 수. 맨 아래로 돌아오면 0이 된다. */
-    public var newMessageCount: Int by mutableIntStateOf(0)
+    public var newMessageCount: Int by mutableIntStateOf(restoredNewCount)
         private set
 
     /** 맨 아래(가장 새 메시지)를 보고 있으면 true */
@@ -126,11 +132,13 @@ public class KChatThreadState internal constructor(firstIndex: Int, firstOffset:
 
     /** [message]에 답장한다. 입력창 위에 인용이 나타난다. */
     public fun startReply(message: KChatMessage) {
+        pendingReplyKey = null
         replyTo = message
     }
 
     /** 답장을 그만둔다. 보낸 뒤에도 호출한 쪽이 부른다. */
     public fun cancelReply() {
+        pendingReplyKey = null
         replyTo = null
     }
 
@@ -151,31 +159,58 @@ public class KChatThreadState internal constructor(firstIndex: Int, firstOffset:
     /** 지금 그리는 행 키. 0번이 가장 아래다. [scrollToMessage]가 메시지 자리를 찾는 데 쓴다. */
     internal var rowKeys: List<Any> = emptyList()
 
-    /** 마지막으로 본 가장 새 메시지 키. 새 메시지가 몇 개 붙었는지 세는 데 쓴다. */
-    private var newestKey: Any? = null
+    /** 되살린 답장 대상 키. 처음 받는 메시지 목록에서 그 메시지를 찾아 [replyTo]로 되돌린 뒤 지운다. */
+    private var pendingReplyKey: Any? = restoredReplyKey
+
+    /** 마지막으로 본 가장 새 메시지 키와 시각. 새 메시지가 몇 개 붙었는지 세는 데 쓴다. */
+    private var newestKey: Any? = restoredNewestKey
+    private var newestTime = Long.MIN_VALUE
+
+    /** 직전 목록의 메시지 키 */
+    private var knownKeys: Set<Any> = emptySet()
     private var seeded = false
+    private val restored = restoredNewestKey != null
 
     /**
-     * 메시지 목록이 바뀌었을 때 새로 붙은 메시지를 센다. [visibleRowKeys]는 지금 화면에 보이는 행 키다. 맨 아래를 보고 있었거나 내가 보낸 메시지가 붙었으면 맨 아래로 가야 하므로 true를
-     * 돌려주고, 아니면 받은 새 메시지 수를 [newMessageCount]에 더한다. 위에 이전 메시지가 붙는 것은 세지 않는다.
+     * 메시지 목록이 바뀌었을 때 새로 붙은 메시지를 센다. [visibleRowKeys]는 지금 화면에 보이는 행 키다.
+     *
+     * 새 메시지는 직전 목록에 없던 키이면서 직전 가장 새 메시지보다 아래에 붙은 것만이다. 위에 이전 메시지가 붙거나,
+     * 임시 키가 서버 키로 바뀌는 것처럼 같은 메시지의 키만 바뀐 것은 세지 않는다. 직전 가장 새 메시지가 사라졌으면
+     * 직전 목록에도 있던 메시지 중 가장 아래 것을 기준으로 삼고, 그것도 없으면 아무것도 세지 않는다.
+     * 새 메시지가 있고, 맨 아래를 보고 있었거나 내가 보낸 메시지가 붙었으면 맨 아래로 가야 하므로 true를 돌려준다.
+     * 아니면 받은 새 메시지 수를 [newMessageCount]에 더한다.
      */
     internal fun onMessages(messages: List<KChatMessage>, visibleRowKeys: Set<Any>): Boolean {
-        val newest = messages.lastOrNull()?.key
-        val previous = newestKey
-        // 새 행이 들어와도 목록은 보던 행을 제자리에 두므로, 직전의 가장 새 메시지가 보이면 맨 아래를 보고 있던 것이다.
-        val wasAtBottom = previous == null || previous in visibleRowKeys
-        newestKey = newest
+        // 호스트가 메시지를 나중에 채우면 첫 목록이 비어 있으므로, 비어 있는 동안은 기준을 잡지 않는다.
+        if (messages.isEmpty() && !seeded) return false
+        restoreReply(messages)
+        val previousKey = newestKey
+        val previousTime = newestTime
+        val previousKeys = knownKeys
         val first = !seeded
         seeded = true
-        if (first || newest == null || newest == previous) return false
-        val start = previous?.let { key -> messages.indexOfLast { it.key == key } } ?: -1
-        val added = messages.subList(start + 1, messages.size)
-        if (wasAtBottom || added.any { it.side == KChatSide.Sent }) {
-            newMessageCount = 0
-            return true
+        val newest = messages.lastOrNull()
+        newestKey = newest?.key
+        newestTime = newest?.timeMillis ?: Long.MIN_VALUE
+        knownKeys = messages.mapTo(HashSet()) { it.key }
+        if (first) {
+            // 되살린 직후에는 직전 목록이 없으므로, 저장해 둔 가장 새 메시지 뒤에 붙은 받은 메시지만 센다.
+            if (restored && previousKey != null) newMessageCount += receivedAfter(messages, previousKey)
+            return false
         }
-        newMessageCount += added.count { it.side == KChatSide.Received }
-        return false
+        val changed = newest != null && newest.key != previousKey
+        val added = if (changed) addedMessages(messages, previousKey, previousTime, previousKeys) else emptyList()
+        // 새 행이 들어와도 목록은 보던 행을 제자리에 두므로, 직전의 가장 새 메시지가 보이면 맨 아래를 보고 있던 것이다.
+        val follow = added.isNotEmpty() &&
+            (previousKey == null || previousKey in visibleRowKeys || added.any { it.side == KChatSide.Sent })
+        if (follow) newMessageCount = 0 else newMessageCount += added.count { it.side == KChatSide.Received }
+        return follow
+    }
+
+    private fun restoreReply(messages: List<KChatMessage>) {
+        val key = pendingReplyKey ?: return
+        pendingReplyKey = null
+        if (replyTo == null) replyTo = messages.firstOrNull { it.key == key }
     }
 
     /** 맨 아래로 돌아왔을 때 새 메시지 수를 지운다. */
@@ -184,14 +219,44 @@ public class KChatThreadState internal constructor(firstIndex: Int, firstOffset:
     }
 
     internal companion object {
-        val Saver: Saver<KChatThreadState, *> = listSaver<KChatThreadState, Int>(
-            save = { listOf(it.listState.firstVisibleItemIndex, it.listState.firstVisibleItemScrollOffset) },
-            restore = { KChatThreadState(it[0], it[1]) },
+        val Saver: Saver<KChatThreadState, *> = listSaver<KChatThreadState, Any?>(
+            save = {
+                listOf(
+                    it.listState.firstVisibleItemIndex,
+                    it.listState.firstVisibleItemScrollOffset,
+                    it.replyTo?.key ?: it.pendingReplyKey,
+                    it.newMessageCount,
+                    it.newestKey,
+                )
+            },
+            restore = { KChatThreadState(it[0] as Int, it[1] as Int, it[2], it[3] as Int, it[4]) },
         )
     }
 }
 
-/** [KChatThread]의 상태를 만든다. 스크롤 자리는 화면을 회전해도 유지되고, 답장 대상과 새 메시지 수는 유지되지 않는다. */
+/** [previousKey] 메시지 뒤에 붙은 받은 메시지 수. 그 메시지가 목록에 없으면 0이다. */
+private fun receivedAfter(messages: List<KChatMessage>, previousKey: Any): Int {
+    val at = messages.indexOfLast { it.key == previousKey }
+    if (at < 0) return 0
+    return messages.subList(at + 1, messages.size).count { it.side == KChatSide.Received }
+}
+
+/** 직전 목록([previousKeys])에 없고 직전 가장 새 메시지보다 아래에 붙은 메시지 */
+private fun addedMessages(messages: List<KChatMessage>, previousKey: Any?, previousTime: Long, previousKeys: Set<Any>): List<KChatMessage> {
+    if (previousKey == null) return messages
+    val at = messages.indexOfLast { it.key == previousKey }
+    if (at >= 0) return messages.subList(at + 1, messages.size).filter { it.key !in previousKeys }
+    // 직전 가장 새 메시지가 사라졌으면 남은 옛 메시지 중 가장 아래 것 뒤에서, 직전 가장 새 메시지보다 늦게 보낸 것만 새로 본다.
+    // 시각까지 보는 것은 임시 키가 서버 키로 바뀐 같은 메시지를 새 메시지로 세지 않기 위해서다.
+    val anchor = messages.indexOfLast { it.key in previousKeys }
+    if (anchor < 0) return emptyList()
+    return messages.subList(anchor + 1, messages.size).filter { it.key !in previousKeys && it.timeMillis > previousTime }
+}
+
+/**
+ * [KChatThread]의 상태를 만든다. 스크롤 자리, 답장 대상, 새 메시지 수는 화면을 회전하거나 프로세스가 다시 만들어져도 유지된다.
+ * 답장 대상은 키만 저장하므로, 되살린 뒤 처음 받는 비어 있지 않은 메시지 목록에 그 키가 없으면 답장 대상 없이 시작한다.
+ */
 @Composable
 public fun rememberKChatThreadState(): KChatThreadState = rememberSaveable(saver = KChatThreadState.Saver) { KChatThreadState(0, 0) }
 
@@ -201,8 +266,13 @@ internal sealed interface ChatRow {
 }
 
 /** 날짜 구분선 행. 목록 키는 `Bundle`에 넣을 수 있어야 하므로 글자로 둔다. */
+@Immutable
 internal class ChatDayRow(val day: LocalDate) : ChatRow {
     override val key: Any = DAY_KEY_PREFIX + day.toEpochDay()
+
+    override fun equals(other: Any?): Boolean = other is ChatDayRow && day == other.day
+
+    override fun hashCode(): Int = day.hashCode()
 }
 
 /**
@@ -212,6 +282,8 @@ internal class ChatDayRow(val day: LocalDate) : ChatRow {
  * @property showName 받은 메시지 묶음의 첫 메시지면 true. 위에 이름을 적는다.
  * @property showAvatar 받은 메시지 묶음의 마지막 메시지면 true. 옆에 아바타를 그린다.
  */
+// 메시지가 하나 붙을 때마다 행 목록을 새로 만들므로, 내용이 같은 행은 같다고 봐야 바뀌지 않은 행의 재구성을 건너뛴다.
+@Immutable
 internal class ChatMessageRow(
     val message: KChatMessage,
     val position: KChatGroupPosition,
@@ -219,6 +291,19 @@ internal class ChatMessageRow(
     val showAvatar: Boolean,
 ) : ChatRow {
     override val key: Any = message.key
+
+    override fun equals(other: Any?): Boolean = other is ChatMessageRow &&
+        message == other.message &&
+        position == other.position &&
+        showName == other.showName &&
+        showAvatar == other.showAvatar
+
+    override fun hashCode(): Int {
+        var result = message.hashCode()
+        result = result * HASH + position.hashCode()
+        result = result * HASH + showName.hashCode()
+        return result * HASH + showAvatar.hashCode()
+    }
 
     /** 시각과 상태는 묶음 끝에만 적는다. 실패는 어디에 있든 보인다. */
     val showMeta: Boolean

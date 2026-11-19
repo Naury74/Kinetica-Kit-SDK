@@ -7,6 +7,7 @@
     <string name="kinetica_ui_chat_replying_to">ตอบกลับ %1$s</string>
     <string name="kinetica_ui_chat_in_reply_to">ตอบกลับถึง %1$s</string>
     <string name="kinetica_ui_chat_cancel_reply">ยกเลิกการตอบกลับ</string>
+    <string name="kinetica_ui_chat_go_to_quote">ไปที่ข้อความที่อ้างถึง</string>
     <string name="kinetica_ui_chat_retry">ส่งอีกครั้ง</string>
     <string name="kinetica_ui_chat_scroll_bottom">เลื่อนลงล่างสุด</string>
     <string name="kinetica_ui_chat_loading_earlier">กำลังโหลดข้อความก่อนหน้า</string>

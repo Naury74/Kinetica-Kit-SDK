@@ -7,6 +7,7 @@
     <string name="kinetica_ui_chat_replying_to">回复 %1$s</string>
     <string name="kinetica_ui_chat_in_reply_to">回复 %1$s 的消息</string>
     <string name="kinetica_ui_chat_cancel_reply">取消回复</string>
+    <string name="kinetica_ui_chat_go_to_quote">转到引用的消息</string>
     <string name="kinetica_ui_chat_retry">重新发送</string>
     <string name="kinetica_ui_chat_scroll_bottom">滚动到底部</string>
     <string name="kinetica_ui_chat_loading_earlier">正在加载更早的消息</string>

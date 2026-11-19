@@ -4,10 +4,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -15,6 +23,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -168,7 +177,7 @@ class KChatThreadTest {
         }
         val node = compose.onNodeWithContentDescription("You, In reply to Ana, Cafe, 2:01 PM, Not sent")
         val actions = node.fetchSemanticsNode().config[SemanticsActions.CustomActions]
-        assertThat(actions.map { it.label }).containsExactly("Reply", "Resend").inOrder()
+        assertThat(actions.map { it.label }).containsExactly("Reply", "Go to quoted message", "Resend").inOrder()
         compose.runOnIdle { actions.last().action() }
         assertThat(retried).containsExactly("2")
     }
@@ -218,6 +227,201 @@ class KChatThreadTest {
         compose.onNodeWithTag("thread").performScrollToIndexIn(29)
         compose.waitForIdle()
         assertThat(loads).isEqualTo(1)
+    }
+
+    @Test
+    fun `직전 가장 새 메시지의 키가 바뀌면 새 메시지로 세지 않는다`() {
+        val state = KChatThreadState(0, 0)
+        val base = listOf(received("1", "a", 0), received("2", "b", 1))
+        state.onMessages(base, emptySet())
+        // 위로 올려 둔 동안 보낸 메시지의 임시 키가 서버 키로 바뀐다.
+        val pending = base + sent("tmp-3", "c", 2)
+        assertThat(state.onMessages(pending, emptySet())).isTrue()
+        assertThat(state.onMessages(base + sent("srv-3", "c", 2), emptySet())).isFalse()
+        assertThat(state.newMessageCount).isEqualTo(0)
+        // 받은 메시지의 키가 바뀌어도 세지 않는다.
+        val withReceived = base + sent("srv-3", "c", 2) + received("tmp-4", "d", 3)
+        state.onMessages(withReceived, emptySet())
+        assertThat(state.newMessageCount).isEqualTo(1)
+        assertThat(state.onMessages(base + sent("srv-3", "c", 2) + received("srv-4", "d", 3), emptySet())).isFalse()
+        assertThat(state.newMessageCount).isEqualTo(1)
+    }
+
+    @Test
+    fun `직전 가장 새 메시지가 지워지면 그 뒤에 온 것만 세고 기준이 없으면 세지 않는다`() {
+        val state = KChatThreadState(0, 0)
+        val base = listOf(received("1", "a", 0), received("2", "b", 1))
+        state.onMessages(base, emptySet())
+        // "2"를 지우고 새 메시지 "3"이 왔다.
+        assertThat(state.onMessages(listOf(received("1", "a", 0), received("3", "c", 2)), emptySet())).isFalse()
+        assertThat(state.newMessageCount).isEqualTo(1)
+        // 목록 전체가 다른 대화로 바뀌면 기준이 없으므로 세지도, 맨 아래로 끌어 내리지도 않는다.
+        assertThat(state.onMessages(listOf(received("x", "x", 5), sent("y", "y", 6)), emptySet())).isFalse()
+        assertThat(state.newMessageCount).isEqualTo(1)
+    }
+
+    @Test
+    fun `이전 메시지 불러오기가 실패하면 위 끝에 다시 닿을 때까지 부르지 않는다`() {
+        val gate = LoadEarlierGate()
+        fun signal(near: Boolean, oldest: Any? = "m0", busy: Boolean = false) = LoadEarlierSignal(near, oldest, busy)
+        assertThat(gate.next(signal(near = false))).isFalse()
+        assertThat(gate.next(signal(near = true))).isTrue()
+        // 불러오는 중이 켜졌다가 메시지가 늘지 않고 꺼지면 실패다.
+        assertThat(gate.next(signal(near = true, busy = true))).isFalse()
+        assertThat(gate.next(signal(near = true, busy = false))).isFalse()
+        // 위 끝에서 벗어났다가 다시 닿으면 다시 부른다.
+        assertThat(gate.next(signal(near = false))).isFalse()
+        assertThat(gate.next(signal(near = true))).isTrue()
+        // 성공해서 가장 오래된 메시지가 바뀌면 위 끝에 있는 동안 이어서 부른다.
+        assertThat(gate.next(signal(near = true, busy = true))).isFalse()
+        assertThat(gate.next(signal(near = true, oldest = "older", busy = false))).isTrue()
+        // 불러오는 중 표시를 쓰지 않는 호스트도 메시지가 늘 때까지는 한 번만 부른다.
+        assertThat(gate.next(signal(near = true, oldest = "older", busy = false))).isFalse()
+    }
+
+    @Test
+    fun `불러오기가 실패한 뒤 입력 중 표시가 바뀌어도 다시 부르지 않는다`() {
+        var loads = 0
+        val messages = manyMessages(30)
+        var loading by mutableStateOf(false)
+        var typing by mutableStateOf(false)
+        compose.setContent {
+            KChatThread(
+                messages,
+                Modifier.width(360.dp).height(400.dp).testTag("thread"),
+                zone = ZoneOffset.UTC,
+                typing = typing,
+                loadingEarlier = loading,
+                onLoadEarlier = {
+                    loads++
+                    loading = true
+                },
+            )
+        }
+        compose.onNodeWithTag("thread").performScrollToIndexIn(30)
+        compose.waitForIdle()
+        assertThat(loads).isEqualTo(1)
+        // 실패: 메시지가 늘지 않은 채 불러오는 중 표시가 꺼진다.
+        compose.runOnIdle { loading = false }
+        compose.waitForIdle()
+        compose.runOnIdle { typing = true }
+        compose.waitForIdle()
+        compose.runOnIdle { typing = false }
+        compose.waitForIdle()
+        assertThat(loads).isEqualTo(1)
+        // 아래로 내려갔다가 다시 위 끝에 닿으면 다시 부른다.
+        compose.onNodeWithTag("thread").performScrollToIndexIn(0)
+        compose.waitForIdle()
+        compose.onNodeWithTag("thread").performScrollToIndexIn(30)
+        compose.waitForIdle()
+        assertThat(loads).isEqualTo(2)
+    }
+
+    @Test
+    fun `밀다가 터치가 취소되면 답장을 시작하지 않는다`() {
+        val state = KChatThreadState(0, 0)
+        compose.setContent {
+            KChatThread(listOf(received("1", "Swipe me", 0)), Modifier.width(360.dp).height(600.dp), state = state, zone = ZoneOffset.UTC)
+        }
+        compose.onNodeWithContentDescription("Ana, Swipe me", substring = true).performTouchInput {
+            down(centerLeft + Offset(10f, 0f))
+            repeat(10) { moveBy(Offset(width / 10f, 0f)) }
+            cancel()
+        }
+        compose.waitForIdle()
+        assertThat(state.replyTo).isNull()
+    }
+
+    @Test
+    fun `답장 대상과 새 메시지 수는 상태를 되살려도 남는다`() {
+        val restore = StateRestorationTester(compose)
+        val messages = manyMessages(40)
+        lateinit var state: KChatThreadState
+        restore.setContent {
+            state = rememberKChatThreadState()
+            KChatThread(messages, Modifier.width(360.dp).height(400.dp), state = state, zone = ZoneOffset.UTC)
+        }
+        compose.runOnIdle { runBlocking { state.listState.scrollToItem(30) } }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            state.startReply(messages[3])
+            messages += received("n1", "new 1", 50)
+        }
+        compose.waitForIdle()
+        assertThat(state.newMessageCount).isEqualTo(1)
+        val index = state.listState.firstVisibleItemIndex
+
+        restore.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+
+        assertThat(state.replyTo?.key).isEqualTo("m3")
+        assertThat(state.newMessageCount).isEqualTo(1)
+        assertThat(state.listState.firstVisibleItemIndex).isEqualTo(index)
+        // 되살린 뒤 받은 메시지도 이어서 센다.
+        compose.runOnIdle { messages += received("n2", "new 2", 51) }
+        compose.waitForIdle()
+        assertThat(state.newMessageCount).isEqualTo(2)
+    }
+
+    @Test
+    fun `되살릴 때 답장 대상이 목록에 없으면 답장 없이 시작한다`() {
+        val restored = KChatThreadState(0, 0, restoredReplyKey = "gone", restoredNewCount = 0, restoredNewestKey = "1")
+        restored.onMessages(emptyList(), emptySet())
+        restored.onMessages(listOf(received("1", "a", 0)), emptySet())
+        assertThat(restored.replyTo).isNull()
+        val kept = KChatThreadState(0, 0, restoredReplyKey = "1", restoredNewCount = 0, restoredNewestKey = "1")
+        kept.onMessages(listOf(received("1", "a", 0)), emptySet())
+        assertThat(kept.replyTo?.key).isEqualTo("1")
+    }
+
+    @Test
+    fun `메시지가 하나 붙어도 바뀌지 않은 행은 다시 그리지 않는다`() {
+        // 묶음이 바뀌지 않게 사람과 시각을 떨어뜨린다.
+        val messages = mutableStateListOf(received("a", "a", 0), received("b", "b", 30, sender = me), received("c", "c", 60))
+        val drawn = mutableMapOf<Any, Int>()
+        compose.setContent {
+            KChatThread(
+                messages,
+                Modifier.width(360.dp).height(600.dp),
+                zone = ZoneOffset.UTC,
+                // 호스트가 재구성마다 새 람다를 넘기는 흔한 경우
+                onRetry = { messages.remove(it) },
+                onMessageLongClick = { },
+                bubbleContent = { message ->
+                    drawn[message.key] = (drawn[message.key] ?: 0) + 1
+                    ThemedText(message.text)
+                },
+            )
+        }
+        compose.waitForIdle()
+        val before = drawn.toMap()
+        compose.runOnIdle { messages += received("d", "d", 120) }
+        compose.waitForIdle()
+        assertThat(drawn["a"]).isEqualTo(before["a"])
+        assertThat(drawn["b"]).isEqualTo(before["b"])
+        assertThat(drawn["d"]).isEqualTo(1)
+    }
+
+    @Test
+    fun `인용한 메시지로 가는 동작이 있고 새 메시지 버튼은 수가 바뀌면 알린다`() {
+        val messages = manyMessages(40)
+        messages += sent("r", "reply", 60, replyTo = KChatQuote("m2", "Ana", "message 2"))
+        val state = KChatThreadState(0, 0)
+        compose.setContent {
+            CompositionLocalProvider(LocalKineticaReducedMotion provides true) {
+                KChatThread(messages, Modifier.width(360.dp).height(400.dp), state = state, zone = ZoneOffset.UTC)
+            }
+        }
+        val actions = compose.onNodeWithContentDescription("You, In reply to Ana, reply", substring = true)
+            .fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertThat(actions.map { it.label }).containsExactly("Reply", "Go to quoted message").inOrder()
+        compose.runOnIdle { actions.last().action() }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Ana, message 2,", substring = true).assertIsDisplayed()
+        compose.runOnIdle { messages += received("n1", "new 1", 70) }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("1 new message")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 
     @Test(expected = IllegalArgumentException::class)

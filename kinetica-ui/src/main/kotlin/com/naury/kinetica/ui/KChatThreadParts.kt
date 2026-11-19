@@ -5,9 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,8 +22,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -58,7 +59,6 @@ import androidx.compose.ui.unit.sp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
@@ -284,6 +284,8 @@ internal fun ChatJumpButton(count: Int, surface: SurfaceStyle, onClick: () -> Un
             .clearAndSetSemantics {
                 contentDescription = label
                 role = Role.Button
+                // 위로 올려 둔 동안 새 메시지가 오면 수가 바뀐 것을 TalkBack이 알린다.
+                if (filled) liveRegion = LiveRegionMode.Polite
             }
             .padding(horizontal = if (filled) 14.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -296,7 +298,7 @@ internal fun ChatJumpButton(count: Int, surface: SurfaceStyle, onClick: () -> Un
 
 /**
  * 끝 방향으로 밀면 따라 움직이며 시작 쪽에 답장 아이콘을 드러낸다. [REPLY_TRIGGER]를 넘기면 진동이 한 번 울리고, 그 상태로 손을 떼면
- * [onReply]를 부른 뒤 제자리로 돌아간다.
+ * [onReply]를 부른 뒤 제자리로 돌아간다. 터치가 취소되면(부모가 가로채거나 창이 사라짐) 답장 없이 되돌리기만 한다.
  */
 @Composable
 private fun SwipeReplyBox(enabled: Boolean, onReply: () -> Unit, modifier: Modifier, content: @Composable () -> Unit) {
@@ -309,27 +311,34 @@ private fun SwipeReplyBox(enabled: Boolean, onReply: () -> Unit, modifier: Modif
     val trigger = with(density) { REPLY_TRIGGER.toPx() }
     val limit = with(density) { REPLY_LIMIT.toPx() }
     val tint = KineticaTheme.colors.accent
-    Box(
-        modifier.draggable(
-            rememberDraggableState { delta ->
+    val reply by rememberUpdatedState(onReply)
+    // draggable은 끝과 취소를 같은 onDragStopped로 알려 주므로, 둘을 나눠 받는 제스처 감지를 쓴다.
+    val swipe = if (enabled) {
+        Modifier.pointerInput(rtl, trigger, limit) {
+            fun settle(commit: Boolean) {
+                if (commit && armed[0]) reply()
+                armed[0] = false
+                scope.launch { offset.animateTo(0f, spring(dampingRatio = REPLY_DAMPING, stiffness = REPLY_STIFFNESS)) }
+            }
+            detectHorizontalDragGestures(
+                onDragEnd = { settle(commit = true) },
+                onDragCancel = { settle(commit = false) },
+            ) { change, amount ->
+                val delta = if (rtl) -amount else amount
                 val next = (offset.value + delta * REPLY_RESISTANCE).coerceIn(0f, limit)
+                change.consume()
                 scope.launch(start = CoroutineStart.UNDISPATCHED) { offset.snapTo(next) }
                 val now = next >= trigger
                 if (now != armed[0]) {
                     armed[0] = now
                     if (now) haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
                 }
-            },
-            Orientation.Horizontal,
-            enabled = enabled,
-            reverseDirection = rtl,
-            onDragStopped = {
-                if (armed[0]) onReply()
-                armed[0] = false
-                offset.animateTo(0f, spring(dampingRatio = REPLY_DAMPING, stiffness = REPLY_STIFFNESS))
-            },
-        ),
-    ) {
+            }
+        }
+    } else {
+        Modifier
+    }
+    Box(modifier.then(swipe)) {
         Image(
             rememberVectorPainter(SocialGlyphs.Reply),
             null,
@@ -361,14 +370,19 @@ private fun chatMessageDescription(message: KChatMessage, zone: ZoneId): String 
     return listOfNotNull(sender, reply, message.text, time, status).joinToString(", ")
 }
 
-/** 메시지 한 줄의 사용자 정의 동작: 답장, 옵션 더보기, 다시 보내기 */
+/**
+ * 메시지 한 줄의 사용자 정의 동작: 답장, 인용한 메시지로 가기, 옵션 더보기, 다시 보내기.
+ * 행은 한 노드로 읽히므로 말풍선 안 인용을 누를 수 없어, 인용으로 가는 길도 동작으로 둔다.
+ */
 @Composable
 private fun chatMessageActions(message: KChatMessage, look: ChatRowLook): List<CustomAccessibilityAction> {
     val replyLabel = stringResource(R.string.kinetica_ui_chat_reply)
+    val quoteLabel = stringResource(R.string.kinetica_ui_chat_go_to_quote)
     val moreLabel = stringResource(R.string.kinetica_ui_more_options)
     val retryLabel = stringResource(R.string.kinetica_ui_chat_retry)
     return buildList {
         if (look.swipe) add(CustomAccessibilityAction(replyLabel) { look.state.startReply(message).let { true } })
+        message.replyTo?.let { quote -> add(CustomAccessibilityAction(quoteLabel) { look.onQuoteClick(quote.key).let { true } }) }
         look.onLongClick?.let { handler -> add(CustomAccessibilityAction(moreLabel) { handler(message).let { true } }) }
         val retry = look.onRetry
         if (retry != null && message.status == KChatStatus.Failed) {
@@ -391,8 +405,7 @@ private fun currentLocale(): Locale = LocalConfiguration.current.locales.get(0) 
 /** 시스템 12/24시간 설정과 언어에 맞춘 시각 글. 예: "2:14 PM", "오후 2:14" */
 internal fun chatTimeText(millis: Long, zone: ZoneId, locale: Locale, context: android.content.Context): String {
     val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
-    val pattern = DateFormat.getBestDateTimePattern(locale, skeleton)
-    return DateTimeFormatter.ofPattern(pattern, locale).format(Instant.ofEpochMilli(millis).atZone(zone))
+    return bestDateTimeFormatter(locale, skeleton).format(Instant.ofEpochMilli(millis).atZone(zone))
 }
 
 /** 날짜 구분선 글. 오늘과 어제는 말로, 올해는 연도 없이, 그 밖은 연도까지 적는다. */
@@ -406,7 +419,7 @@ private fun chatDayText(day: LocalDate, zone: ZoneId, locale: Locale): String {
 
         else -> remember(day, locale, today.year) {
             val skeleton = if (day.year == today.year) "MMMMdEEEE" else "yMMMMdEEEE"
-            DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(day)
+            bestDateTimeFormatter(locale, skeleton).format(day)
         }
     }
 }

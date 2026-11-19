@@ -7,6 +7,7 @@
     <string name="kinetica_ui_chat_replying_to">%1$s 님에게 답장</string>
     <string name="kinetica_ui_chat_in_reply_to">%1$s 님에게 보낸 답장</string>
     <string name="kinetica_ui_chat_cancel_reply">답장 취소</string>
+    <string name="kinetica_ui_chat_go_to_quote">인용한 메시지로 이동</string>
     <string name="kinetica_ui_chat_retry">다시 보내기</string>
     <string name="kinetica_ui_chat_scroll_bottom">맨 아래로</string>
     <string name="kinetica_ui_chat_loading_earlier">이전 메시지 불러오는 중</string>

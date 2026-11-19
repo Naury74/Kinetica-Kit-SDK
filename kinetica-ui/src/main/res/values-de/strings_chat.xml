@@ -7,6 +7,7 @@
     <string name="kinetica_ui_chat_replying_to">Antwort an %1$s</string>
     <string name="kinetica_ui_chat_in_reply_to">Antwort an %1$s</string>
     <string name="kinetica_ui_chat_cancel_reply">Antwort abbrechen</string>
+    <string name="kinetica_ui_chat_go_to_quote">Zur zitierten Nachricht</string>
     <string name="kinetica_ui_chat_retry">Erneut senden</string>
     <string name="kinetica_ui_chat_scroll_bottom">Nach unten scrollen</string>
     <string name="kinetica_ui_chat_loading_earlier">Ältere Nachrichten werden geladen</string>
