@@ -1152,6 +1152,47 @@ Box(Modifier.fillMaxSize()) {
 }
 ```
 
+### 사진 편집, 문서 스캐너, 탐색 막대
+
+| 컴포넌트 | 하는 일 | 주요 파라미터 |
+| --- | --- | --- |
+| `KImageCropper` + `rememberKCropState` | 이미지 자르기. 꼭짓점과 변 손잡이로 틀을 바꾸고, 틀 안이나 밖을 끌어 옮기고, 두 손가락으로 확대한다. 사진은 늘 틀을 덮고, 끄는 동안 넘어간 만큼은 놓으면 용수철처럼 돌아온다. 틀을 줄이고 놓으면 틀이 다시 화면에 꽉 차게 커진다. 끄는 동안 3분할 격자가 진해지고 틀 밖은 어둡게 덮는다 | `image`(`Painter` 또는 `ImageBitmap`), `guidelines`, `frameColor`, `scrimColor`, `contentPadding` |
+| `KCropControls` | 자르기 도구 모음. 기울기 다이얼(±45°, `KDialSlider`), 왼쪽으로 90° 돌리기, 비율 칩, 좌우 뒤집기, 되돌리기 | `aspects`(기본 `KCropAspect.Defaults`), `showAngle` |
+| `KScannerOverlay` | 카메라 미리 보기 위에 얹는 문서 표시 덮개. 호스트가 넘긴 네 꼭짓점을 반투명 채움, 3dp 테두리, 꼭짓점 점으로 그린다. 그림만 그려 터치는 아래로 지나가고 TalkBack에서도 숨는다 | `quad`(정규화 좌표, null이면 안 그림), `frameAspect`, `scale`(`Fit`, `Fill`), `locked`, `progress`, `smoothingMillis`, `guide` |
+| `KQuadEditor` | 찍은 뒤 문서 꼭짓점을 손으로 맞추는 편집기. 끄는 동안 손가락 위에 돋보기가 뜨고, 꼬이거나 오목해지는 이동은 받지 않는다 | `image`, `quad`, `onQuadChange`, `onQuadChangeFinished`, `magnifier` |
+| `KSeekBar` | 영상·음악 탐색 막대. 재생 위치와 버퍼, 구간 경계 틈, 경과·남은 시간과 지금 구간 이름을 보여 준다. 끄는 동안 막대가 굵어지고 손잡이 위에 미리 보기가 뜬다 | `positionMs`, `durationMs`, `onValueChange`, `onSeekStart`, `onValueChangeFinished`, `bufferedMs`, `chapters`, `thumbnail`, `stateDescription` |
+
+자르기 상태는 화면 크기와 상관없이 원본 픽셀 좌표로 기억하므로 회전, 접기·펴기, 창 크기 변경 뒤에도 같은 영역이 그대로 보이고, `rememberKCropState`는 프로세스가 다시 시작돼도 남는다. 결과 `KCropResult`는 원본 좌표 `rect`, 90° 회전 수 `quarterTurns`, 미세 회전 `angle`, `flipped`로 이뤄지고, 원본 크기로 나눈 `normalizedRect`도 준다. 다른 해상도 원본에는 `KCropResult.fromNormalized`로 옮긴다. 비트맵은 `ImageBitmap.cropTo(result)`로 자르며, 미리 보기는 작은 판으로 하고 저장할 때 원본을 넘기면 배율에 맞춰 자른다. 직접 자르려면 `result.mapToOutput(point)`와 같은 변환(가운데를 축으로 90° 회전, 뒤집기, 미세 회전 순서)을 쓰면 된다.
+틀 양옆 손잡이 자리는 시스템 제스처에서 빼 두어 화면 가장자리 손잡이를 끌어도 뒤로 가기가 먼저 반응하지 않는다. 키보드는 방향키로 영역을 옮기고 +, - 키로 확대·축소하며, TalkBack은 같은 일과 돌리기, 뒤집기, 초기화를 사용자 정의 동작으로 한다.
+
+`KScannerOverlay`는 카메라와 인식을 하지 않는다. `quad`는 왼쪽 위, 오른쪽 위, 오른쪽 아래, 왼쪽 아래 순서로, 카메라 프레임을 0..1로 정규화한 좌표다. `frameAspect`와 `scale`을 미리 보기와 같게 주면(CameraX `PreviewView` 기본이면 `Fill`) 덮개가 같은 영역 계산을 해서 문서 위에 겹친다. 호스트가 이미 꼭짓점을 부드럽게 다듬었다면 `smoothingMillis = 0`으로 두 번 늦어지지 않게 한다. 안내 문구, 셔터, 플래시 연출은 호스트가 따로 둔다. '애니메이션 삭제'면 따라가기, 붙기, 색 바뀜이 모두 바로 바뀐다.
+
+`KSeekBar`의 시간은 모두 밀리초 `Long`이다. 끌기 한 번은 `onSeekStart` 한 번, `onValueChange` 여러 번, `onValueChangeFinished` 한 번으로 알리고, 탭과 키보드, TalkBack도 같은 순서로 한 번씩 부르므로 `onSeekStart`에서 재생을 멈추고 끝에서 다시 틀면 된다. 장면 시작 시각 목록은 `KSeekChapter.starts(listOf(0L, 12_000L, 40_000L))`로 바로 구간이 된다. 키보드 좌우 방향키는 `keyStepMs`(기본 5초)씩, Home과 End는 처음과 끝으로 옮긴다. TalkBack은 "1분 20초 / 3분"처럼 읽고(`stateDescription`으로 바꿀 수 있다) 구간이 있으면 이전·다음 구간 동작이 붙는다. 터치 높이는 48dp이고 막대는 시스템 제스처에서 빠진다.
+
+```kotlin
+val crop = rememberKCropState(IntSize(photo.width, photo.height), KCropAspect.ratio(4, 3))
+Column {
+    KImageCropper(crop, photo, Modifier.fillMaxWidth().weight(1f))
+    KCropControls(crop)
+}
+// 저장할 때: 메인 스레드 밖에서
+val cropped = fullResolution.cropTo(crop.result)
+
+Box {
+    CameraPreview(Modifier.matchParentSize())
+    KScannerOverlay(detected?.quad, frameAspect = 3f / 4f, Modifier.matchParentSize(), locked = stable, progress = countdown, smoothingMillis = 0)
+}
+
+KSeekBar(
+    player.positionMs, player.durationMs, { scrub = it },
+    onSeekStart = player::pause,
+    onValueChangeFinished = { player.seekTo(scrub); player.play() },
+    bufferedMs = player.bufferedMs,
+    chapters = KSeekChapter.starts(sceneStarts),
+    thumbnail = { ms -> Image(frameAt(ms), null, Modifier.size(96.dp, 54.dp)) },
+)
+```
+
 ### 채팅과 소셜
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
