@@ -16,6 +16,7 @@ sample-showcase ─┬─ kinetica-ui (UI 키트와 효과) ── Compose, coro
                  └─ kinetica-presets
 kinetica-export-android ── kinetica-render-compose, kinetica-motion
 kinetica-java ── kinetica-core, kinetica-history, kinetica-serialization
+kinetica-ui-testing ── kinetica-ui, Compose ui-test, ui-test-junit4 (앱의 테스트 의존성으로만)
 ```
 
 - `kinetica-core`는 Kotlin 표준 라이브러리만 씁니다. history와 motion은 `StateFlow` 때문에, serialization은 `StateFlow`와 파일 IO dispatcher 때문에 `kotlinx-coroutines-core`를 씁니다. serialization은 JSON을 읽고 쓰려고 `kotlinx-serialization-json`도 씁니다.
@@ -23,6 +24,7 @@ kinetica-java ── kinetica-core, kinetica-history, kinetica-serialization
 - `kinetica-render-compose`는 편집 도구나 실행 취소에 의존하지 않습니다. 렌더러는 문서와 viewport만 받습니다.
 - `kinetica-player-compose`는 서버 화면을 읽으려고 serialization을 `api`로 가져옵니다. 재생기의 release 런타임에는 core, motion, render, serialization만 들어가야 하며, `verifyReleaseClasspath`가 `check`에서 이를 확인합니다.
 - `kinetica-ui`는 다른 Kinetica 모듈에 의존하지 않습니다. UI 키트만 쓰는 앱에는 장면 엔진이 들어가지 않습니다.
+- `kinetica-ui-testing`은 `kinetica-ui`가 semantics에 남긴 내부 표식을 이름으로 읽습니다. 그래서 두 모듈은 같은 버전으로 씁니다.
 - 모듈 사이에 의존을 새로 더할 때는 [ADR](adr)을 남깁니다.
 
 ## 데이터 흐름

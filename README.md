@@ -137,6 +137,7 @@ setContent {
 | 표면 스타일과 전체 컴포넌트, 옵션 | [UI 키트](docs/35-ui-kit.md) |
 | 다른 SDK 안에 넣기(진동, 움직임, 색, 언어 설정) | [UI 키트: 다른 SDK 안에서 쓸 때](docs/35-ui-kit.md#다른-sdk-안에서-쓸-때) |
 | XML 화면에서 쓰기 | [UI 키트: XML(View) 화면](docs/35-ui-kit.md#xmlview-화면) |
+| 앱의 Compose 테스트에서 시트, 알림, 슬라이더 다루기 | [UI 테스트 도우미](docs/37-ui-testing.md) |
 | 효과 수정자와 화면 전환 | [모션 효과](docs/33-effects.md) |
 | 위젯 보드 | [위젯 보드](docs/31-board.md) |
 | 화면 에디터, 애니메이션 플레이어, 서버 드리븐 UI | [UI 조립](docs/30-ui-composer.md), [화면 에디터](docs/32-studio.md), [화면 JSON](docs/34-scene-json.md), [연동 예](docs/integration.md) |

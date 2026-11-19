@@ -1,6 +1,6 @@
 # Maven Central 배포
 
-Kinetica SDK 모듈 14개를 `com.naurylab:<모듈>:<버전>` 좌표로 Maven Central에 올리는 방법입니다. `sample-showcase`, `benchmarks`, `consumer-check`는 배포하지 않습니다.
+Kinetica SDK 모듈 15개를 `com.naurylab:<모듈>:<버전>` 좌표로 Maven Central에 올리는 방법입니다. `sample-showcase`, `benchmarks`, `consumer-check`는 배포하지 않습니다.
 
 빌드 설정은 이미 들어 있습니다. FrameKit과 같은 `com.naurylab` 네임스페이스, 서명 키, 토큰을 쓰므로 FrameKit을 배포해 본 컴퓨터라면 [처음 한 번 준비](#처음-한-번-준비)를 건너뛰고 [배포하기](#배포하기)부터 보면 됩니다.
 
@@ -41,7 +41,7 @@ Kinetica SDK 모듈 14개를 `com.naurylab:<모듈>:<버전>` 좌표로 Maven Ce
    ./gradlew cleanCentralStaging publishToCentral --no-configuration-cache
    ```
 
-   - `publishToCentral`은 14개 모듈에 서명해 `build/central-bundle.zip`으로 묶고 Central Portal에 올립니다. 서명되지 않은 파일이 하나라도 있으면 올리지 않고 멈춥니다.
+   - `publishToCentral`은 15개 모듈에 서명해 `build/central-bundle.zip`으로 묶고 Central Portal에 올립니다. 서명되지 않은 파일이 하나라도 있으면 올리지 않고 멈춥니다.
    - 기본은 검증 후 대기(`USER_MANAGED`)입니다. https://central.sonatype.com/publishing/deployments 에서 Validated 상태를 확인하고 **Publish**를 눌러야 공개됩니다. 문제가 있으면 **Drop**하고 고쳐서 다시 올립니다.
    - 확인 없이 바로 공개하려면 `-PcentralAutoPublish=true`를 붙입니다. 공개는 되돌릴 수 없습니다.
    - 공개한 뒤 search.maven.org에서 검색되기까지 보통 10~30분 걸립니다.
@@ -70,7 +70,7 @@ Kinetica SDK 모듈 14개를 `com.naurylab:<모듈>:<버전>` 좌표로 Maven Ce
 ./gradlew publishDev -PallowDirty=true  # 커밋하지 않은 변경도 올린다
 ```
 
-- 14개 모듈을 `gradle.properties`의 `KINETICA_DEV_VERSION`(예: `1.0.0-alpha08-SNAPSHOT`)으로 `~/.naurylab/dev-repo`에 서명 없이 올립니다. 위치는 `-PnaurylabDevRepo=<경로>`로 바꿉니다.
+- 15개 모듈을 `gradle.properties`의 `KINETICA_DEV_VERSION`(예: `1.0.0-alpha08-SNAPSHOT`)으로 `~/.naurylab/dev-repo`에 서명 없이 올립니다. 위치는 `-PnaurylabDevRepo=<경로>`로 바꿉니다.
 - 어느 커밋에서 올렸는지 저장소 맨 위의 `kinetica-dev.txt`에 남습니다. 커밋하지 않은 변경을 올렸다면 커밋 뒤에 `-dirty`가 붙습니다.
 
 받는 쪽 프로젝트에는 한 번만 아래처럼 적어 둡니다. `-PnaurylabDev=true`를 줄 때만 개발 판 저장소를 보고, 그 저장소에서는 `com.naurylab` 묶음만 받습니다.
