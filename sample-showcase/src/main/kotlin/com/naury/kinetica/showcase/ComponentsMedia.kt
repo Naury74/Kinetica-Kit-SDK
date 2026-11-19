@@ -53,7 +53,7 @@ import com.naury.kinetica.ui.imageViewerSource
 import com.naury.kinetica.ui.kClickable
 import com.naury.kinetica.ui.rememberKImageViewerState
 
-/** 미디어 탭: 사진 뷰어, 전후 비교, 온보딩, 빈 화면. [onOnboarding]은 온보딩을 전체 화면으로 다시 띄운다. */
+/** 미디어 탭: 사진 뷰어, 전후 비교, 자르기·스캐너·탐색 막대, 온보딩, 빈 화면. [onOnboarding]은 온보딩을 전체 화면으로 다시 띄운다. */
 @Composable
 internal fun MediaTab(padding: PaddingValues, connection: NestedScrollConnection, onOnboarding: () -> Unit) {
     val viewer = rememberKImageViewerState()
@@ -62,6 +62,7 @@ internal fun MediaTab(padding: PaddingValues, connection: NestedScrollConnection
         item { PhotoGridCard(viewer, photos) }
         item { PhotoPickerCard() }
         item { CompareCard() }
+        mediaEditDemos()
         item {
             DemoCard("온보딩", "넘길 때마다 그림이 한 박자 늦게 따라오고 배경색이 섞이며 바뀝니다. 마지막 페이지에 가까워지면 버튼이 '시작하기'로 늘어납니다.") {
                 Pill("온보딩 다시 보기", filled = true, onClick = onOnboarding)
