@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -27,6 +28,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -197,5 +200,95 @@ class LoadMoreTest {
         assertThat(staggered.items.size).isAtLeast(8)
         assertThat(grid.maxInFlight).isEqualTo(1)
         compose.onNodeWithTag("grid-footer").assertExists()
+    }
+
+    @Test
+    fun `회전 뒤에도 끝에 닿은 목록은 다시 부르지 않는다`() {
+        val restore = StateRestorationTester(compose)
+        var calls = 0
+        lateinit var state: KLoadMoreState
+        restore.setContent {
+            val list = rememberLazyListState()
+            state = rememberKLoadMoreState(list) {
+                calls++
+                false
+            }
+            LazyColumn(Modifier.size(200.dp, 400.dp), state = list) { kLoadMoreFooter(state) }
+        }
+        compose.waitForIdle()
+        assertThat(state.isEndReached).isTrue()
+        assertThat(calls).isEqualTo(1)
+        restore.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertThat(state.isEndReached).isTrue()
+        assertThat(calls).isEqualTo(1)
+    }
+
+    @Test
+    fun `회전 때 불러오는 중이었으면 되살린 뒤 다시 부른다`() {
+        val restore = StateRestorationTester(compose)
+        val gate = CompletableDeferred<Unit>()
+        var calls = 0
+        lateinit var state: KLoadMoreState
+        restore.setContent {
+            val list = rememberLazyListState()
+            state = rememberKLoadMoreState(list) {
+                calls++
+                if (calls == 1) gate.await()
+                false
+            }
+            LazyColumn(Modifier.size(200.dp, 400.dp), state = list) { kLoadMoreFooter(state) }
+        }
+        compose.waitForIdle()
+        assertThat(state.isLoading).isTrue()
+        restore.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertThat(calls).isEqualTo(2)
+        assertThat(state.isEndReached).isTrue()
+    }
+
+    @Test
+    fun `초기화 뒤 취소를 무시하고 끝난 옛 불러오기는 상태를 덮어쓰지 않는다`() {
+        val oldGate = CompletableDeferred<Unit>()
+        val newGate = CompletableDeferred<Unit>()
+        var calls = 0
+        lateinit var state: KLoadMoreState
+        compose.setContent {
+            val list = rememberLazyListState()
+            state = rememberKLoadMoreState(list) {
+                calls++
+                if (calls == 1) {
+                    withContext(NonCancellable) { oldGate.await() }
+                    false
+                } else {
+                    newGate.await()
+                    true
+                }
+            }
+            LazyColumn(Modifier.size(200.dp, 400.dp), state = list) { kLoadMoreFooter(state) }
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { state.reset() }
+        compose.waitForIdle()
+        assertThat(calls).isEqualTo(2)
+        oldGate.complete(Unit)
+        compose.waitForIdle()
+        // 옛 작업은 끝이라고 했지만 지금 작업은 아직 불러오는 중이다.
+        assertThat(state.status).isEqualTo(KLoadMoreStatus.Loading)
+        newGate.complete(Unit)
+        compose.waitForIdle()
+        assertThat(state.isEndReached).isFalse()
+    }
+
+    @Test
+    fun `곧바로 끝나는 불러오기도 결과를 남긴다`() {
+        lateinit var state: KLoadMoreState
+        compose.setContent {
+            val list = rememberLazyListState()
+            state = rememberKLoadMoreState(list) { false }
+            LazyColumn(Modifier.size(200.dp, 400.dp), state = list) { kLoadMoreFooter(state) }
+        }
+        compose.waitForIdle()
+        assertThat(state.isEndReached).isTrue()
     }
 }

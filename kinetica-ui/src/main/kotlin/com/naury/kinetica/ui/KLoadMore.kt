@@ -8,15 +8,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.unit.IntSize
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 /** 목록 끝 자동 불러오기의 상태 */
@@ -40,9 +43,10 @@ public enum class KLoadMoreStatus {
  * 한 번에 하나만 불러오므로 스크롤이 끝을 여러 번 건드려도, 버튼을 여러 번 눌러도 겹쳐 부르지 않는다.
  * 불러온 뒤에도 화면이 덜 차 끝이 계속 보이면 다음 쪽을 이어서 부른다. 그래서 첫 쪽도 이것으로 불러올 수 있다.
  * 다음 쪽 판단은 새 항목이 배치된 뒤에 하므로, 더 있다고 했는데 목록이 그대로면 사용자가 스크롤할 때까지 다시 부르지 않는다.
+ * 화면 회전과 프로세스 종료 뒤에는 끝에 닿았는지만 되살린다. 불러오는 중이었거나 실패했으면 쉬는 상태로 돌아가 다시 부른다.
  */
 @Stable
-public class KLoadMoreState internal constructor(private val scope: CoroutineScope) {
+public class KLoadMoreState internal constructor(private val scope: CoroutineScope, endReached: Boolean = false) {
     internal var loader: suspend () -> Boolean = { false }
     internal var layout: () -> Any? = { null }
 
@@ -51,7 +55,7 @@ public class KLoadMoreState internal constructor(private val scope: CoroutineSco
     private var job: Job? = null
 
     /** 지금 상태 */
-    public var status: KLoadMoreStatus by mutableStateOf(KLoadMoreStatus.Idle)
+    public var status: KLoadMoreStatus by mutableStateOf(if (endReached) KLoadMoreStatus.EndReached else KLoadMoreStatus.Idle)
         private set
 
     /** [status]가 [KLoadMoreStatus.Error]일 때 마지막 예외. 그 밖에는 null이다. */
@@ -74,7 +78,10 @@ public class KLoadMoreState internal constructor(private val scope: CoroutineSco
         if (status == KLoadMoreStatus.Error) start()
     }
 
-    /** 불러오는 중이면 취소하고 쉬는 상태로 돌린다. 당겨서 새로 고침으로 목록을 처음부터 다시 받을 때 부른다. */
+    /**
+     * 불러오는 중이면 취소하고 쉬는 상태로 돌린다. 당겨서 새로 고침으로 목록을 처음부터 다시 받을 때 부른다.
+     * 취소를 무시하고 끝까지 간 불러오기의 결과는 버린다.
+     */
     public fun reset() {
         job?.cancel()
         job = null
@@ -86,10 +93,14 @@ public class KLoadMoreState internal constructor(private val scope: CoroutineSco
     private fun start() {
         status = KLoadMoreStatus.Loading
         error = null
-        job = scope.launch {
+        // 시작하기 전에 job에 넣어야, 곧바로 끝나는 불러오기도 자기가 지금 작업인지 알 수 있다.
+        val mine = scope.launch(start = CoroutineStart.LAZY) {
             val result = runCatching { loader() }
             val failure = result.exceptionOrNull()
             if (failure is CancellationException) throw failure
+            // reset() 뒤에도 취소를 무시하고 끝까지 간 불러오기가 새 상태를 덮어쓰지 않게 한다.
+            ensureActive()
+            if (job !== coroutineContext[Job]) return@launch
             if (failure != null) {
                 error = failure
                 status = KLoadMoreStatus.Error
@@ -98,6 +109,14 @@ public class KLoadMoreState internal constructor(private val scope: CoroutineSco
             finishedLayout = layout()
             status = if (result.getOrDefault(false)) KLoadMoreStatus.Idle else KLoadMoreStatus.EndReached
         }
+        job = mine
+        mine.start()
+    }
+
+    internal companion object {
+        /** 끝에 닿았는지만 저장한다. 불러오는 중이나 실패는 되살린 뒤 쉬는 상태로 시작해 다시 부르게 한다. */
+        fun saver(scope: CoroutineScope): Saver<KLoadMoreState, Boolean> =
+            Saver(save = { it.isEndReached }, restore = { KLoadMoreState(scope, endReached = it) })
     }
 }
 
@@ -152,7 +171,7 @@ public fun rememberKLoadMoreState(
 @Composable
 private fun rememberLoadMore(key: Any, onLoadMore: suspend () -> Boolean, layout: () -> Any, isNearEnd: () -> Boolean): KLoadMoreState {
     val scope = rememberCoroutineScope()
-    val state = remember(key) { KLoadMoreState(scope) }
+    val state = rememberSaveable(key, saver = KLoadMoreState.saver(scope)) { KLoadMoreState(scope) }
     val latest by rememberUpdatedState(onLoadMore)
     state.loader = { latest() }
     state.layout = layout
