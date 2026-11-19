@@ -495,10 +495,10 @@ KButton("가입", onClick = { form.submit { values -> signUp(values) } }, loadin
 
 - 오류는 사용자가 그 입력란을 처음 떠난 뒤부터 입력할 때마다 바뀌어 보이고, `submit`이나 `validate`를 부른 뒤에는 모든 필드에 보인다. 처음 입력하는 동안에는 빨간 글이 나오지 않는다.
 - `required`를 뺀 규칙은 빈 값을 통과시키므로 선택 입력란에도 붙인다. 여러 규칙에 걸리면 앞에 둔 규칙의 문구 하나만 보인다.
-- 비동기 규칙은 입력이 멈추고 `asyncDelayMillis`(기본 400ms)가 지나면 부르고, 그 사이 값이 바뀌면 취소한다. 검사하는 동안 `isValidating(name)`이 true다. 제출할 때 아직 묻지 않은 값이면 그 자리에서 묻고 끝날 때까지 기다린다. 규칙이 예외를 던지면 제출을 막지 않는다.
+- 비동기 규칙은 입력이 멈추고 `asyncDelayMillis`(기본 400ms)가 지나면 부르고, 그 사이 값이 바뀌면 취소한다. 검사하는 동안 `isValidating(name)`이 true다. 제출할 때 아직 묻지 않은 값이면 그 자리에서 묻고 끝날 때까지 기다리고, 기다리는 동안 값을 고치면 고친 값으로 다시 묻는다. 빈 값은 묻지 않으므로 비어 있는 선택 입력란이 제출을 막지 않는다. 규칙이 예외를 던지면 제출을 막지 않는다.
 - `submit`은 검사가 실패하면 등록 순서로 첫 오류 칸을 화면에 보이게 스크롤하고 포커스를 옮긴다. 그 칸의 오류 문구는 TalkBack이 바로 읽고, `KFormErrorSummary`를 두었으면 '확인할 항목 N개'를 한 번 더 알린다. 검사하는 동안 다시 눌러도 한 번만 넘긴다.
-- 값, 떠남 여부, 제출 횟수는 화면 회전과 프로세스 종료 뒤에도 되살린다. 비밀번호처럼 기기에 남기면 안 되는 값은 `saveValue = false`로 둔다.
-- 기본 문구는 기기 언어의 문자열 리소스다. 규칙마다 `message`로 바꾸거나, 폼 전체는 `rememberKFormState(messages = KFormDefaults.messages().copy(required = "…"))`로 바꾼다.
+- 값, 떠남 여부, 제출 횟수, 저장한 값의 비동기 검사 결과는 화면 회전과 프로세스 종료 뒤에도 되살려 서버에 다시 묻지 않는다. `reset()`은 진행 중인 검사와 제출도 취소한다. 비밀번호처럼 기기에 남기면 안 되는 값은 `saveValue = false`로 둔다.
+- 기본 문구는 기기 언어의 문자열 리소스다. 규칙마다 `message`로 바꾸거나, 폼 전체는 `rememberKFormState(messages = KFormDefaults.messages { required = "…" })`로 바꾼다. 뷰 모델처럼 구성 밖에서는 `KFormDefaults.messages(context)`로 만든다.
 - `KPasswordField`, `KTagInput`처럼 `fieldModifier`가 따로 있는 컴포넌트는 `kFormField`를 바깥 묶음인 `modifier`에 붙여야 오류 문구까지 보이게 스크롤한다. `KCodeInput`은 `error`가 Boolean이라 `error = form.errorOf("code") != null`로 넘기고, 키패드로 받는 `KAmountInput`처럼 포커스가 없는 입력은 값을 고른 뒤 `form.markTouched(name)`을 부른다.
 
 ### 전화번호 입력
@@ -513,7 +513,8 @@ KPhoneInput(phone, { phone = it; form["phone"] = it.e164 }, Modifier.kFormField(
 
 - 주요 국가 50곳 가까이는 그 나라 자리 묶음으로 보인다(한국 `010-1234-5678`, 미국 `(415) 555-0100`, 영국 `07700 900123`). 나머지 나라는 숫자를 묶지 않는다. 값에는 숫자만 들어간다.
 - 한국처럼 국내 접두 0을 붙여 쓰는 나라는 0을 친 그대로 보이고 `e164`에서는 뺀다. 미국에서 맨 앞에 1을 치면 `1 (415) …`처럼 띄워 보인다.
-- `+82 10-1234-5678`처럼 `+`가 든 글을 붙여 넣거나 자동 채우기로 받으면 국가 번호를 읽어 국가도 바꾼다. 코드에서는 `KPhoneNumber.parse(text, defaultCountry)`로 같은 해석을 쓴다(`00`으로 시작하는 국제 형식도 읽는다).
+- `+82 10-1234-5678`처럼 `+`가 든 글을 붙여 넣거나 자동 채우기로 받으면 국가 번호를 읽어 국가도 바꾼다. 빈 입력란에 `+82`처럼 직접 쳐도 국가 번호를 다 친 순간 국가가 바뀌고, 숫자 뒤에 친 `+`는 무시한다. 코드에서는 `KPhoneNumber.parse(text, defaultCountry)`로 같은 해석을 쓴다(`00`으로 시작하는 국제 형식도 읽는다).
+- 아랍-인도 숫자(`٠`~`٩`, `۰`~`۹`) 키보드로 친 숫자도 `0`~`9`로 받고, 번호와 국가 번호는 RTL 화면에서도 왼쪽에서 오른쪽으로 보인다.
 - `isPossible`은 자릿수만 본다. 실제로 개통된 번호인지, 휴대폰인지는 알 수 없다. 번호 표는 라이브러리 안에 들어 있고 libphonenumber를 쓰지 않는다.
 - 국가 이름은 `java.util.Locale`의 표시 이름이라 기기 언어를 따른다. `countries`로 시트에 보일 국가를 줄일 수 있다.
 
