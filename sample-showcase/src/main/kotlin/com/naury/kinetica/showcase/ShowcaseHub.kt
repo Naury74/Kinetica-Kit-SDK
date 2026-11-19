@@ -145,7 +145,7 @@ private val COMPONENT_TAB_INFO = mapOf(
     "내비게이션·오버레이" to ("앱 바, 탭, 메뉴, 다이얼로그와 시트, 검색 화면, 서랍" to ShowcaseIcons.Layers),
     "피드백·로딩" to ("토스트, 스낵바, 라이브 활동, 음성 녹음, 파형, 스켈레톤" to KIcons.Bell),
     "데이터·도메인" to ("데이터 표, 캔들 차트, 트리맵, 파일 트리, 칸반 보드, 하루 일정" to KIcons.Grid),
-    "소셜·모션" to ("채팅, AI 답변과 코드 블록, 프롬프트 입력, 스토리, 지도 핀" to KIcons.Message),
+    "소셜·모션" to ("채팅, 대화 목록과 이모지 선택판, AI 답변과 코드 블록, 프롬프트 입력, 스토리, 지도 핀" to KIcons.Message),
     "통화" to ("조작 도크, 참가자 타일과 격자, 상태 화면, 수신 화면, 입장 화면" to KIcons.Call),
 )
 

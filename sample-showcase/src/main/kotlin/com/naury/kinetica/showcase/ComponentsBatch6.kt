@@ -91,12 +91,13 @@ import com.naury.kinetica.ui.staggerIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** 소셜·모션 탭: 채팅, 스토리, 첨부, 연락처 색인, 페이지 이동, 지도 핀, 전환, 마이크로 인터랙션, 배경 효과. */
+/** 소셜·모션 탭: 채팅, 대화 목록과 이모지 선택판, 스토리, 첨부, 연락처 색인, 페이지 이동, 지도 핀, 전환, 마이크로 인터랙션, 배경 효과. */
 @Composable
 internal fun SocialMotionTab(padding: PaddingValues, connection: NestedScrollConnection) {
     ComponentTabList(padding, connection) {
         item { ChatScene() }
         aiKitDemos()
+        chatKitDemos()
         item { StoriesCard() }
         item { FilesCard() }
         item { ContactsCard() }
