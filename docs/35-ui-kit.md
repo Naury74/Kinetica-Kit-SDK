@@ -900,6 +900,40 @@ KineticaScaffold { padding ->
 
 `KineticaScaffold` 안이면 스낵바가 `bottomBar` 위에 저절로 뜬다. 밖에서 Material `NavigationBar`처럼 하단 막대가 있으면 `KSnackbarHost(state, bottomOffset = 80.dp)`로 그 높이를 준다.
 
+#### 라이브 활동을 시스템 알림으로도 보이기
+
+`KLiveActivityNotificationEffect`를 두면 `KLiveActivityState`의 활동이 상태 표시줄과 잠금 화면 알림으로도 보인다. 활동이 시작되면 알림이 뜨고, 끝나면 내려가거나 `onEnd`가 돌려준 마지막 알림(밀어서 지울 수 있음)으로 바뀐다. 진행 람다가 읽는 값까지 따라가지만 갱신은 `minIntervalMillis`(기본 1초)에 한 번으로 묶는다. 시작과 끝은 기다리지 않는다.
+
+```kotlin
+// 채널은 앱이 한 번 만든다. 기본은 소리와 진동이 없는 채널이다.
+KLiveActivityNotifications.createChannel(context, "live", "진행 중인 활동")
+
+KLiveActivityNotificationEffect(live, channelId = "live", enabled = showInStatusBar) { activity ->
+    KLiveActivityNotifications.from(activity, R.drawable.ic_stat_delivery, openAppIntent).copy(
+        shortText = "12분",
+        segments = listOf(KLiveActivityNotification.Segment(1, pickupColor), KLiveActivityNotification.Segment(3, rideColor)),
+        points = listOf(KLiveActivityNotification.Point(0.25f, pickupColor)),
+    )
+}
+```
+
+API 레벨마다 이렇게 보인다.
+
+| API | 모양 |
+| --- | --- |
+| 36 이상(Android 16) | `Notification.ProgressStyle` 알림. 구간 색, 지점, 진행 추적 아이콘(`trackerIcon`)이 보이고, `requestPromoted`(기본 true)면 Live Update 승격을 요청한다. 승격되면 `shortText`가 상태 표시줄 칩에 보인다 |
+| 26~35 | 같은 제목과 내용에 일반 진행 막대가 붙은 진행 중 알림. 구간, 지점, 아이콘, `shortText`는 보이지 않는다 |
+
+타이머나 녹음처럼 시간이 흐르는 활동은 매초 알림을 다시 올리지 말고 `chronometerBaseMillis`(그리고 남은 시간이면 `countDown = true`)를 준다. 시스템이 시간을 센다. 동작 버튼은 `actions`로 셋까지 넣는다.
+
+라이브러리는 권한을 요청하지 않고 매니페스트에 권한을 넣지 않는다. 호스트가 할 일은 다음과 같다.
+
+- `android.permission.POST_NOTIFICATIONS`를 매니페스트에 넣고 Android 13부터는 실행 중에 요청한다. 허용되지 않았으면 알림을 올리지 않을 뿐 오류는 없다. 허용 여부는 `KLiveActivityNotifications.canPost(context, channelId)`로 본다.
+- Live Update 승격을 바라면 `android.permission.POST_PROMOTED_NOTIFICATIONS`도 넣는다. Android 16 QPR2(API 36.1)부터 쓰는 일반 권한이라 실행 중 요청은 없다. 사용자가 앱의 승격을 껐는지는 `canPostPromoted(context)`로 보고, 설정 화면은 `promotionSettingsIntent(context)`로 연다.
+- 승격되려면 채널 중요도가 `IMPORTANCE_MIN`보다 높아야 하고 제목이 비어 있으면 안 된다. 만든 알림이 조건을 갖췄는지는 `isPromotable(notification)`으로 확인한다.
+
+`enabled`가 false가 되거나 효과가 컴포지션에서 빠지면 진행 중인 알림을 모두 내린다. 앱 안 상태가 사라진 뒤 지울 수 없는 알림이 남지 않게 하려는 것이다. 화면이 없어도 이어져야 하는 활동(배달 추적, 녹음)은 포그라운드 서비스에서 `KLiveActivityNotifications.build`나 `notify`, `cancel`을 직접 부른다. Compose 없이 상태를 따라가려면 코루틴에서 `KLiveActivityNotifications.sync(context, state, channelId) { … }`를 부른다.
+
 TalkBack은 토스트, 스낵바, 배너, 아일랜드가 나타나거나 내용이 바뀌면 읽어 준다. `KStatus.Error`는 읽던 것을 끊고 바로 읽고(assertive), 나머지는 읽던 것이 끝난 뒤 읽는다(polite).
 토스트의 표시 시간은 접근성 설정의 '조치를 취할 시간'이 더 길면 그 값을 따른다. 펼친 토스트는 실제 높이로 늘어놓으므로 글자 2배와 RTL에서도 겹치지 않는다.
 

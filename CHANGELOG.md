@@ -9,6 +9,7 @@
 - 새 모듈 `kinetica-ui-testing`: 앱의 Compose 테스트에서 시트, 다이얼로그, 토스트, 스낵바, 아일랜드를 찾고 닫으며, 슬라이더 값과 스위치, 세그먼트를 바꾸고, 테스트 테마(단색 표면, 애니메이션 줄이기)와 멈춘 시계, TalkBack 읽기 문구를 확인하는 도우미. 배포 모듈은 15개가 됩니다([docs/37](docs/37-ui-testing.md)).
 - `KCircularSlider`의 `trackColors`와 `thumbShowsValueColor`: 트랙을 위치별 색으로 칠하고(색상환이면 `{ Color.hsv(it * 360f, 1f, 1f) }`) 손잡이 안쪽을 지금 위치의 색으로 칠합니다. 주지 않으면 전과 같습니다.
 - `KSlider`의 `lensKeepsThumb`: `lens`일 때 쉬는 손잡이를 캡슐 대신 `thumb` 모양 그대로 둡니다. 잡는 동안에는 그 손잡이가 옅어지며 렌즈가 그 자리를 맡습니다.
+- `KLiveActivityNotificationEffect`와 `KLiveActivityNotifications`: 앱 안 라이브 활동을 시스템 알림으로도 보입니다. Android 16부터는 진행 구간과 지점이 있는 `ProgressStyle` 알림으로 Live Update 승격을 요청하고, 그 아래에서는 일반 진행 알림입니다. 갱신은 초당 한 번으로 묶고, 권한은 호스트가 요청합니다.
 - 바뀐 함수(`KCircularSlider`, `KSlider`)의 1.0.0-alpha07 시그니처는 바이너리 호환을 위해 숨긴 오버로드로 남깁니다.
 
 ## 1.0.0-alpha07
