@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_form_required">此项为必填项</string>
+    <string name="kinetica_ui_form_min_length">请至少输入 %1$d 个字符</string>
+    <string name="kinetica_ui_form_max_length">最多输入 %1$d 个字符</string>
+    <string name="kinetica_ui_form_pattern">格式不正确</string>
+    <string name="kinetica_ui_form_email">请输入有效的电子邮件地址</string>
+    <string name="kinetica_ui_form_number">请输入数字</string>
+    <string name="kinetica_ui_form_number_min">请输入不小于 %1$s 的数值</string>
+    <string name="kinetica_ui_form_number_max">请输入不大于 %1$s 的数值</string>
+    <string name="kinetica_ui_form_number_range">请输入 %1$s 到 %2$s 之间的数值</string>
+    <string name="kinetica_ui_form_same_as">两次输入不一致</string>
+    <string name="kinetica_ui_form_phone">请输入有效的电话号码</string>
+    <string name="kinetica_ui_form_summary">需要修改的项：%1$d</string>
+    <string name="kinetica_ui_phone_label">电话号码</string>
+    <string name="kinetica_ui_phone_country_title">国家或地区</string>
+    <string name="kinetica_ui_phone_search">搜索国家/地区</string>
+    <string name="kinetica_ui_phone_country_button">%1$s，+%2$s</string>
+    <string name="kinetica_ui_phone_change_country">更改国家/地区</string>
+</resources>

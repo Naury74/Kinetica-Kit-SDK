@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_form_required">필수 항목입니다</string>
+    <string name="kinetica_ui_form_min_length">%1$d자 이상 입력하세요</string>
+    <string name="kinetica_ui_form_max_length">%1$d자 이하로 입력하세요</string>
+    <string name="kinetica_ui_form_pattern">형식이 올바르지 않습니다</string>
+    <string name="kinetica_ui_form_email">올바른 이메일 주소를 입력하세요</string>
+    <string name="kinetica_ui_form_number">숫자를 입력하세요</string>
+    <string name="kinetica_ui_form_number_min">%1$s 이상으로 입력하세요</string>
+    <string name="kinetica_ui_form_number_max">%1$s 이하로 입력하세요</string>
+    <string name="kinetica_ui_form_number_range">%1$s에서 %2$s 사이로 입력하세요</string>
+    <string name="kinetica_ui_form_same_as">값이 일치하지 않습니다</string>
+    <string name="kinetica_ui_form_phone">올바른 전화번호를 입력하세요</string>
+    <string name="kinetica_ui_form_summary">확인할 항목 %1$d개</string>
+    <string name="kinetica_ui_phone_label">전화번호</string>
+    <string name="kinetica_ui_phone_country_title">국가 또는 지역</string>
+    <string name="kinetica_ui_phone_search">국가 검색</string>
+    <string name="kinetica_ui_phone_country_button">%1$s, +%2$s</string>
+    <string name="kinetica_ui_phone_change_country">국가 바꾸기</string>
+</resources>

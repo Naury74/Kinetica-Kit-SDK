@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_load_more_loading">Đang tải thêm</string>
+    <string name="kinetica_ui_load_more_failed">Không tải thêm được</string>
+    <string name="kinetica_ui_load_more_retry">Thử lại</string>
+    <string name="kinetica_ui_load_more_end">Đã hiển thị tất cả</string>
+</resources>

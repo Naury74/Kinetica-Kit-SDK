@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_load_more_loading">Cargando más</string>
+    <string name="kinetica_ui_load_more_failed">No se pudo cargar más</string>
+    <string name="kinetica_ui_load_more_retry">Reintentar</string>
+    <string name="kinetica_ui_load_more_end">No hay más elementos</string>
+</resources>

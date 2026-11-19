@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_load_more_loading">Chargement de la suite</string>
+    <string name="kinetica_ui_load_more_failed">Impossible de charger la suite</string>
+    <string name="kinetica_ui_load_more_retry">Réessayer</string>
+    <string name="kinetica_ui_load_more_end">Vous avez tout vu</string>
+</resources>

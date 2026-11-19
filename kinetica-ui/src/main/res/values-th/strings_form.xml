@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_form_required">ต้องกรอกช่องนี้</string>
+    <string name="kinetica_ui_form_min_length">ป้อนอย่างน้อย %1$d อักขระ</string>
+    <string name="kinetica_ui_form_max_length">ป้อนไม่เกิน %1$d อักขระ</string>
+    <string name="kinetica_ui_form_pattern">ตรวจสอบรูปแบบ</string>
+    <string name="kinetica_ui_form_email">ป้อนอีเมลที่ถูกต้อง</string>
+    <string name="kinetica_ui_form_number">ป้อนตัวเลข</string>
+    <string name="kinetica_ui_form_number_min">ป้อนค่าตั้งแต่ %1$s ขึ้นไป</string>
+    <string name="kinetica_ui_form_number_max">ป้อนค่าไม่เกิน %1$s</string>
+    <string name="kinetica_ui_form_number_range">ป้อนตัวเลขระหว่าง %1$s ถึง %2$s</string>
+    <string name="kinetica_ui_form_same_as">ไม่ตรงกัน</string>
+    <string name="kinetica_ui_form_phone">ป้อนหมายเลขโทรศัพท์ที่ถูกต้อง</string>
+    <string name="kinetica_ui_form_summary">ช่องที่ต้องแก้ไข: %1$d</string>
+    <string name="kinetica_ui_phone_label">หมายเลขโทรศัพท์</string>
+    <string name="kinetica_ui_phone_country_title">ประเทศหรือภูมิภาค</string>
+    <string name="kinetica_ui_phone_search">ค้นหาประเทศ</string>
+    <string name="kinetica_ui_phone_country_button">%1$s, +%2$s</string>
+    <string name="kinetica_ui_phone_change_country">เปลี่ยนประเทศ</string>
+</resources>

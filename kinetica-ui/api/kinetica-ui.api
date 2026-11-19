@@ -1817,6 +1817,106 @@ public final class com/naury/kinetica/ui/KFlyToState {
 	public static synthetic fun launch$default (Lcom/naury/kinetica/ui/KFlyToState;Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 }
 
+public abstract interface class com/naury/kinetica/ui/KFormAsyncRule {
+	public abstract fun validate (Ljava/lang/String;Lcom/naury/kinetica/ui/KFormRuleContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/naury/kinetica/ui/KFormDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/naury/kinetica/ui/KFormDefaults;
+	public final fun getAsyncDelayMillis ()J
+	public final fun messages (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/KFormMessages;
+}
+
+public final class com/naury/kinetica/ui/KFormErrorSummaryKt {
+	public static final fun KFormErrorSummary (Lcom/naury/kinetica/ui/KFormState;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/naury/kinetica/ui/KFormMessages {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/naury/kinetica/ui/KFormMessages;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/ui/KFormMessages;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KFormMessages;
+	public final fun getEmail ()Ljava/lang/String;
+	public final fun getMaxLength ()Ljava/lang/String;
+	public final fun getMinLength ()Ljava/lang/String;
+	public final fun getNumber ()Ljava/lang/String;
+	public final fun getNumberMax ()Ljava/lang/String;
+	public final fun getNumberMin ()Ljava/lang/String;
+	public final fun getNumberRange ()Ljava/lang/String;
+	public final fun getPattern ()Ljava/lang/String;
+	public final fun getPhone ()Ljava/lang/String;
+	public final fun getRequired ()Ljava/lang/String;
+	public final fun getSameAs ()Ljava/lang/String;
+}
+
+public abstract interface class com/naury/kinetica/ui/KFormRule {
+	public abstract fun validate (Ljava/lang/String;Lcom/naury/kinetica/ui/KFormRuleContext;)Ljava/lang/String;
+}
+
+public abstract interface class com/naury/kinetica/ui/KFormRuleContext {
+	public abstract fun getLocale ()Ljava/util/Locale;
+	public abstract fun getMessages ()Lcom/naury/kinetica/ui/KFormMessages;
+	public abstract fun valueOf (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KFormRules {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/naury/kinetica/ui/KFormRules;
+	public final fun check (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/naury/kinetica/ui/KFormRule;
+	public final fun email (Ljava/lang/String;)Lcom/naury/kinetica/ui/KFormRule;
+	public static synthetic fun email$default (Lcom/naury/kinetica/ui/KFormRules;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KFormRule;
+	public final fun maxLength (ILjava/lang/String;)Lcom/naury/kinetica/ui/KFormRule;
+	public static synthetic fun maxLength$default (Lcom/naury/kinetica/ui/KFormRules;ILjava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KFormRule;
+	public final fun minLength (ILjava/lang/String;)Lcom/naury/kinetica/ui/KFormRule;
+	public static synthetic fun minLength$default (Lcom/naury/kinetica/ui/KFormRules;ILjava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KFormRule;
+	public final fun numberRange (Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/String;)Lcom/naury/kinetica/ui/KFormRule;
+	public static synthetic fun numberRange$default (Lcom/naury/kinetica/ui/KFormRules;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KFormRule;
+	public final fun pattern (Lkotlin/text/Regex;Ljava/lang/String;)Lcom/naury/kinetica/ui/KFormRule;
+	public static synthetic fun pattern$default (Lcom/naury/kinetica/ui/KFormRules;Lkotlin/text/Regex;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KFormRule;
+	public final fun phone (Ljava/lang/String;)Lcom/naury/kinetica/ui/KFormRule;
+	public static synthetic fun phone$default (Lcom/naury/kinetica/ui/KFormRules;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KFormRule;
+	public final fun required (Ljava/lang/String;)Lcom/naury/kinetica/ui/KFormRule;
+	public static synthetic fun required$default (Lcom/naury/kinetica/ui/KFormRules;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KFormRule;
+	public final fun sameAs (Ljava/lang/String;Ljava/lang/String;)Lcom/naury/kinetica/ui/KFormRule;
+	public static synthetic fun sameAs$default (Lcom/naury/kinetica/ui/KFormRules;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KFormRule;
+}
+
+public abstract interface class com/naury/kinetica/ui/KFormScope {
+	public abstract fun field (Ljava/lang/String;[Lcom/naury/kinetica/ui/KFormRule;Lcom/naury/kinetica/ui/KFormAsyncRule;Ljava/lang/String;Z)V
+	public static synthetic fun field$default (Lcom/naury/kinetica/ui/KFormScope;Ljava/lang/String;[Lcom/naury/kinetica/ui/KFormRule;Lcom/naury/kinetica/ui/KFormAsyncRule;Ljava/lang/String;ZILjava/lang/Object;)V
+}
+
+public final class com/naury/kinetica/ui/KFormScope$DefaultImpls {
+	public static synthetic fun field$default (Lcom/naury/kinetica/ui/KFormScope;Ljava/lang/String;[Lcom/naury/kinetica/ui/KFormRule;Lcom/naury/kinetica/ui/KFormAsyncRule;Ljava/lang/String;ZILjava/lang/Object;)V
+}
+
+public final class com/naury/kinetica/ui/KFormState {
+	public static final field $stable I
+	public final fun currentErrorOf (Ljava/lang/String;)Ljava/lang/String;
+	public final fun errorOf (Ljava/lang/String;)Ljava/lang/String;
+	public final fun focusFirstError (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun get (Ljava/lang/String;)Ljava/lang/String;
+	public final fun getErrorCount ()I
+	public final fun getFieldNames ()Ljava/util/List;
+	public final fun getSubmitCount ()I
+	public final fun getValues ()Ljava/util/Map;
+	public final fun isSubmitting ()Z
+	public final fun isTouched (Ljava/lang/String;)Z
+	public final fun isValid ()Z
+	public final fun isValidating (Ljava/lang/String;)Z
+	public final fun markTouched (Ljava/lang/String;)V
+	public final fun reset ()V
+	public final fun set (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun submit (Lkotlin/jvm/functions/Function1;)V
+	public final fun validate (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/naury/kinetica/ui/KFormStateKt {
+	public static final fun kFormField (Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KFormState;Ljava/lang/String;)Landroidx/compose/ui/Modifier;
+	public static final fun rememberKFormState (Lcom/naury/kinetica/ui/KFormMessages;JLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/ui/KFormState;
+}
+
 public final class com/naury/kinetica/ui/KFullScreenModalKt {
 	public static final fun KFullScreenModal (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Lcom/naury/kinetica/ui/SurfaceStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
@@ -2662,6 +2762,42 @@ public final class com/naury/kinetica/ui/KLiveActivityState {
 	public final fun update (Lcom/naury/kinetica/ui/KLiveActivity;)Z
 }
 
+public final class com/naury/kinetica/ui/KLoadMoreFooterKt {
+	public static final fun kLoadMoreFooter (Landroidx/compose/foundation/lazy/LazyListScope;Lcom/naury/kinetica/ui/KLoadMoreState;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;)V
+	public static final fun kLoadMoreFooter (Landroidx/compose/foundation/lazy/grid/LazyGridScope;Lcom/naury/kinetica/ui/KLoadMoreState;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;)V
+	public static final fun kLoadMoreFooter (Landroidx/compose/foundation/lazy/staggeredgrid/LazyStaggeredGridScope;Lcom/naury/kinetica/ui/KLoadMoreState;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun kLoadMoreFooter$default (Landroidx/compose/foundation/lazy/LazyListScope;Lcom/naury/kinetica/ui/KLoadMoreState;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static synthetic fun kLoadMoreFooter$default (Landroidx/compose/foundation/lazy/grid/LazyGridScope;Lcom/naury/kinetica/ui/KLoadMoreState;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static synthetic fun kLoadMoreFooter$default (Landroidx/compose/foundation/lazy/staggeredgrid/LazyStaggeredGridScope;Lcom/naury/kinetica/ui/KLoadMoreState;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+}
+
+public final class com/naury/kinetica/ui/KLoadMoreKt {
+	public static final fun rememberKLoadMoreState (Landroidx/compose/foundation/lazy/LazyListState;ILkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/ui/KLoadMoreState;
+	public static final fun rememberKLoadMoreState (Landroidx/compose/foundation/lazy/grid/LazyGridState;ILkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/ui/KLoadMoreState;
+	public static final fun rememberKLoadMoreState (Landroidx/compose/foundation/lazy/staggeredgrid/LazyStaggeredGridState;ILkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/ui/KLoadMoreState;
+}
+
+public final class com/naury/kinetica/ui/KLoadMoreState {
+	public static final field $stable I
+	public final fun getError ()Ljava/lang/Throwable;
+	public final fun getStatus ()Lcom/naury/kinetica/ui/KLoadMoreStatus;
+	public final fun isEndReached ()Z
+	public final fun isLoading ()Z
+	public final fun loadMore ()V
+	public final fun reset ()V
+	public final fun retry ()V
+}
+
+public final class com/naury/kinetica/ui/KLoadMoreStatus : java/lang/Enum {
+	public static final field EndReached Lcom/naury/kinetica/ui/KLoadMoreStatus;
+	public static final field Error Lcom/naury/kinetica/ui/KLoadMoreStatus;
+	public static final field Idle Lcom/naury/kinetica/ui/KLoadMoreStatus;
+	public static final field Loading Lcom/naury/kinetica/ui/KLoadMoreStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KLoadMoreStatus;
+	public static fun values ()[Lcom/naury/kinetica/ui/KLoadMoreStatus;
+}
+
 public final class com/naury/kinetica/ui/KLoadingIndicatorKt {
 	public static final fun KLoadingIndicator-jb-40ds (Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KLoadingStyle;JFZLjava/lang/String;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
 }
@@ -3069,6 +3205,60 @@ public final class com/naury/kinetica/ui/KParticipantTileKt {
 
 public final class com/naury/kinetica/ui/KPasswordFieldKt {
 	public static final fun KPasswordField-Egq_Zdc (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZZLjava/lang/String;Landroidx/compose/foundation/text/KeyboardActions;Lcom/naury/kinetica/ui/SurfaceStyle;ILandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/naury/kinetica/ui/KPhoneCountries {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/naury/kinetica/ui/KPhoneCountries;
+	public final fun forDevice ()Lcom/naury/kinetica/ui/KPhoneCountry;
+	public final fun forDialCode (Ljava/lang/String;Lcom/naury/kinetica/ui/KPhoneCountry;)Lcom/naury/kinetica/ui/KPhoneCountry;
+	public static synthetic fun forDialCode$default (Lcom/naury/kinetica/ui/KPhoneCountries;Ljava/lang/String;Lcom/naury/kinetica/ui/KPhoneCountry;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KPhoneCountry;
+	public final fun forLocale (Ljava/util/Locale;)Lcom/naury/kinetica/ui/KPhoneCountry;
+	public final fun forRegion (Ljava/lang/String;)Lcom/naury/kinetica/ui/KPhoneCountry;
+	public final fun getAll ()Ljava/util/List;
+}
+
+public final class com/naury/kinetica/ui/KPhoneCountry {
+	public static final field $stable I
+	public final fun displayName (Ljava/util/Locale;)Ljava/lang/String;
+	public static synthetic fun displayName$default (Lcom/naury/kinetica/ui/KPhoneCountry;Ljava/util/Locale;ILjava/lang/Object;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDialCode ()Ljava/lang/String;
+	public final fun getFlag ()Ljava/lang/String;
+	public final fun getRegionCode ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KPhoneInputKt {
+	public static final fun KPhoneInput-J5mU35w (Lcom/naury/kinetica/ui/KPhoneNumber;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/util/List;ILandroidx/compose/foundation/text/KeyboardActions;Lcom/naury/kinetica/ui/KTextFieldVariant;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/naury/kinetica/ui/KPhoneNumber {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/ui/KPhoneNumber$Companion;
+	public fun <init> (Lcom/naury/kinetica/ui/KPhoneCountry;Ljava/lang/String;)V
+	public final fun copy (Lcom/naury/kinetica/ui/KPhoneCountry;Ljava/lang/String;)Lcom/naury/kinetica/ui/KPhoneNumber;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/ui/KPhoneNumber;Lcom/naury/kinetica/ui/KPhoneCountry;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KPhoneNumber;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCountry ()Lcom/naury/kinetica/ui/KPhoneCountry;
+	public final fun getDigits ()Ljava/lang/String;
+	public final fun getE164 ()Ljava/lang/String;
+	public final fun getFormatted ()Ljava/lang/String;
+	public final fun getInternational ()Ljava/lang/String;
+	public final fun getNationalNumber ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isEmpty ()Z
+	public final fun isPossible ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KPhoneNumber$Companion {
+	public final fun empty (Lcom/naury/kinetica/ui/KPhoneCountry;)Lcom/naury/kinetica/ui/KPhoneNumber;
+	public static synthetic fun empty$default (Lcom/naury/kinetica/ui/KPhoneNumber$Companion;Lcom/naury/kinetica/ui/KPhoneCountry;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KPhoneNumber;
+	public final fun getSaver ()Landroidx/compose/runtime/saveable/Saver;
+	public final fun parse (Ljava/lang/String;Lcom/naury/kinetica/ui/KPhoneCountry;)Lcom/naury/kinetica/ui/KPhoneNumber;
+	public static synthetic fun parse$default (Lcom/naury/kinetica/ui/KPhoneNumber$Companion;Ljava/lang/String;Lcom/naury/kinetica/ui/KPhoneCountry;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KPhoneNumber;
 }
 
 public final class com/naury/kinetica/ui/KPieChartKt {

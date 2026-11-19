@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_form_required">Обязательное поле</string>
+    <string name="kinetica_ui_form_min_length">Введите не менее %1$d символов</string>
+    <string name="kinetica_ui_form_max_length">Введите не более %1$d символов</string>
+    <string name="kinetica_ui_form_pattern">Проверьте формат</string>
+    <string name="kinetica_ui_form_email">Введите действительный адрес эл. почты</string>
+    <string name="kinetica_ui_form_number">Введите число</string>
+    <string name="kinetica_ui_form_number_min">Введите значение не меньше %1$s</string>
+    <string name="kinetica_ui_form_number_max">Введите значение не больше %1$s</string>
+    <string name="kinetica_ui_form_number_range">Введите число от %1$s до %2$s</string>
+    <string name="kinetica_ui_form_same_as">Значения не совпадают</string>
+    <string name="kinetica_ui_form_phone">Введите действительный номер телефона</string>
+    <string name="kinetica_ui_form_summary">Поля с ошибками: %1$d</string>
+    <string name="kinetica_ui_phone_label">Номер телефона</string>
+    <string name="kinetica_ui_phone_country_title">Страна или регион</string>
+    <string name="kinetica_ui_phone_search">Поиск страны</string>
+    <string name="kinetica_ui_phone_country_button">%1$s, +%2$s</string>
+    <string name="kinetica_ui_phone_change_country">Изменить страну</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_form_required">Trường này là bắt buộc</string>
+    <string name="kinetica_ui_form_min_length">Nhập ít nhất %1$d ký tự</string>
+    <string name="kinetica_ui_form_max_length">Nhập tối đa %1$d ký tự</string>
+    <string name="kinetica_ui_form_pattern">Kiểm tra định dạng</string>
+    <string name="kinetica_ui_form_email">Nhập địa chỉ email hợp lệ</string>
+    <string name="kinetica_ui_form_number">Nhập một số</string>
+    <string name="kinetica_ui_form_number_min">Nhập từ %1$s trở lên</string>
+    <string name="kinetica_ui_form_number_max">Nhập tối đa %1$s</string>
+    <string name="kinetica_ui_form_number_range">Nhập số trong khoảng %1$s đến %2$s</string>
+    <string name="kinetica_ui_form_same_as">Không khớp</string>
+    <string name="kinetica_ui_form_phone">Nhập số điện thoại hợp lệ</string>
+    <string name="kinetica_ui_form_summary">Số trường cần sửa: %1$d</string>
+    <string name="kinetica_ui_phone_label">Số điện thoại</string>
+    <string name="kinetica_ui_phone_country_title">Quốc gia hoặc khu vực</string>
+    <string name="kinetica_ui_phone_search">Tìm quốc gia</string>
+    <string name="kinetica_ui_phone_country_button">%1$s, +%2$s</string>
+    <string name="kinetica_ui_phone_change_country">Đổi quốc gia</string>
+</resources>

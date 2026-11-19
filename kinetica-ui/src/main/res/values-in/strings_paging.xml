@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_load_more_loading">Memuat lainnya</string>
+    <string name="kinetica_ui_load_more_failed">Tidak dapat memuat lainnya</string>
+    <string name="kinetica_ui_load_more_retry">Coba lagi</string>
+    <string name="kinetica_ui_load_more_end">Semua sudah ditampilkan</string>
+</resources>

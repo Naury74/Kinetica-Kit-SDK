@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_form_required">Kolom ini wajib diisi</string>
+    <string name="kinetica_ui_form_min_length">Masukkan minimal %1$d karakter</string>
+    <string name="kinetica_ui_form_max_length">Masukkan maksimal %1$d karakter</string>
+    <string name="kinetica_ui_form_pattern">Periksa format</string>
+    <string name="kinetica_ui_form_email">Masukkan alamat email yang valid</string>
+    <string name="kinetica_ui_form_number">Masukkan angka</string>
+    <string name="kinetica_ui_form_number_min">Masukkan %1$s atau lebih</string>
+    <string name="kinetica_ui_form_number_max">Masukkan %1$s atau kurang</string>
+    <string name="kinetica_ui_form_number_range">Masukkan angka antara %1$s dan %2$s</string>
+    <string name="kinetica_ui_form_same_as">Tidak cocok</string>
+    <string name="kinetica_ui_form_phone">Masukkan nomor telepon yang valid</string>
+    <string name="kinetica_ui_form_summary">Kolom yang perlu diperbaiki: %1$d</string>
+    <string name="kinetica_ui_phone_label">Nomor telepon</string>
+    <string name="kinetica_ui_phone_country_title">Negara atau wilayah</string>
+    <string name="kinetica_ui_phone_search">Cari negara</string>
+    <string name="kinetica_ui_phone_country_button">%1$s, +%2$s</string>
+    <string name="kinetica_ui_phone_change_country">Ganti negara</string>
+</resources>

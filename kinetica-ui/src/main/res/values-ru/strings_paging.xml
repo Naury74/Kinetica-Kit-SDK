@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_load_more_loading">Загружаем ещё</string>
+    <string name="kinetica_ui_load_more_failed">Не удалось загрузить</string>
+    <string name="kinetica_ui_load_more_retry">Повторить</string>
+    <string name="kinetica_ui_load_more_end">Больше ничего нет</string>
+</resources>

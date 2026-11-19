@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_load_more_loading">กำลังโหลดเพิ่ม</string>
+    <string name="kinetica_ui_load_more_failed">โหลดเพิ่มไม่ได้</string>
+    <string name="kinetica_ui_load_more_retry">ลองอีกครั้ง</string>
+    <string name="kinetica_ui_load_more_end">แสดงครบแล้ว</string>
+</resources>

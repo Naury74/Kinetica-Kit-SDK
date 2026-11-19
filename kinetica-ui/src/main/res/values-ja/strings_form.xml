@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_form_required">必須項目です</string>
+    <string name="kinetica_ui_form_min_length">%1$d文字以上で入力してください</string>
+    <string name="kinetica_ui_form_max_length">%1$d文字以内で入力してください</string>
+    <string name="kinetica_ui_form_pattern">形式が正しくありません</string>
+    <string name="kinetica_ui_form_email">有効なメールアドレスを入力してください</string>
+    <string name="kinetica_ui_form_number">数値を入力してください</string>
+    <string name="kinetica_ui_form_number_min">%1$s以上で入力してください</string>
+    <string name="kinetica_ui_form_number_max">%1$s以下で入力してください</string>
+    <string name="kinetica_ui_form_number_range">%1$s〜%2$sの範囲で入力してください</string>
+    <string name="kinetica_ui_form_same_as">一致しません</string>
+    <string name="kinetica_ui_form_phone">有効な電話番号を入力してください</string>
+    <string name="kinetica_ui_form_summary">確認が必要な項目: %1$d件</string>
+    <string name="kinetica_ui_phone_label">電話番号</string>
+    <string name="kinetica_ui_phone_country_title">国または地域</string>
+    <string name="kinetica_ui_phone_search">国を検索</string>
+    <string name="kinetica_ui_phone_country_button">%1$s、+%2$s</string>
+    <string name="kinetica_ui_phone_change_country">国を変更</string>
+</resources>

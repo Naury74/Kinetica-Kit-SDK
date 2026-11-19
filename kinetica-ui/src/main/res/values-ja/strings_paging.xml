@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_load_more_loading">さらに読み込み中</string>
+    <string name="kinetica_ui_load_more_failed">読み込めませんでした</string>
+    <string name="kinetica_ui_load_more_retry">再試行</string>
+    <string name="kinetica_ui_load_more_end">すべて表示しました</string>
+</resources>

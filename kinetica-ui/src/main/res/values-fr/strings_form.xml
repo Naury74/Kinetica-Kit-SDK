@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_form_required">Ce champ est obligatoire</string>
+    <string name="kinetica_ui_form_min_length">Saisissez au moins %1$d caractères</string>
+    <string name="kinetica_ui_form_max_length">Saisissez au maximum %1$d caractères</string>
+    <string name="kinetica_ui_form_pattern">Vérifiez le format</string>
+    <string name="kinetica_ui_form_email">Saisissez une adresse e-mail valide</string>
+    <string name="kinetica_ui_form_number">Saisissez un nombre</string>
+    <string name="kinetica_ui_form_number_min">Saisissez une valeur d\'au moins %1$s</string>
+    <string name="kinetica_ui_form_number_max">Saisissez une valeur d\'au plus %1$s</string>
+    <string name="kinetica_ui_form_number_range">Saisissez un nombre entre %1$s et %2$s</string>
+    <string name="kinetica_ui_form_same_as">Ne correspond pas</string>
+    <string name="kinetica_ui_form_phone">Saisissez un numéro de téléphone valide</string>
+    <string name="kinetica_ui_form_summary">Champs à corriger : %1$d</string>
+    <string name="kinetica_ui_phone_label">Numéro de téléphone</string>
+    <string name="kinetica_ui_phone_country_title">Pays ou région</string>
+    <string name="kinetica_ui_phone_search">Rechercher un pays</string>
+    <string name="kinetica_ui_phone_country_button">%1$s, +%2$s</string>
+    <string name="kinetica_ui_phone_change_country">Changer de pays</string>
+</resources>

@@ -85,7 +85,7 @@ class UiKitDocExamplesTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val blocks: List<@Composable () -> Unit> = listOf({ Block01() }, { Block02() }, { Block03() }, { Block04() }, { Block05() }, { Block06() }, { Block07() }, { Block08() }, { Block09() }, { Block10() }, { Block11() }, { Block12() }, { Block13() }, { Block14() }, { Block15() }, { Block15Transitions() }, { Block15NavHost() }, { Block16() }, { Block17() }, { Block18() }, { Block19() }, { Block20() }, { Block21() }, { Block22() }, { Block23() }, { Block24() }, { Block25() }, { Block26() }, { Block27() }, { BlockDesign() }, { BlockCall() }, { BlockCallComposed() }, { Block28() })
+    private val blocks: List<@Composable () -> Unit> = listOf({ Block01() }, { Block02() }, { Block03() }, { Block04() }, { Block05() }, { Block06() }, { Block07() }, { Block08() }, { Block09() }, { Block10() }, { Block11() }, { Block12() }, { Block13() }, { Block14() }, { Block15() }, { Block15Transitions() }, { Block15NavHost() }, { Block16() }, { Block17() }, { Block18() }, { Block19() }, { Block20() }, { Block21() }, { Block22() }, { Block23() }, { Block24() }, { Block25() }, { Block26() }, { Block27() }, { BlockDesign() }, { BlockCall() }, { BlockCallComposed() }, { BlockForm() }, { BlockLoadMore() }, { Block28() })
 
     @Test
     fun `UI 키트 문서의 예가 모두 그려진다`() {
@@ -624,6 +624,43 @@ class UiKitDocExamplesTest {
     @Composable
     private fun VideoRenderer(id: String) {
         Box(Modifier.fillMaxSize().testTag("video-$id"))
+    }
+
+    @Composable
+    private fun BlockForm() {
+        val api = object { suspend fun emailTaken(value: String): Boolean? = if (value == "taken@a.dev") true else null }
+        fun signUp(values: Map<String, String>) = Unit
+        val form = rememberKFormState {
+            field("email", KFormRules.required(), KFormRules.email(), async = KFormAsyncRule { value, _ -> api.emailTaken(value)?.let { "이미 가입한 이메일입니다" } })
+            field("password", KFormRules.required(), KFormRules.minLength(8), saveValue = false)
+            field("confirm", KFormRules.sameAs("password"), saveValue = false)
+            field("phone", KFormRules.phone())
+        }
+        var phone by rememberSaveable(stateSaver = KPhoneNumber.Saver) { mutableStateOf(KPhoneNumber.empty()) }
+        Column {
+            KTextField(form["email"], { form["email"] = it }, "이메일", Modifier.kFormField(form, "email"), error = form.errorOf("email"))
+            KPasswordField(form["password"], { form["password"] = it }, "비밀번호", Modifier.kFormField(form, "password"), error = form.errorOf("password"))
+            KPhoneInput(phone, { phone = it; form["phone"] = it.e164 }, Modifier.kFormField(form, "phone"), error = form.errorOf("phone"))
+            KFormErrorSummary(form)
+            KButton("가입", onClick = { form.submit { values -> signUp(values) } }, loading = form.isSubmitting)
+        }
+    }
+
+    @Composable
+    private fun BlockLoadMore() {
+        class Page(val items: List<Int>, val hasMore: Boolean)
+        val repository = object { var n = 0; suspend fun next() = Page(List(10) { n * 10 + it }, ++n < 3) }
+        val items = remember { androidx.compose.runtime.mutableStateListOf<Int>() }
+        val list = rememberLazyListState()
+        val more = rememberKLoadMoreState(list, threshold = 5) {
+            val page = repository.next()
+            items += page.items
+            page.hasMore
+        }
+        LazyColumn(state = list) {
+            items(items, key = { it }) { Text("행 $it") }
+            kLoadMoreFooter(more, loading = { KSkeletonListItem() })
+        }
     }
 
     @Composable
