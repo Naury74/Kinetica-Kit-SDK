@@ -12,12 +12,15 @@ dependencies {
     api(libs.androidx.compose.foundation)
     api(libs.androidx.compose.animation)
     implementation(libs.kotlinx.coroutines.android)
+    // 라이브 활동을 시스템 알림(Android 16 ProgressStyle과 Live Update 포함)으로 내보낸다.
+    implementation(libs.androidx.core.ktx)
     // 팝업·시트를 뒤로 가기로 닫는다.
     implementation(libs.androidx.activity.compose)
     // 폴더블 힌지 위치를 읽어 목록-상세 두 칸 경계를 맞춘다.
     implementation(libs.androidx.window)
 
     testImplementation(libs.robolectric)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.compose.ui.test.manifest)

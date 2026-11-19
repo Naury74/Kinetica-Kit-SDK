@@ -1,0 +1,385 @@
+package com.naury.kinetica.ui
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.annotation.DrawableRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.IconCompat
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+/**
+ * 라이브 활동을 시스템 알림으로 내보내는 도우미. 앱 화면 밖(상태 표시줄, 잠금 화면, 알림 창)에서도 활동이 보이게 한다.
+ *
+ * 라이브러리는 권한을 요청하지 않고 매니페스트에 권한을 넣지도 않는다. 호스트 앱이 할 일은 다음과 같다.
+ * - `android.permission.POST_NOTIFICATIONS`를 매니페스트에 넣고, Android 13(API 33)부터는 실행 중에 요청한다. 허용 여부는 [canPost]로 본다.
+ * - Live Update 승격을 바라면 Android 16 QPR2(API 36.1)부터 `android.permission.POST_PROMOTED_NOTIFICATIONS`(설치 때 주어지는 일반 권한)도 넣는다.
+ *   사용자가 앱의 승격을 껐는지는 [canPostPromoted]로 보고, 다시 켜는 설정 화면은 [promotionSettingsIntent]로 연다.
+ * - 알림 채널을 정해 만든다. [createChannel]은 소리와 진동이 없는 채널을 기본으로 만든다.
+ *
+ * 화면이 떠 있는 동안 [KLiveActivityState]를 그대로 알림에 비추려면 [KLiveActivityNotificationEffect]를 쓴다.
+ * 화면이 없어도 이어져야 하는 활동(배달 추적, 녹음 등)은 포그라운드 서비스에서 [notify]와 [cancel]을 직접 부른다.
+ */
+public object KLiveActivityNotifications {
+    /** [KLiveActivityNotificationEffect]와 [sync]의 기본 최소 갱신 간격(밀리초). 시스템은 너무 잦은 알림 갱신을 버린다. */
+    public const val DEFAULT_MIN_INTERVAL_MILLIS: Long = 1_000L
+
+    /**
+     * [content]로 알림을 만든다. 올리지는 않는다.
+     *
+     * API 36 이상에서는 `Notification.ProgressStyle`(구간, 지점, 진행 추적 아이콘)을 쓰고 [KLiveActivityNotification.requestPromoted]면
+     * `EXTRA_REQUEST_PROMOTED_ONGOING`을 켠다. 그 아래에서는 일반 진행 막대 알림이다. 진행도 끝을 모르는 진행도 없으면 스타일을 붙이지 않는다.
+     *
+     * @param channelId 알림 채널 id. 채널이 없으면 API 26 이상에서 시스템이 알림을 버린다.
+     */
+    @JvmStatic
+    public fun build(context: Context, channelId: String, content: KLiveActivityNotification): Notification {
+        val promote = content.ongoing && content.requestPromoted
+        val builder = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(content.smallIcon)
+            .setContentTitle(content.title)
+            .setContentText(content.text)
+            .setOngoing(content.ongoing)
+            // 진행이 바뀔 때마다 소리와 진동이 다시 나면 안 된다.
+            .setOnlyAlertOnce(true)
+            // 색을 칠한 알림은 승격되지 않는다.
+            .setColorized(false)
+            .setRequestPromotedOngoing(promote)
+            .setCategory(content.category)
+            .setContentIntent(content.contentIntent)
+            .setDeleteIntent(content.deleteIntent)
+        content.shortText?.let(builder::setShortCriticalText)
+        if (content.color.isSpecified) builder.setColor(content.color.toArgb())
+        content.timeoutMillis?.let(builder::setTimeoutAfter)
+        val base = content.chronometerBaseMillis
+        if (base != null) {
+            builder.setWhen(base).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(content.countDown)
+        } else {
+            builder.setShowWhen(false)
+        }
+        content.actions.forEach { builder.addAction(it.icon, it.title, it.intent) }
+        if (content.progress != null || content.indeterminate) builder.setStyle(progressStyle(context, content))
+        return builder.build()
+    }
+
+    /**
+     * [content]로 알림을 만들어 [notificationId]로 올린다. 같은 id면 앞의 알림을 바꾼다.
+     *
+     * @return 올렸으면 true. 알림 권한이 없거나 앱 알림이 꺼져 있거나 [channelId] 채널이 없거나 꺼져 있으면 아무것도 하지 않고 false.
+     */
+    @JvmStatic
+    public fun notify(context: Context, notificationId: Int, channelId: String, content: KLiveActivityNotification): Boolean {
+        if (!canPost(context, channelId)) return false
+        val notification = build(context, channelId, content)
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        // 확인과 올리기 사이에 사용자가 권한을 거둘 수 있다.
+        return runCatching { manager.notify(notificationId, notification) }.isSuccess
+    }
+
+    /** [notificationId] 알림을 내린다. 없으면 아무 일도 없다. */
+    @JvmStatic
+    public fun cancel(context: Context, notificationId: Int) {
+        NotificationManagerCompat.from(context).cancel(notificationId)
+    }
+
+    /**
+     * 지금 알림을 올릴 수 있는지. 앱 알림이 켜져 있고, API 33 이상에서는 `POST_NOTIFICATIONS`가 허용되어 있어야 한다.
+     *
+     * @param channelId 주면 그 채널이 있고 꺼져 있지 않은지(`IMPORTANCE_NONE`이 아닌지)도 본다.
+     */
+    @JvmStatic
+    @JvmOverloads
+    public fun canPost(context: Context, channelId: String? = null): Boolean {
+        val manager = NotificationManagerCompat.from(context)
+        val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!manager.areNotificationsEnabled() || !permitted) return false
+        if (channelId == null) return true
+        val importance = manager.getNotificationChannelCompat(channelId)?.importance ?: NotificationManagerCompat.IMPORTANCE_NONE
+        return importance != NotificationManagerCompat.IMPORTANCE_NONE
+    }
+
+    /**
+     * 승격된 Live Update 알림을 올릴 수 있는지. [canPost]가 true이고 사용자가 앱의 승격을 끄지 않았어야 한다.
+     * API 36 미만에서는 언제나 false다. API 36.1 이상에서 매니페스트에 `POST_PROMOTED_NOTIFICATIONS`가 없으면 false다.
+     */
+    @JvmStatic
+    public fun canPostPromoted(context: Context): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
+        canPost(context) &&
+        NotificationManagerCompat.from(context).canPostPromotedNotifications()
+
+    /**
+     * [notification]이 승격 조건(진행 중, 승격 요청, 제목, 색 칠하지 않음, 허용된 스타일 등)을 갖췄는지. 채널 중요도와 사용자 설정은 보지 않는다.
+     * API 36 미만에서는 언제나 false다.
+     */
+    @JvmStatic
+    public fun isPromotable(notification: Notification): Boolean = NotificationCompat.hasPromotableCharacteristics(notification)
+
+    /**
+     * 알림 채널을 만든다. 같은 [id]의 채널이 이미 있으면 이름과 설명만 바뀌고 중요도와 소리는 그대로다(시스템 규칙).
+     *
+     * @param importance `NotificationManager.IMPORTANCE_*`. 승격되려면 `IMPORTANCE_MIN`보다 높아야 한다.
+     * @param silent true이면 소리와 진동을 끈다. 라이브 활동은 계속 바뀌므로 기본은 true다.
+     */
+    @JvmStatic
+    @JvmOverloads
+    @Suppress("LongParameterList") // 시스템 채널 설정을 기본값과 함께 그대로 받는다.
+    public fun createChannel(
+        context: Context,
+        id: String,
+        name: CharSequence,
+        importance: Int = NotificationManager.IMPORTANCE_DEFAULT,
+        description: String? = null,
+        silent: Boolean = true,
+    ) {
+        val channel = NotificationChannelCompat.Builder(id, importance)
+            .setName(name)
+            .setDescription(description)
+            .apply { if (silent) setSound(null, null).setVibrationEnabled(false) }
+            .build()
+        NotificationManagerCompat.from(context).createNotificationChannel(channel)
+    }
+
+    /**
+     * 사용자가 앱의 Live Update 승격을 켜고 끄는 설정 화면을 여는 intent. API 36 미만에서는 앱 알림 설정 화면이다.
+     * 액티비티가 아닌 [context]로 열 때는 `FLAG_ACTIVITY_NEW_TASK`를 더한다.
+     */
+    @JvmStatic
+    public fun promotionSettingsIntent(context: Context): Intent {
+        val action = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS
+        } else {
+            Settings.ACTION_APP_NOTIFICATION_SETTINGS
+        }
+        return Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    }
+
+    /**
+     * 앱 안 활동의 이름, 상태, 진행, 강조색을 그대로 옮긴 알림 내용. 진행 람다는 부를 때 한 번 읽고 0.001 단위로 반올림한다.
+     * 그 밖의 값(지점, 짧은 상태 글자, 동작 버튼 등)은 돌려받은 값에 `copy`로 더한다.
+     */
+    @JvmStatic
+    @JvmOverloads
+    public fun from(
+        activity: KLiveActivity,
+        @DrawableRes smallIcon: Int,
+        contentIntent: PendingIntent? = null,
+    ): KLiveActivityNotification = KLiveActivityNotification(
+        smallIcon = smallIcon,
+        title = activity.title,
+        text = activity.status,
+        progress = activity.progress?.invoke()?.let { (it.finite() * PROGRESS_STEPS).roundToInt() / PROGRESS_STEPS.toFloat() },
+        color = activity.accent,
+        contentIntent = contentIntent,
+    )
+
+    /** [KLiveActivityNotificationEffect]가 활동 id마다 쓰는 기본 알림 id. 앱의 다른 알림 id와 겹치면 [sync]에 직접 정한 id를 넘긴다. */
+    @JvmStatic
+    public fun notificationIdOf(activityId: String): Int = "kinetica.live:$activityId".hashCode()
+
+    /**
+     * [state]의 활동을 알림으로 계속 비춘다. 취소될 때까지 돌아오지 않으며, 메인 스레드 코루틴에서 부른다.
+     *
+     * - 활동이 시작되거나 끝나면 바로 알림을 올리거나 내린다.
+     * - 내용이 바뀌면 [minIntervalMillis]에 한 번만, 그 사이 마지막 내용으로 올린다. 내용이 같으면 다시 올리지 않는다.
+     * - 끝난 활동은 [onEnd]가 돌려준 마지막 알림으로 바꾸고(진행 중과 승격 요청은 끈다), null이면 내린다. 이 마지막 알림은 취소되어도 남는다.
+     * - 취소되면 아직 진행 중인 알림을 모두 내린다. 앱 안 상태가 사라진 뒤에 지울 수 없는 알림이 남지 않게 하려는 것이다.
+     *
+     * 권한이 없어 올리지 못한 활동은 다음에 내용이 바뀔 때 다시 시도한다.
+     *
+     * @param minIntervalMillis 내용 갱신 사이 최소 간격(밀리초). 0 이상이어야 하고, 아니면 [IllegalArgumentException]을 던진다.
+     * @param notificationId 활동 id를 알림 id로 바꾼다.
+     * @param content 활동 하나의 알림 내용. null이면 그 활동은 알림으로 보이지 않는다. 안에서 읽은 Compose 상태가 바뀌면 다시 부른다.
+     *   내용이 같은지는 `equals`로 보는데 `Icon`과 `PendingIntent`는 같은 객체여야 같으므로, 부를 때마다 새로 만들지 말고 한 번 만들어 둔다.
+     */
+    @Suppress("LongParameterList") // 효과 컴포저블의 파라미터를 그대로 받는다.
+    public suspend fun sync(
+        context: Context,
+        state: KLiveActivityState,
+        channelId: String,
+        minIntervalMillis: Long = DEFAULT_MIN_INTERVAL_MILLIS,
+        notificationId: (String) -> Int = ::notificationIdOf,
+        onEnd: (KLiveActivity) -> KLiveActivityNotification? = { null },
+        content: (KLiveActivity) -> KLiveActivityNotification?,
+    ) {
+        val app = context.applicationContext
+        val sink = object : LiveNotificationSink {
+            override fun post(id: Int, content: KLiveActivityNotification): Boolean =
+                KLiveActivityNotifications.notify(app, id, channelId, content)
+
+            override fun cancel(id: Int) = KLiveActivityNotifications.cancel(app, id)
+        }
+        syncLiveNotifications(sink, state, minIntervalMillis, notificationId, onEnd, content)
+    }
+
+    private fun progressStyle(context: Context, content: KLiveActivityNotification): NotificationCompat.ProgressStyle {
+        val given = content.segments.ifEmpty { listOf(KLiveActivityNotification.Segment(1, content.color)) }
+        // 진행은 구간 길이 합에 대한 정수라서, 합이 작으면 늘려 해상도를 지킨다. 비율은 그대로다.
+        val scale = (PROGRESS_STEPS / given.sumOf { it.length }).coerceAtLeast(1)
+        val total = given.sumOf { it.length * scale }
+        val style = NotificationCompat.ProgressStyle()
+            .setProgressSegments(
+                given.map { s ->
+                    NotificationCompat.ProgressStyle.Segment(s.length * scale).apply { if (s.color.isSpecified) setColor(s.color.toArgb()) }
+                },
+            )
+            .setProgressPoints(
+                content.points.map { p ->
+                    NotificationCompat.ProgressStyle.Point((p.position.finite() * total).roundToInt())
+                        .apply { if (p.color.isSpecified) setColor(p.color.toArgb()) }
+                },
+            )
+            .setProgressIndeterminate(content.indeterminate)
+            .setProgress(((content.progress ?: 0f).finite() * total).roundToInt())
+        content.trackerIcon?.let { style.setProgressTrackerIcon(IconCompat.createFromIcon(context, it)) }
+        content.startIcon?.let { style.setProgressStartIcon(IconCompat.createFromIcon(context, it)) }
+        content.endIcon?.let { style.setProgressEndIcon(IconCompat.createFromIcon(context, it)) }
+        return style
+    }
+
+    private fun Float.finite(): Float = if (isNaN()) 0f else coerceIn(0f, 1f)
+
+    private const val PROGRESS_STEPS = 1_000
+}
+
+/**
+ * 화면에 떠 있는 동안 [state]의 활동을 시스템 알림으로도 보인다. [KLiveActivityNotifications.sync]를 컴포지션에 묶은 것이다.
+ *
+ * 활동이 시작되면 알림이 뜨고, 내용(진행 람다가 읽는 값 포함)이 바뀌면 [minIntervalMillis]에 한 번 갱신되며, 끝나면 [onEnd]의 마지막 알림으로 바뀌거나 내려간다.
+ * [enabled]가 false가 되거나 이 컴포저블이 컴포지션에서 빠지면 진행 중인 알림을 모두 내린다. 화면이 없어도 이어져야 하는 활동은 서비스에서
+ * [KLiveActivityNotifications.notify]를 직접 부른다.
+ *
+ * 알림 권한이 없으면 아무것도 올리지 않는다. 권한 요청과 채널 만들기는 호스트가 먼저 한다.
+ *
+ * ```kotlin
+ * KLiveActivityNotificationEffect(live, channelId = "live", enabled = showInStatusBar) { activity ->
+ *     KLiveActivityNotifications.from(activity, R.drawable.ic_stat_delivery, openApp)
+ *         .copy(shortText = "12분")
+ * }
+ * ```
+ *
+ * @param channelId 알림 채널 id. 호스트가 [KLiveActivityNotifications.createChannel] 등으로 미리 만든다.
+ * @param minIntervalMillis 내용 갱신 사이 최소 간격(밀리초). 시작과 끝은 이 간격을 기다리지 않는다.
+ * @param notificationId 활동 id를 알림 id로 바꾼다.
+ * @param onEnd 끝난 활동의 마지막 알림. null이면 알림을 내린다.
+ * @param content 활동 하나의 알림 내용. null이면 그 활동은 알림으로 보이지 않는다.
+ */
+@Composable
+public fun KLiveActivityNotificationEffect(
+    state: KLiveActivityState,
+    channelId: String,
+    enabled: Boolean = true,
+    minIntervalMillis: Long = KLiveActivityNotifications.DEFAULT_MIN_INTERVAL_MILLIS,
+    notificationId: (String) -> Int = KLiveActivityNotifications::notificationIdOf,
+    onEnd: (KLiveActivity) -> KLiveActivityNotification? = { null },
+    content: (KLiveActivity) -> KLiveActivityNotification?,
+) {
+    val context = LocalContext.current.applicationContext
+    val currentId by rememberUpdatedState(notificationId)
+    val currentOnEnd by rememberUpdatedState(onEnd)
+    val currentContent by rememberUpdatedState(content)
+    if (!enabled) return
+    LaunchedEffect(state, channelId, minIntervalMillis, context) {
+        KLiveActivityNotifications.sync(context, state, channelId, minIntervalMillis, { currentId(it) }, { currentOnEnd(it) }) {
+            currentContent(it)
+        }
+    }
+}
+
+/** 알림을 올리고 내리는 곳. 테스트는 올린 횟수를 세는 구현을 넣는다. */
+internal interface LiveNotificationSink {
+    /** @return 올렸으면 true */
+    fun post(id: Int, content: KLiveActivityNotification): Boolean
+
+    fun cancel(id: Int)
+}
+
+@Suppress("LongParameterList") // 공개 sync의 파라미터에 올리는 곳만 바꿔 받는다.
+internal suspend fun syncLiveNotifications(
+    sink: LiveNotificationSink,
+    state: KLiveActivityState,
+    minIntervalMillis: Long,
+    notificationId: (String) -> Int,
+    onEnd: (KLiveActivity) -> KLiveActivityNotification?,
+    content: (KLiveActivity) -> KLiveActivityNotification?,
+) {
+    require(minIntervalMillis >= 0) { "minIntervalMillis는 0 이상이어야 합니다: $minIntervalMillis" }
+    val mirror = LiveNotificationMirror(sink, notificationId, onEnd)
+    try {
+        coroutineScope {
+            var cooldown: Job? = null
+            snapshotFlow { state.activities.map { it to content(it) } }.collectLatest { snapshot ->
+                // 시작과 끝은 바로 보이고, 내용 변경만 간격을 지킨다. 새 값이 오면 기다림이 취소되고 마지막 값으로 다시 기다린다.
+                if (!mirror.changesMembers(snapshot)) cooldown?.join()
+                mirror.apply(snapshot)
+                cooldown = launch { delay(minIntervalMillis) }
+            }
+        }
+    } finally {
+        mirror.cancelOngoing()
+    }
+}
+
+/** 마지막으로 올린 알림을 기억해 바뀐 것만 올리고, 끝난 활동을 정리한다. */
+private class LiveNotificationMirror(
+    private val sink: LiveNotificationSink,
+    private val notificationId: (String) -> Int,
+    private val onEnd: (KLiveActivity) -> KLiveActivityNotification?,
+) {
+    private val posted = HashMap<String, KLiveActivityNotification>()
+    private val activities = HashMap<String, KLiveActivity>()
+
+    fun changesMembers(snapshot: List<Pair<KLiveActivity, KLiveActivityNotification?>>): Boolean =
+        snapshot.size != activities.size || snapshot.any { (activity, _) -> activity.id !in activities }
+
+    fun apply(snapshot: List<Pair<KLiveActivity, KLiveActivityNotification?>>) {
+        val live = snapshot.mapTo(HashSet()) { it.first.id }
+        activities.keys.filter { it !in live }.forEach { id -> finish(id, activities.remove(id)) }
+        for ((activity, notification) in snapshot) {
+            activities[activity.id] = activity
+            val id = activity.id
+            when {
+                notification == null -> if (posted.remove(id) != null) sink.cancel(notificationId(id))
+                posted[id] != notification -> if (sink.post(notificationId(id), notification)) posted[id] = notification
+            }
+        }
+    }
+
+    fun cancelOngoing() {
+        posted.keys.forEach { sink.cancel(notificationId(it)) }
+        posted.clear()
+    }
+
+    private fun finish(id: String, activity: KLiveActivity?) {
+        // 알림으로 보인 적 없는 활동은 끝 알림도 올리지 않는다.
+        if (posted.remove(id) == null) return
+        val last = activity?.let(onEnd)
+        if (last != null) {
+            sink.post(notificationId(id), last.copy(ongoing = false, requestPromoted = false))
+        } else {
+            sink.cancel(notificationId(id))
+        }
+    }
+}

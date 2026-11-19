@@ -2283,6 +2283,135 @@ public final class com/naury/kinetica/ui/KLiveActivityKt {
 	public static final fun rememberKLiveActivityState (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/KLiveActivityState;
 }
 
+public final class com/naury/kinetica/ui/KLiveActivityNotification {
+	public static final field $stable I
+	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Float;ZLjava/util/List;Ljava/util/List;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;JLjava/lang/Long;ZLandroid/app/PendingIntent;Landroid/app/PendingIntent;Ljava/util/List;ZZLjava/lang/Long;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Float;ZLjava/util/List;Ljava/util/List;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;JLjava/lang/Long;ZLandroid/app/PendingIntent;Landroid/app/PendingIntent;Ljava/util/List;ZZLjava/lang/Long;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component10 ()Landroid/graphics/drawable/Icon;
+	public final fun component11 ()Landroid/graphics/drawable/Icon;
+	public final fun component12-0d7_KjU ()J
+	public final fun component13 ()Ljava/lang/Long;
+	public final fun component14 ()Z
+	public final fun component15 ()Landroid/app/PendingIntent;
+	public final fun component16 ()Landroid/app/PendingIntent;
+	public final fun component17 ()Ljava/util/List;
+	public final fun component18 ()Z
+	public final fun component19 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component20 ()Ljava/lang/Long;
+	public final fun component21 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Float;
+	public final fun component6 ()Z
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Landroid/graphics/drawable/Icon;
+	public final fun copy-E-SZ0sc (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Float;ZLjava/util/List;Ljava/util/List;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;JLjava/lang/Long;ZLandroid/app/PendingIntent;Landroid/app/PendingIntent;Ljava/util/List;ZZLjava/lang/Long;Ljava/lang/String;)Lcom/naury/kinetica/ui/KLiveActivityNotification;
+	public static synthetic fun copy-E-SZ0sc$default (Lcom/naury/kinetica/ui/KLiveActivityNotification;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Float;ZLjava/util/List;Ljava/util/List;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;JLjava/lang/Long;ZLandroid/app/PendingIntent;Landroid/app/PendingIntent;Ljava/util/List;ZZLjava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KLiveActivityNotification;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActions ()Ljava/util/List;
+	public final fun getCategory ()Ljava/lang/String;
+	public final fun getChronometerBaseMillis ()Ljava/lang/Long;
+	public final fun getColor-0d7_KjU ()J
+	public final fun getContentIntent ()Landroid/app/PendingIntent;
+	public final fun getCountDown ()Z
+	public final fun getDeleteIntent ()Landroid/app/PendingIntent;
+	public final fun getEndIcon ()Landroid/graphics/drawable/Icon;
+	public final fun getIndeterminate ()Z
+	public final fun getOngoing ()Z
+	public final fun getPoints ()Ljava/util/List;
+	public final fun getProgress ()Ljava/lang/Float;
+	public final fun getRequestPromoted ()Z
+	public final fun getSegments ()Ljava/util/List;
+	public final fun getShortText ()Ljava/lang/String;
+	public final fun getSmallIcon ()I
+	public final fun getStartIcon ()Landroid/graphics/drawable/Icon;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTimeoutMillis ()Ljava/lang/Long;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTrackerIcon ()Landroid/graphics/drawable/Icon;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KLiveActivityNotification$Action {
+	public static final field $stable I
+	public fun <init> (ILjava/lang/String;Landroid/app/PendingIntent;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Landroid/app/PendingIntent;
+	public final fun copy (ILjava/lang/String;Landroid/app/PendingIntent;)Lcom/naury/kinetica/ui/KLiveActivityNotification$Action;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/ui/KLiveActivityNotification$Action;ILjava/lang/String;Landroid/app/PendingIntent;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KLiveActivityNotification$Action;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIcon ()I
+	public final fun getIntent ()Landroid/app/PendingIntent;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KLiveActivityNotification$Point {
+	public static final field $stable I
+	public synthetic fun <init> (FJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()F
+	public final fun component2-0d7_KjU ()J
+	public final fun copy-4WTKRHQ (FJ)Lcom/naury/kinetica/ui/KLiveActivityNotification$Point;
+	public static synthetic fun copy-4WTKRHQ$default (Lcom/naury/kinetica/ui/KLiveActivityNotification$Point;FJILjava/lang/Object;)Lcom/naury/kinetica/ui/KLiveActivityNotification$Point;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-0d7_KjU ()J
+	public final fun getPosition ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KLiveActivityNotification$Segment {
+	public static final field $stable I
+	public synthetic fun <init> (IJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2-0d7_KjU ()J
+	public final fun copy-4WTKRHQ (IJ)Lcom/naury/kinetica/ui/KLiveActivityNotification$Segment;
+	public static synthetic fun copy-4WTKRHQ$default (Lcom/naury/kinetica/ui/KLiveActivityNotification$Segment;IJILjava/lang/Object;)Lcom/naury/kinetica/ui/KLiveActivityNotification$Segment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-0d7_KjU ()J
+	public final fun getLength ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KLiveActivityNotifications {
+	public static final field $stable I
+	public static final field DEFAULT_MIN_INTERVAL_MILLIS J
+	public static final field INSTANCE Lcom/naury/kinetica/ui/KLiveActivityNotifications;
+	public static final fun build (Landroid/content/Context;Ljava/lang/String;Lcom/naury/kinetica/ui/KLiveActivityNotification;)Landroid/app/Notification;
+	public static final fun canPost (Landroid/content/Context;)Z
+	public static final fun canPost (Landroid/content/Context;Ljava/lang/String;)Z
+	public static synthetic fun canPost$default (Landroid/content/Context;Ljava/lang/String;ILjava/lang/Object;)Z
+	public static final fun canPostPromoted (Landroid/content/Context;)Z
+	public static final fun cancel (Landroid/content/Context;I)V
+	public static final fun createChannel (Landroid/content/Context;Ljava/lang/String;Ljava/lang/CharSequence;)V
+	public static final fun createChannel (Landroid/content/Context;Ljava/lang/String;Ljava/lang/CharSequence;I)V
+	public static final fun createChannel (Landroid/content/Context;Ljava/lang/String;Ljava/lang/CharSequence;ILjava/lang/String;)V
+	public static final fun createChannel (Landroid/content/Context;Ljava/lang/String;Ljava/lang/CharSequence;ILjava/lang/String;Z)V
+	public static synthetic fun createChannel$default (Landroid/content/Context;Ljava/lang/String;Ljava/lang/CharSequence;ILjava/lang/String;ZILjava/lang/Object;)V
+	public static final fun from (Lcom/naury/kinetica/ui/KLiveActivity;I)Lcom/naury/kinetica/ui/KLiveActivityNotification;
+	public static final fun from (Lcom/naury/kinetica/ui/KLiveActivity;ILandroid/app/PendingIntent;)Lcom/naury/kinetica/ui/KLiveActivityNotification;
+	public static synthetic fun from$default (Lcom/naury/kinetica/ui/KLiveActivity;ILandroid/app/PendingIntent;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KLiveActivityNotification;
+	public static final fun isPromotable (Landroid/app/Notification;)Z
+	public static final fun notificationIdOf (Ljava/lang/String;)I
+	public static final fun notify (Landroid/content/Context;ILjava/lang/String;Lcom/naury/kinetica/ui/KLiveActivityNotification;)Z
+	public static final fun promotionSettingsIntent (Landroid/content/Context;)Landroid/content/Intent;
+	public final fun sync (Landroid/content/Context;Lcom/naury/kinetica/ui/KLiveActivityState;Ljava/lang/String;JLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sync$default (Lcom/naury/kinetica/ui/KLiveActivityNotifications;Landroid/content/Context;Lcom/naury/kinetica/ui/KLiveActivityState;Ljava/lang/String;JLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/naury/kinetica/ui/KLiveActivityNotificationsKt {
+	public static final fun KLiveActivityNotificationEffect (Lcom/naury/kinetica/ui/KLiveActivityState;Ljava/lang/String;ZJLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/naury/kinetica/ui/KLiveActivityPosition : java/lang/Enum {
 	public static final field Bottom Lcom/naury/kinetica/ui/KLiveActivityPosition;
 	public static final field Top Lcom/naury/kinetica/ui/KLiveActivityPosition;
