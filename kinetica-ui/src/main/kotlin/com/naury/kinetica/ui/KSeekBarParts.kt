@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,13 +58,16 @@ private fun DrawScope.drawSeekLine(model: SeekModel, bufferedMs: Long, paint: Se
     val thick = TRACK.toPx() + (TRACK_GRABBED.toPx() - TRACK.toPx()) * grab
     val played = model.fraction(model.shownMs())
     val loaded = model.fraction(bufferedMs)
-    val edges = listOf(0f) + model.marks.map { model.fraction(it) } + listOf(1f)
+    val marks = model.markFractions
+    val segments = marks.size + 1
     val gap = CHAPTER_GAP.toPx()
-    for (i in 0 until edges.size - 1) {
-        val x0 = inset + edges[i] * length + if (i > 0) gap / 2 else 0f
-        val x1 = inset + edges[i + 1] * length - if (i < edges.size - 2) gap / 2 else 0f
+    for (i in 0 until segments) {
+        val from = if (i == 0) 0f else marks[i - 1]
+        val to = if (i == segments - 1) 1f else marks[i]
+        val x0 = inset + from * length + if (i > 0) gap / 2 else 0f
+        val x1 = inset + to * length - if (i < segments - 1) gap / 2 else 0f
         if (x1 <= x0) continue
-        val current = edges.size > 2 && played >= edges[i] && played <= edges[i + 1]
+        val current = segments > 1 && played >= from && played <= to
         val h = if (current) thick * (1f + CURRENT_GROW * grab) else thick
         val top = cy - h / 2
         val r = CornerRadius(h / 2)
@@ -78,15 +84,17 @@ private fun DrawScope.drawSeekLine(model: SeekModel, bufferedMs: Long, paint: Se
 /** 막대와, 끄는 동안 손잡이 위에 뜨는 미리 보기. 미리 보기는 막대 위쪽 바깥에 놓여 아래 내용을 밀지 않는다. */
 @Composable
 internal fun SeekTrack(model: SeekModel, bar: Modifier, thumbnail: (@Composable (Long) -> Unit)?, surface: SurfaceStyle) {
-    val scrub = model.scrub
+    // 끄는 위치는 미리 보기와 배치 단계만 읽어, 끄는 동안 이 함수 전체를 다시 구성하지 않는다.
+    val dragging by remember(model) { derivedStateOf { model.scrub != null } }
     Layout(
         content = {
             Box(bar)
-            if (thumbnail != null && scrub != null) SeekPreview(scrub, thumbnail, surface)
+            if (thumbnail != null && dragging) SeekPreview(model, thumbnail, surface)
         },
     ) { measurables, constraints ->
         val track = measurables[0].measure(constraints)
         val preview = measurables.getOrNull(1)?.measure(Constraints(maxWidth = constraints.maxWidth))
+        val scrub = model.scrub
         layout(track.width, track.height) {
             track.place(0, 0)
             if (preview != null && scrub != null) {
@@ -102,7 +110,8 @@ internal fun SeekTrack(model: SeekModel, bar: Modifier, thumbnail: (@Composable 
 }
 
 @Composable
-private fun SeekPreview(ms: Long, thumbnail: @Composable (Long) -> Unit, surface: SurfaceStyle) {
+private fun SeekPreview(model: SeekModel, thumbnail: @Composable (Long) -> Unit, surface: SurfaceStyle) {
+    val ms = model.scrub ?: return
     val shape = RoundedCornerShape(PREVIEW_CORNER)
     Column(
         Modifier
@@ -124,7 +133,8 @@ private fun SeekPreview(ms: Long, thumbnail: @Composable (Long) -> Unit, surface
 /** 막대 아래 줄. 경과 시간, 지금 구간 이름, 남은 시간. 막대 노드가 같은 내용을 읽으므로 TalkBack에서는 숨긴다. */
 @Composable
 internal fun SeekTimes(model: SeekModel, chapters: List<KSeekChapter>, surface: SurfaceStyle) {
-    val shown = model.shownMs()
+    val second by remember(model) { derivedStateOf { model.shownMs() / SEEK_SECOND_MS } }
+    val shown = second * SEEK_SECOND_MS
     val style = KineticaTheme.typography.captionSmall.copy(color = surface.muted(TIME_ALPHA), fontFeatureSettings = "tnum")
     val title = chapterAt(chapters, shown)?.title
     Row(
@@ -145,7 +155,7 @@ internal fun SeekTimes(model: SeekModel, chapters: List<KSeekChapter>, surface: 
 
 /** 시계 꼴 시간. 한 시간 미만은 "1:05", 넘으면 "1:02:03"이다. 음수는 0으로 본다. */
 internal fun formatClock(ms: Long): String {
-    val total = ms.coerceAtLeast(0L) / MILLIS_PER_SECOND
+    val total = ms.coerceAtLeast(0L) / SEEK_SECOND_MS
     val hours = total / SECONDS_PER_HOUR
     val minutes = total % SECONDS_PER_HOUR / SECONDS_PER_MINUTE
     val seconds = total % SECONDS_PER_MINUTE
@@ -159,8 +169,13 @@ internal fun formatClock(ms: Long): String {
 /** TalkBack이 읽는 시간. [locale]에 맞춰 "1분 20초", "1 minute, 20 seconds"처럼 만든다. 0인 단위는 뺀다. */
 // formatMeasures는 가변 인자만 받는다. 값은 셋뿐이라 배열 복사 비용은 없다시피 하다.
 @Suppress("SpreadOperator")
-internal fun spokenDuration(ms: Long, locale: Locale): String {
-    val total = ms.coerceAtLeast(0L) / MILLIS_PER_SECOND
+internal fun spokenDuration(ms: Long, locale: Locale): String =
+    spokenDuration(ms, MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE))
+
+/** [format]으로 만든 [spokenDuration]. 구성할 때마다 [MeasureFormat]을 새로 얻지 않도록 호출하는 쪽이 기억해 둔다. */
+@Suppress("SpreadOperator")
+internal fun spokenDuration(ms: Long, format: MeasureFormat): String {
+    val total = ms.coerceAtLeast(0L) / SEEK_SECOND_MS
     val hours = total / SECONDS_PER_HOUR
     val minutes = total % SECONDS_PER_HOUR / SECONDS_PER_MINUTE
     val seconds = total % SECONDS_PER_MINUTE
@@ -169,7 +184,7 @@ internal fun spokenDuration(ms: Long, locale: Locale): String {
         if (minutes > 0) add(Measure(minutes, MeasureUnit.MINUTE))
         if (seconds > 0 || isEmpty()) add(Measure(seconds, MeasureUnit.SECOND))
     }
-    return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE).formatMeasures(*parts.toTypedArray())
+    return format.formatMeasures(*parts.toTypedArray())
 }
 
 internal val THUMB_GRABBED = 10.dp
@@ -185,6 +200,6 @@ private const val CURRENT_GROW = 0.5f
 private const val TIME_ALPHA = 0.7f
 private const val PREVIEW_DARK = 0xE6202024
 private const val PREVIEW_LIGHT = 0xE62A2A2E
-private const val MILLIS_PER_SECOND = 1_000L
+internal const val SEEK_SECOND_MS = 1_000L
 private const val SECONDS_PER_MINUTE = 60L
 private const val SECONDS_PER_HOUR = 3_600L

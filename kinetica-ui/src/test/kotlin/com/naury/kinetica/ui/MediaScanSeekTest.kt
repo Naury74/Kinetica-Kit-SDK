@@ -285,4 +285,168 @@ class MediaScanSeekTest {
         }
         assertThat(bar().fetchSemanticsNode().config[SemanticsProperties.StateDescription]).isEqualTo("5 of 10")
     }
+
+    @Test
+    fun `꼭짓점을 끄는 도중 꺼져도 끝을 한 번 알린다`() {
+        var current by mutableStateOf(quad)
+        var enabled by mutableStateOf(true)
+        var finished = 0
+        compose.setContent {
+            KQuadEditor(
+                ColorPainter(Color.Gray),
+                current,
+                { current = it },
+                Modifier.size(300.dp).testTag("editor"),
+                onQuadChangeFinished = { finished++ },
+                enabled = enabled,
+                contentPadding = 0.dp,
+            )
+        }
+        val density = compose.density.density
+        compose.onNodeWithTag("editor").performTouchInput {
+            down(Offset(30f, 30f) * density)
+            moveBy(Offset(10f, 10f) * density)
+        }
+        compose.waitForIdle()
+        enabled = false
+        compose.waitForIdle()
+        assertThat(finished).isEqualTo(1)
+        compose.onNodeWithTag("editor").performTouchInput { up() }
+        compose.waitForIdle()
+        assertThat(finished).isEqualTo(1)
+    }
+
+    @Test
+    fun `RTL에서도 꼭짓점 초점 자리는 그린 꼭짓점 위에 있다`() {
+        compose.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                KQuadEditor(ColorPainter(Color.Gray), quad, {}, Modifier.size(300.dp), contentPadding = 0.dp)
+            }
+        }
+        val bounds = compose.onNodeWithContentDescription("Top left corner").fetchSemanticsNode().boundsInRoot
+        val density = compose.density.density
+        assertThat(bounds.center.x / density).isWithin(1f).of(30f)
+        assertThat(bounds.center.y / density).isWithin(1f).of(30f)
+    }
+
+    @Test
+    fun `위아래 방향키는 값을 바꾸지 않고 초점 이동에 넘긴다`() {
+        val position = setSeek()
+        bar().requestFocus()
+        bar().performKeyInput { pressKey(Key.DirectionUp) }
+        bar().performKeyInput { pressKey(Key.DirectionDown) }
+        assertThat(position()).isEqualTo(80_000L)
+        assertThat(events).isEmpty()
+    }
+
+    @Test
+    fun `끄는 도중 꺼지면 끝을 한 번 알리고 끄는 표시를 지운다`() {
+        assertSeekCut { it.enabled.value = false }
+    }
+
+    @Test
+    fun `끄는 도중 길이가 0이 되어도 끝을 한 번 알리고 끄는 표시를 지운다`() {
+        assertSeekCut { it.duration.value = 0L }
+    }
+
+    @Test
+    fun `끄는 도중 방향이 바뀌어 터치 처리가 다시 시작돼도 끝을 한 번 알린다`() {
+        assertSeekCut { it.rtl.value = true }
+    }
+
+    private class SeekKnobs {
+        val enabled = mutableStateOf(true)
+        val duration = mutableStateOf(180_000L)
+        val rtl = mutableStateOf(false)
+    }
+
+    private fun assertSeekCut(cut: (SeekKnobs) -> Unit) {
+        val knobs = SeekKnobs()
+        val enabled = knobs.enabled
+        val duration = knobs.duration
+        val rtl = knobs.rtl
+        compose.setContent {
+            CompositionLocalProvider(
+                LocalKineticaReducedMotion provides true,
+                LocalLayoutDirection provides if (rtl.value) LayoutDirection.Rtl else LayoutDirection.Ltr,
+            ) {
+                KSeekBar(
+                    0L,
+                    duration.value,
+                    { events += "change" },
+                    Modifier.fillMaxWidth().testTag("seek"),
+                    onSeekStart = { events += "start" },
+                    onValueChangeFinished = { events += "finish" },
+                    enabled = enabled.value,
+                    thumbnail = { Box(Modifier.size(40.dp).testTag("thumb")) },
+                )
+            }
+        }
+        compose.onNodeWithTag("seek").performTouchInput {
+            down(Offset(width * 0.2f, height / 4f))
+            moveBy(Offset(width * 0.1f, 0f))
+            moveBy(Offset(width * 0.1f, 0f))
+        }
+        compose.waitForIdle()
+        assertThat(compose.onAllNodesWithTag("thumb", useUnmergedTree = true).fetchSemanticsNodes()).hasSize(1)
+        cut(knobs)
+        compose.waitForIdle()
+        assertThat(events.count { it == "start" }).isEqualTo(1)
+        assertThat(events.count { it == "finish" }).isEqualTo(1)
+        assertThat(compose.onAllNodesWithTag("thumb", useUnmergedTree = true).fetchSemanticsNodes()).isEmpty()
+        compose.onNodeWithTag("seek").performTouchInput { up() }
+        compose.waitForIdle()
+        assertThat(events.count { it == "finish" }).isEqualTo(1)
+    }
+
+    @Test
+    fun `손을 뗀 뒤 옛 위치가 들어와도 고른 위치를 지키다 가까운 위치가 오면 따른다`() {
+        var position by mutableLongStateOf(10_000L)
+        compose.setContent {
+            CompositionLocalProvider(LocalKineticaReducedMotion provides true) {
+                KSeekBar(position, 180_000, {}, Modifier.fillMaxWidth())
+            }
+        }
+        fun current() = bar().fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
+        compose.mainClock.autoAdvance = false
+        bar().performSemanticsAction(SemanticsActions.SetProgress) { it(120_000f) }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(100)
+        assertThat(current()).isEqualTo(120_000f)
+        // 비동기로 옮기는 플레이어가 아직 옛 위치를 넘긴다.
+        position = 10_250L
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(100)
+        assertThat(current()).isEqualTo(120_000f)
+        position = 120_300L
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(100)
+        position = 121_400L
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(100)
+        assertThat(current()).isEqualTo(121_000f)
+        // 플레이어가 끝내 따라오지 않으면 잠시 뒤 받은 위치로 돌아간다.
+        bar().performSemanticsAction(SemanticsActions.SetProgress) { it(60_000f) }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(100)
+        assertThat(current()).isEqualTo(60_000f)
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(3_000)
+        assertThat(current()).isEqualTo(121_000f)
+        compose.mainClock.autoAdvance = true
+    }
+
+    @Test
+    fun `상태 글자는 초가 바뀔 때만 바뀐다`() {
+        var position by mutableLongStateOf(80_000L)
+        compose.setContent { KSeekBar(position, 180_000, {}, Modifier.fillMaxWidth()) }
+        fun state() = bar().fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        assertThat(state()).isEqualTo("1 minute, 20 seconds of 3 minutes")
+        position = 80_900L
+        compose.waitForIdle()
+        assertThat(bar().fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current).isEqualTo(80_000f)
+        position = 81_000L
+        compose.waitForIdle()
+        assertThat(state()).isEqualTo("1 minute, 21 seconds of 3 minutes")
+    }
 }

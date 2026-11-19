@@ -1,5 +1,6 @@
 package com.naury.kinetica.ui
 
+import android.icu.text.MeasureFormat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -16,7 +17,9 @@ import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,6 +49,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -101,7 +105,8 @@ public class KSeekChapter(public val startMs: Long, public val title: String? = 
  * @param keyStepMs 방향키 한 번에 움직일 시간(밀리초). 1 미만이면 [IllegalArgumentException]을 던진다.
  * @param thumbnail 끄는 동안 손잡이 위에 띄울 미리 보기. 끄는 위치(밀리초)를 받는다. null이면 띄우지 않는다.
  * @param label TalkBack이 읽는 이름. null이면 기본 이름("재생 위치")이다.
- * @param stateDescription 위치와 길이(밀리초)를 받아 TalkBack이 읽을 상태 글자를 돌려준다. null이면 "1분 20초 / 3분" 꼴이다.
+ * @param stateDescription 위치와 길이(밀리초)를 받아 TalkBack이 읽을 상태 글자를 돌려준다. 위치는 초 단위로 내려 주고 초가 바뀔 때만 부른다.
+ *   null이면 "1분 20초 / 3분" 꼴이다.
  * @param excludeSystemGestures true면 막대를 시스템 제스처에서 빼서 화면 가장자리에서 끌어도 뒤로 가기가 되지 않는다.
  */
 @Composable
@@ -127,33 +132,33 @@ public fun KSeekBar(
     require(keyStepMs >= 1L) { "keyStepMs는 1 이상이어야 합니다." }
     val scope = rememberCoroutineScope()
     val model = remember { SeekModel() }
-    model.duration = durationMs.coerceAtLeast(0L)
+    val duration = durationMs.coerceAtLeast(0L)
+    model.duration = duration
     model.position = positionMs
     model.onChange = onValueChange
     model.onStart = onSeekStart
     model.onFinished = onValueChangeFinished
     model.keyStep = keyStepMs
-    model.marks = seekMarks(chapters, model.duration)
+    val marks = remember(chapters, duration) { seekMarks(chapters, duration) }
+    model.marks = marks
+    model.markFractions = remember(marks, duration) { FloatArray(marks.size) { marks[it].toFloat() / duration } }
     model.reduced = isReducedMotion()
-    val active = enabled && model.duration > 0L
-    LaunchedEffect(positionMs) { model.pending = null }
+    val active = enabled && duration > 0L
+    LaunchedEffect(positionMs) {
+        // 비동기로 옮기는 플레이어는 손을 뗀 뒤에도 옛 위치를 몇 번 더 넘기므로, 고른 위치 가까이 왔을 때만 손을 뗀 위치를 내려놓는다.
+        val held = model.pending
+        if (held != null && abs(positionMs - held) <= PENDING_NEAR_MS) model.pending = null
+    }
     LaunchedEffect(model.pending) {
         if (model.pending != null) {
             delay(PENDING_HOLD_MS)
             model.pending = null
         }
     }
+    // 끄는 도중 꺼지면 터치 처리가 빠지며 끝을 알리지만, 남은 끄기 표시는 여기서도 한 번 더 정리한다.
+    LaunchedEffect(active) { if (!active) model.cancelDrag() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val shown = model.shownMs()
-    val locale = LocalConfiguration.current.locales[0]
-    val a11y = SeekA11y(
-        label ?: stringResource(R.string.kinetica_ui_waveform_position),
-        stateDescription?.invoke(shown, model.duration)
-            ?: stringResource(R.string.kinetica_ui_seek_state, spokenDuration(shown, locale), spokenDuration(model.duration, locale)),
-        stringResource(R.string.kinetica_ui_seek_previous_chapter),
-        stringResource(R.string.kinetica_ui_seek_next_chapter),
-        active,
-    )
+    val a11y = rememberSeekA11y(model, label, stateDescription, active)
     val paint = SeekPaint(
         if (active) accent else surface.contentColor.copy(alpha = DISABLED_ALPHA),
         progressTrackColor(accent, surface),
@@ -175,15 +180,46 @@ public fun KSeekBar(
     }
 }
 
+/** 막대 접근성 정보. 상태 글자는 초가 바뀔 때만 다시 만들어 끄는 프레임마다 TalkBack에 알리지 않는다. */
+@Composable
+private fun rememberSeekA11y(
+    model: SeekModel,
+    label: String?,
+    stateDescription: ((positionMs: Long, durationMs: Long) -> String)?,
+    active: Boolean,
+): SeekA11y {
+    val locale = LocalConfiguration.current.locales[0]
+    val format = remember(locale) { MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE) }
+    val shownSecond by remember(model) { derivedStateOf { model.shownMs() / SEEK_SECOND_MS } }
+    val shown = shownSecond * SEEK_SECOND_MS
+    val duration = model.duration
+    val stateText = stateDescription?.invoke(shown, duration) ?: stringResource(
+        R.string.kinetica_ui_seek_state,
+        remember(format, shownSecond) { spokenDuration(shown, format) },
+        remember(format, duration / SEEK_SECOND_MS) { spokenDuration(duration, format) },
+    )
+    return SeekA11y(
+        label ?: stringResource(R.string.kinetica_ui_waveform_position),
+        stateText,
+        stringResource(R.string.kinetica_ui_seek_previous_chapter),
+        stringResource(R.string.kinetica_ui_seek_next_chapter),
+        active,
+        shown,
+    )
+}
+
 /** 탐색 막대의 값과 동작. 구성할 때마다 최신 인자를 받으므로, 한 번 만든 터치 처리 코루틴에서도 지금 값과 콜백을 쓴다. */
 internal class SeekModel {
-    var duration = 0L
-    var position = 0L
+    var duration by mutableLongStateOf(0L)
+    var position by mutableLongStateOf(0L)
     var keyStep = DEFAULT_KEY_STEP
     var onChange: (Long) -> Unit = {}
     var onStart: (() -> Unit)? = null
     var onFinished: (() -> Unit)? = null
     var marks: List<Long> = emptyList()
+
+    /** [marks]를 길이로 나눈 값(0..1). 그릴 때 프레임마다 만들지 않도록 구성할 때 한 번 만든다. */
+    var markFractions: FloatArray = FloatArray(0)
     var reduced = false
 
     /** 끄는 위치. 끌지 않으면 null이다. */
@@ -219,6 +255,11 @@ internal class SeekModel {
         onFinished?.invoke()
     }
 
+    /** 끄던 중이면 [finish]로 끝을 알린다. 이미 끝났으면 아무것도 하지 않아 [onFinished]가 짝을 넘어 불리지 않는다. */
+    fun cancelDrag() {
+        if (scrub != null) finish()
+    }
+
     /** 탭, 키보드, TalkBack처럼 한 번에 옮기는 이동 */
     fun jump(ms: Long): Boolean {
         val target = ms.coerceIn(0L, duration)
@@ -233,8 +274,6 @@ internal class SeekModel {
         return when (key) {
             Key.DirectionRight -> jump(now + if (rtl) -keyStep else keyStep)
             Key.DirectionLeft -> jump(now + if (rtl) keyStep else -keyStep)
-            Key.DirectionUp -> jump(now + keyStep)
-            Key.DirectionDown -> jump(now - keyStep)
             Key.MoveHome -> jump(0L)
             Key.MoveEnd -> jump(duration)
             else -> false
@@ -262,10 +301,18 @@ internal fun seekMarks(chapters: List<KSeekChapter>, duration: Long): List<Long>
 internal fun chapterAt(chapters: List<KSeekChapter>, ms: Long): KSeekChapter? =
     chapters.filter { it.startMs <= ms }.maxByOrNull { it.startMs }
 
-internal class SeekA11y(val label: String, val state: String, val previous: String, val next: String, val enabled: Boolean)
+/** 막대 접근성 정보. [shownMs]는 초 단위로 내린 위치라 끄는 동안 프레임마다 바뀌지 않는다. */
+internal class SeekA11y(
+    val label: String,
+    val state: String,
+    val previous: String,
+    val next: String,
+    val enabled: Boolean,
+    val shownMs: Long,
+)
 
 private fun Modifier.seekSemantics(model: SeekModel, a11y: SeekA11y): Modifier {
-    val info = ProgressBarRangeInfo(model.shownMs().toFloat(), 0f..model.duration.coerceAtLeast(1L).toFloat())
+    val info = ProgressBarRangeInfo(a11y.shownMs.toFloat(), 0f..model.duration.coerceAtLeast(1L).toFloat())
     val chapters = model.marks.isNotEmpty()
     return semantics {
         contentDescription = a11y.label
@@ -300,19 +347,24 @@ private suspend fun PointerInputScope.seekGesture(model: SeekModel, rtl: Boolean
         }
         model.start()
         scope.launch { model.grabTo(1f) }
-        model.drag(msAt(start.position.x))
-        horizontalDrag(start.id) { change ->
-            model.drag(msAt(change.position.x))
-            change.consume()
+        // 끄는 도중 enabled가 꺼지거나 길이가 0이 되어 이 코루틴이 취소돼도 onSeekStart의 짝인 끝 알림을 보낸다.
+        try {
+            model.drag(msAt(start.position.x))
+            horizontalDrag(start.id) { change ->
+                model.drag(msAt(change.position.x))
+                change.consume()
+            }
+        } finally {
+            scope.launch { model.grabTo(0f) }
+            model.cancelDrag()
         }
-        scope.launch { model.grabTo(0f) }
-        model.finish()
     }
 }
 
 private val BAR_TOUCH = 48.dp
 private const val DISABLED_ALPHA = 0.3f
 private const val BUFFER_ALPHA = 0.35f
-private const val PENDING_HOLD_MS = 1_000L
+private const val PENDING_HOLD_MS = 1_500L
+private const val PENDING_NEAR_MS = 1_000L
 private const val DEFAULT_KEY_STEP = 5_000L
 private const val CHAPTER_BACK_SLACK_MS = 3_000L

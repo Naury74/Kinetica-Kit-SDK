@@ -5,7 +5,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -93,6 +94,8 @@ public fun KQuadEditor(
             .onSizeChanged { editor.size = Size(it.width.toFloat(), it.height.toFloat()) }
             .then(if (enabled) Modifier.pointerInput(editor) { quadGestures(editor, HANDLE_REACH.toPx()) } else Modifier)
             .drawBehind { drawQuadEditor(editor, latestImage, look) },
+        // 꼭짓점은 화면 좌표로 그리므로 RTL에서도 초점 자리를 뒤집지 않는다.
+        contentAlignment = AbsoluteAlignment.TopLeft,
     ) {
         val names = cornerNames()
         val moves = moveLabels()
@@ -109,7 +112,7 @@ private fun CornerHandle(editor: QuadEditorModel, index: Int, name: String, move
     val state = "${(point.x * PERCENT).roundToInt()}%, ${(point.y * PERCENT).roundToInt()}%"
     Box(
         Modifier
-            .offset {
+            .absoluteOffset {
                 val p = mapNormalized(editor.quad.corners[index], editor.content())
                 IntOffset((p.x - HANDLE_REACH.toPx()).roundToInt(), (p.y - HANDLE_REACH.toPx()).roundToInt())
             }
@@ -213,14 +216,18 @@ private suspend fun PointerInputScope.quadGestures(editor: QuadEditorModel, reac
         val grabOffset = mapNormalized(editor.quad.corners[index], content) - down.position
         editor.active = index
         editor.finger = down.position
-        drag(down.id) { change ->
-            change.consume()
-            editor.finger = change.position
-            val target = change.position + grabOffset
-            editor.move(index, Offset((target.x - content.left) / content.width, (target.y - content.top) / content.height))
+        // enabled가 꺼지거나 편집기가 바뀌어 끄는 도중 취소돼도 돋보기를 닫고 끝을 알린다.
+        try {
+            drag(down.id) { change ->
+                change.consume()
+                editor.finger = change.position
+                val target = change.position + grabOffset
+                editor.move(index, Offset((target.x - content.left) / content.width, (target.y - content.top) / content.height))
+            }
+        } finally {
+            editor.active = null
+            editor.onFinished?.invoke()
         }
-        editor.active = null
-        editor.onFinished?.invoke()
     }
 }
 
