@@ -130,7 +130,7 @@ public object KEmojis {
 }
 
 /**
- * [KEmojiPicker]의 검색어, 피부색, 최근 쓴 이모지. [rememberKEmojiPickerState]로 만들며 화면을 회전해도 유지된다.
+ * [KEmojiPicker]의 검색어, 피부색, 최근 쓴 이모지, 격자 스크롤 자리. [rememberKEmojiPickerState]로 만들며 화면을 회전해도 유지된다.
  *
  * 최근 목록은 앱을 다시 켜면 사라지므로, 남기려면 [recent]를 저장했다가 다음에 `initialRecent`로 넘긴다.
  *
@@ -146,6 +146,8 @@ public class KEmojiPickerState internal constructor(
     public val maxRecent: Int,
     initialTone: KEmojiSkinTone,
     initialQuery: String,
+    gridIndex: Int = 0,
+    gridOffset: Int = 0,
 ) {
     init {
         require(maxRecent >= 1) { "maxRecent는 1 이상이어야 합니다." }
@@ -174,18 +176,27 @@ public class KEmojiPickerState internal constructor(
         recentList.clear()
     }
 
-    internal val grid = LazyGridState()
+    internal val grid = LazyGridState(gridIndex, gridOffset)
 
     /** 피부색 고르기 판을 띄운 이모지 */
     internal var toneTarget: KEmoji? by mutableStateOf(null)
 
     internal companion object {
         val Saver: Saver<KEmojiPickerState, *> = listSaver<KEmojiPickerState, Any>(
-            save = { listOf(ArrayList(it.recent), it.maxRecent, it.skinTone.ordinal, it.query) },
+            save = {
+                listOf(
+                    ArrayList(it.recent),
+                    it.maxRecent,
+                    it.skinTone.ordinal,
+                    it.query,
+                    it.grid.firstVisibleItemIndex,
+                    it.grid.firstVisibleItemScrollOffset,
+                )
+            },
             restore = {
                 @Suppress("UNCHECKED_CAST")
                 val recent = it[0] as List<String>
-                KEmojiPickerState(recent, it[1] as Int, KEmojiSkinTone.entries[it[2] as Int], it[3] as String)
+                KEmojiPickerState(recent, it[1] as Int, KEmojiSkinTone.entries[it[2] as Int], it[3] as String, it[4] as Int, it[5] as Int)
             },
         )
     }

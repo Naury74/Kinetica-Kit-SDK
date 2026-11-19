@@ -5,15 +5,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import java.util.Locale
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -100,7 +105,7 @@ class KEmojiPickerTest {
     @Test
     fun `분류 탭을 누르면 그 분류로 옮긴다`() {
         compose.setContent { KEmojiPicker({}, Modifier.width(360.dp).height(400.dp)) }
-        compose.onNodeWithContentDescription("Flags").performClick()
+        compose.onNodeWithContentDescription("Flags").performScrollTo().performClick()
         compose.waitForIdle()
         compose.onNodeWithContentDescription("chequered flag").assertIsDisplayed()
         compose.onNodeWithContentDescription("Flags").assertIsSelected()
@@ -123,14 +128,79 @@ class KEmojiPickerTest {
         val picked = mutableListOf<String>()
         val state = KEmojiPickerState(emptyList(), 32, KEmojiSkinTone.Default, "thumbs")
         compose.setContent { KEmojiPicker({ picked += it }, Modifier.width(360.dp).height(400.dp), state = state) }
-        val actions = compose.onNodeWithContentDescription("thumbs up").fetchSemanticsNode().config[SemanticsActions.CustomActions]
-        assertThat(actions.map { it.label }).containsExactly("Choose skin tone")
-        compose.runOnIdle { actions.single().action() }
+        val config = compose.onNodeWithContentDescription("thumbs up").fetchSemanticsNode().config
+        // 길게 누르기 동작 하나에 이름을 붙이고, 같은 일을 하는 사용자 정의 동작은 따로 두지 않는다.
+        assertThat(config[SemanticsActions.OnLongClick].label).isEqualTo("Choose skin tone")
+        assertThat(config.contains(SemanticsActions.CustomActions)).isFalse()
+        compose.onNodeWithContentDescription("thumbs up").performSemanticsAction(SemanticsActions.OnLongClick)
         compose.onNodeWithContentDescription("thumbs up, Medium skin tone").performClick()
         compose.waitForIdle()
         assertThat(picked).containsExactly("👍🏽")
         assertThat(state.skinTone).isEqualTo(KEmojiSkinTone.Medium)
         compose.onNodeWithContentDescription("thumbs down").performClick()
         assertThat(picked.last()).isEqualTo("👎🏽")
+    }
+
+    @Test
+    fun `좁은 화면에서도 분류 탭은 48dp를 지키고 보이는 분류 탭으로 탭 줄이 따라간다`() {
+        val state = KEmojiPickerState(listOf("😀"), 32, KEmojiSkinTone.Default, "")
+        compose.setContent { KEmojiPicker({}, Modifier.width(360.dp).height(400.dp), state = state) }
+        listOf("Recently used", "Smileys and people", "Flags").forEach { label ->
+            // 화면 밖 탭은 잘린 경계가 0이므로 배치된 크기를 본다.
+            val width = compose.onNodeWithContentDescription(label).fetchSemanticsNode().size.width.toFloat()
+            assertThat(with(compose.density) { width.toDp() }).isAtLeast(48.dp)
+        }
+        compose.onNodeWithContentDescription("Flags").assertIsNotDisplayed()
+        val flags = emojiSections(state.recent, "").headers.first { it.first == KEmojiCategory.Flags }.second
+        compose.runOnIdle { runBlocking { state.grid.scrollToItem(flags) } }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Flags").assertIsSelected().assertIsDisplayed()
+    }
+
+    @Test
+    fun `피부색 판은 닫힐 때 애니메이션으로 사라지고 칸이 빠지면 대상을 비운다`() {
+        val state = KEmojiPickerState(emptyList(), 32, KEmojiSkinTone.Default, "waving hand")
+        compose.setContent { KEmojiPicker({}, Modifier.width(360.dp).height(400.dp), state = state) }
+        compose.onNodeWithContentDescription("waving hand").performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("waving hand, Dark skin tone").assertExists()
+        compose.mainClock.autoAdvance = false
+        compose.runOnIdle { state.toneTarget = null }
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeByFrame()
+        // 닫히는 중에는 판이 아직 남아 있다.
+        compose.onNodeWithContentDescription("waving hand, Dark skin tone").assertExists()
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("waving hand, Dark skin tone").assertDoesNotExist()
+
+        // 판을 연 채 칸이 구성에서 빠지면 대상이 비워져, 칸이 돌아와도 판이 다시 뜨지 않는다.
+        compose.onNodeWithContentDescription("waving hand").performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.waitForIdle()
+        assertThat(state.toneTarget).isNotNull()
+        compose.runOnIdle { state.query = "pizza" }
+        compose.waitForIdle()
+        assertThat(state.toneTarget).isNull()
+        compose.runOnIdle { state.query = "waving hand" }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("waving hand").assertExists()
+        compose.onNodeWithContentDescription("waving hand, Dark skin tone").assertDoesNotExist()
+    }
+
+    @Test
+    fun `격자 스크롤 자리는 상태를 되살려도 남는다`() {
+        val restore = StateRestorationTester(compose)
+        lateinit var state: KEmojiPickerState
+        restore.setContent {
+            state = rememberKEmojiPickerState()
+            KEmojiPicker({}, Modifier.width(360.dp).height(400.dp), state = state)
+        }
+        compose.runOnIdle { runBlocking { state.grid.scrollToItem(200) } }
+        compose.waitForIdle()
+        val index = state.grid.firstVisibleItemIndex
+        restore.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertThat(state.grid.firstVisibleItemIndex).isEqualTo(index)
     }
 }

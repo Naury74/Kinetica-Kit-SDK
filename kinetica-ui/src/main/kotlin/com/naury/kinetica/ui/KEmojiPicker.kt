@@ -3,8 +3,10 @@ package com.naury.kinetica.ui
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,12 +14,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -36,13 +42,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -72,7 +77,7 @@ public object KEmojiPickerDefaults {
  *
  * 손과 사람 이모지는 칸 아래 끝에 작은 삼각형이 있고, 길게 누르면 피부색 6가지를 고르는 판이 뜬다. 고른 피부색은
  * [KEmojiPickerState.skinTone]이 되어 다음부터 그냥 눌러도 그 색으로 고른다. TalkBack은 칸마다 이모지 이름을 읽고,
- * 피부색은 사용자 정의 동작으로 고른다. 이름은 한국어 화면에서 한국어, 그 밖에서는 영어다.
+ * 피부색은 길게 누르기 동작('피부색 선택')으로 고른다. 분류 탭이 화면 폭에 다 들어가지 않으면 탭 줄을 가로로 스크롤한다. 이름은 한국어 화면에서 한국어, 그 밖에서는 영어다.
  *
  * 격자라서 높이가 정해진 자리에 넣어야 한다. 바텀 시트 안이면 `Modifier.height(360.dp)`처럼 높이를 준다.
  *
@@ -184,46 +189,64 @@ private fun EmojiTabs(sections: EmojiSections, state: KEmojiPickerState, surface
     val accent = KineticaTheme.colors.accent
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val count = headers.size.coerceAtLeast(1)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(TAB_HEIGHT)
-            .drawBehind {
-                val width = size.width / count
-                val line = INDICATOR.toPx()
-                val inset = width * INDICATOR_INSET
-                val start = if (rtl) size.width - width * (position + 1) else width * position
-                drawRoundRect(
-                    accent,
-                    Offset(start + inset, size.height - line),
-                    Size(width - inset * 2, line),
-                    CornerRadius(line / 2),
-                )
-            },
-    ) {
-        headers.forEachIndexed { i, (category, at) ->
-            val label = categoryLabel(category)
-            val selected = i == index
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(TAB_HEIGHT)
-                    .selectable(selected, role = Role.Tab) { scope.launch { state.grid.scrollToItem(at) } }
-                    .clearAndSetSemantics {
-                        contentDescription = label
-                        role = Role.Tab
-                        this.selected = selected
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                ThemedText(
-                    categoryGlyph(category),
-                    // 색 이모지는 글자 색을 무시하므로 흐리게 할 때는 층 투명도를 쓴다.
-                    Modifier.graphicsLayer { alpha = if (selected) 1f else TAB_IDLE_ALPHA },
-                    style = TextStyle(fontSize = 20.sp, textAlign = TextAlign.Center, color = surface.contentColor),
-                )
+    val scroll = rememberScrollState()
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // 좁은 화면에서 탭을 폭에 나누면 누르는 자리가 48dp보다 작아지므로, 그때는 탭을 48dp로 두고 줄을 가로로 스크롤한다.
+        val tabWidth = maxOf(maxWidth / count, TAB_MIN_WIDTH)
+        val tabPx = with(LocalDensity.current) { tabWidth.roundToPx() }
+        LaunchedEffect(index, tabPx) {
+            val viewport = scroll.viewportSize
+            if (viewport <= 0 || scroll.maxValue == 0) return@LaunchedEffect
+            // 가로 스크롤 값은 RTL에서도 시작 쪽부터 잰다.
+            val target = (tabPx * index - (viewport - tabPx) / 2).coerceIn(0, scroll.maxValue)
+            if (still) scroll.scrollTo(target) else scroll.animateScrollTo(target)
+        }
+        Row(
+            Modifier
+                .horizontalScroll(scroll)
+                .width(tabWidth * count)
+                .height(TAB_HEIGHT)
+                .drawBehind {
+                    val width = size.width / count
+                    val line = INDICATOR.toPx()
+                    val inset = width * INDICATOR_INSET
+                    val start = if (rtl) size.width - width * (position + 1) else width * position
+                    drawRoundRect(
+                        accent,
+                        Offset(start + inset, size.height - line),
+                        Size(width - inset * 2, line),
+                        CornerRadius(line / 2),
+                    )
+                },
+        ) {
+            headers.forEachIndexed { i, (category, at) ->
+                EmojiTab(category, i == index, tabWidth, surface) { scope.launch { state.grid.scrollToItem(at) } }
             }
         }
+    }
+}
+
+@Composable
+private fun EmojiTab(category: KEmojiCategory, selected: Boolean, width: Dp, surface: SurfaceStyle, onClick: () -> Unit) {
+    val label = categoryLabel(category)
+    Box(
+        Modifier
+            .width(width)
+            .height(TAB_HEIGHT)
+            .selectable(selected, role = Role.Tab, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = Role.Tab
+                this.selected = selected
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        ThemedText(
+            categoryGlyph(category),
+            // 색 이모지는 글자 색을 무시하므로 흐리게 할 때는 층 투명도를 쓴다.
+            Modifier.graphicsLayer { alpha = if (selected) 1f else TAB_IDLE_ALPHA },
+            style = TextStyle(fontSize = 20.sp, textAlign = TextAlign.Center, color = surface.contentColor),
+        )
     }
 }
 
@@ -284,20 +307,13 @@ private fun EmojiCellBox(cell: EmojiCell, state: KEmojiPickerState, look: EmojiC
         Modifier
             .size(look.size)
             .clip(shape)
-            .kCombinedClickable(shape, onLongClick = if (tones) openTones else null) {
+            // 길게 누르기 동작 자체에 '피부색 선택' 이름을 붙인다. 같은 일을 하는 사용자 정의 동작을 따로 두면 TalkBack 메뉴에 두 번 나온다.
+            .kCombinedClickable(shape, onLongClickLabel = if (tones) toneLabel else null, onLongClick = if (tones) openTones else null) {
                 look.choose(shown)
             }
             .clearAndSetSemantics {
                 contentDescription = name
                 role = Role.Button
-                if (tones) {
-                    customActions = listOf(
-                        CustomAccessibilityAction(toneLabel) {
-                            openTones()
-                            true
-                        },
-                    )
-                }
             }
             .toneMark(tones, mark, rtl),
         contentAlignment = Alignment.Center,
@@ -307,7 +323,13 @@ private fun EmojiCellBox(cell: EmojiCell, state: KEmojiPickerState, look: EmojiC
             style = TextStyle(fontSize = EMOJI_SIZE, textAlign = TextAlign.Center),
             maxLines = 1,
         )
-        if (emoji != null && state.toneTarget == emoji) SkinTonePopup(emoji, state, look)
+        if (emoji != null) {
+            SkinTonePopup(emoji, state.toneTarget == emoji, state, look)
+            // 칸이 스크롤로 구성에서 빠지면 판도 함께 사라지므로, 대상을 비워 칸이 돌아왔을 때 판이 다시 뜨지 않게 한다.
+            DisposableEffect(emoji) {
+                onDispose { if (state.toneTarget == emoji) state.toneTarget = null }
+            }
+        }
     }
 }
 
@@ -332,14 +354,14 @@ private fun Modifier.toneMark(show: Boolean, color: Color, rtl: Boolean): Modifi
     }
 }
 
-/** 칸 위아래에 뜨는 피부색 6가지 판. 고르면 그 피부색을 기본으로 삼고 바로 고른다. */
+/** 칸 위아래에 뜨는 피부색 6가지 판. 고르면 그 피부색을 기본으로 삼고 바로 고른다. [visible]이 false가 되면 닫히는 애니메이션 뒤 사라진다. */
 @Composable
-private fun SkinTonePopup(emoji: KEmoji, state: KEmojiPickerState, look: EmojiCellLook) {
+private fun SkinTonePopup(emoji: KEmoji, visible: Boolean, state: KEmojiPickerState, look: EmojiCellLook) {
     val anchor = remember { PopupAnchor() }
     val frame = remember(state) { AnchoredFrame(focusable = true, onDismiss = { state.toneTarget = null }) }
     val shape = RoundedCornerShape(CELL_RADIUS)
     val toneNames = KEmojiSkinTone.entries.map { skinToneLabel(it) }
-    AnchoredPopup(true, anchor, frame) { transition, geometry ->
+    AnchoredPopup(visible, anchor, frame) { transition, geometry ->
         PopupPanel(transition, geometry, look.surface) {
             Row(Modifier.padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 KEmojiSkinTone.entries.forEachIndexed { i, tone ->
@@ -410,6 +432,7 @@ private fun categoryGlyph(category: KEmojiCategory): String = when (category) {
 }
 
 private val TAB_HEIGHT = 44.dp
+private val TAB_MIN_WIDTH = 48.dp
 private val INDICATOR = 3.dp
 private val CELL_RADIUS = 12.dp
 private val TONE_MARK = 5.dp
