@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_crop">Área de corte</string>
+    <string name="kinetica_ui_crop_state">%1$d × %2$d, girado %3$d graus</string>
+    <string name="kinetica_ui_crop_flipped">espelhado horizontalmente</string>
+    <string name="kinetica_ui_crop_move_up">Mover para cima</string>
+    <string name="kinetica_ui_crop_move_down">Mover para baixo</string>
+    <string name="kinetica_ui_crop_move_left">Mover para a esquerda</string>
+    <string name="kinetica_ui_crop_move_right">Mover para a direita</string>
+    <string name="kinetica_ui_crop_zoom_in">Aumentar zoom</string>
+    <string name="kinetica_ui_crop_zoom_out">Diminuir zoom</string>
+    <string name="kinetica_ui_crop_rotate">Girar 90 graus para a esquerda</string>
+    <string name="kinetica_ui_crop_flip">Espelhar horizontalmente</string>
+    <string name="kinetica_ui_crop_reset">Redefinir corte</string>
+    <string name="kinetica_ui_crop_straighten">Endireitar</string>
+    <string name="kinetica_ui_crop_free">Livre</string>
+    <string name="kinetica_ui_crop_original">Original</string>
+    <string name="kinetica_ui_quad_top_left">Canto superior esquerdo</string>
+    <string name="kinetica_ui_quad_top_right">Canto superior direito</string>
+    <string name="kinetica_ui_quad_bottom_right">Canto inferior direito</string>
+    <string name="kinetica_ui_quad_bottom_left">Canto inferior esquerdo</string>
+    <string name="kinetica_ui_seek_state">%1$s de %2$s</string>
+    <string name="kinetica_ui_seek_previous_chapter">Capítulo anterior</string>
+    <string name="kinetica_ui_seek_next_chapter">Próximo capítulo</string>
+</resources>

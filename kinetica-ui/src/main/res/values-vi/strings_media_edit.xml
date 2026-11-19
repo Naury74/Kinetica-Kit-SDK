@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_crop">Vùng cắt</string>
+    <string name="kinetica_ui_crop_state">%1$d × %2$d, xoay %3$d độ</string>
+    <string name="kinetica_ui_crop_flipped">đã lật ngang</string>
+    <string name="kinetica_ui_crop_move_up">Di chuyển lên</string>
+    <string name="kinetica_ui_crop_move_down">Di chuyển xuống</string>
+    <string name="kinetica_ui_crop_move_left">Di chuyển sang trái</string>
+    <string name="kinetica_ui_crop_move_right">Di chuyển sang phải</string>
+    <string name="kinetica_ui_crop_zoom_in">Phóng to</string>
+    <string name="kinetica_ui_crop_zoom_out">Thu nhỏ</string>
+    <string name="kinetica_ui_crop_rotate">Xoay trái 90 độ</string>
+    <string name="kinetica_ui_crop_flip">Lật ngang</string>
+    <string name="kinetica_ui_crop_reset">Đặt lại vùng cắt</string>
+    <string name="kinetica_ui_crop_straighten">Làm thẳng</string>
+    <string name="kinetica_ui_crop_free">Tự do</string>
+    <string name="kinetica_ui_crop_original">Gốc</string>
+    <string name="kinetica_ui_quad_top_left">Góc trên bên trái</string>
+    <string name="kinetica_ui_quad_top_right">Góc trên bên phải</string>
+    <string name="kinetica_ui_quad_bottom_right">Góc dưới bên phải</string>
+    <string name="kinetica_ui_quad_bottom_left">Góc dưới bên trái</string>
+    <string name="kinetica_ui_seek_state">%1$s / %2$s</string>
+    <string name="kinetica_ui_seek_previous_chapter">Chương trước</string>
+    <string name="kinetica_ui_seek_next_chapter">Chương tiếp theo</string>
+</resources>

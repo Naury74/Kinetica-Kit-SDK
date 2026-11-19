@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_crop">Area pangkas</string>
+    <string name="kinetica_ui_crop_state">%1$d × %2$d, diputar %3$d derajat</string>
+    <string name="kinetica_ui_crop_flipped">dibalik horizontal</string>
+    <string name="kinetica_ui_crop_move_up">Geser ke atas</string>
+    <string name="kinetica_ui_crop_move_down">Geser ke bawah</string>
+    <string name="kinetica_ui_crop_move_left">Geser ke kiri</string>
+    <string name="kinetica_ui_crop_move_right">Geser ke kanan</string>
+    <string name="kinetica_ui_crop_zoom_in">Perbesar</string>
+    <string name="kinetica_ui_crop_zoom_out">Perkecil</string>
+    <string name="kinetica_ui_crop_rotate">Putar 90 derajat ke kiri</string>
+    <string name="kinetica_ui_crop_flip">Balik horizontal</string>
+    <string name="kinetica_ui_crop_reset">Setel ulang pangkasan</string>
+    <string name="kinetica_ui_crop_straighten">Luruskan</string>
+    <string name="kinetica_ui_crop_free">Bebas</string>
+    <string name="kinetica_ui_crop_original">Asli</string>
+    <string name="kinetica_ui_quad_top_left">Sudut kiri atas</string>
+    <string name="kinetica_ui_quad_top_right">Sudut kanan atas</string>
+    <string name="kinetica_ui_quad_bottom_right">Sudut kanan bawah</string>
+    <string name="kinetica_ui_quad_bottom_left">Sudut kiri bawah</string>
+    <string name="kinetica_ui_seek_state">%1$s dari %2$s</string>
+    <string name="kinetica_ui_seek_previous_chapter">Bab sebelumnya</string>
+    <string name="kinetica_ui_seek_next_chapter">Bab berikutnya</string>
+</resources>

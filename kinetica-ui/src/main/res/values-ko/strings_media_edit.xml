@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_crop">자르기 영역</string>
+    <string name="kinetica_ui_crop_state">%1$d×%2$d, %3$d도 회전</string>
+    <string name="kinetica_ui_crop_flipped">좌우 뒤집힘</string>
+    <string name="kinetica_ui_crop_move_up">위로 옮기기</string>
+    <string name="kinetica_ui_crop_move_down">아래로 옮기기</string>
+    <string name="kinetica_ui_crop_move_left">왼쪽으로 옮기기</string>
+    <string name="kinetica_ui_crop_move_right">오른쪽으로 옮기기</string>
+    <string name="kinetica_ui_crop_zoom_in">확대</string>
+    <string name="kinetica_ui_crop_zoom_out">축소</string>
+    <string name="kinetica_ui_crop_rotate">왼쪽으로 90도 돌리기</string>
+    <string name="kinetica_ui_crop_flip">좌우 뒤집기</string>
+    <string name="kinetica_ui_crop_reset">자르기 초기화</string>
+    <string name="kinetica_ui_crop_straighten">기울기</string>
+    <string name="kinetica_ui_crop_free">자유</string>
+    <string name="kinetica_ui_crop_original">원본</string>
+    <string name="kinetica_ui_quad_top_left">왼쪽 위 꼭짓점</string>
+    <string name="kinetica_ui_quad_top_right">오른쪽 위 꼭짓점</string>
+    <string name="kinetica_ui_quad_bottom_right">오른쪽 아래 꼭짓점</string>
+    <string name="kinetica_ui_quad_bottom_left">왼쪽 아래 꼭짓점</string>
+    <string name="kinetica_ui_seek_state">%1$s / %2$s</string>
+    <string name="kinetica_ui_seek_previous_chapter">이전 구간</string>
+    <string name="kinetica_ui_seek_next_chapter">다음 구간</string>
+</resources>

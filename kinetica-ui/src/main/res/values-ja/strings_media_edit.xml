@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_crop">切り抜き範囲</string>
+    <string name="kinetica_ui_crop_state">%1$d×%2$d、%3$d度回転</string>
+    <string name="kinetica_ui_crop_flipped">左右反転</string>
+    <string name="kinetica_ui_crop_move_up">上へ移動</string>
+    <string name="kinetica_ui_crop_move_down">下へ移動</string>
+    <string name="kinetica_ui_crop_move_left">左へ移動</string>
+    <string name="kinetica_ui_crop_move_right">右へ移動</string>
+    <string name="kinetica_ui_crop_zoom_in">拡大</string>
+    <string name="kinetica_ui_crop_zoom_out">縮小</string>
+    <string name="kinetica_ui_crop_rotate">左に90度回転</string>
+    <string name="kinetica_ui_crop_flip">左右反転する</string>
+    <string name="kinetica_ui_crop_reset">切り抜きをリセット</string>
+    <string name="kinetica_ui_crop_straighten">傾き</string>
+    <string name="kinetica_ui_crop_free">自由</string>
+    <string name="kinetica_ui_crop_original">オリジナル</string>
+    <string name="kinetica_ui_quad_top_left">左上の角</string>
+    <string name="kinetica_ui_quad_top_right">右上の角</string>
+    <string name="kinetica_ui_quad_bottom_right">右下の角</string>
+    <string name="kinetica_ui_quad_bottom_left">左下の角</string>
+    <string name="kinetica_ui_seek_state">%1$s / %2$s</string>
+    <string name="kinetica_ui_seek_previous_chapter">前のチャプター</string>
+    <string name="kinetica_ui_seek_next_chapter">次のチャプター</string>
+</resources>

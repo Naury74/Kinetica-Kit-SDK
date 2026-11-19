@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_crop">裁剪区域</string>
+    <string name="kinetica_ui_crop_state">%1$d×%2$d，旋转 %3$d 度</string>
+    <string name="kinetica_ui_crop_flipped">已水平翻转</string>
+    <string name="kinetica_ui_crop_move_up">上移</string>
+    <string name="kinetica_ui_crop_move_down">下移</string>
+    <string name="kinetica_ui_crop_move_left">左移</string>
+    <string name="kinetica_ui_crop_move_right">右移</string>
+    <string name="kinetica_ui_crop_zoom_in">放大</string>
+    <string name="kinetica_ui_crop_zoom_out">缩小</string>
+    <string name="kinetica_ui_crop_rotate">向左旋转 90 度</string>
+    <string name="kinetica_ui_crop_flip">水平翻转</string>
+    <string name="kinetica_ui_crop_reset">重置裁剪</string>
+    <string name="kinetica_ui_crop_straighten">拉直</string>
+    <string name="kinetica_ui_crop_free">自由</string>
+    <string name="kinetica_ui_crop_original">原始</string>
+    <string name="kinetica_ui_quad_top_left">左上角</string>
+    <string name="kinetica_ui_quad_top_right">右上角</string>
+    <string name="kinetica_ui_quad_bottom_right">右下角</string>
+    <string name="kinetica_ui_quad_bottom_left">左下角</string>
+    <string name="kinetica_ui_seek_state">%1$s / %2$s</string>
+    <string name="kinetica_ui_seek_previous_chapter">上一章节</string>
+    <string name="kinetica_ui_seek_next_chapter">下一章节</string>
+</resources>

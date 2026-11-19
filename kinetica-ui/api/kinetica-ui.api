@@ -1276,6 +1276,85 @@ public final class com/naury/kinetica/ui/KCornerStyle : java/lang/Enum {
 	public static fun values ()[Lcom/naury/kinetica/ui/KCornerStyle;
 }
 
+public final class com/naury/kinetica/ui/KCropAspect {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/ui/KCropAspect$Companion;
+	public synthetic fun <init> (IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()I
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public final fun isFree ()Z
+	public final fun isOriginal ()Z
+	public fun toString ()Ljava/lang/String;
+	public final fun turned ()Lcom/naury/kinetica/ui/KCropAspect;
+}
+
+public final class com/naury/kinetica/ui/KCropAspect$Companion {
+	public final fun getDefaults ()Ljava/util/List;
+	public final fun getFree ()Lcom/naury/kinetica/ui/KCropAspect;
+	public final fun getOriginal ()Lcom/naury/kinetica/ui/KCropAspect;
+	public final fun ratio (II)Lcom/naury/kinetica/ui/KCropAspect;
+}
+
+public final class com/naury/kinetica/ui/KCropBitmapKt {
+	public static final fun cropTo (Landroidx/compose/ui/graphics/ImageBitmap;Lcom/naury/kinetica/ui/KCropResult;)Landroidx/compose/ui/graphics/ImageBitmap;
+}
+
+public final class com/naury/kinetica/ui/KCropControlsKt {
+	public static final fun KCropControls-cd68TDI (Lcom/naury/kinetica/ui/KCropState;Landroidx/compose/ui/Modifier;Ljava/util/List;ZZJLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/naury/kinetica/ui/KCropResult {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/ui/KCropResult$Companion;
+	public synthetic fun <init> (Landroidx/compose/ui/geometry/Rect;JIFZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Landroidx/compose/ui/geometry/Rect;JIFZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAngle ()F
+	public final fun getFlipped ()Z
+	public final fun getImageSize-YbymL2g ()J
+	public final fun getNormalizedRect ()Landroidx/compose/ui/geometry/Rect;
+	public final fun getOutputHeight ()F
+	public final fun getOutputWidth ()F
+	public final fun getQuarterTurns ()I
+	public final fun getRect ()Landroidx/compose/ui/geometry/Rect;
+	public final fun getRotation ()F
+	public fun hashCode ()I
+	public final fun mapToOutput-MK-Hz9U (J)J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KCropResult$Companion {
+	public final fun fromNormalized--HDNwks (Landroidx/compose/ui/geometry/Rect;JIFZ)Lcom/naury/kinetica/ui/KCropResult;
+	public static synthetic fun fromNormalized--HDNwks$default (Lcom/naury/kinetica/ui/KCropResult$Companion;Landroidx/compose/ui/geometry/Rect;JIFZILjava/lang/Object;)Lcom/naury/kinetica/ui/KCropResult;
+}
+
+public final class com/naury/kinetica/ui/KCropState {
+	public static final field $stable I
+	public synthetic fun <init> (JLcom/naury/kinetica/ui/KCropAspect;Lcom/naury/kinetica/ui/KCropResult;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JLcom/naury/kinetica/ui/KCropAspect;Lcom/naury/kinetica/ui/KCropResult;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun flip ()V
+	public final fun getAngle ()F
+	public final fun getAspect ()Lcom/naury/kinetica/ui/KCropAspect;
+	public final fun getFlipped ()Z
+	public final fun getImageSize-YbymL2g ()J
+	public final fun getNormalizedRect ()Landroidx/compose/ui/geometry/Rect;
+	public final fun getQuarterTurns ()I
+	public final fun getResult ()Lcom/naury/kinetica/ui/KCropResult;
+	public final fun isChanged ()Z
+	public final fun reset ()V
+	public final fun restore (Lcom/naury/kinetica/ui/KCropResult;)V
+	public final fun rotateQuarter (Z)V
+	public static synthetic fun rotateQuarter$default (Lcom/naury/kinetica/ui/KCropState;ZILjava/lang/Object;)V
+	public final fun setAngle (F)V
+	public final fun setAspect (Lcom/naury/kinetica/ui/KCropAspect;)V
+}
+
+public final class com/naury/kinetica/ui/KCropStateKt {
+	public static final fun rememberKCropState-zTRF_AQ (JLcom/naury/kinetica/ui/KCropAspect;Lcom/naury/kinetica/ui/KCropResult;Landroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/ui/KCropState;
+}
+
 public final class com/naury/kinetica/ui/KDataTableKt {
 	public static final fun KDataTable-XFD2ZOI (Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KDataTableState;ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FLcom/naury/kinetica/ui/SurfaceStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 	public static final fun rememberKDataTableState (Lcom/naury/kinetica/ui/KTableSort;Landroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/ui/KDataTableState;
@@ -1798,6 +1877,11 @@ public final class com/naury/kinetica/ui/KIcons {
 	public final fun getUsers ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getVideo ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getVideoOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
+}
+
+public final class com/naury/kinetica/ui/KImageCropperKt {
+	public static final fun KImageCropper-8L-wENs (Lcom/naury/kinetica/ui/KCropState;Landroidx/compose/ui/graphics/ImageBitmap;Landroidx/compose/ui/Modifier;ZZJJFLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun KImageCropper-8L-wENs (Lcom/naury/kinetica/ui/KCropState;Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/Modifier;ZZJJFLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/naury/kinetica/ui/KImagePalette {
@@ -2953,6 +3037,30 @@ public final class com/naury/kinetica/ui/KPromptInputKt {
 	public static final fun KPromptInput (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;IZZLjava/lang/String;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;III)V
 }
 
+public final class com/naury/kinetica/ui/KQuad {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/ui/KQuad$Companion;
+	public synthetic fun <init> (JJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBottomLeft-F1C5BW0 ()J
+	public final fun getBottomRight-F1C5BW0 ()J
+	public final fun getCorners ()Ljava/util/List;
+	public final fun getTopLeft-F1C5BW0 ()J
+	public final fun getTopRight-F1C5BW0 ()J
+	public fun hashCode ()I
+	public final fun isConvex ()Z
+	public fun toString ()Ljava/lang/String;
+	public final fun withCorner-Uv8p0NA (IJ)Lcom/naury/kinetica/ui/KQuad;
+}
+
+public final class com/naury/kinetica/ui/KQuad$Companion {
+	public final fun getFull ()Lcom/naury/kinetica/ui/KQuad;
+}
+
+public final class com/naury/kinetica/ui/KQuadEditorKt {
+	public static final fun KQuadEditor-0OWvQT0 (Landroidx/compose/ui/graphics/painter/Painter;Lcom/naury/kinetica/ui/KQuad;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;ZJZFLandroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/naury/kinetica/ui/KQuantityStepperKt {
 	public static final fun KQuantityStepper (ILkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KQuantityStyle;Lkotlin/ranges/IntRange;ZLjava/lang/String;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
 }
@@ -3063,6 +3171,18 @@ public final class com/naury/kinetica/ui/KRichTooltipKt {
 	public static final fun kRichTooltip (Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lcom/naury/kinetica/ui/KTooltipPlacement;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
 }
 
+public final class com/naury/kinetica/ui/KScannerOverlayKt {
+	public static final fun KScannerOverlay-c3tZX1I (Lcom/naury/kinetica/ui/KQuad;FLandroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KScannerScale;ZFIJJFFFZLandroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/naury/kinetica/ui/KScannerScale : java/lang/Enum {
+	public static final field Fill Lcom/naury/kinetica/ui/KScannerScale;
+	public static final field Fit Lcom/naury/kinetica/ui/KScannerScale;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KScannerScale;
+	public static fun values ()[Lcom/naury/kinetica/ui/KScannerScale;
+}
+
 public final class com/naury/kinetica/ui/KScratchCardKt {
 	public static final fun KScratchCard-uncuNKo (Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KScratchCardState;FFJLandroidx/compose/ui/graphics/Brush;Landroidx/compose/ui/graphics/Shape;Lkotlin/jvm/functions/Function0;Ljava/lang/String;ZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
@@ -3103,6 +3223,26 @@ public final class com/naury/kinetica/ui/KSearchBarKt {
 
 public final class com/naury/kinetica/ui/KSearchViewKt {
 	public static final fun KSearchView (ZLkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Lcom/naury/kinetica/ui/SurfaceStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/naury/kinetica/ui/KSeekBarKt {
+	public static final fun KSeekBar-1L3SqHY (JJLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;JLjava/util/List;ZZJLkotlin/jvm/functions/Function3;JLcom/naury/kinetica/ui/SurfaceStyle;Ljava/lang/String;Lkotlin/jvm/functions/Function2;ZLandroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/naury/kinetica/ui/KSeekChapter {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/ui/KSeekChapter$Companion;
+	public fun <init> (JLjava/lang/String;)V
+	public synthetic fun <init> (JLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStartMs ()J
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KSeekChapter$Companion {
+	public final fun starts (Ljava/util/List;)Ljava/util/List;
 }
 
 public final class com/naury/kinetica/ui/KSegment {

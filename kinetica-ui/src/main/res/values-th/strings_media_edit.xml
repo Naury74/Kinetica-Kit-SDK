@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_crop">พื้นที่ครอบตัด</string>
+    <string name="kinetica_ui_crop_state">%1$d × %2$d หมุน %3$d องศา</string>
+    <string name="kinetica_ui_crop_flipped">พลิกแนวนอนแล้ว</string>
+    <string name="kinetica_ui_crop_move_up">เลื่อนขึ้น</string>
+    <string name="kinetica_ui_crop_move_down">เลื่อนลง</string>
+    <string name="kinetica_ui_crop_move_left">เลื่อนไปทางซ้าย</string>
+    <string name="kinetica_ui_crop_move_right">เลื่อนไปทางขวา</string>
+    <string name="kinetica_ui_crop_zoom_in">ขยาย</string>
+    <string name="kinetica_ui_crop_zoom_out">ย่อ</string>
+    <string name="kinetica_ui_crop_rotate">หมุนไปทางซ้าย 90 องศา</string>
+    <string name="kinetica_ui_crop_flip">พลิกแนวนอน</string>
+    <string name="kinetica_ui_crop_reset">รีเซ็ตการครอบตัด</string>
+    <string name="kinetica_ui_crop_straighten">ปรับให้ตรง</string>
+    <string name="kinetica_ui_crop_free">อิสระ</string>
+    <string name="kinetica_ui_crop_original">ต้นฉบับ</string>
+    <string name="kinetica_ui_quad_top_left">มุมซ้ายบน</string>
+    <string name="kinetica_ui_quad_top_right">มุมขวาบน</string>
+    <string name="kinetica_ui_quad_bottom_right">มุมขวาล่าง</string>
+    <string name="kinetica_ui_quad_bottom_left">มุมซ้ายล่าง</string>
+    <string name="kinetica_ui_seek_state">%1$s จาก %2$s</string>
+    <string name="kinetica_ui_seek_previous_chapter">บทก่อนหน้า</string>
+    <string name="kinetica_ui_seek_next_chapter">บทถัดไป</string>
+</resources>

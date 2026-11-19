@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_crop">Zone de recadrage</string>
+    <string name="kinetica_ui_crop_state">%1$d × %2$d, pivoté de %3$d degrés</string>
+    <string name="kinetica_ui_crop_flipped">retourné horizontalement</string>
+    <string name="kinetica_ui_crop_move_up">Déplacer vers le haut</string>
+    <string name="kinetica_ui_crop_move_down">Déplacer vers le bas</string>
+    <string name="kinetica_ui_crop_move_left">Déplacer vers la gauche</string>
+    <string name="kinetica_ui_crop_move_right">Déplacer vers la droite</string>
+    <string name="kinetica_ui_crop_zoom_in">Zoom avant</string>
+    <string name="kinetica_ui_crop_zoom_out">Zoom arrière</string>
+    <string name="kinetica_ui_crop_rotate">Faire pivoter de 90 degrés vers la gauche</string>
+    <string name="kinetica_ui_crop_flip">Retourner horizontalement</string>
+    <string name="kinetica_ui_crop_reset">Réinitialiser le recadrage</string>
+    <string name="kinetica_ui_crop_straighten">Redresser</string>
+    <string name="kinetica_ui_crop_free">Libre</string>
+    <string name="kinetica_ui_crop_original">Original</string>
+    <string name="kinetica_ui_quad_top_left">Coin supérieur gauche</string>
+    <string name="kinetica_ui_quad_top_right">Coin supérieur droit</string>
+    <string name="kinetica_ui_quad_bottom_right">Coin inférieur droit</string>
+    <string name="kinetica_ui_quad_bottom_left">Coin inférieur gauche</string>
+    <string name="kinetica_ui_seek_state">%1$s sur %2$s</string>
+    <string name="kinetica_ui_seek_previous_chapter">Chapitre précédent</string>
+    <string name="kinetica_ui_seek_next_chapter">Chapitre suivant</string>
+</resources>

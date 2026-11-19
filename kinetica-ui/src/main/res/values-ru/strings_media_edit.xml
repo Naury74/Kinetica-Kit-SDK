@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_crop">Область обрезки</string>
+    <string name="kinetica_ui_crop_state">%1$d × %2$d, повёрнуто на %3$d°</string>
+    <string name="kinetica_ui_crop_flipped">отражено по горизонтали</string>
+    <string name="kinetica_ui_crop_move_up">Сдвинуть вверх</string>
+    <string name="kinetica_ui_crop_move_down">Сдвинуть вниз</string>
+    <string name="kinetica_ui_crop_move_left">Сдвинуть влево</string>
+    <string name="kinetica_ui_crop_move_right">Сдвинуть вправо</string>
+    <string name="kinetica_ui_crop_zoom_in">Увеличить</string>
+    <string name="kinetica_ui_crop_zoom_out">Уменьшить</string>
+    <string name="kinetica_ui_crop_rotate">Повернуть на 90° влево</string>
+    <string name="kinetica_ui_crop_flip">Отразить по горизонтали</string>
+    <string name="kinetica_ui_crop_reset">Сбросить обрезку</string>
+    <string name="kinetica_ui_crop_straighten">Выровнять</string>
+    <string name="kinetica_ui_crop_free">Свободно</string>
+    <string name="kinetica_ui_crop_original">Оригинал</string>
+    <string name="kinetica_ui_quad_top_left">Левый верхний угол</string>
+    <string name="kinetica_ui_quad_top_right">Правый верхний угол</string>
+    <string name="kinetica_ui_quad_bottom_right">Правый нижний угол</string>
+    <string name="kinetica_ui_quad_bottom_left">Левый нижний угол</string>
+    <string name="kinetica_ui_seek_state">%1$s из %2$s</string>
+    <string name="kinetica_ui_seek_previous_chapter">Предыдущая глава</string>
+    <string name="kinetica_ui_seek_next_chapter">Следующая глава</string>
+</resources>
