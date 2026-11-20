@@ -1,4 +1,4 @@
-package com.naury.kinetica.ui
+package com.naury.kinetica.ui.notifications
 
 import android.Manifest
 import android.app.Application
@@ -13,6 +13,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.naury.kinetica.ui.KLiveActivity
+import com.naury.kinetica.ui.KLiveActivityState
 import java.time.Duration
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch

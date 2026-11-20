@@ -1,3 +1,5 @@
+import java.util.concurrent.Callable
+
 plugins {
     alias(libs.plugins.kinetica.android.library)
     alias(libs.plugins.kinetica.android.compose)
@@ -12,15 +14,12 @@ dependencies {
     api(libs.androidx.compose.foundation)
     api(libs.androidx.compose.animation)
     implementation(libs.kotlinx.coroutines.android)
-    // 라이브 활동을 시스템 알림(Android 16 ProgressStyle과 Live Update 포함)으로 내보낸다.
-    implementation(libs.androidx.core.ktx)
     // 팝업·시트를 뒤로 가기로 닫는다.
     implementation(libs.androidx.activity.compose)
     // 폴더블 힌지 위치를 읽어 목록-상세 두 칸 경계를 맞춘다.
     implementation(libs.androidx.window)
 
     testImplementation(libs.robolectric)
-    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.compose.ui.test.manifest)
@@ -33,3 +32,23 @@ dependencies {
     // 폴더블 힌지를 테스트에서 주입한다.
     testImplementation(libs.androidx.window.testing)
 }
+
+// lint의 NotificationPermission은 라이브러리 바이트코드에서 알림을 올리는 호출을 찾으면, 그 기능을 쓰지 않는 앱에도
+// POST_NOTIFICATIONS 선언을 요구한다. 그래서 알림 코드는 kinetica-ui-notifications에만 두고 여기서는 막는다.
+tasks.register("verifyNoNotificationPosting") {
+    group = "verification"
+    description = "kinetica-ui release 클래스가 NotificationManager나 NotificationManagerCompat을 쓰지 않는지 확인한다."
+    val releaseClasses = files(Callable { tasks.getByName("compileReleaseKotlin") })
+    inputs.files(releaseClasses)
+    doLast {
+        val banned = listOf("android/app/NotificationManager", "androidx/core/app/NotificationManagerCompat")
+        val found = releaseClasses.asFileTree.matching { include("**/*.class") }.files.filter { file ->
+            val text = file.readBytes().toString(Charsets.ISO_8859_1)
+            banned.any { it in text }
+        }
+        check(found.isEmpty()) {
+            "kinetica-ui가 시스템 알림 API를 씁니다. 알림 코드는 kinetica-ui-notifications로 옮기세요: ${found.map { it.name }}"
+        }
+    }
+}
+tasks.named("check") { dependsOn("verifyNoNotificationPosting") }

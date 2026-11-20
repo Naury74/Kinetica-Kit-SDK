@@ -22,6 +22,7 @@ val sdkModules = mapOf(
     "kinetica-export-android" to "장면을 PNG로 내보내기",
     "kinetica-ui" to "Compose UI와 모션 키트: 글래스, 단색, 톤 표면의 컴포넌트 200여 개와 효과",
     "kinetica-ui-testing" to "kinetica-ui 컴포넌트를 호스트 앱의 Compose 테스트에서 찾고 조작하는 도우미",
+    "kinetica-ui-notifications" to "kinetica-ui 라이브 활동을 시스템 알림(Android 16 Live Update 포함)으로 내보내기",
 )
 
 val projectUrl = "https://github.com/Naury74/Kinetica-Kit-SDK"

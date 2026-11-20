@@ -56,9 +56,6 @@ import com.naury.kinetica.ui.KIcons
 import com.naury.kinetica.ui.KIslandDefaults
 import com.naury.kinetica.ui.KLiveActivity
 import com.naury.kinetica.ui.KLiveActivityHost
-import com.naury.kinetica.ui.KLiveActivityNotification
-import com.naury.kinetica.ui.KLiveActivityNotificationEffect
-import com.naury.kinetica.ui.KLiveActivityNotifications
 import com.naury.kinetica.ui.KLiveActivityPosition
 import com.naury.kinetica.ui.KLiveActivityState
 import com.naury.kinetica.ui.KLiveWaveform
@@ -74,6 +71,9 @@ import com.naury.kinetica.ui.KineticaTheme
 import com.naury.kinetica.ui.LocalKineticaContentColor
 import com.naury.kinetica.ui.PlayPauseIcon
 import com.naury.kinetica.ui.countdownText
+import com.naury.kinetica.ui.notifications.KLiveActivityNotification
+import com.naury.kinetica.ui.notifications.KLiveActivityNotificationEffect
+import com.naury.kinetica.ui.notifications.KLiveActivityNotifications
 import com.naury.kinetica.ui.rememberKLiveActivityState
 import com.naury.kinetica.ui.rememberKVoiceRecorderState
 import kotlin.math.abs

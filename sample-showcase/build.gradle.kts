@@ -45,6 +45,7 @@ android {
 dependencies {
     // 한 앱에서 SDK 전체를 보여 준다: 글래스 UI, 움직임 효과, 보드, 서버 화면, 편집기.
     implementation(project(":kinetica-ui"))
+    implementation(project(":kinetica-ui-notifications"))
     implementation(project(":kinetica-board-compose"))
     implementation(project(":kinetica-presets"))
     implementation(project(":kinetica-player-compose"))

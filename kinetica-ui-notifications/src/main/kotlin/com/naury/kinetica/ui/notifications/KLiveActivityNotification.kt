@@ -1,4 +1,4 @@
-package com.naury.kinetica.ui
+package com.naury.kinetica.ui.notifications
 
 import android.app.Notification
 import android.app.PendingIntent

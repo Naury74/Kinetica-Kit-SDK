@@ -1,4 +1,4 @@
-package com.naury.kinetica.ui
+package com.naury.kinetica.ui.notifications
 
 import android.Manifest
 import android.app.Application
@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.naury.kinetica.ui.KLiveActivity
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test

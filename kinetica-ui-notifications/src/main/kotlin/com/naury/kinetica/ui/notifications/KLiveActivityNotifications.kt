@@ -1,4 +1,4 @@
-package com.naury.kinetica.ui
+package com.naury.kinetica.ui.notifications
 
 import android.Manifest
 import android.app.Activity
@@ -27,6 +27,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.naury.kinetica.ui.KLiveActivity
+import com.naury.kinetica.ui.KLiveActivityState
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
