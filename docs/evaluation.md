@@ -158,7 +158,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 | --- | --- | --- |
 | 연동 난이도 | [README 사용법](../README.md#사용법)의 예를 새 앱에 붙여 보기 | 의존성 1줄과 코드 20줄 안팎. 같은 코드를 `ReadmeTest`가, docs/35의 예를 `UiKitDocExamplesTest`가 컴파일해 그려 봅니다. `consumer-check/`는 배포 artifact만으로 UI 키트, 보드, 재생기, 편집기를 쓰는 호스트 앱을 빌드하고, 기기에서 계측 테스트 120여 개를 돌립니다 |
 | 필요한 것만 쓰기 | `./gradlew :kinetica-player-compose:verifyReleaseClasspath` | `kinetica-ui`는 다른 Kinetica 모듈 없이 들어갑니다. 재생만 쓰면 core, motion, render, serialization, player 5개 모듈만 들어갑니다 |
-| 앱 크기 | `consumer-check` release APK | R8 적용. 재생기 예만 있던 2026-10-13에는 Compose 런타임을 포함해 약 680 KB였고, UI 키트, 보드, 편집기, Material 3 시나리오를 모두 넣은 지금은 약 3.7 MB입니다. Kinetica만 차지하는 크기는 따로 재지 않았습니다 |
+| 앱 크기 | `size-check/measure.sh` | 빈 Compose 앱에 `kinetica-ui`와 대표 컴포넌트 10개를 넣으면 R8 release APK가 약 740 KB(내려받기 약 530 KB) 늘어납니다. 모듈별 크기는 [아래 표](#앱-크기) |
 | R8, 난독화 | `./gradlew -p consumer-check :app:assembleRelease` | 리플렉션을 쓰지 않아 추가 keep 규칙 없이 빌드됩니다 |
 | 알림 권한 없이 lint 통과 | 아래 명령 | `consumer-check` 앱은 매니페스트에 `POST_NOTIFICATIONS`가 없고 `kinetica-ui`만 씁니다. lint `NotificationPermission`을 fatal로 두었으므로 `kinetica-ui`에 알림 호출이 다시 들어가면 `lintDebug`와 release 빌드의 `lintVitalRelease`가 실패합니다. 저장소 안에서는 `:kinetica-ui:verifyNoNotificationPosting`이 같은 것을 먼저 막습니다 |
 | 설계 문서 | [architecture.md](architecture.md), [integration.md](integration.md), [adr/](adr) | 모듈 경계, 좌표계, 데이터 흐름, 설계 결정 이유 |
@@ -176,6 +176,37 @@ export ANDROID_HOME=~/Library/Android/sdk
 ./gradlew -p consumer-check :app:lintDebug -PKINETICA_VERSION=1.0.0-alpha08-lintcheck
 ```
 
+### 앱 크기
+
+빈 Compose 앱(`activity-compose`와 foundation의 글자 하나)을 기준으로, Kinetica를 넣고 쓴 앱의 R8 release APK가 얼마나 커지는지 쟀습니다. 모든 앱은 Compose BOM `2026.09.00`, AGP 9.4.1, minSdk 26이고 R8과 리소스 축소를 켰습니다. 크기는 KB(1,000바이트)이고, 내려받기 크기는 `apkanalyzer apk download-size`, dex와 리소스는 APK 안 `classes*.dex`와 `resources.arsc`, `res/`의 압축 크기입니다(2026-11-20, 1.0.0-alpha08 개발 판).
+
+| 앱 | APK | 기준 대비 | 내려받기 | 기준 대비 | dex 기준 대비 | 리소스 기준 대비 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 빈 Compose 앱(기준) | 696 | | 592 | | | |
+| `kinetica-ui`, 테마와 버튼만 | 1,013 | +316 | 720 | +128 | +122 | +185 |
+| `kinetica-ui`, 대표 컴포넌트 10개 | 1,433 | +736 | 1,124 | +532 | +523 | +196 |
+| 10개 + `kinetica-board-compose` | 1,629 | +933 | 1,299 | +706 | +697 | +223 |
+| 10개 + `kinetica-player-compose` | 1,483 | +786 | 1,181 | +589 | +580 | +196 |
+| 10개 + `kinetica-editor-compose` | 1,949 | +1,253 | 1,508 | +915 | +896 | +348 |
+| 10개 + `kinetica-ui-notifications` | 1,433 | +737 | 1,127 | +535 | +526 | +196 |
+| 10개 + 보드, 플레이어, 에디터 | 2,036 | +1,340 | 1,583 | +990 | +969 | +352 |
+| 10개, `localeFilters` 영어와 한국어 | 1,207 | +511 | 1,106 | +513 | +523 | −30 |
+| 10개 + 보드, 플레이어, 에디터, `localeFilters` 영어와 한국어 | 1,686 | +990 | 1,563 | +971 | +969 | +2 |
+
+대표 컴포넌트 10개는 상단 바, 버튼, 입력란, 스위치, 슬라이더, 목록 행, 카드, 시트, 다이얼로그, 탭 바이고 `KineticaScaffold`와 `KineticaTheme` 안에 둡니다. 모듈을 더한 앱은 그 모듈의 대표 진입점(`KineticaBoard`, `KineticaPlayer`, `KineticaEditor`, `KLiveActivityNotificationEffect`)을 한 번 씁니다.
+
+- R8이 쓰지 않는 코드를 지우므로 크기는 모듈 수보다 실제로 쓰는 컴포넌트 수를 따라 늘어납니다. 테마와 버튼만 쓰면 dex가 약 120 KB, 10개를 쓰면 약 520 KB 늘어납니다.
+- 리소스 몫의 대부분은 13개 언어 문자열입니다. `androidResources.localeFilters`로 앱 언어만 남기면 APK가 약 230 KB 줄어듭니다. 문자열 표는 APK 안에서 압축하지 않고 두지만 내려받을 때는 압축되므로, 내려받기 크기는 약 20 KB만 줄어듭니다.
+- 알림 모듈은 진입점 하나만 쓰면 3 KB 안팎입니다. 실제 알림 내용을 만들면 그만큼 더 늘어납니다.
+
+다시 재려면 아래를 실행합니다. 측정용 버전(`1.0.0-alpha08-size`)으로 mavenLocal에 올리므로 루트의 `KINETICA_VERSION`을 덮어쓰지 않습니다.
+
+```bash
+export ANDROID_HOME=~/Library/Android/sdk
+size-check/measure.sh                 # 올리고 재기
+SKIP_PUBLISH=1 size-check/measure.sh  # 이미 올린 판으로 다시 재기
+```
+
 ## 6. 알려진 제한
 
 - 실기기는 Galaxy Z Fold7 한 대에서 확인했습니다(프레임 측정, 키보드 편집, TalkBack 초점 이동). Android 12 미만은 API 26 에뮬레이터에서 확인했고, API 27 실기기와 저사양 실기기는 확인하지 않았습니다.
@@ -184,7 +215,7 @@ export ANDROID_HOME=~/Library/Android/sdk
 - 편집기: 그룹 안의 도형은 캔버스에서 따로 고를 수 없고 레이어 패널에서 고릅니다. 그룹은 자식을 잘라 내지 않으므로 잘라 내려면 Frame을 씁니다. 그 밖의 편집기 제한은 [docs 32](32-studio.md#알려진-제한)에 있습니다.
 - 숨긴 노드 안의 호스트 뷰는 상태를 지키려고 컴포지션에 남겨 두고 측정도 계속합니다. 무거운 호스트 뷰를 오래 숨겨 둔다면 `SceneLayout(hiddenSlots = HiddenSlotPolicy.Dispose)`로 뺄 수 있습니다. 이때는 다시 보일 때 상태가 처음부터 시작됩니다.
 - RTL: 보드는 배치, 끌기, 추가 버튼, 삭제 버튼, 크기 핸들까지 좌우를 뒤집고, UI 키트도 방향을 따릅니다. 장면(`SceneLayout`) 좌표는 디자인한 그대로 두고 뒤집지 않습니다.
-- UI 키트의 문구와 TalkBack 문구는 12개 언어로 들어 있지만, 편집기와 보드 안내 문구는 영어와 한국어뿐입니다. 다른 언어는 같은 이름의 문자열 리소스를 앱에 정의해 덮어씁니다.
+- UI 키트의 문구와 TalkBack 문구는 기본 영어를 포함해 13개 언어로 들어 있지만, 편집기와 보드 안내 문구는 영어와 한국어뿐입니다. 다른 언어는 같은 이름의 문자열 리소스를 앱에 정의해 덮어씁니다.
 
 ## 7. 판단을 위한 질문
 

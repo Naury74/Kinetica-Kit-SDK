@@ -46,7 +46,24 @@
 - 보드: 손상된 저장본의 묶음 위젯 id가 앱 시작을 죽이지 않고, 묶음 풀기 도중 예외가 나도 트랜잭션이 열린 채 남지 않습니다. 화면이 가려질 때의 자동 저장은 문서가 저장 한도를 넘거나 저장소가 예외를 던져도 저장만 건너뜁니다.
 - 실행 취소 기록 예산이 timeline과 문서 머리 변경 크기도 셉니다. Java `Kinetica.moveBy`는 NaN이나 무한대 이동을 `false`로 돌려줍니다. `SceneAction.parse`가 푼 파라미터 값은 호스트가 검증해야 한다고 문서에 적었습니다.
 
+### 바뀐 것
+
+- 배포 메타데이터가 Compose BOM을 내보내지 않습니다. 전에는 Kinetica를 넣으면 앱의 Compose가 Kinetica를 빌드한 BOM(2026.09.00, Compose 1.12) 버전으로 올라갔습니다. 이제 Compose는 1.10.0, Material 3는 1.4.0을 최소 버전으로 적고, 앱이 더 높은 버전을 쓰면 그 버전이 그대로 쓰입니다. 지원 범위는 [docs/compatibility.md](docs/compatibility.md)에 있습니다.
+- AAR 메타데이터의 `minCompileSdk`를 37에서 36으로 낮췄습니다. 이에 맞춰 `androidx.core`는 1.18.0, `androidx.lifecycle`은 2.10.0을 최소 버전으로 적습니다(core 1.19와 lifecycle 2.11은 compileSdk 37을 요구합니다).
+
+### 업그레이드할 때 할 일
+
+- 앱이 Kinetica를 통해 Compose 1.12를 받고 있었다면, 이제는 앱이 정한 Compose 버전이 쓰입니다. 1.12의 API를 직접 쓰는 앱은 Compose BOM을 앱에 직접 적습니다. 모든 앱에 해당합니다.
+
+아래 세 가지는 Maven Central에 올린 적 없는 API의 변경이라, 개발 판(`1.0.0-alpha08-SNAPSHOT`)이나 mavenLocal의 1.0.0-alpha07을 쓰던 앱만 해당합니다. Central의 1.0.0-alpha06에서 올라오는 앱은 고칠 것이 없습니다.
+
+- 라이브 활동 시스템 알림이 `kinetica-ui-notifications` 모듈로 옮겨 갔습니다. 의존성에 `com.naurylab:kinetica-ui-notifications`를 더하고, `KLiveActivityNotificationEffect`, `KLiveActivityNotifications`, `KLiveActivityNotification`의 import를 `com.naury.kinetica.ui`에서 `com.naury.kinetica.ui.notifications`로 바꿉니다. 매니페스트에 `POST_NOTIFICATIONS`도 선언해야 합니다.
+- `KFormMessages`는 data class가 아니므로 문구를 바꿀 때 이름 있는 인자 대신 블록을 씁니다. `messages.copy(required = "채워 주세요")`는 `messages.copy { required = "채워 주세요" }`로, 처음부터 만들 때는 `KFormDefaults.messages { ... }`로 씁니다.
+- `KLiveActivityNotification`은 data class가 아니어서 구조 분해(`val (title, text) = notification`)를 할 수 없습니다. 속성 이름으로 읽고, 일부만 바꿀 때는 `copy(...)`를 씁니다.
+
 ## 1.0.0-alpha07
+
+Maven Central 월간 파일 수 한도에 걸려 Central에는 올라가지 않았습니다. 아래 변경은 모두 1.0.0-alpha08에 들어갑니다.
 
 ### 새 기능
 

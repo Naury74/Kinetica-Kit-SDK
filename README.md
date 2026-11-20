@@ -103,7 +103,7 @@ UI 키트는 `kinetica-ui` 하나면 됩니다. 다른 기능은 필요한 모�
 | `kinetica-editor-compose` | 화면 에디터 |
 | `kinetica-export-android`, `kinetica-java` | PNG 저장, Java 진입점 |
 
-minSdk 26, Kotlin 2.2 이상. Material 3 없이도, 함께여도 씁니다.
+minSdk 26, compileSdk 36, Kotlin 2.2, AGP 9.0, Compose 1.10 이상. Material 3 없이도, 함께여도 씁니다. 자세한 범위와 API 약속은 [버전과 호환](docs/compatibility.md)에 있습니다.
 
 ## 사용법
 
@@ -146,11 +146,12 @@ setContent {
 
 - 글래스 블러는 Android 12 이상에서 보이고, 그 아래에서는 반투명한 색으로 그립니다.
 - 컴포넌트 문구는 13개 언어로 나옵니다. 앱 언어만 남기려면 `androidResources.localeFilters`를 쓰세요.
+- `kinetica-ui`와 대표 컴포넌트 10개를 쓰면 R8 release APK가 약 740 KB(내려받기 약 530 KB) 늘어납니다. 모듈별 크기는 [검증 가이드: 앱 크기](docs/evaluation.md#앱-크기)에 있습니다.
 - 네트워크 권한을 쓰지 않고 아무것도 밖으로 보내지 않습니다. [SECURITY.md](SECURITY.md)
 
 ## 문서
 
-[아키텍처](docs/architecture.md) · [성능](docs/performance.md) · [검증 가이드](docs/evaluation.md) · [접근성](docs/accessibility.md) · [플랫폼 버전별 동작](docs/platform-behavior.md) · [변경 이력](CHANGELOG.md) · [기여](CONTRIBUTING.md) · [배포](docs/publishing.md)
+[아키텍처](docs/architecture.md) · [버전과 호환](docs/compatibility.md) · [성능](docs/performance.md) · [검증 가이드](docs/evaluation.md) · [접근성](docs/accessibility.md) · [플랫폼 버전별 동작](docs/platform-behavior.md) · [변경 이력](CHANGELOG.md) · [기여](CONTRIBUTING.md) · [배포](docs/publishing.md)
 
 ## License
 

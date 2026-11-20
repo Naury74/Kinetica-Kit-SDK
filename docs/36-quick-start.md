@@ -14,6 +14,8 @@ dependencies {
 
 `kinetica-ui`는 Compose foundation 위에 만들었고 Material 3에 의존하지 않습니다. Material 3을 쓰는 앱에 함께 넣어도 됩니다.
 
+앱은 compileSdk 36, Kotlin 2.2, Android Gradle Plugin 9.0, Compose 1.10(BOM `2025.12.00`) 이상이면 됩니다. Kinetica는 앱의 Compose 버전을 끌어올리지 않습니다. 자세한 범위는 [버전과 호환](compatibility.md)에 있습니다.
+
 1.0.0-alpha07에 새로 넣은 컴포넌트(AI 채팅, 업무 도구, 차트 더 보기 등)는 아직 Maven Central에 공개되지 않았습니다. 무엇이 들어가는지는 [CHANGELOG](../CHANGELOG.md)에 있습니다.
 
 ## 2. 테마와 표면 스타일
