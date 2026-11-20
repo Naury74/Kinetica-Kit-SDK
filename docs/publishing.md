@@ -103,6 +103,23 @@ dependencies {
 
 플래그를 빼면 Maven Central의 정식 판으로 돌아갑니다. 파일 저장소는 Gradle이 캐시하지 않으므로 `--refresh-dependencies` 없이도 새로 올린 판을 받습니다.
 
+## API 레퍼런스
+
+KDoc으로 만든 HTML API 레퍼런스는 [Dokka](https://kotlinlang.org/docs/dokka-introduction.html) 2(Gradle 플러그인 v2 모드)로 만듭니다. KDoc을 한국어로 쓰므로 레퍼런스도 한국어입니다. 영어 KDoc은 로드맵에 있습니다.
+
+```bash
+./gradlew :dokkaGenerate                                 # 16개 모듈을 한 사이트로 모은다 → build/dokka/html/index.html
+./gradlew :kinetica-ui:dokkaGeneratePublicationHtml      # 모듈 하나만 → kinetica-ui/build/dokka/html
+```
+
+- `check`에는 넣지 않았습니다. 전체 사이트는 처음 한 번 몇 분 걸리고, 그 뒤에는 바뀐 모듈만 다시 만듭니다.
+- 모듈 첫 화면 글은 POM 설명과 같은 `build.gradle.kts`의 `sdkModules` 문구로 만들고, 소스 링크는 GitHub `main` 브랜치를 가리킵니다.
+- KDoc의 `[이름]` 링크가 풀리지 않으면 Dokka가 `Couldn't resolve link` 경고를 냅니다. 빌드는 실패하지 않습니다.
+
+**javadoc jar.** Maven Central은 모듈마다 `-javadoc.jar`를 요구합니다. 각 모듈의 `centralJavadocJar`는 그 모듈의 Dokka HTML(`dokkaGeneratePublicationHtml` 결과)을 담으므로, `publishToMavenLocal`, `publishDev`, `centralBundle`을 돌리면 Dokka도 함께 돕니다. 묶음 파일 수는 전과 같습니다(jar 하나와 서명, 체크섬).
+
+**GitHub Pages.** `.github/workflows/docs.yml`은 `main`에 push하거나 Actions에서 직접 실행하면 `./gradlew :dokkaGenerate`로 사이트를 만들어 Pages에 올립니다. 쓰려면 저장소 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 바꿉니다. 이 설정 전에는 배포 단계가 실패하고 다른 작업에는 영향이 없습니다. 올라간 주소는 `https://naury74.github.io/Kinetica-Kit-SDK/`입니다.
+
 ## 버전 규칙
 
 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다. 버전은 `주.부.수` 형식입니다.

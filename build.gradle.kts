@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    // 루트는 배포 모듈의 Dokka 결과를 모아 API 레퍼런스 사이트 하나(build/dokka/html)를 만든다.
+    alias(libs.plugins.dokka)
 }
 
 // SDK 모듈은 같은 좌표·POM으로 배포한다. 샘플·측정 도구는 배포하지 않는다.
@@ -55,10 +57,48 @@ subprojects {
         extensions.configure<JavaPluginExtension> { withSourcesJar() }
     }
 
-    // Maven Central은 javadoc jar를 요구한다. API 설명은 소스 jar의 KDoc과 README로 제공하므로 안내 파일만 담는다.
+    // 레퍼런스의 모듈 첫 화면 글은 POM 설명과 같은 sdkModules 문구로 만든다.
+    val moduleDoc = tasks.register("dokkaModuleDoc") {
+        val out = layout.buildDirectory.file("dokka-includes/module.md")
+        val moduleTitle = project.name
+        outputs.file(out)
+        inputs.property("summary", summary)
+        doLast { out.get().asFile.writeText("# Module $moduleTitle\n\n$summary\n") }
+    }
+
+    apply(plugin = "org.jetbrains.dokka")
+    extensions.configure<org.jetbrains.dokka.gradle.DokkaExtension> {
+        moduleName.set(project.name)
+        dokkaSourceSets.configureEach {
+            includes.from(moduleDoc)
+            sourceLink {
+                localDirectory.set(project.file("src/main/kotlin"))
+                remoteUrl("$projectUrl/blob/main/${project.name}/src/main/kotlin")
+                remoteLineSuffix.set("#L")
+            }
+        }
+    }
+    // AGP 9의 내장 Kotlin은 Dokka가 소스 집합을 찾지 못하므로, release 컴파일 클래스패스로 main 소스 집합을 직접 만든다.
+    plugins.withId("com.android.library") {
+        val androidComponents = extensions.getByType<com.android.build.api.variant.LibraryAndroidComponentsExtension>()
+        val compileClasspath = files()
+        androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
+            compileClasspath.from(variant.compileClasspath)
+        }
+        extensions.configure<org.jetbrains.dokka.gradle.DokkaExtension> {
+            dokkaSourceSets.register("main") {
+                analysisPlatform.set(org.jetbrains.dokka.gradle.engine.parameters.KotlinPlatform.AndroidJVM)
+                sourceRoots.from(project.file("src/main/kotlin"))
+                classpath.from(compileClasspath, androidComponents.sdkComponents.bootClasspath)
+                jdkVersion.set(17)
+            }
+        }
+    }
+
+    // Maven Central은 javadoc jar를 요구한다. 모듈마다 Dokka HTML 레퍼런스를 담는다.
     val javadocJar = tasks.register<Jar>("centralJavadocJar") {
         archiveClassifier.set("javadoc")
-        from(rootProject.file("README.md"))
+        from(tasks.named<org.jetbrains.dokka.gradle.tasks.DokkaGenerateTask>("dokkaGeneratePublicationHtml").flatMap { it.outputDirectory })
     }
 
     // AGP는 평가가 끝난 뒤에 컴포넌트를 만들므로, 컴포넌트가 생길 때 publication을 만든다.
@@ -140,6 +180,33 @@ fun Project.configureSigning() {
 }
 
 val sdkProjects = subprojects.filter { it.name in sdkModules }
+
+// 배포 모듈 전체의 API 레퍼런스를 한 사이트로 모은다: ./gradlew dokkaGenerate → build/dokka/html/index.html
+val dokkaIndexDoc = tasks.register("dokkaIndexDoc") {
+    val out = layout.buildDirectory.file("dokka-includes/index.md")
+    val text = """
+        |# Kinetica
+        |
+        |Kinetica SDK의 API 레퍼런스입니다. KDoc을 한국어로 쓰므로 설명도 한국어입니다(영어 KDoc은 로드맵에 있습니다).
+        |API reference for the Kinetica SDK. KDoc is written in Korean; English KDoc is on the roadmap.
+        |
+        |사용법과 예제는 [README]($projectUrl#readme)와 [docs]($projectUrl/tree/main/docs)를 보세요.
+        |
+    """.trimMargin()
+    inputs.property("text", text)
+    outputs.file(out)
+    doLast { out.get().asFile.writeText(text) }
+}
+
+dokka {
+    moduleName.set("Kinetica")
+    dokkaPublications.html {
+        includes.from(dokkaIndexDoc)
+    }
+}
+dependencies {
+    sdkProjects.forEach { dokka(project(it.path)) }
+}
 
 /** 모든 SDK 모듈을 서명해 임시 저장소에 모으고 Central Portal 업로드용 zip을 만든다. */
 val centralBundle = tasks.register<Zip>("centralBundle") {

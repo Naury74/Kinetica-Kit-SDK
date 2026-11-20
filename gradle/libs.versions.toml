@@ -3,6 +3,8 @@ androidGradlePlugin = "9.4.1"
 kotlin = "2.4.21"
 binaryCompatibilityValidator = "0.18.2"
 asm = "9.11.1"
+# API 레퍼런스 사이트와 javadoc jar 내용(docs/publishing.md). check에는 넣지 않는다.
+dokka = "2.3.0"
 
 compileSdk = "37"
 targetSdk = "37"
@@ -89,6 +91,7 @@ android-application = { id = "com.android.application", version.ref = "androidGr
 android-library = { id = "com.android.library", version.ref = "androidGradlePlugin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 kinetica-jvm-library = { id = "kinetica.jvm.library" }
 kinetica-android-library = { id = "kinetica.android.library" }
 kinetica-android-compose = { id = "kinetica.android.compose" }

@@ -61,6 +61,13 @@
 - `KFormMessages`는 data class가 아니므로 문구를 바꿀 때 이름 있는 인자 대신 블록을 씁니다. `messages.copy(required = "채워 주세요")`는 `messages.copy { required = "채워 주세요" }`로, 처음부터 만들 때는 `KFormDefaults.messages { ... }`로 씁니다.
 - `KLiveActivityNotification`은 data class가 아니어서 구조 분해(`val (title, text) = notification`)를 할 수 없습니다. 속성 이름으로 읽고, 일부만 바꿀 때는 `copy(...)`를 씁니다.
 
+### 문서와 빌드
+
+- 영어 문서: [README.en.md](README.en.md)와 [docs/en](docs/en)의 빠른 시작, UI 키트 요약과 컴포넌트 목록, UI 테스트 도우미. 머리말에 번역한 한국어 원문 커밋을 적습니다.
+- Dokka 2로 만드는 API 레퍼런스: `./gradlew :dokkaGenerate`가 16개 모듈을 한 사이트(`build/dokka/html`)로 모읍니다. KDoc이 한국어라 레퍼런스도 한국어입니다([docs/publishing.md](docs/publishing.md#api-레퍼런스)).
+- Maven Central의 `-javadoc.jar`에 안내 파일 대신 그 모듈의 Dokka HTML 레퍼런스를 담습니다. 묶음 파일 수는 같습니다.
+- GitHub Pages 배포 워크플로 `.github/workflows/docs.yml`(Pages 설정은 저장소 관리자가 켭니다).
+
 ## 1.0.0-alpha07
 
 Maven Central 월간 파일 수 한도에 걸려 Central에는 올라가지 않았습니다. 아래 변경은 모두 1.0.0-alpha08에 들어갑니다.
