@@ -1,10 +1,49 @@
 public final class com/naury/kinetica/ui/notifications/KLiveActivityNotification {
 	public static final field $stable I
-	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Float;ZLjava/util/List;Ljava/util/List;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;JLjava/lang/Long;ZLandroid/app/PendingIntent;Landroid/app/PendingIntent;Ljava/util/List;ZZLjava/lang/Long;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Float;ZLjava/util/List;Ljava/util/List;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;JLjava/lang/Long;ZLandroid/app/PendingIntent;Landroid/app/PendingIntent;Ljava/util/List;ZZLjava/lang/Long;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-E-SZ0sc (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Float;ZLjava/util/List;Ljava/util/List;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;JLjava/lang/Long;ZLandroid/app/PendingIntent;Landroid/app/PendingIntent;Ljava/util/List;ZZLjava/lang/Long;Ljava/lang/String;)Lcom/naury/kinetica/ui/notifications/KLiveActivityNotification;
-	public static synthetic fun copy-E-SZ0sc$default (Lcom/naury/kinetica/ui/notifications/KLiveActivityNotification;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Float;ZLjava/util/List;Ljava/util/List;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;Landroid/graphics/drawable/Icon;JLjava/lang/Long;ZLandroid/app/PendingIntent;Landroid/app/PendingIntent;Ljava/util/List;ZZLjava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/notifications/KLiveActivityNotification;
+	public final fun copy (Lkotlin/jvm/functions/Function1;)Lcom/naury/kinetica/ui/notifications/KLiveActivityNotification;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActions ()Ljava/util/List;
+	public final fun getCategory ()Ljava/lang/String;
+	public final fun getChronometerBaseMillis ()Ljava/lang/Long;
+	public final fun getColor-0d7_KjU ()J
+	public final fun getColorArgb ()I
+	public final fun getContentIntent ()Landroid/app/PendingIntent;
+	public final fun getCountDown ()Z
+	public final fun getDeleteIntent ()Landroid/app/PendingIntent;
+	public final fun getEndIcon ()Landroid/graphics/drawable/Icon;
+	public final fun getIndeterminate ()Z
+	public final fun getOngoing ()Z
+	public final fun getPoints ()Ljava/util/List;
+	public final fun getProgress ()Ljava/lang/Float;
+	public final fun getRequestPromoted ()Z
+	public final fun getSegments ()Ljava/util/List;
+	public final fun getShortText ()Ljava/lang/String;
+	public final fun getSmallIcon ()I
+	public final fun getStartIcon ()Landroid/graphics/drawable/Icon;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTimeoutMillis ()Ljava/lang/Long;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTrackerIcon ()Landroid/graphics/drawable/Icon;
+	public fun hashCode ()I
+	public final fun toBuilder ()Lcom/naury/kinetica/ui/notifications/KLiveActivityNotification$Builder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/notifications/KLiveActivityNotification$Action {
+	public static final field $stable I
+	public fun <init> (ILjava/lang/String;Landroid/app/PendingIntent;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIcon ()I
+	public final fun getIntent ()Landroid/app/PendingIntent;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/notifications/KLiveActivityNotification$Builder {
+	public static final field $stable I
+	public fun <init> (ILjava/lang/String;Ljava/lang/String;)V
+	public final fun build ()Lcom/naury/kinetica/ui/notifications/KLiveActivityNotification;
 	public final fun getActions ()Ljava/util/List;
 	public final fun getCategory ()Ljava/lang/String;
 	public final fun getChronometerBaseMillis ()Ljava/lang/Long;
@@ -26,23 +65,34 @@ public final class com/naury/kinetica/ui/notifications/KLiveActivityNotification
 	public final fun getTimeoutMillis ()Ljava/lang/Long;
 	public final fun getTitle ()Ljava/lang/String;
 	public final fun getTrackerIcon ()Landroid/graphics/drawable/Icon;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/naury/kinetica/ui/notifications/KLiveActivityNotification$Action {
-	public static final field $stable I
-	public fun <init> (ILjava/lang/String;Landroid/app/PendingIntent;)V
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getIcon ()I
-	public final fun getIntent ()Landroid/app/PendingIntent;
-	public final fun getTitle ()Ljava/lang/String;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
+	public final fun setActions (Ljava/util/List;)V
+	public final fun setCategory (Ljava/lang/String;)V
+	public final fun setChronometerBaseMillis (Ljava/lang/Long;)V
+	public final fun setColor (I)V
+	public final fun setColor-8_81llA (J)V
+	public final fun setContentIntent (Landroid/app/PendingIntent;)V
+	public final fun setCountDown (Z)V
+	public final fun setDeleteIntent (Landroid/app/PendingIntent;)V
+	public final fun setEndIcon (Landroid/graphics/drawable/Icon;)V
+	public final fun setIndeterminate (Z)V
+	public final fun setOngoing (Z)V
+	public final fun setPoints (Ljava/util/List;)V
+	public final fun setProgress (Ljava/lang/Float;)V
+	public final fun setRequestPromoted (Z)V
+	public final fun setSegments (Ljava/util/List;)V
+	public final fun setShortText (Ljava/lang/String;)V
+	public final fun setSmallIcon (I)V
+	public final fun setStartIcon (Landroid/graphics/drawable/Icon;)V
+	public final fun setText (Ljava/lang/String;)V
+	public final fun setTimeoutMillis (Ljava/lang/Long;)V
+	public final fun setTitle (Ljava/lang/String;)V
+	public final fun setTrackerIcon (Landroid/graphics/drawable/Icon;)V
 }
 
 public final class com/naury/kinetica/ui/notifications/KLiveActivityNotification$Point {
 	public static final field $stable I
+	public fun <init> (F)V
+	public fun <init> (FI)V
 	public synthetic fun <init> (FJILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (FJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -54,6 +104,8 @@ public final class com/naury/kinetica/ui/notifications/KLiveActivityNotification
 
 public final class com/naury/kinetica/ui/notifications/KLiveActivityNotification$Segment {
 	public static final field $stable I
+	public fun <init> (I)V
+	public fun <init> (II)V
 	public synthetic fun <init> (IJILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (IJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -61,6 +113,11 @@ public final class com/naury/kinetica/ui/notifications/KLiveActivityNotification
 	public final fun getLength ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/notifications/KLiveActivityNotificationKt {
+	public static final fun KLiveActivityNotification (ILjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/naury/kinetica/ui/notifications/KLiveActivityNotification;
+	public static synthetic fun KLiveActivityNotification$default (ILjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/naury/kinetica/ui/notifications/KLiveActivityNotification;
 }
 
 public final class com/naury/kinetica/ui/notifications/KLiveActivityNotifications {

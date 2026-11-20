@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 이 모듈은 시스템 알림을 올리는 것이 일이라 앱 매니페스트에 합쳐지게 둔다. 실행 중 요청(API 33+)은 호스트가 한다. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Live Update 승격(API 36.1+)에 필요한 일반 권한. 설치할 때 주어진다. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+</manifest>

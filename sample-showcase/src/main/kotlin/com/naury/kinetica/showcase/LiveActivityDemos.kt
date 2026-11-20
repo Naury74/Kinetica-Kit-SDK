@@ -248,30 +248,51 @@ private fun SystemNotificationToggle(live: KLiveActivityState, timerEnds: () -> 
         LIVE_CHANNEL,
         enabled = enabled,
         // 배달은 끝나도 '받았어요' 알림을 잠깐 남기고, 나머지는 바로 내린다.
-        onEnd = { activity ->
-            if (activity.id == "delivery") {
-                KLiveActivityNotifications.from(activity, R.drawable.ic_stat_live, open)
-                    .copy(text = "배달을 받았어요", progress = 1f, segments = DELIVERY_SEGMENTS, timeoutMillis = 10_000L)
-            } else {
-                null
-            }
-        },
-    ) { activity ->
-        val base = KLiveActivityNotifications.from(activity, R.drawable.ic_stat_live, open)
-        when (activity.id) {
-            "delivery" -> base.copy(
-                shortText = "12분",
-                segments = DELIVERY_SEGMENTS,
-                points = listOf(KLiveActivityNotification.Point(0.25f, Color(0xFFFFB340))),
-                trackerIcon = tracker,
-            )
+        onEnd = { activity -> deliveredNotification(activity, open) },
+    ) { activity -> liveNotification(activity, open, tracker, timerEnds, recStarted) }
+}
 
-            "timer" -> base.copy(shortText = "타이머", chronometerBaseMillis = timerEnds(), countDown = true)
-
-            "rec" -> base.copy(shortText = "녹음", chronometerBaseMillis = recStarted(), category = Notification.CATEGORY_STATUS)
-
-            else -> base
+private fun deliveredNotification(activity: KLiveActivity, open: PendingIntent): KLiveActivityNotification? =
+    if (activity.id == "delivery") {
+        KLiveActivityNotifications.from(activity, R.drawable.ic_stat_live, open).copy {
+            text = "배달을 받았어요"
+            progress = 1f
+            segments = DELIVERY_SEGMENTS
+            timeoutMillis = 10_000L
         }
+    } else {
+        null
+    }
+
+private fun liveNotification(
+    activity: KLiveActivity,
+    open: PendingIntent,
+    tracker: Icon,
+    timerEnds: () -> Long,
+    recStarted: () -> Long,
+): KLiveActivityNotification {
+    val base = KLiveActivityNotifications.from(activity, R.drawable.ic_stat_live, open)
+    return when (activity.id) {
+        "delivery" -> base.copy {
+            shortText = "12분"
+            segments = DELIVERY_SEGMENTS
+            points = listOf(KLiveActivityNotification.Point(0.25f, Color(0xFFFFB340)))
+            trackerIcon = tracker
+        }
+
+        "timer" -> base.copy {
+            shortText = "타이머"
+            chronometerBaseMillis = timerEnds()
+            countDown = true
+        }
+
+        "rec" -> base.copy {
+            shortText = "녹음"
+            chronometerBaseMillis = recStarted()
+            category = Notification.CATEGORY_STATUS
+        }
+
+        else -> base
     }
 }
 

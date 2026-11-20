@@ -42,11 +42,15 @@ import kotlinx.coroutines.launch
 /**
  * 라이브 활동을 시스템 알림으로 내보내는 도우미. 앱 화면 밖(상태 표시줄, 잠금 화면, 알림 창)에서도 활동이 보이게 한다.
  *
- * 라이브러리는 권한을 요청하지 않고 매니페스트에 권한을 넣지도 않는다. 호스트 앱이 할 일은 다음과 같다.
- * - `android.permission.POST_NOTIFICATIONS`를 매니페스트에 넣고, Android 13(API 33)부터는 실행 중에 요청한다. 허용 여부는 [canPost]로 본다.
- * - Live Update 승격을 바라면 Android 16 QPR2(API 36.1)부터 `android.permission.POST_PROMOTED_NOTIFICATIONS`(설치 때 주어지는 일반 권한)도 넣는다.
- *   사용자가 앱의 승격을 껐는지는 [canPostPromoted]로 보고, 다시 켜는 설정 화면은 [promotionSettingsIntent]로 연다.
+ * 이 모듈의 매니페스트는 `android.permission.POST_NOTIFICATIONS`와 `android.permission.POST_PROMOTED_NOTIFICATIONS`(설치 때 주어지는 일반 권한)를
+ * 선언하므로 앱 매니페스트에 자동으로 합쳐진다. 라이브러리는 권한을 요청하지 않는다. 호스트 앱이 할 일은 다음과 같다.
+ * - Android 13(API 33)부터는 `POST_NOTIFICATIONS`를 실행 중에 요청한다. 허용 여부는 [canPost]로 본다.
+ * - 사용자가 앱의 Live Update 승격을 껐는지는 [canPostPromoted]로 보고, 다시 켜는 설정 화면은 [promotionSettingsIntent]로 연다.
  * - 알림 채널을 정해 만든다. [createChannel]은 소리와 진동이 없는 채널을 기본으로 만든다.
+ *
+ * Java에서는 [build], [notify], [cancel], [canPost], [canPostPromoted], [isPromotable], [createChannel], [promotionSettingsIntent],
+ * [notificationIdOf]와 [KLiveActivityNotification.Builder]를 쓴다. [sync], [from], [KLiveActivityNotificationEffect]는 Compose 상태인
+ * [KLiveActivityState]와 [KLiveActivity]를 받으므로 Kotlin 전용이다.
  *
  * 화면이 떠 있는 동안 [KLiveActivityState]를 그대로 알림에 비추려면 [KLiveActivityNotificationEffect]를 쓴다.
  * 화면이 없어도 이어져야 하는 활동(배달 추적, 녹음 등)은 포그라운드 서비스에서 [notify]와 [cancel]을 직접 부른다.
@@ -133,7 +137,7 @@ public object KLiveActivityNotifications {
 
     /**
      * 승격된 Live Update 알림을 올릴 수 있는지. [canPost]가 true이고 사용자가 앱의 승격을 끄지 않았어야 한다.
-     * API 36 미만에서는 언제나 false다. API 36.1 이상에서 매니페스트에 `POST_PROMOTED_NOTIFICATIONS`가 없으면 false다.
+     * API 36 미만에서는 언제나 false다. API 36.1 이상에서 호스트가 매니페스트 병합으로 `POST_PROMOTED_NOTIFICATIONS`를 뺐으면(`tools:node="remove"`) false다.
      */
     @JvmStatic
     public fun canPostPromoted(context: Context): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
@@ -188,7 +192,7 @@ public object KLiveActivityNotifications {
 
     /**
      * 앱 안 활동의 이름, 상태, 진행, 강조색을 그대로 옮긴 알림 내용. 진행 람다는 부를 때 한 번 읽고 0.001 단위로 반올림한다.
-     * 그 밖의 값(지점, 짧은 상태 글자, 동작 버튼 등)은 돌려받은 값에 `copy`로 더한다.
+     * 그 밖의 값(지점, 짧은 상태 글자, 동작 버튼 등)은 돌려받은 값에 `copy { … }`로 더한다.
      */
     @JvmStatic
     @JvmOverloads
@@ -196,14 +200,11 @@ public object KLiveActivityNotifications {
         activity: KLiveActivity,
         @DrawableRes smallIcon: Int,
         contentIntent: PendingIntent? = null,
-    ): KLiveActivityNotification = KLiveActivityNotification(
-        smallIcon = smallIcon,
-        title = activity.title,
-        text = activity.status,
-        progress = activity.progress?.invoke()?.let { (it.finite() * PROGRESS_STEPS).roundToInt() / PROGRESS_STEPS.toFloat() },
-        color = activity.accent,
-        contentIntent = contentIntent,
-    )
+    ): KLiveActivityNotification = KLiveActivityNotification(smallIcon, activity.title, activity.status) {
+        progress = activity.progress?.invoke()?.let { (it.finite() * PROGRESS_STEPS).roundToInt() / PROGRESS_STEPS.toFloat() }
+        color = activity.accent
+        this.contentIntent = contentIntent
+    }
 
     /**
      * [KLiveActivityNotificationEffect]와 [sync]가 활동 id마다 쓰는 기본 알림 id. 두 함수는 라이브러리 전용 tag를 붙여 올리므로
@@ -213,7 +214,7 @@ public object KLiveActivityNotifications {
     public fun notificationIdOf(activityId: String): Int = "kinetica.live:$activityId".hashCode()
 
     /**
-     * [state]의 활동을 알림으로 계속 비춘다. 취소될 때까지 돌아오지 않으며, 메인 스레드 코루틴에서 부른다.
+     * [state]의 활동을 알림으로 계속 비춘다. 취소될 때까지 돌아오지 않으며, 메인 스레드 코루틴에서 부른다. Kotlin 전용이다.
      *
      * - 활동이 시작되거나 끝나면 바로 알림을 올리거나 내린다.
      * - 내용이 바뀌면 [minIntervalMillis]에 한 번만, 그 사이 마지막 내용으로 올린다. 내용이 같으면 다시 올리지 않는다.
@@ -347,7 +348,7 @@ private fun postLiveNotification(context: Context, tag: String?, id: Int, channe
  * ```kotlin
  * KLiveActivityNotificationEffect(live, channelId = "live", enabled = showInStatusBar) { activity ->
  *     KLiveActivityNotifications.from(activity, R.drawable.ic_stat_delivery, openApp)
- *         .copy(shortText = "12분")
+ *         .copy { shortText = "12분" }
  * }
  * ```
  *
@@ -586,7 +587,7 @@ internal class LiveNotificationMirror(
 
     private fun withOrphanTimeout(content: KLiveActivityNotification): KLiveActivityNotification =
         if (orphanTimeoutMillis > 0 && content.ongoing && content.timeoutMillis == null) {
-            content.copy(timeoutMillis = orphanTimeoutMillis)
+            content.copy { timeoutMillis = orphanTimeoutMillis }
         } else {
             content
         }
@@ -596,7 +597,13 @@ internal class LiveNotificationMirror(
         val (nid, _) = posted.remove(id) ?: return
         val last = activity?.let(onEnd)
         if (last != null) {
-            sink.post(nid, last.copy(ongoing = false, requestPromoted = false))
+            sink.post(
+                nid,
+                last.copy {
+                    ongoing = false
+                    requestPromoted = false
+                },
+            )
         } else {
             sink.cancel(nid)
         }

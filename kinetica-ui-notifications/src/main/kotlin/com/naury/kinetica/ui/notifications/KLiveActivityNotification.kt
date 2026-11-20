@@ -3,9 +3,11 @@ package com.naury.kinetica.ui.notifications
 import android.app.Notification
 import android.app.PendingIntent
 import android.graphics.drawable.Icon
+import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 
 /**
  * 라이브 활동 하나를 시스템 알림으로 보일 때의 내용. [KLiveActivityNotifications.build]가 이 값으로 알림을 만든다.
@@ -18,6 +20,26 @@ import androidx.compose.ui.graphics.Color
  * `IMPORTANCE_MIN`보다 높고, 사용자가 앱의 승격을 끄지 않아야 한다. 이 클래스는 색을 칠한 알림(`setColorized`)과 사용자 지정 뷰를 쓰지 않으므로
  * 나머지 조건은 저절로 맞는다. 승격 여부는 [KLiveActivityNotifications.canPostPromoted]와 [KLiveActivityNotifications.isPromotable]로 확인한다.
  *
+ * 만들기는 [Builder]로 한다. Kotlin에서는 같은 이름의 함수로 줄여 쓸 수 있다.
+ *
+ * ```kotlin
+ * val content = KLiveActivityNotification(R.drawable.ic_stat_delivery, "배달 중", "도착까지 12분") {
+ *     shortText = "12분"
+ *     progress = 0.4f
+ * }
+ * val done = content.copy { text = "배달을 받았어요"; progress = 1f }
+ * ```
+ *
+ * ```java
+ * KLiveActivityNotification.Builder builder = new KLiveActivityNotification.Builder(R.drawable.ic_stat_delivery, "배달 중", "도착까지 12분");
+ * builder.setShortText("12분");
+ * builder.setColor(0xFF30D158);
+ * KLiveActivityNotification content = builder.build();
+ * ```
+ *
+ * 공개 생성자와 모든 값을 받는 `copy`가 없으므로, 나중 판에서 값이 늘어도 [Builder]에 설정이 더해질 뿐 이미 컴파일된 호출자는 그대로 동작한다.
+ * 같은지는 모든 값으로 보며, `Icon`은 같은 객체여야 같다.
+ *
  * @property smallIcon 상태 표시줄 아이콘. 흰색 실루엣 drawable이어야 한다.
  * @property title 알림 제목. 비어 있으면 승격되지 않는다.
  * @property text 알림 내용 한 줄(예: '도착까지 12분').
@@ -29,80 +51,79 @@ import androidx.compose.ui.graphics.Color
  * @property trackerIcon 진행 위치를 따라가는 아이콘(예: 배달 오토바이). API 36 미만에서는 보이지 않는다.
  * @property startIcon 막대 시작 쪽 아이콘. API 36 미만에서는 보이지 않는다.
  * @property endIcon 막대 끝 쪽 아이콘. API 36 미만에서는 보이지 않는다.
- * @property color 알림 강조색과 기본 구간 색. 지정하지 않으면 시스템 기본색이다.
+ * @property color 알림 강조색과 기본 구간 색. 지정하지 않으면 시스템 기본색이다. Java에서는 [colorArgb]로 읽는다.
  * @property chronometerBaseMillis 경과 시간이나 남은 시간을 시스템이 세어 보이게 할 기준 시각(`System.currentTimeMillis()` 기준 밀리초).
  *   null이면 시간을 보이지 않는다. 매초 알림을 다시 올리지 않고도 타이머와 녹음 시간을 보일 수 있다.
  * @property countDown true이면 [chronometerBaseMillis]까지 남은 시간을, false이면 그때부터 흐른 시간을 센다.
  * @property contentIntent 알림을 눌렀을 때 보낼 intent. 보통 앱 화면을 여는 `PendingIntent.getActivity`다. null이면 눌러도 아무 일이 없다.
  * @property deleteIntent 사용자가 알림을 지웠을 때 보낼 intent. [ongoing]이면 사용자가 지울 수 없으므로 끝난 알림에만 의미가 있다.
- * @property actions 알림 아래 동작 버튼. 최대 3개이고, 넘으면 생성할 때 [IllegalArgumentException]을 던진다.
+ * @property actions 알림 아래 동작 버튼. 최대 3개다.
  * @property ongoing 사용자가 밀어서 지울 수 없는 진행 중 알림인지. 끝난 활동의 마지막 알림은 false로 둔다.
  * @property requestPromoted Live Update 승격을 요청할지. [ongoing]이 false이면 요청하지 않는다. API 36 미만에서는 효과가 없다.
  * @property timeoutMillis 올린 뒤 이 시간(밀리초)이 지나면 시스템이 알림을 지운다. null이면 지우지 않는다. 끝난 활동의 마지막 알림에 쓴다.
  * @property category 알림 분류(`Notification.CATEGORY_*`). 시스템이 방해 금지와 정렬에 쓴다.
- *
- * 나중 판에서 값이 늘어도 컴파일된 호출자가 깨지지 않도록 data class가 아니다. 일부만 바꾼 값은 [copy]로 만든다.
- * 같은지는 모든 값으로 보며, `Icon`은 같은 객체여야 같다.
  */
-// 시스템 알림 설정을 기본값과 함께 생성자에서 한 번에 받는다. 묶음 클래스로 나누면 호스트가 옮겨 담기 더 번거롭다.
-@Suppress("LongParameterList")
 @Immutable
-public class KLiveActivityNotification(
-    @DrawableRes public val smallIcon: Int,
-    public val title: String,
-    public val text: String,
-    public val shortText: String? = null,
-    public val progress: Float? = null,
-    public val indeterminate: Boolean = false,
-    public val segments: List<Segment> = emptyList(),
-    public val points: List<Point> = emptyList(),
-    public val trackerIcon: Icon? = null,
-    public val startIcon: Icon? = null,
-    public val endIcon: Icon? = null,
-    public val color: Color = Color.Unspecified,
-    public val chronometerBaseMillis: Long? = null,
-    public val countDown: Boolean = false,
-    public val contentIntent: PendingIntent? = null,
-    public val deleteIntent: PendingIntent? = null,
-    public val actions: List<Action> = emptyList(),
-    public val ongoing: Boolean = true,
-    public val requestPromoted: Boolean = true,
-    public val timeoutMillis: Long? = null,
-    public val category: String? = Notification.CATEGORY_PROGRESS,
-) {
+public class KLiveActivityNotification internal constructor(builder: Builder) {
+    @DrawableRes public val smallIcon: Int = builder.smallIcon
+    public val title: String = builder.title
+    public val text: String = builder.text
+    public val shortText: String? = builder.shortText
+    public val progress: Float? = builder.progress
+    public val indeterminate: Boolean = builder.indeterminate
+    public val segments: List<Segment> = builder.segments.toList()
+    public val points: List<Point> = builder.points.toList()
+    public val trackerIcon: Icon? = builder.trackerIcon
+    public val startIcon: Icon? = builder.startIcon
+    public val endIcon: Icon? = builder.endIcon
+    public val color: Color = builder.color
+    public val chronometerBaseMillis: Long? = builder.chronometerBaseMillis
+    public val countDown: Boolean = builder.countDown
+    public val contentIntent: PendingIntent? = builder.contentIntent
+    public val deleteIntent: PendingIntent? = builder.deleteIntent
+    public val actions: List<Action> = builder.actions.toList()
+    public val ongoing: Boolean = builder.ongoing
+    public val requestPromoted: Boolean = builder.requestPromoted
+    public val timeoutMillis: Long? = builder.timeoutMillis
+    public val category: String? = builder.category
+
     init {
         require(actions.size <= MAX_ACTIONS) { "알림 동작 버튼은 최대 ${MAX_ACTIONS}개입니다: ${actions.size}개" }
-        require(timeoutMillis == null || timeoutMillis > 0) { "timeoutMillis는 0보다 커야 합니다: $timeoutMillis" }
+        val timeout = timeoutMillis
+        require(timeout == null || timeout > 0) { "timeoutMillis는 0보다 커야 합니다: $timeout" }
     }
 
-    /** 주지 않은 값은 이 객체의 값을 그대로 쓴 복사본. 생성자와 같은 조건을 어기면 [IllegalArgumentException]을 던진다. */
-    @Suppress("LongParameterList") // 값마다 하나씩 바꿀 수 있어야 한다.
-    public fun copy(
-        @DrawableRes smallIcon: Int = this.smallIcon,
-        title: String = this.title,
-        text: String = this.text,
-        shortText: String? = this.shortText,
-        progress: Float? = this.progress,
-        indeterminate: Boolean = this.indeterminate,
-        segments: List<Segment> = this.segments,
-        points: List<Point> = this.points,
-        trackerIcon: Icon? = this.trackerIcon,
-        startIcon: Icon? = this.startIcon,
-        endIcon: Icon? = this.endIcon,
-        color: Color = this.color,
-        chronometerBaseMillis: Long? = this.chronometerBaseMillis,
-        countDown: Boolean = this.countDown,
-        contentIntent: PendingIntent? = this.contentIntent,
-        deleteIntent: PendingIntent? = this.deleteIntent,
-        actions: List<Action> = this.actions,
-        ongoing: Boolean = this.ongoing,
-        requestPromoted: Boolean = this.requestPromoted,
-        timeoutMillis: Long? = this.timeoutMillis,
-        category: String? = this.category,
-    ): KLiveActivityNotification = KLiveActivityNotification(
-        smallIcon, title, text, shortText, progress, indeterminate, segments, points, trackerIcon, startIcon, endIcon, color,
-        chronometerBaseMillis, countDown, contentIntent, deleteIntent, actions, ongoing, requestPromoted, timeoutMillis, category,
-    )
+    /** [color]를 ARGB 정수로. 지정하지 않았으면 0이다. Java에서 강조색을 읽을 때 쓴다. */
+    @get:ColorInt
+    public val colorArgb: Int get() = if (color == Color.Unspecified) 0 else color.toArgb()
+
+    /** 이 알림의 값을 모두 옮겨 담은 [Builder] */
+    public fun toBuilder(): Builder = Builder(smallIcon, title, text).also {
+        it.shortText = shortText
+        it.progress = progress
+        it.indeterminate = indeterminate
+        it.segments = segments
+        it.points = points
+        it.trackerIcon = trackerIcon
+        it.startIcon = startIcon
+        it.endIcon = endIcon
+        it.color = color
+        it.chronometerBaseMillis = chronometerBaseMillis
+        it.countDown = countDown
+        it.contentIntent = contentIntent
+        it.deleteIntent = deleteIntent
+        it.actions = actions
+        it.ongoing = ongoing
+        it.requestPromoted = requestPromoted
+        it.timeoutMillis = timeoutMillis
+        it.category = category
+    }
+
+    /**
+     * [block]에서 바꾼 값만 다른 복사본. 예: `content.copy { shortText = "3분"; progress = 0.8f }`.
+     * [Builder.build]와 같은 조건을 어기면 [IllegalArgumentException]을 던진다.
+     */
+    public fun copy(block: Builder.() -> Unit): KLiveActivityNotification = toBuilder().apply(block).build()
 
     private fun values(): List<Any?> = listOf(
         smallIcon, title, text, shortText, progress, indeterminate, segments, points, trackerIcon, startIcon, endIcon, color,
@@ -117,6 +138,45 @@ public class KLiveActivityNotification(
         "KLiveActivityNotification(title=$title, text=$text, shortText=$shortText, progress=$progress, ongoing=$ongoing)"
 
     /**
+     * [KLiveActivityNotification]을 만드는 빌더. 꼭 필요한 값은 생성자로 받고, 나머지는 속성(Java에서는 `set…` 메서드)으로 정한 뒤 [build]를 부른다.
+     * 각 값의 뜻과 기본값은 [KLiveActivityNotification]의 같은 이름 속성과 같다. 한 스레드에서만 쓴다.
+     */
+    public class Builder(@DrawableRes public var smallIcon: Int, public var title: String, public var text: String) {
+        public var shortText: String? = null
+        public var progress: Float? = null
+        public var indeterminate: Boolean = false
+        public var segments: List<Segment> = emptyList()
+        public var points: List<Point> = emptyList()
+        public var trackerIcon: Icon? = null
+        public var startIcon: Icon? = null
+        public var endIcon: Icon? = null
+
+        /** 알림 강조색. Java에서는 [setColor]의 `@ColorInt` 판을 쓴다. */
+        public var color: Color = Color.Unspecified
+        public var chronometerBaseMillis: Long? = null
+        public var countDown: Boolean = false
+        public var contentIntent: PendingIntent? = null
+        public var deleteIntent: PendingIntent? = null
+
+        /** 알림 아래 동작 버튼. 최대 3개이고, 넘으면 [build]가 [IllegalArgumentException]을 던진다. */
+        public var actions: List<Action> = emptyList()
+        public var ongoing: Boolean = true
+        public var requestPromoted: Boolean = true
+
+        /** 0보다 커야 하고, 아니면 [build]가 [IllegalArgumentException]을 던진다. */
+        public var timeoutMillis: Long? = null
+        public var category: String? = Notification.CATEGORY_PROGRESS
+
+        /** 강조색을 ARGB 정수로 정한다. Java에서 [color]를 정할 때 쓴다. */
+        public fun setColor(@ColorInt argb: Int) {
+            color = Color(argb)
+        }
+
+        /** 지금 값으로 알림 내용을 만든다. 동작 버튼이 3개를 넘거나 [timeoutMillis]가 0 이하면 [IllegalArgumentException]을 던진다. */
+        public fun build(): KLiveActivityNotification = KLiveActivityNotification(this)
+    }
+
+    /**
      * 진행 막대의 한 구간.
      *
      * @property length 구간 길이. 다른 구간과의 비율로만 쓴다. 1 이상이어야 하고, 아니면 [IllegalArgumentException]을 던진다.
@@ -127,6 +187,12 @@ public class KLiveActivityNotification(
         init {
             require(length >= 1) { "구간 길이는 1 이상이어야 합니다: $length" }
         }
+
+        /** 알림 강조색을 쓰는 구간. Java용이다. */
+        public constructor(length: Int) : this(length, Color.Unspecified)
+
+        /** [argb] 색 구간. Java용이다. */
+        public constructor(length: Int, @ColorInt argb: Int) : this(length, Color(argb))
 
         override fun equals(other: Any?): Boolean = other is Segment && length == other.length && color == other.color
 
@@ -143,6 +209,12 @@ public class KLiveActivityNotification(
      */
     @Immutable
     public class Point(public val position: Float, public val color: Color = Color.Unspecified) {
+        /** 시스템 기본색 지점. Java용이다. */
+        public constructor(position: Float) : this(position, Color.Unspecified)
+
+        /** [argb] 색 지점. Java용이다. */
+        public constructor(position: Float, @ColorInt argb: Int) : this(position, Color(argb))
+
         override fun equals(other: Any?): Boolean = other is Point && position == other.position && color == other.color
 
         override fun hashCode(): Int = position.hashCode() * HASH + color.hashCode()
@@ -166,6 +238,18 @@ public class KLiveActivityNotification(
         override fun toString(): String = "Action(title=$title)"
     }
 }
+
+/**
+ * [KLiveActivityNotification.Builder]로 알림 내용을 만든다. 꼭 필요한 값만 파라미터로 받고 나머지는 [block]에서 정한다.
+ * 동작 버튼이 3개를 넘거나 `timeoutMillis`가 0 이하면 [IllegalArgumentException]을 던진다.
+ */
+@Suppress("FunctionName") // 클래스 생성자처럼 쓰는 팩토리다.
+public fun KLiveActivityNotification(
+    @DrawableRes smallIcon: Int,
+    title: String,
+    text: String,
+    block: KLiveActivityNotification.Builder.() -> Unit = {},
+): KLiveActivityNotification = KLiveActivityNotification.Builder(smallIcon, title, text).apply(block).build()
 
 private const val MAX_ACTIONS = 3
 private const val HASH = 31

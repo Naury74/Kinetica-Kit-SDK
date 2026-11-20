@@ -71,7 +71,7 @@ class LiveActivityNotificationSyncTest {
         val sink = Sink()
         val state = KLiveActivityState()
         val job = launch {
-            val onEnd = { a: KLiveActivity -> content(a).copy(text = "끝났어요") }
+            val onEnd = { a: KLiveActivity -> content(a).copy { text = "끝났어요" } }
             syncLiveNotifications(sink, state, LiveSyncOptions(1_000L), handoff(), { it.hashCode() }, onEnd, ::content)
         }
         settle()
@@ -167,7 +167,7 @@ class LiveActivityNotificationSyncTest {
         val state = KLiveActivityState()
         val job = launch {
             syncLiveNotifications(sink, state, LiveSyncOptions(0L), handoff(), { it.hashCode() }, { null }) {
-                if (it.id == "done") content(it).copy(ongoing = false) else content(it)
+                if (it.id == "done") content(it).copy { ongoing = false } else content(it)
             }
         }
         settle()
@@ -286,8 +286,8 @@ class LiveActivityNotificationSyncTest {
         val state = KLiveActivityState()
         val options = LiveSyncOptions(0L, orphanTimeoutMillis = 60_000L)
         val job = launch {
-            syncLiveNotifications(sink, state, options, handoff(), { it.hashCode() }, { content(it).copy(text = "끝") }) {
-                if (it.id == "own") content(it).copy(timeoutMillis = 5_000L) else content(it)
+            syncLiveNotifications(sink, state, options, handoff(), { it.hashCode() }, { content(it).copy { text = "끝" } }) {
+                if (it.id == "own") content(it).copy { timeoutMillis = 5_000L } else content(it)
             }
         }
         settle()
@@ -319,7 +319,7 @@ class LiveActivityNotificationSyncTest {
         val manager = shadowOf(system)
         // 앞 프로세스가 남긴 진행 중 알림, 사용자가 지울 수 있는 끝 알림, 호스트가 tag 없이 올린 알림
         val stale = KLiveActivityNotifications.build(app, "live", content(activity("old", "진행")))
-        val done = KLiveActivityNotifications.build(app, "live", content(activity("done", "끝")).copy(ongoing = false))
+        val done = KLiveActivityNotifications.build(app, "live", content(activity("done", "끝")).copy { ongoing = false })
         system.notify(KLiveActivityNotifications.TAG, 1, stale)
         system.notify(KLiveActivityNotifications.TAG, 2, done)
         system.notify(3, stale)
@@ -353,7 +353,7 @@ class LiveActivityNotificationSyncTest {
         val state = KLiveActivityState()
         var enabled by mutableStateOf(true)
         compose.setContent {
-            KLiveActivityNotificationEffect(state, "live", enabled = enabled) { content(it).copy(shortText = "12분") }
+            KLiveActivityNotificationEffect(state, "live", enabled = enabled) { content(it).copy { shortText = "12분" } }
         }
         compose.runOnIdle { state.start(activity("delivery", "도착까지 12분") { 0.4f }) }
         compose.waitForIdle()

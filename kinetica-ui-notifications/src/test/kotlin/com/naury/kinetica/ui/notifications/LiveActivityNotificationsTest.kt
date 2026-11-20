@@ -34,22 +34,19 @@ class LiveActivityNotificationsTest {
     private fun intent(code: Int): PendingIntent =
         PendingIntent.getActivity(app, code, Intent(Intent.ACTION_VIEW), PendingIntent.FLAG_IMMUTABLE)
 
-    private fun delivery(progress: Float? = 0.5f) = KLiveActivityNotification(
-        smallIcon = android.R.drawable.stat_sys_download,
-        title = "배달",
-        text = "도착까지 12분",
-        shortText = "12분",
-        progress = progress,
+    private fun delivery(progress: Float? = 0.5f) = KLiveActivityNotification(android.R.drawable.stat_sys_download, "배달", "도착까지 12분") {
+        shortText = "12분"
+        this.progress = progress
         segments = listOf(
             KLiveActivityNotification.Segment(1, Color(0xFFFFB340)),
             KLiveActivityNotification.Segment(3, Color(0xFF30D158)),
-        ),
-        points = listOf(KLiveActivityNotification.Point(0.25f, Color.Red)),
-        trackerIcon = Icon.createWithBitmap(Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)),
-        color = Color(0xFFFFB340),
-        contentIntent = intent(1),
-        actions = listOf(KLiveActivityNotification.Action(android.R.drawable.ic_menu_call, "전화", intent(2))),
-    )
+        )
+        points = listOf(KLiveActivityNotification.Point(0.25f, Color.Red))
+        trackerIcon = Icon.createWithBitmap(Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888))
+        color = Color(0xFFFFB340)
+        contentIntent = intent(1)
+        actions = listOf(KLiveActivityNotification.Action(android.R.drawable.ic_menu_call, "전화", intent(2)))
+    }
 
     @Before
     fun channel() {
@@ -94,7 +91,7 @@ class LiveActivityNotificationsTest {
 
     @Test
     fun `진행 값은 잘라 쓰고 진행이 없으면 진행 막대를 붙이지 않는다`() {
-        val over = KLiveActivityNotifications.build(app, "live", delivery(progress = 3f).copy(segments = emptyList()))
+        val over = KLiveActivityNotifications.build(app, "live", delivery(progress = 3f).copy { segments = emptyList() })
         if (promotedApi) {
             val style = Notification.Builder.recoverBuilder(app, over).style as Notification.ProgressStyle
             assertThat(style.progress).isEqualTo(style.progressMax)
@@ -103,11 +100,11 @@ class LiveActivityNotificationsTest {
             assertThat(over.extras.getInt(Notification.EXTRA_PROGRESS)).isEqualTo(over.extras.getInt(Notification.EXTRA_PROGRESS_MAX))
         }
 
-        val none = KLiveActivityNotifications.build(app, "live", delivery(progress = null).copy(points = emptyList()))
+        val none = KLiveActivityNotifications.build(app, "live", delivery(progress = null).copy { points = emptyList() })
         assertThat(none.extras.getString(Notification.EXTRA_TEMPLATE)).isNull()
         assertThat(none.extras.getInt(Notification.EXTRA_PROGRESS_MAX)).isEqualTo(0)
 
-        val spinning = KLiveActivityNotifications.build(app, "live", delivery(progress = null).copy(indeterminate = true))
+        val spinning = KLiveActivityNotifications.build(app, "live", delivery(progress = null).copy { indeterminate = true })
         if (promotedApi) {
             val style = Notification.Builder.recoverBuilder(app, spinning).style as Notification.ProgressStyle
             assertThat(style.isProgressIndeterminate).isTrue()
@@ -118,7 +115,14 @@ class LiveActivityNotificationsTest {
 
     @Test
     fun `끝난 알림은 지울 수 있고 승격을 요청하지 않으며 시간이 지나면 사라진다`() {
-        val n = KLiveActivityNotifications.build(app, "live", delivery(1f).copy(ongoing = false, timeoutMillis = 30_000L))
+        val n = KLiveActivityNotifications.build(
+            app,
+            "live",
+            delivery(1f).copy {
+                ongoing = false
+                timeoutMillis = 30_000L
+            },
+        )
         assertThat(n.flags and Notification.FLAG_ONGOING_EVENT).isEqualTo(0)
         assertThat(n.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING)).isFalse()
         assertThat(n.timeoutAfter).isEqualTo(30_000L)
@@ -128,7 +132,14 @@ class LiveActivityNotificationsTest {
     @Test
     fun `시간을 세는 알림은 기준 시각과 거꾸로 세기를 담는다`() {
         val ends = 1_800_000_000_000L
-        val n = KLiveActivityNotifications.build(app, "live", delivery(null).copy(chronometerBaseMillis = ends, countDown = true))
+        val n = KLiveActivityNotifications.build(
+            app,
+            "live",
+            delivery(null).copy {
+                chronometerBaseMillis = ends
+                countDown = true
+            },
+        )
         assertThat(n.`when`).isEqualTo(ends)
         assertThat(n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)).isTrue()
         assertThat(n.extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN)).isTrue()
@@ -139,29 +150,55 @@ class LiveActivityNotificationsTest {
         val a = delivery()
         // 아이콘은 같은 객체여야 같다.
         assertThat(delivery()).isNotEqualTo(a)
-        val b = delivery().copy(trackerIcon = a.trackerIcon)
+        val b = delivery().copy { trackerIcon = a.trackerIcon }
         assertThat(b).isEqualTo(a)
         assertThat(b.hashCode()).isEqualTo(a.hashCode())
 
-        val shorter = a.copy(shortText = "3분", timeoutMillis = 1_000L)
+        val shorter = a.copy {
+            shortText = "3분"
+            timeoutMillis = 1_000L
+        }
         assertThat(shorter.shortText).isEqualTo("3분")
         assertThat(shorter.timeoutMillis).isEqualTo(1_000L)
         assertThat(shorter.segments).isEqualTo(a.segments)
         assertThat(shorter.actions).isEqualTo(a.actions)
-        assertThat(shorter.copy(shortText = "12분", timeoutMillis = null)).isEqualTo(a)
+        assertThat(
+            shorter.copy {
+                shortText = "12분"
+                timeoutMillis = null
+            },
+        ).isEqualTo(a)
         assertThat(a.toString()).contains("배달")
 
         assertThat(KLiveActivityNotification.Segment(2, Color.Red)).isEqualTo(KLiveActivityNotification.Segment(2, Color.Red))
         assertThat(KLiveActivityNotification.Point(0.5f)).isNotEqualTo(KLiveActivityNotification.Point(0.6f))
-        assertThrows(IllegalArgumentException::class.java) { a.copy(timeoutMillis = 0L) }
+        assertThrows(IllegalArgumentException::class.java) { a.copy { timeoutMillis = 0L } }
+    }
+
+    @Test
+    fun `빌더는 값을 옮겨 담고 Java용 색 설정과 구간 생성자는 Kotlin 색과 같다`() {
+        val a = delivery()
+        assertThat(a.toBuilder().build()).isEqualTo(a)
+        val builder = KLiveActivityNotification.Builder(android.R.drawable.stat_sys_download, "배달", "도착까지 12분")
+        builder.setColor(0xFFFFB340.toInt())
+        assertThat(builder.color).isEqualTo(Color(0xFFFFB340))
+        assertThat(builder.build().colorArgb).isEqualTo(0xFFFFB340.toInt())
+        assertThat(KLiveActivityNotification(android.R.drawable.stat_sys_download, "a", "b").colorArgb).isEqualTo(0)
+        assertThat(KLiveActivityNotification.Segment(2, 0xFFFF0000.toInt())).isEqualTo(KLiveActivityNotification.Segment(2, Color.Red))
+        assertThat(KLiveActivityNotification.Point(0.5f, 0xFFFF0000.toInt())).isEqualTo(KLiveActivityNotification.Point(0.5f, Color.Red))
+        // 만든 뒤 빌더를 바꿔도 이미 만든 값은 그대로다.
+        val segments = mutableListOf(KLiveActivityNotification.Segment(1))
+        val built = KLiveActivityNotification(android.R.drawable.stat_sys_download, "a", "b") { this.segments = segments }
+        segments += KLiveActivityNotification.Segment(2)
+        assertThat(built.segments).hasSize(1)
     }
 
     @Test
     fun `동작 버튼은 셋까지이고 구간 길이는 1 이상이다`() {
         val action = KLiveActivityNotification.Action(android.R.drawable.ic_menu_close_clear_cancel, "취소", intent(3))
-        assertThrows(IllegalArgumentException::class.java) { delivery().copy(actions = List(4) { action }) }
+        assertThrows(IllegalArgumentException::class.java) { delivery().copy { actions = List(4) { action } } }
         assertThrows(IllegalArgumentException::class.java) { KLiveActivityNotification.Segment(0) }
-        val three = KLiveActivityNotifications.build(app, "live", delivery().copy(actions = List(3) { action }))
+        val three = KLiveActivityNotifications.build(app, "live", delivery().copy { actions = List(3) { action } })
         assertThat(three.actions).hasLength(3)
     }
 
