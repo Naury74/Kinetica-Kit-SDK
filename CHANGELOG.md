@@ -32,6 +32,20 @@
 - 매일 밤과 수동 실행으로 소비자 앱 계측 테스트를 API 26과 API 36 에뮬레이터에서 돌리는 CI 워크플로(`.github/workflows/instrumented.yml`).
 - 쇼케이스: 데모 카드마다 GitHub 소스 파일을 여는 '코드 보기' 버튼, 파일 하나만 복사하면 되는 시작 화면 네 가지(로그인, 설정, 목록과 상세, 결제 확인, 앱 화면 예 → 복사해서 시작하기). `ComponentsBatch*.kt` 파일은 담긴 데모에 맞는 이름으로 바꿨습니다.
 
+### 고친 것
+
+- 서버 문서로 앱 메모리를 다 쓰게 하던 경로를 막았습니다. 컴포넌트가 서로의 인스턴스를 품거나 인스턴스가 곱으로 펼쳐지면(수백만 노드) 이제 펼치기 전에, 또는 노드 수 한도에서 멈추고 `TooManyNodes`로 실패합니다(`Components.sync(document, maxNodes)`). 10 MB 안의 `[0,0,…]`처럼 원소만 많은 JSON은 파서가 트리를 만들기 전에 값 개수로 거절합니다(`SceneCodec.maxJsonTokens`, 기본 100만). 번들은 장면을 다시 문자열로 만들지 않고 읽습니다.
+- 서버 화면 로더의 기본 코덱이 `SceneCodec.remote()`(2 MiB, 값 25만 개)로 바뀌었습니다. 영향: 서버 문서가 `content://media/...` 같은 기기 사진이나 `file://`을 이미지로 띄울 수 없습니다. 앱 자신의 ContentProvider는 `contentAuthorities`로 허용합니다. 로컬 `SceneCodec()`의 동작은 같습니다. 이미지 URI의 `%252e%252e`처럼 여러 번 인코딩한 상위 경로도 거부합니다.
+- 서버 문서의 예상 밖 값이나 호스트 콜백 예외가 앱을 죽이던 문제: 읽는 도중의 런타임 예외는 실패 결과로, `SceneVerifier` 예외는 `Unverified`로, `accept` 예외는 `Rejected`로(번들은 그 화면만) 처리합니다. 다른 앱 ContentProvider가 던지는 예외와 이미지 디코딩 메모리 부족은 이미지 하나의 실패로 봅니다.
+- 캐시 오염: 서버 문서가 `extensions`에 넣은 `kinetica.remote.etag`는 버리고, 제어 문자나 공백이 든 ETag는 저장하지도 보내지도 않습니다(영향: 예전에는 ETag가 고정되어 새 화면을 영영 받지 못하거나 HTTP 클라이언트가 예외를 던질 수 있었습니다). 번들에서 깨지거나 거절된 화면이 있으면 ETag를 저장하지 않습니다.
+- 번들 캐시 이름이 `<접두사>.meta`, `<접두사>.s.<화면 id>`로 바뀌어 `bundle`이라는 화면과 목록이 겹치지 않고, 128자가 넘으면 해시로 줄입니다. 예전 캐시는 읽지 않으므로 업데이트 뒤 처음 한 번 번들 전체를 다시 받습니다. 번들에 없는 화면은 `Loading`에 머물지 않고 `Failed(RemoteSceneError.NotInBundle)`이 됩니다. `RemoteSceneError`를 `when`으로 빠짐없이 나누는 코드는 이 갈래나 `else`를 더해야 합니다.
+- 서명 재전송과 화면 바꿔치기를 막는 선택 기능 `SceneVerifier.boundSignature`, `SignedPeriod`, `SceneFetch.Body(…, signedPeriod)`를 더했습니다. 기존 `SceneVerifier.signature`는 그대로 동작합니다([docs/integration.md](docs/integration.md#서명에-화면과-유효-기간-묶기)).
+- `RemoteSceneCache(repository)`처럼 id를 생략하면 사용 중단 경고가 납니다. 로더 둘이 같은 캐시를 덮어쓰기 때문입니다. `FileSceneRepository`는 같은 id를 동시에 저장해도 임시 파일이 겹치지 않습니다.
+- `rememberSceneImages`는 쿼리만 다른 URI를 한 번만 읽고, 문서가 바뀌면 안 쓰는 이미지를 버리며, 총량 64 MiB(새 오버로드로 조정)를 넘기지 않습니다. PNG 내보내기는 Android 8.0 이상에서 시스템 메모리와 미리 읽은 이미지 크기로 남은 메모리를 판단하고, 크기 0인 artboard는 예외 대신 `InvalidSize`로 실패합니다.
+- `SceneViewFactory.accepts`와 `SceneViewFactory.only`: XML 재생기가 서버 문서의 모르는 호스트 뷰 키를 거절할 수 있습니다.
+- 보드: 손상된 저장본의 묶음 위젯 id가 앱 시작을 죽이지 않고, 묶음 풀기 도중 예외가 나도 트랜잭션이 열린 채 남지 않습니다. 화면이 가려질 때의 자동 저장은 문서가 저장 한도를 넘거나 저장소가 예외를 던져도 저장만 건너뜁니다.
+- 실행 취소 기록 예산이 timeline과 문서 머리 변경 크기도 셉니다. Java `Kinetica.moveBy`는 NaN이나 무한대 이동을 `false`로 돌려줍니다. `SceneAction.parse`가 푼 파라미터 값은 호스트가 검증해야 한다고 문서에 적었습니다.
+
 ## 1.0.0-alpha07
 
 ### 새 기능
