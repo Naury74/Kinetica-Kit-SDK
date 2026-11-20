@@ -112,7 +112,7 @@ KineticaScaffold(
 MaterialTheme(colorScheme = scheme) {
     KineticaTheme(
         darkTheme = dark,
-        surface = AdaptiveSurfaces.Clean, // 밝으면 CleanLight, 어두우면 CleanDark
+        surface = KAdaptiveSurfaces.Clean, // 밝으면 CleanLight, 어두우면 CleanDark
         colors = KineticaColors.from(MaterialTheme.colorScheme),
         textStyle = MaterialTheme.typography.bodyLarge,
     ) { App() }
@@ -124,7 +124,7 @@ MaterialTheme(colorScheme = scheme) {
 | 파라미터 | 뜻 |
 | --- | --- |
 | `darkTheme` | 기본값은 시스템 다크 모드. 앱이 다크 모드를 직접 정하면 그 값을 넘긴다. 안에서는 `KineticaTheme.isDarkTheme`으로 읽는다 |
-| `surface` | 기본 표면 스타일. 주지 않으면 `darkTheme`에 따라 `SurfaceStyles.Liquid`나 `LiquidDark`를 쓴다. `AdaptiveSurfaces.Clean`처럼 밝기 짝을 넘기면 `darkTheme`에 맞는 쪽을 쓴다 |
+| `surface` | 기본 표면 스타일. 주지 않으면 `darkTheme`에 따라 `SurfaceStyles.Liquid`나 `LiquidDark`를 쓴다. `KAdaptiveSurfaces.Clean`처럼 밝기 짝을 넘기면 `darkTheme`에 맞는 쪽을 쓴다 |
 | `colors` | `KineticaColors(accent, onAccent, positive, destructive, onPositive, onDestructive)` |
 | `textStyle` | 글꼴 관련 값(fontFamily 등)만 가져오고, 크기와 굵기, 줄 높이는 컴포넌트가 정한다 |
 | `textScale` | 키트 글자 크기에 곱하는 배율. 기본값 1. 시스템 글꼴 크기 설정 위에 한 번 더 곱한다 |
@@ -201,7 +201,7 @@ MaterialTheme(colorScheme = scheme) {
 }
 ```
 
-글래스 표면을 쓰려면 `surface`만 `AdaptiveSurfaces.MaterialGlass`처럼 바꾸고 `colors`는 그대로 둔다. Kotlin에서 두 함수는 확장 함수라 `com.naury.kinetica.ui.from`, `com.naury.kinetica.ui.material`을 가져와야 한다(IDE가 자동으로 가져온다).
+글래스 표면을 쓰려면 `surface`만 `KAdaptiveSurfaces.MaterialGlass`처럼 바꾸고 `colors`는 그대로 둔다. Kotlin에서 두 함수는 확장 함수라 `com.naury.kinetica.ui.from`, `com.naury.kinetica.ui.material`을 가져와야 한다(IDE가 자동으로 가져온다).
 
 ### 표면 스타일 `SurfaceStyle`
 
@@ -211,10 +211,10 @@ MaterialTheme(colorScheme = scheme) {
 | `SurfaceStyle.Solid(color, contentColor, background, border, borderWidth, elevation, contentMuted, raised, sheen, borderEnd, shadowColor)` | 단색 표면. 테두리(`borderEnd`를 주면 위아래 두 색 그라디언트), 그림자(`shadowColor`로 색과 진하기), 위쪽 광택(`sheen`)을 줄 수 있다 | `SurfaceStyles.CleanLight`, `CleanDark`, `OneUi`, `OneUiDark`, `Material`, `MaterialDark`, `LiteGlass`, `LiteGlassDark` |
 | `SurfaceStyle.Tonal(accent, dark, elevation)` | 강조색을 옅게 섞은 표면. 톤 표면끼리 겹쳐도 경계가 보이도록 옅은 강조색 테두리를 두른다 | `SurfaceStyles.Tonal`, `TonalDark`, `SurfaceStyles.tonal(색, dark)` |
 
-단색과 톤 표면은 스스로 다크 모드를 따라가지 않는다. 다크 모드를 지원하는 앱은 밝은 판과 어두운 판을 짝지은 `AdaptiveSurface`를 넘긴다.
-`KineticaTheme(surface = AdaptiveSurfaces.Clean)`이면 `darkTheme`에 따라 `CleanLight`나 `CleanDark`를 쓴다.
-프리셋은 `Clean`, `OneUi`, `Material`, `LiteGlass`, `Tonal`, `Liquid`, `Acrylic`, `OneUiGlass`, `Mica`, `MaterialGlass`, `BarGlass`와 `AdaptiveSurfaces.tonal(색)`이고,
-직접 짝지을 때는 `AdaptiveSurface(light, dark)`를 쓴다. 컴포넌트 하나나 `KineticaScaffold`에 줄 때는 `AdaptiveSurfaces.Clean.current`처럼 지금 테마 밝기로 고른 값을 넘긴다.
+단색과 톤 표면은 스스로 다크 모드를 따라가지 않는다. 다크 모드를 지원하는 앱은 밝은 판과 어두운 판을 짝지은 `KAdaptiveSurface`를 넘긴다.
+`KineticaTheme(surface = KAdaptiveSurfaces.Clean)`이면 `darkTheme`에 따라 `CleanLight`나 `CleanDark`를 쓴다.
+프리셋은 `Clean`, `OneUi`, `Material`, `LiteGlass`, `Tonal`, `Liquid`, `Acrylic`, `OneUiGlass`, `Mica`, `MaterialGlass`, `BarGlass`와 `KAdaptiveSurfaces.tonal(색)`이고,
+직접 짝지을 때는 `KAdaptiveSurface(light, dark)`를 쓴다. 컴포넌트 하나나 `KineticaScaffold`에 줄 때는 `KAdaptiveSurfaces.Clean.current`처럼 지금 테마 밝기로 고른 값을 넘긴다.
 
 ```kotlin
 // 컴포넌트 하나만 다른 표면으로

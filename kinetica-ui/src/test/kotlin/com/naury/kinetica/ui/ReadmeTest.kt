@@ -39,7 +39,7 @@ class ReadmeTest {
         compose.setContent {
             KineticaTheme(
                 // 다크 모드를 따르는 단색 표면. Material 3 앱이면 SurfaceStyles.material(colorScheme)
-                surface = AdaptiveSurfaces.Clean,
+                surface = KAdaptiveSurfaces.Clean,
                 colors = KineticaColors(accent = Color(0xFF3B5BDB)),
                 design = KineticaDesigns.Material,
             ) {
@@ -67,7 +67,7 @@ class ReadmeTest {
         compose.setContent {
             KineticaTheme(
                 // Solid surface that follows dark mode. In a Material 3 app use SurfaceStyles.material(colorScheme)
-                surface = AdaptiveSurfaces.Clean,
+                surface = KAdaptiveSurfaces.Clean,
                 colors = KineticaColors(accent = Color(0xFF3B5BDB)),
                 design = KineticaDesigns.Material,
             ) {

@@ -20,7 +20,7 @@
 - `KPhoneInput`, `KPhoneNumber`, `KPhoneCountries`: 검색할 수 있는 국가 시트, 나라별 자리 묶음 서식, E.164 값, 붙여 넣은 국제 번호 해석이 있는 전화번호 입력란입니다. 번호 표는 라이브러리 안에 있습니다.
 - `rememberKLoadMoreState`와 `kLoadMoreFooter`: `LazyColumn`, 격자, 엇갈린 격자의 끝에서 다음 쪽을 한 번에 하나씩 부르고, 불러오는 중, 실패와 다시 시도, 끝 표시를 바닥글로 보입니다.
 - `KineticaColors.from(colorScheme)`과 `SurfaceStyles.material(colorScheme)`: Material 3 색 체계에서 키트 색(강조색과 위험 색을 글자 색과 짝지어)과 단색 표면을 만듭니다. 동적 색에서 만든 색 체계도 그대로 받습니다. 키트는 Material 3를 compileOnly로만 보므로 Material 3 없는 앱에는 영향이 없습니다([docs/35](docs/35-ui-kit.md#material-테마와-함께-쓰기)).
-- `AdaptiveSurface`, `AdaptiveSurfaces`: 밝은 판과 어두운 판을 짝지은 표면. `KineticaTheme(surface = AdaptiveSurfaces.Clean)`이면 다크 모드에 따라 `CleanLight`나 `CleanDark`를 씁니다. `KineticaTheme.isDarkTheme`으로 테마 밝기를 읽습니다.
+- `KAdaptiveSurface`, `KAdaptiveSurfaces`: 밝은 판과 어두운 판을 짝지은 표면. `KineticaTheme(surface = KAdaptiveSurfaces.Clean)`이면 다크 모드에 따라 `CleanLight`나 `CleanDark`를 씁니다. `KineticaTheme.isDarkTheme`으로 테마 밝기를 읽습니다.
 - `KineticaTheme(textScale)`과 `KineticaTheme.resolve(style)`: 키트 글자 크기에 곱하는 배율. 글꼴은 전처럼 `textStyle`로 바꿉니다. 단계별 크기 덮어쓰기는 다음 판에서 합니다.
 - Android Studio 미리보기 지원: `LocalInspectionMode`에서는 글래스가 배경을 기록하지 않고 반투명 대체 색을 칠하고, 셰이더와 블러 효과는 대체 모양으로, 반복 애니메이션은 첫 프레임에서 멈추며, 센서와 접힘 정보는 쓰지 않습니다([docs/35](docs/35-ui-kit.md#미리보기에서의-모습)).
 - 바뀐 함수(`KCircularSlider`, `KSlider`, `KineticaTheme`)의 1.0.0-alpha07 시그니처는 바이너리 호환을 위해 숨긴 오버로드로 남깁니다.

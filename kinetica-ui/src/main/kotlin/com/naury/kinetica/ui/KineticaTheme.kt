@@ -124,16 +124,16 @@ public fun KineticaTheme(
 }
 
 /**
- * 밝기에 따라 표면을 고르는 [KineticaTheme]. [surface]의 [AdaptiveSurface.light]와 [AdaptiveSurface.dark] 가운데 [darkTheme]에 맞는 쪽을
+ * 밝기에 따라 표면을 고르는 [KineticaTheme]. [surface]의 [KAdaptiveSurface.light]와 [KAdaptiveSurface.dark] 가운데 [darkTheme]에 맞는 쪽을
  * 쓴다. 나머지 파라미터는 위 [KineticaTheme]과 같다.
  *
  * ```kotlin
- * KineticaTheme(surface = AdaptiveSurfaces.Clean) { App() } // 시스템 다크 모드면 CleanDark, 아니면 CleanLight
+ * KineticaTheme(surface = KAdaptiveSurfaces.Clean) { App() } // 시스템 다크 모드면 CleanDark, 아니면 CleanLight
  * ```
  */
 @Composable
 public fun KineticaTheme(
-    surface: AdaptiveSurface,
+    surface: KAdaptiveSurface,
     darkTheme: Boolean = isSystemInDarkTheme(),
     colors: KineticaColors = LocalKineticaColors.current,
     textStyle: TextStyle = LocalKineticaTextStyle.current,

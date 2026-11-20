@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 private fun PreviewFrame(dark: Boolean = false, content: @Composable () -> Unit) {
-    KineticaTheme(surface = AdaptiveSurfaces.Liquid, darkTheme = dark) {
+    KineticaTheme(surface = KAdaptiveSurfaces.Liquid, darkTheme = dark) {
         KineticaScaffold(
             background = {
                 Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF5B8CFF), Color(0xFFFF7AB6)))))
@@ -68,7 +68,7 @@ private fun ChartPreview() = PreviewFrame {
 
 @Preview(name = "어두운 단색 표면", widthDp = 360, heightDp = 200)
 @Composable
-private fun DarkSolidPreview() = KineticaTheme(surface = AdaptiveSurfaces.Clean, darkTheme = true) {
+private fun DarkSolidPreview() = KineticaTheme(surface = KAdaptiveSurfaces.Clean, darkTheme = true) {
     KineticaScaffold {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             KButton("확인", {})

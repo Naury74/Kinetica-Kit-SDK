@@ -139,7 +139,7 @@ class UiKitDocExamplesTest {
         MaterialTheme(colorScheme = scheme) {
             KineticaTheme(
                 darkTheme = dark,
-                surface = AdaptiveSurfaces.Clean, // 밝으면 CleanLight, 어두우면 CleanDark
+                surface = KAdaptiveSurfaces.Clean, // 밝으면 CleanLight, 어두우면 CleanDark
                 colors = KineticaColors.from(MaterialTheme.colorScheme),
                 textStyle = MaterialTheme.typography.bodyLarge,
             ) { App() }

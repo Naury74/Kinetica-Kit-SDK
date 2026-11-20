@@ -35,13 +35,13 @@ MaterialTheme(colorScheme = scheme, typography = typography) {
 동적 색(Android 12+)도 `scheme`에 `dynamicLightColorScheme(context)`나 `dynamicDarkColorScheme(context)`를 넣으면 그대로 따릅니다. 예는 [35 UI 키트의 Material 테마와 함께 쓰기](35-ui-kit.md#material-테마와-함께-쓰기)에 있습니다.
 Material 3를 쓰지 않으면 `colors = KineticaColors(accent = brandColor)`처럼 직접 줍니다.
 
-`surface`를 주지 않으면 다크 모드 여부에 따라 `SurfaceStyles.Liquid`나 `LiquidDark` 글래스 표면을 씁니다. 다른 모양을 쓰려면 아래 값을 넘깁니다. `AdaptiveSurfaces`의 값은 다크 모드에 따라 밝은 판과 어두운 판을 알아서 고릅니다.
+`surface`를 주지 않으면 다크 모드 여부에 따라 `SurfaceStyles.Liquid`나 `LiquidDark` 글래스 표면을 씁니다. 다른 모양을 쓰려면 아래 값을 넘깁니다. `KAdaptiveSurfaces`의 값은 다크 모드에 따라 밝은 판과 어두운 판을 알아서 고릅니다.
 
 | 원하는 모양 | `KineticaTheme(surface = …)` |
 | --- | --- |
-| 배경이 비치는 글래스 | `AdaptiveSurfaces.Liquid`, `Acrylic`, `OneUiGlass` 등. 한쪽 밝기만 쓰려면 `SurfaceStyles.Liquid`, `LiquidDark`, `Vision` |
-| 깔끔한 단색 | `AdaptiveSurfaces.Clean`, `OneUi`, `Material`. Material 3 앱이면 `SurfaceStyles.material(colorScheme)` |
-| 브랜드 색을 옅게 섞은 톤 | `AdaptiveSurfaces.tonal(brandColor)` |
+| 배경이 비치는 글래스 | `KAdaptiveSurfaces.Liquid`, `Acrylic`, `OneUiGlass` 등. 한쪽 밝기만 쓰려면 `SurfaceStyles.Liquid`, `LiquidDark`, `Vision` |
+| 깔끔한 단색 | `KAdaptiveSurfaces.Clean`, `OneUi`, `Material`. Material 3 앱이면 `SurfaceStyles.material(colorScheme)` |
+| 브랜드 색을 옅게 섞은 톤 | `KAdaptiveSurfaces.tonal(brandColor)` |
 
 글자 크기를 키트 전체에서 키우거나 줄이려면 `KineticaTheme(textScale = 1.1f)`를 줍니다.
 
@@ -259,7 +259,7 @@ Box(
 | --- | --- |
 | 글래스에 블러가 없고 반투명 색으로만 보인다 | 비칠 배경이 없습니다. `KineticaScaffold`의 `background`에 사진이나 그라디언트를 넣습니다. Android 12 미만 기기는 블러를 쓸 수 없어 늘 반투명 색으로 칠합니다. |
 | Material `Card`에 `Modifier.glass()`를 붙였는데 글래스가 안 보인다 | `Card`가 자기 배경색으로 글래스를 덮습니다. `CardDefaults.cardColors(containerColor = Color.Transparent)`를 주거나 `Box`에 붙입니다. |
-| 다크 모드인데 표면이 밝다 | 화면을 `KineticaTheme`으로 감싸지 않았거나, `KineticaTheme(surface = …)`나 `KineticaScaffold(surface = …)`에 밝은 표면을 직접 넘겼습니다. `CleanLight` 같은 단색과 톤 표면은 그 자체로는 다크 모드를 따라가지 않으므로 `KineticaTheme(surface = AdaptiveSurfaces.Clean)`처럼 밝기 짝을 넘기거나, `KineticaScaffold`에는 `AdaptiveSurfaces.Clean.current`를 넘깁니다. |
+| 다크 모드인데 표면이 밝다 | 화면을 `KineticaTheme`으로 감싸지 않았거나, `KineticaTheme(surface = …)`나 `KineticaScaffold(surface = …)`에 밝은 표면을 직접 넘겼습니다. `CleanLight` 같은 단색과 톤 표면은 그 자체로는 다크 모드를 따라가지 않으므로 `KineticaTheme(surface = KAdaptiveSurfaces.Clean)`처럼 밝기 짝을 넘기거나, `KineticaScaffold`에는 `KAdaptiveSurfaces.Clean.current`를 넘깁니다. |
 | 버튼 색이 앱 색과 다르다 | Material 3 앱이면 `KineticaTheme(colors = KineticaColors.from(MaterialTheme.colorScheme))`, 아니면 `KineticaColors(accent = …)`로 맞춥니다. 컴포넌트마다 `tone = KTone.Destructive`처럼 색 역할을 바꿀 수도 있습니다. |
 | Material `Card(onClick)`를 누르면 리플이 나온다 | Material 컴포넌트는 `LocalIndication` 대신 자기 리플을 씁니다. 이럴 때는 `KSurface(onClick = …)`나 `Modifier.kClickable(shape)`을 씁니다. `KineticaTheme` 안에서 `MaterialTheme`을 다시 감싸도 리플이 돌아오므로 `MaterialTheme`은 늘 바깥에 둡니다. |
 | 배지나 반짝이의 일부가 잘린다 | 요소 바깥까지 그리는 효과입니다. `clip`보다 앞에 두고, 부모가 잘라 내지 않도록 여백을 줍니다. |

@@ -45,7 +45,7 @@ class PreviewAndThemeTest {
     private fun preview(dark: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {
-                KineticaTheme(surface = AdaptiveSurfaces.Liquid, darkTheme = dark) {
+                KineticaTheme(surface = KAdaptiveSurfaces.Liquid, darkTheme = dark) {
                     KineticaScaffold(
                         Modifier.size(360.dp, 320.dp).testTag("screen"),
                         background = {
@@ -179,15 +179,15 @@ class PreviewAndThemeTest {
     fun `밝기 짝 표면은 테마의 darkTheme을 따른다`() {
         val seen = mutableListOf<SurfaceStyle>()
         compose.setContent {
-            KineticaTheme(surface = AdaptiveSurfaces.Clean, darkTheme = true) {
+            KineticaTheme(surface = KAdaptiveSurfaces.Clean, darkTheme = true) {
                 seen += KineticaTheme.surface
-                seen += AdaptiveSurfaces.OneUi.current
+                seen += KAdaptiveSurfaces.OneUi.current
             }
-            KineticaTheme(surface = AdaptiveSurfaces.Clean, darkTheme = false) { seen += KineticaTheme.surface }
+            KineticaTheme(surface = KAdaptiveSurfaces.Clean, darkTheme = false) { seen += KineticaTheme.surface }
         }
         compose.waitForIdle()
         assertThat(seen).containsExactly(SurfaceStyles.CleanDark, SurfaceStyles.OneUiDark, SurfaceStyles.CleanLight).inOrder()
-        assertThat(AdaptiveSurfaces.tonal(Color.Red).pick(true)).isEqualTo(SurfaceStyles.tonal(Color.Red, dark = true))
+        assertThat(KAdaptiveSurfaces.tonal(Color.Red).pick(true)).isEqualTo(SurfaceStyles.tonal(Color.Red, dark = true))
     }
 
     @Test

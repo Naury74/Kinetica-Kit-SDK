@@ -115,7 +115,7 @@ minSdk 26, compileSdk 36, Kotlin 2.2, AGP 9.0, Compose 1.10 이상. Material 3 �
 setContent {
     KineticaTheme(
         // 다크 모드를 따르는 단색 표면. Material 3 앱이면 SurfaceStyles.material(colorScheme)
-        surface = AdaptiveSurfaces.Clean,
+        surface = KAdaptiveSurfaces.Clean,
         colors = KineticaColors(accent = Color(0xFF3B5BDB)),
         design = KineticaDesigns.Material,
     ) {

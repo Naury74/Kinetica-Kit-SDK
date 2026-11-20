@@ -19,35 +19,6 @@ public final class com/naury/kinetica/ui/ActivityRingsKt {
 	public static final fun ActivityRings-1yyLQnY (Ljava/util/List;Landroidx/compose/ui/Modifier;FFLcom/naury/kinetica/ui/SurfaceStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
-public final class com/naury/kinetica/ui/AdaptiveSurface {
-	public static final field $stable I
-	public fun <init> (Lcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/SurfaceStyle;)V
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getCurrent (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/SurfaceStyle;
-	public final fun getDark ()Lcom/naury/kinetica/ui/SurfaceStyle;
-	public final fun getLight ()Lcom/naury/kinetica/ui/SurfaceStyle;
-	public fun hashCode ()I
-	public final fun pick (Z)Lcom/naury/kinetica/ui/SurfaceStyle;
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/naury/kinetica/ui/AdaptiveSurfaces {
-	public static final field $stable I
-	public static final field Acrylic Lcom/naury/kinetica/ui/AdaptiveSurface;
-	public static final field BarGlass Lcom/naury/kinetica/ui/AdaptiveSurface;
-	public static final field Clean Lcom/naury/kinetica/ui/AdaptiveSurface;
-	public static final field INSTANCE Lcom/naury/kinetica/ui/AdaptiveSurfaces;
-	public static final field Liquid Lcom/naury/kinetica/ui/AdaptiveSurface;
-	public static final field LiteGlass Lcom/naury/kinetica/ui/AdaptiveSurface;
-	public static final field Material Lcom/naury/kinetica/ui/AdaptiveSurface;
-	public static final field MaterialGlass Lcom/naury/kinetica/ui/AdaptiveSurface;
-	public static final field Mica Lcom/naury/kinetica/ui/AdaptiveSurface;
-	public static final field OneUi Lcom/naury/kinetica/ui/AdaptiveSurface;
-	public static final field OneUiGlass Lcom/naury/kinetica/ui/AdaptiveSurface;
-	public static final field Tonal Lcom/naury/kinetica/ui/AdaptiveSurface;
-	public static final fun tonal-8_81llA (J)Lcom/naury/kinetica/ui/AdaptiveSurface;
-}
-
 public final class com/naury/kinetica/ui/AvatarStackKt {
 	public static final fun AvatarStack-NKG1LGE (Ljava/util/List;Landroidx/compose/ui/Modifier;IFJLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
 }
@@ -320,6 +291,35 @@ public final class com/naury/kinetica/ui/KAdaptiveDefaults {
 	public static final field INSTANCE Lcom/naury/kinetica/ui/KAdaptiveDefaults;
 	public final fun getListPaneWidth-D9Ej5fM ()F
 	public final fun getTwoPaneMinWidth-D9Ej5fM ()F
+}
+
+public final class com/naury/kinetica/ui/KAdaptiveSurface {
+	public static final field $stable I
+	public fun <init> (Lcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/SurfaceStyle;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCurrent (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/SurfaceStyle;
+	public final fun getDark ()Lcom/naury/kinetica/ui/SurfaceStyle;
+	public final fun getLight ()Lcom/naury/kinetica/ui/SurfaceStyle;
+	public fun hashCode ()I
+	public final fun pick (Z)Lcom/naury/kinetica/ui/SurfaceStyle;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KAdaptiveSurfaces {
+	public static final field $stable I
+	public static final field Acrylic Lcom/naury/kinetica/ui/KAdaptiveSurface;
+	public static final field BarGlass Lcom/naury/kinetica/ui/KAdaptiveSurface;
+	public static final field Clean Lcom/naury/kinetica/ui/KAdaptiveSurface;
+	public static final field INSTANCE Lcom/naury/kinetica/ui/KAdaptiveSurfaces;
+	public static final field Liquid Lcom/naury/kinetica/ui/KAdaptiveSurface;
+	public static final field LiteGlass Lcom/naury/kinetica/ui/KAdaptiveSurface;
+	public static final field Material Lcom/naury/kinetica/ui/KAdaptiveSurface;
+	public static final field MaterialGlass Lcom/naury/kinetica/ui/KAdaptiveSurface;
+	public static final field Mica Lcom/naury/kinetica/ui/KAdaptiveSurface;
+	public static final field OneUi Lcom/naury/kinetica/ui/KAdaptiveSurface;
+	public static final field OneUiGlass Lcom/naury/kinetica/ui/KAdaptiveSurface;
+	public static final field Tonal Lcom/naury/kinetica/ui/KAdaptiveSurface;
+	public static final fun tonal-8_81llA (J)Lcom/naury/kinetica/ui/KAdaptiveSurface;
 }
 
 public final class com/naury/kinetica/ui/KAlertDialogKt {
@@ -4753,7 +4753,7 @@ public final class com/naury/kinetica/ui/KineticaTheme {
 }
 
 public final class com/naury/kinetica/ui/KineticaThemeKt {
-	public static final fun KineticaTheme (Lcom/naury/kinetica/ui/AdaptiveSurface;ZLcom/naury/kinetica/ui/KineticaColors;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/foundation/Indication;Lcom/naury/kinetica/ui/KineticaDesign;FLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun KineticaTheme (Lcom/naury/kinetica/ui/KAdaptiveSurface;ZLcom/naury/kinetica/ui/KineticaColors;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/foundation/Indication;Lcom/naury/kinetica/ui/KineticaDesign;FLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun KineticaTheme (ZLcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KineticaColors;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/foundation/Indication;Lcom/naury/kinetica/ui/KineticaDesign;FLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final synthetic fun KineticaTheme (ZLcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KineticaColors;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/foundation/Indication;Lcom/naury/kinetica/ui/KineticaDesign;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun getLocalKineticaColors ()Landroidx/compose/runtime/ProvidableCompositionLocal;
