@@ -979,6 +979,14 @@ KineticaScaffold { padding ->
 
 #### 라이브 활동을 시스템 알림으로도 보이기
 
+시스템 알림은 별도 모듈 `kinetica-ui-notifications`에 있다. 패키지는 `com.naury.kinetica.ui.notifications`다.
+
+```kotlin
+implementation("com.naurylab:kinetica-ui-notifications:<버전>")
+```
+
+`kinetica-ui`만 쓰는 앱은 `POST_NOTIFICATIONS`를 선언하지 않아도 된다. 이 모듈을 넣은 앱은 선언해야 한다. Android lint의 `NotificationPermission` 검사가 라이브러리 바이트코드에서 알림을 올리는 호출을 찾으면, 그 기능을 실제로 쓰는지와 상관없이 앱 매니페스트에 이 권한이 있는지 보기 때문이다. 알림 코드를 `kinetica-ui`에서 떼어 낸 이유도 이것이다.
+
 `KLiveActivityNotificationEffect`를 두면 `KLiveActivityState`의 활동이 상태 표시줄과 잠금 화면 알림으로도 보인다. 활동이 시작되면 알림이 뜨고, 끝나면 내려가거나 `onEnd`가 돌려준 마지막 알림(밀어서 지울 수 있음)으로 바뀐다. 진행 람다가 읽는 값까지 따라가지만 갱신은 `minIntervalMillis`(기본 1초)에 한 번으로 묶는다. 시작과 끝은 기다리지 않는다.
 
 ```kotlin
@@ -1003,7 +1011,7 @@ API 레벨마다 이렇게 보인다.
 
 타이머나 녹음처럼 시간이 흐르는 활동은 매초 알림을 다시 올리지 말고 `chronometerBaseMillis`(그리고 남은 시간이면 `countDown = true`)를 준다. 시스템이 시간을 센다. 동작 버튼은 `actions`로 셋까지 넣는다.
 
-라이브러리는 권한을 요청하지 않고 매니페스트에 권한을 넣지 않는다. 호스트가 할 일은 다음과 같다.
+이 모듈은 권한을 요청하지 않고 매니페스트에 권한을 넣지 않는다. 호스트가 할 일은 다음과 같다.
 
 - `android.permission.POST_NOTIFICATIONS`를 매니페스트에 넣고 Android 13부터는 실행 중에 요청한다. 허용되지 않았으면 알림을 올리지 않을 뿐 오류는 없다. 허용 여부는 `KLiveActivityNotifications.canPost(context, channelId)`로 본다.
 - Live Update 승격을 바라면 `android.permission.POST_PROMOTED_NOTIFICATIONS`도 넣는다. Android 16 QPR2(API 36.1)부터 쓰는 일반 권한이라 실행 중 요청은 없다. 사용자가 앱의 승격을 껐는지는 `canPostPromoted(context)`로 보고, 설정 화면은 `promotionSettingsIntent(context)`로 연다.

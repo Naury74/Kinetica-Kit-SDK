@@ -96,6 +96,7 @@ UI 키트는 `kinetica-ui` 하나면 됩니다. 다른 기능은 필요한 모�
 | 모듈 | 용도 |
 | --- | --- |
 | `kinetica-ui` | 컴포넌트, 표면 스타일, 디자인 언어, 모션 |
+| `kinetica-ui-notifications` | 라이브 활동을 시스템 알림으로도 보이기. 넣으면 앱이 `POST_NOTIFICATIONS`를 선언해야 합니다 |
 | `kinetica-render-compose`, `kinetica-presets` | 효과 수정자 `Modifier.kineticaEffects`와 프리셋 |
 | `kinetica-board-compose` | 위젯 보드 |
 | `kinetica-player-compose`, `kinetica-serialization` | 애니메이션 플레이어, 서버 드리븐 UI |

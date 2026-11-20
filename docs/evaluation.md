@@ -160,12 +160,21 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 | 필요한 것만 쓰기 | `./gradlew :kinetica-player-compose:verifyReleaseClasspath` | `kinetica-ui`는 다른 Kinetica 모듈 없이 들어갑니다. 재생만 쓰면 core, motion, render, serialization, player 5개 모듈만 들어갑니다 |
 | 앱 크기 | `consumer-check` release APK | R8 적용. 재생기 예만 있던 2026-10-13에는 Compose 런타임을 포함해 약 680 KB였고, UI 키트, 보드, 편집기, Material 3 시나리오를 모두 넣은 지금은 약 3.7 MB입니다. Kinetica만 차지하는 크기는 따로 재지 않았습니다 |
 | R8, 난독화 | `./gradlew -p consumer-check :app:assembleRelease` | 리플렉션을 쓰지 않아 추가 keep 규칙 없이 빌드됩니다 |
+| 알림 권한 없이 lint 통과 | 아래 명령 | `consumer-check` 앱은 매니페스트에 `POST_NOTIFICATIONS`가 없고 `kinetica-ui`만 씁니다. lint `NotificationPermission`을 fatal로 두었으므로 `kinetica-ui`에 알림 호출이 다시 들어가면 `lintDebug`와 release 빌드의 `lintVitalRelease`가 실패합니다. 저장소 안에서는 `:kinetica-ui:verifyNoNotificationPosting`이 같은 것을 먼저 막습니다 |
 | 설계 문서 | [architecture.md](architecture.md), [integration.md](integration.md), [adr/](adr) | 모듈 경계, 좌표계, 데이터 흐름, 설계 결정 이유 |
-| 공개 API 관리 | `<모듈>/api/*.api` | JVM 모듈 7개와 Android 모듈 8개 모두 `check`가 dump와 비교합니다([ADR-0005](adr/0005-abi-dumps.md)) |
+| 공개 API 관리 | `<모듈>/api/*.api` | JVM 모듈 7개와 Android 모듈 9개 모두 `check`가 dump와 비교합니다([ADR-0005](adr/0005-abi-dumps.md)) |
 | 안정성 | `./gradlew check` | 단위 테스트, Robolectric 화면 테스트, 적대적 입력 fuzz 테스트를 합쳐 1,600여 개 |
 | 안전 | [SECURITY.md](../SECURITY.md) | SDK는 네트워크를 직접 쓰지 않고, 서버 화면도 호스트가 받아 옵니다. 외부 문서는 크기 상한과 검증을 거치고, 웹 URL과 파일 URI 이미지는 열지 않습니다 |
 | 성능 | [performance.md](performance.md), [docs 35 성능](35-ui-kit.md#성능) | 실기기 쇼케이스 스크롤 끊김 0.5% 미만, 보드 스크롤 p50 5 ms, JVM에서 노드 2,000개 장면의 명령 처리 p95 약 0.4 ms |
 | Java | [integration.md#java](integration.md#java) | `kinetica-java`의 정적 진입점과 Java 테스트가 있습니다 |
+
+호스트 앱 lint는 배포 artifact로 확인합니다. 기존 판을 덮지 않도록 따로 버전을 줍니다.
+
+```bash
+export ANDROID_HOME=~/Library/Android/sdk
+./gradlew publishToMavenLocal -PKINETICA_VERSION=1.0.0-alpha08-lintcheck --max-workers=1
+./gradlew -p consumer-check :app:lintDebug -PKINETICA_VERSION=1.0.0-alpha08-lintcheck
+```
 
 ## 6. 알려진 제한
 
