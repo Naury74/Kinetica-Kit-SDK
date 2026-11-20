@@ -111,10 +111,9 @@ minSdk 26, Kotlin 2.2 이상. Material 3 없이도, 함께여도 씁니다.
 
 ```kotlin
 setContent {
-    val dark = isSystemInDarkTheme()
     KineticaTheme(
-        // 단색 표면. 글래스는 SurfaceStyles.Liquid, 톤은 SurfaceStyles.tonal(brandColor)
-        surface = if (dark) SurfaceStyles.CleanDark else SurfaceStyles.CleanLight,
+        // 다크 모드를 따르는 단색 표면. Material 3 앱이면 SurfaceStyles.material(colorScheme)
+        surface = AdaptiveSurfaces.Clean,
         colors = KineticaColors(accent = Color(0xFF3B5BDB)),
         design = KineticaDesigns.Material,
     ) {

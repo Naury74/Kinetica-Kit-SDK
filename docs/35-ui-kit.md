@@ -92,26 +92,22 @@ KineticaScaffold(
 MaterialTheme(colorScheme = scheme) {
     KineticaTheme(
         darkTheme = dark,
-        surface = if (dark) SurfaceStyles.CleanDark else SurfaceStyles.CleanLight,
-        colors = KineticaColors(
-            accent = MaterialTheme.colorScheme.primary,
-            onAccent = MaterialTheme.colorScheme.onPrimary,
-            destructive = MaterialTheme.colorScheme.error,
-            onDestructive = MaterialTheme.colorScheme.onError,
-        ),
+        surface = AdaptiveSurfaces.Clean, // 밝으면 CleanLight, 어두우면 CleanDark
+        colors = KineticaColors.from(MaterialTheme.colorScheme),
         textStyle = MaterialTheme.typography.bodyLarge,
     ) { App() }
 }
 ```
 
-색은 짝이 되는 글자 색과 함께 넘긴다. Material 다크 테마의 `error`(기본 #FFB4AB)는 어두운 `onError`와 짝을 이루는 옅은 색이다. `destructive`만 넘기면 채운 버튼이 기본 흰 글자와 대비 4.5:1을 맞추려고 색을 진하게 바꾸면서 탁한 분홍이 된다. 짝을 맞출 수 없다면 다크 테마에서는 `destructive`를 넘기지 말고 기본값(#FF3B30)을 쓴다.
+색을 직접 정할 때는 짝이 되는 글자 색과 함께 넘긴다. Material 다크 테마의 `error`(기본 #FFB4AB)는 어두운 `onError`와 짝을 이루는 옅은 색이다. `destructive`만 넘기면 채운 버튼이 기본 흰 글자와 대비 4.5:1을 맞추려고 색을 진하게 바꾸면서 탁한 분홍이 된다. `KineticaColors.from(colorScheme)`은 이 짝을 알아서 맞춘다([Material 테마와 함께 쓰기](#material-테마와-함께-쓰기)).
 
 | 파라미터 | 뜻 |
 | --- | --- |
-| `darkTheme` | 기본값은 시스템 다크 모드. 앱이 다크 모드를 직접 정하면 그 값을 넘긴다 |
-| `surface` | 기본 표면 스타일. 주지 않으면 `darkTheme`에 따라 `SurfaceStyles.Liquid`나 `LiquidDark`를 쓴다 |
+| `darkTheme` | 기본값은 시스템 다크 모드. 앱이 다크 모드를 직접 정하면 그 값을 넘긴다. 안에서는 `KineticaTheme.isDarkTheme`으로 읽는다 |
+| `surface` | 기본 표면 스타일. 주지 않으면 `darkTheme`에 따라 `SurfaceStyles.Liquid`나 `LiquidDark`를 쓴다. `AdaptiveSurfaces.Clean`처럼 밝기 짝을 넘기면 `darkTheme`에 맞는 쪽을 쓴다 |
 | `colors` | `KineticaColors(accent, onAccent, positive, destructive, onPositive, onDestructive)` |
 | `textStyle` | 글꼴 관련 값(fontFamily 등)만 가져오고, 크기와 굵기, 줄 높이는 컴포넌트가 정한다 |
+| `textScale` | 키트 글자 크기에 곱하는 배율. 기본값 1. 시스템 글꼴 크기 설정 위에 한 번 더 곱한다 |
 | `indication` | 안쪽 `LocalIndication`. 기본값은 `KIndication()`이고, `null`이면 호스트 값을 그대로 둔다 |
 | `design` | 컴포넌트 형태를 정하는 디자인 언어. [디자인 언어와 형태](#디자인-언어와-형태)에서 설명한다 |
 
@@ -139,8 +135,53 @@ MaterialTheme(colorScheme = scheme) {
 BasicText("내 프로젝트", style = KineticaTheme.typography.title.copy(color = KineticaTheme.surface.contentColor))
 ```
 
-단계에는 `textStyle`의 글꼴과 디자인 언어의 `titleWeight`, `labelWeight`가 입혀 있고 색은 비어 있다. 지금은 읽기 전용이라 값을 바꿔도 키트 컴포넌트의 글자는 그대로다.
+단계에는 `textStyle`의 글꼴과 디자인 언어의 `titleWeight`, `labelWeight`가 입혀 있고 색은 비어 있다. 표의 크기는 `textScale`을 곱하기 전 값이다.
+`BasicText`로 직접 그리는 글자까지 배율을 맞추려면 `KineticaTheme.resolve(style)`에 넣는다. 키트 컴포넌트(`RollingText` 등)에 넘기는 스타일은 컴포넌트가 배율을 입히므로 그대로 넘긴다.
+
+글자 체계는 이렇게 바꾼다.
+
+| 바꿀 것 | 방법 |
+| --- | --- |
+| 글꼴 | `KineticaTheme(textStyle = TextStyle(fontFamily = brandFont))`. Material 앱이면 `MaterialTheme.typography.bodyLarge`를 그대로 넘겨도 글꼴만 가져온다 |
+| 전체 크기 | `KineticaTheme(textScale = 1.1f)`. 버튼, 목록, 입력란, 시트처럼 글자를 그리는 컴포넌트 대부분이 따른다. 배지 숫자와 차트 눈금은 아직 따르지 않는다 |
+| 단계마다 크기와 굵기 | 아직 지원하지 않는다. 단계는 읽기 전용이다 |
+
+다음 판에서 할 일: 단계별 크기와 굵기를 테마로 덮어쓰는 `KineticaTypography` 생성 함수, 컴포넌트마다 고정 sp 대신 단계를 읽게 바꾸기, 배지 숫자와 차트 눈금처럼 직접 측정해 그리는 글자도 배율 따르기.
+
 `Modifier.glass`의 기본 스타일은 `KineticaTheme.glassStyle`이고, 표면이 글래스가 아니면 표면 밝기에 맞춘 Liquid 스타일이다.
+
+### Material 테마와 함께 쓰기
+
+Material 3 앱이면 색 체계(`ColorScheme`) 하나로 키트 색과 단색 표면을 만든다. 두 함수는 Material 3 타입을 받으므로 앱이 `androidx.compose.material3:material3`에 의존해야 하고, 키트 자체는 Material 3를 끌어오지 않는다.
+
+| 함수 | 만드는 것 |
+| --- | --- |
+| `KineticaColors.from(colorScheme)` | `accent`/`onAccent` = `primary`/`onPrimary`, `destructive`/`onDestructive` = `error`/`onError`. `positive`는 Material 3에 없으므로 기본 초록이고 인자로 바꾼다 |
+| `SurfaceStyles.material(colorScheme)` | 단색 표면. 카드는 `surfaceContainer`, 바탕은 `surface`, 글자는 `onSurface`, 보조 글자는 `onSurfaceVariant`, 트랙은 `surfaceContainerHighest`. 다크 색 체계를 넘기면 어두운 표면이 된다 |
+
+Material 3의 색 짝은 밝은 테마와 다크 테마 모두 4.5:1을 넘으므로 채운 버튼이 색을 고치지 않고 그대로 칠한다. 직접 만든 색 체계라 짝이 4.5:1에 못 미치면 다른 색처럼 채운 면만 기준을 막 넘는 만큼 고친다(`LocalKineticaFillContrast`).
+
+Android 12부터는 배경화면에서 뽑은 동적 색을 쓰고, 그 아래에서는 앱이 정한 기본 색을 쓴다.
+
+```kotlin
+val dark = isSystemInDarkTheme()
+val context = LocalContext.current
+val scheme = when {
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    dark -> darkColorScheme(primary = Color(0xFF9ECAFF))
+    else -> lightColorScheme(primary = Color(0xFF1565C0))
+}
+MaterialTheme(colorScheme = scheme) {
+    KineticaTheme(
+        darkTheme = dark,
+        surface = SurfaceStyles.material(scheme),
+        colors = KineticaColors.from(scheme),
+        textStyle = MaterialTheme.typography.bodyLarge,
+    ) { App() }
+}
+```
+
+글래스 표면을 쓰려면 `surface`만 `AdaptiveSurfaces.MaterialGlass`처럼 바꾸고 `colors`는 그대로 둔다. Kotlin에서 두 함수는 확장 함수라 `com.naury.kinetica.ui.from`, `com.naury.kinetica.ui.material`을 가져와야 한다(IDE가 자동으로 가져온다).
 
 ### 표면 스타일 `SurfaceStyle`
 
@@ -149,6 +190,11 @@ BasicText("내 프로젝트", style = KineticaTheme.typography.title.copy(color 
 | `SurfaceStyle.Glass(style)` | 배경을 블러 처리해 비춘다. 블러 값은 `GlassStyle`이 정한다 | `SurfaceStyles.Liquid`, `LiquidDark`, `Acrylic`, `AcrylicDark`, `OneUiGlass`, `OneUiGlassDark`, `Vision`, `Frosted`, `Mica`, `MicaDark`, `MaterialGlass`, `MaterialGlassDark`, `HarmonyOs`, `Obsidian`, `Pastel`, 화면 폭 바 전용 `BarGlass`, `BarGlassDark` |
 | `SurfaceStyle.Solid(color, contentColor, background, border, borderWidth, elevation, contentMuted, raised, sheen, borderEnd, shadowColor)` | 단색 표면. 테두리(`borderEnd`를 주면 위아래 두 색 그라디언트), 그림자(`shadowColor`로 색과 진하기), 위쪽 광택(`sheen`)을 줄 수 있다 | `SurfaceStyles.CleanLight`, `CleanDark`, `OneUi`, `OneUiDark`, `Material`, `MaterialDark`, `LiteGlass`, `LiteGlassDark` |
 | `SurfaceStyle.Tonal(accent, dark, elevation)` | 강조색을 옅게 섞은 표면. 톤 표면끼리 겹쳐도 경계가 보이도록 옅은 강조색 테두리를 두른다 | `SurfaceStyles.Tonal`, `TonalDark`, `SurfaceStyles.tonal(색, dark)` |
+
+단색과 톤 표면은 스스로 다크 모드를 따라가지 않는다. 다크 모드를 지원하는 앱은 밝은 판과 어두운 판을 짝지은 `AdaptiveSurface`를 넘긴다.
+`KineticaTheme(surface = AdaptiveSurfaces.Clean)`이면 `darkTheme`에 따라 `CleanLight`나 `CleanDark`를 쓴다.
+프리셋은 `Clean`, `OneUi`, `Material`, `LiteGlass`, `Tonal`, `Liquid`, `Acrylic`, `OneUiGlass`, `Mica`, `MaterialGlass`, `BarGlass`와 `AdaptiveSurfaces.tonal(색)`이고,
+직접 짝지을 때는 `AdaptiveSurface(light, dark)`를 쓴다. 컴포넌트 하나나 `KineticaScaffold`에 줄 때는 `AdaptiveSurfaces.Clean.current`처럼 지금 테마 밝기로 고른 값을 넘긴다.
 
 ```kotlin
 // 컴포넌트 하나만 다른 표면으로
@@ -178,6 +224,20 @@ val paper = SurfaceStyle.Solid(
 val pill = (SurfaceStyles.LiteGlass as SurfaceStyle.Solid).copy(shadowColor = Color.Black.copy(alpha = 0.18f))
 ```
 - `SurfaceStyle.Solid`에 `contentMuted`(부제와 안내 글 같은 보조 글자색)와 `raised`(빈 트랙, 선택된 세그먼트, 작은 버튼 바탕처럼 한 단계 올라온 면의 색)를 주면 컴포넌트가 그 색을 그대로 쓴다. 주지 않으면 `contentColor`를 자리마다 알맞게 옅게 쓴다. 호스트 팔레트를 옮길 때 쓴다.
+
+### 미리보기에서의 모습
+
+Android Studio 미리보기(`@Preview`, `LocalInspectionMode`가 true)는 배경 기록, RenderEffect 블러, AGSL 셰이더, 센서, 접힘 정보를 흉내 내지 못한다. 그래서 키트는 미리보기에서 다르게 그린다.
+
+| 기기에서 | 미리보기에서 |
+| --- | --- |
+| 글래스가 배경을 블러로 비춘다(`KineticaScaffold`, `Modifier.glass`, `KGlassGroup`) | 배경을 기록하지 않고 `GlassStyle.fallback` 반투명 색으로 칠한다 |
+| 렌즈, 물결, 메시 그라디언트, 흐림 글, 덩어리 합치기, 가장자리 블러가 셰이더나 블러를 쓴다 | 셰이더 없이 대체 모양으로 그린다. 가장자리 블러는 투명도로만 사라진다 |
+| 반복 애니메이션이 돈다 | `isReducedMotion()`이 true라 첫 프레임에 멈춘다. `LocalKineticaReducedMotion`을 직접 주면 그 값을 따른다 |
+| `motionTilt`, `holographic(useSensor = true)`가 기울기 센서를 받는다 | 센서를 등록하지 않는다 |
+| 폴더블 접힘 정보를 읽는다(`rememberKWindowLayout`, `KListDetail`) | 평평한 화면으로 본다 |
+
+미리보기 예는 저장소의 `kinetica-ui/src/debug/.../KineticaPreviews.kt`에 있다(debug 소스셋이라 배포 AAR에는 없다). 앱에서 미리보기를 만들 때도 화면을 `KineticaTheme`과 `KineticaScaffold`로 감싸면 기기와 같은 색과 모양이 나온다.
 
 ### 특정 이미지 위에 글래스 올리기
 
