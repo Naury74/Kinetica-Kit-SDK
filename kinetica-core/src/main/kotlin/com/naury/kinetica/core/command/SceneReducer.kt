@@ -5,8 +5,10 @@ import com.naury.kinetica.core.scene.Layouts
 import com.naury.kinetica.core.scene.SceneDocument
 import com.naury.kinetica.core.scene.SceneLimits
 import com.naury.kinetica.core.scene.SceneValidator
+import com.naury.kinetica.core.scene.SceneViolation
 import com.naury.kinetica.core.scene.TextMeasurer
 import com.naury.kinetica.core.scene.Tokens
+import com.naury.kinetica.core.scene.ViolationCode
 
 /**
  * 명령을 문서에 적용하는 순수 함수. 상태가 없으며 입력이 같으면 항상 같은 결과를 낸다.
@@ -17,7 +19,7 @@ import com.naury.kinetica.core.scene.Tokens
 public class SceneReducer
 @JvmOverloads
 constructor(
-    limits: SceneLimits = SceneLimits.Default,
+    private val limits: SceneLimits = SceneLimits.Default,
     private val textMeasurer: TextMeasurer? = null,
 ) {
     private val validator = SceneValidator(limits)
@@ -68,7 +70,13 @@ constructor(
     // 레이아웃은 검사를 통과한 값으로만 계산하고, 레이아웃이 만든 위치와 크기도 다시 검사한다.
     private fun settle(before: SceneDocument, proposed: SceneDocument): CommandResult {
         val violations = validator.validate(proposed)
-        val settled = if (violations.isEmpty()) settleDocument(before, proposed, textMeasurer) else proposed
+        val settled = if (violations.isEmpty()) {
+            settleDocument(before, proposed, textMeasurer, limits.maxNodes) ?: return CommandResult.Rejected(
+                CommandError.InvalidResult(listOf(SceneViolation(ViolationCode.TooManyNodes, "컴포넌트 인스턴스를 펼칠 수 없습니다."))),
+            )
+        } else {
+            proposed
+        }
         val finalViolations = if (settled === proposed) violations else validator.validate(settled)
         return if (finalViolations.isEmpty()) applied(settled) else CommandResult.Rejected(CommandError.InvalidResult(finalViolations))
     }
@@ -82,12 +90,20 @@ constructor(
  * 4. 인스턴스를 원본에 맞춘다.
  * 5. 제약과 자동 레이아웃을 계산한다.
  *
+ * 4단계에서 노드 수가 [maxNodes]를 넘거나 컴포넌트 순환이 있으면 `null`이다.
+ *
  * 순서가 바뀌면 사용자가 고친 값이 동기화 과정에서 지워진다.
  */
-internal fun settleDocument(before: SceneDocument, after: SceneDocument, measurer: TextMeasurer? = null): SceneDocument {
+internal fun settleDocument(
+    before: SceneDocument,
+    after: SceneDocument,
+    measurer: TextMeasurer? = null,
+    maxNodes: Int = SceneLimits.Default.maxNodes,
+): SceneDocument? {
     val captured = Components.captureOverrides(before, after)
     val unlinked = Tokens.unlinkEdited(before, captured)
-    val synced = Components.sync(Tokens.resolve(unlinked))
+    // 인스턴스를 펼친 노드 수가 한도를 넘거나 컴포넌트끼리 서로를 품으면 명령을 거부한다.
+    val synced = Components.sync(Tokens.resolve(unlinked), maxNodes) ?: return null
     return Layouts.settle(before, synced, measurer)
 }
 

@@ -142,6 +142,8 @@ class SceneValidatorTest {
 
         assertThat(uriCodes("content://media/external/images/1")).isEmpty()
         assertThat(uriCodes("android.resource://com.example/drawable/photo")).isEmpty()
+        assertThat(uriCodes("content://media/a%2520b.png")).isEmpty()
+        assertThat(uriCodes("content://media/v1..2/a.png")).isEmpty()
         listOf(
             "https://example.com/a.png",
             "http://example.com/a.png",
@@ -149,6 +151,9 @@ class SceneValidatorTest {
             "/data/data/app/files/a.png",
             "content://media/../../secret",
             "content://media/%2e%2e/secret",
+            "content://media/%252e%252e/secret",
+            "content://media/%25252E%25252e%25252Fsecret",
+            "content://media/a/..%5csecret",
             "content://media/a b",
             "javascript:alert(1)",
         ).forEach { assertThat(uriCodes(it)).containsExactly(ViolationCode.InvalidUri) }

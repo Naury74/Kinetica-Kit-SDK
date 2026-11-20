@@ -1014,6 +1014,7 @@ public final class com/naury/kinetica/core/scene/Components {
 	public static final field INSTANCE Lcom/naury/kinetica/core/scene/Components;
 	public final fun childId-BJcnj_c (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun sync (Lcom/naury/kinetica/core/scene/SceneDocument;)Lcom/naury/kinetica/core/scene/SceneDocument;
+	public final fun sync (Lcom/naury/kinetica/core/scene/SceneDocument;I)Lcom/naury/kinetica/core/scene/SceneDocument;
 }
 
 public final class com/naury/kinetica/core/scene/CornerRadii {

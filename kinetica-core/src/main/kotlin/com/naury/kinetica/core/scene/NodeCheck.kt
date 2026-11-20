@@ -15,7 +15,10 @@ public fun isValidDataKey(key: String): Boolean = dataKeyPattern.matches(key)
 
 private val actionQueryPattern = Regex("[A-Za-z0-9._~%=&+-]{0,512}")
 
-/** 액션 형식. 데이터 키와 같은 형식의 이름 뒤에 `?`와 URL에 안전한 문자로 된 파라미터를 최대 512자까지 붙일 수 있다([SceneAction]). */
+/** 액션 형식. 데이터 키와 같은 형식의 이름 뒤에 `?`와 URL에 안전한 문자로 된 파라미터를 최대 512자까지 붙일 수 있다([SceneAction]).
+ *
+ * `%`로 인코딩한 값은 [SceneAction.parse]가 풀면 어떤 문자든 될 수 있으므로, 이 검사를 통과했다고 해서 값이 안전하다는 뜻은 아니다.
+ */
 public fun isValidAction(action: String): Boolean =
     isValidDataKey(action.substringBefore('?')) && actionQueryPattern.matches(action.substringAfter('?', ""))
 

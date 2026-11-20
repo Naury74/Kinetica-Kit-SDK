@@ -26,12 +26,34 @@ public object Components {
      * 인스턴스마다 원본 자손을 복사해 자식을 다시 만든다. 위치, 크기, 모양은 원본을 따르고 오버라이드한 값만 인스턴스 값을 쓴다.
      * 인스턴스 자신의 위치와 크기는 바꾸지 않는다. 원본이 사라진 인스턴스는 현재 자식을 그대로 둔 채 일반 Frame이 된다.
      * 원본 안에 다른 컴포넌트 인스턴스가 있으면 안쪽부터 맞도록 중첩 깊이만큼 반복한다.
+     *
+     * 펼친 결과가 노드 10만 개(입력 문서가 더 크면 입력 노드 수)를 넘거나 컴포넌트끼리 서로를 품는 순환이 있으면
+     * 펼치지 않고 [document]를 그대로 돌려준다. 실패를 구분해야 하면 노드 수 한도를 받는 [sync] 오버로드를 쓴다.
      */
-    public fun sync(document: SceneDocument): SceneDocument {
-        if (document.nodes.values.none { it.instanceOf != null }) return document
+    public fun sync(document: SceneDocument): SceneDocument = sync(document, maxOf(LEGACY_MAX_NODES, document.nodes.size)) ?: document
+
+    /**
+     * [sync]와 같지만 펼치는 도중 노드 수가 [maxNodes]를 넘거나, 컴포넌트 A가 B의 인스턴스를 품고 B가 다시 A의 인스턴스를 품는
+     * 순환이 있으면 즉시 멈추고 `null`을 돌려준다. 외부에서 받은 문서는 인스턴스가 서로를 곱으로 펼쳐 메모리를 다 쓸 수 있으므로
+     * 문서 한도([SceneLimits.maxNodes])를 넘겨 호출한다.
+     *
+     * @param maxNodes 결과 문서가 가질 수 있는 최대 노드 수. 1 이상이어야 한다.
+     * @throws IllegalArgumentException [maxNodes]가 1보다 작은 경우
+     */
+    public fun sync(document: SceneDocument, maxNodes: Int): SceneDocument? {
+        require(maxNodes >= 1) { "maxNodes는 1 이상이어야 합니다: $maxNodes" }
+        return when {
+            document.nodes.values.none { it.instanceOf != null } -> document
+            hasComponentCycle(document) -> null
+            else -> expand(document, maxNodes)
+        }
+    }
+
+    /** 한 번 펼칠 때마다 한 단계 안쪽 인스턴스까지 맞는다. 더 바뀌지 않으면 멈추고, 한도를 넘으면 `null`이다. */
+    private fun expand(document: SceneDocument, maxNodes: Int): SceneDocument? {
         var current = document
         repeat(MAX_NESTING) {
-            val next = syncOnce(current)
+            val next = syncOnce(current, maxNodes) ?: return null
             if (next == current) return current
             current = next
         }
@@ -91,7 +113,8 @@ public object Components {
         return result
     }
 
-    private fun syncOnce(document: SceneDocument): SceneDocument {
+    /** 한 번 펼친 문서. 펼치는 도중 노드 수가 [maxNodes]를 넘으면 그 자리에서 멈추고 `null`이다. */
+    private fun syncOnce(document: SceneDocument, maxNodes: Int): SceneDocument? {
         val nodes = LinkedHashMap(document.nodes)
         document.nodes.values.filter { it.instanceOf != null }.forEach { snapshot ->
             // 안쪽 인스턴스의 원본이 바뀌어 바깥 인스턴스가 이번 반복에서 이 노드를 새로 복사했을 수 있으므로 현재 값을 쓴다.
@@ -104,11 +127,12 @@ public object Components {
                 nodes[instance.id] = instance.copy(instanceOf = null, bindings = instance.bindings - BoundProperty.Variant)
                 return@forEach
             }
-            val copies = copySubtree(document, main, instance, link.overrides)
+            val copies = copySubtree(document, main, instance, link.overrides, maxNodes) ?: return null
             val frame = instance.content as? NodeContent.Frame ?: return@forEach
             val old = descendants(document, instance.id)
             old.filterNot(copies::containsKey).forEach(nodes::remove)
             nodes.putAll(copies)
+            if (nodes.size > maxNodes) return null
             // 인스턴스 크기가 원본과 다르면 자식은 원본 크기를 기준으로 제약을 따른다. 자동 레이아웃이면 레이아웃이 위치를 정한다.
             if (mainFrame.layout == null && mainFrame.size != frame.size) {
                 Layouts.follow(nodes, mainFrame.childIds.map { childId(instance.id, it) }, mainFrame.size, frame.size)
@@ -123,15 +147,25 @@ public object Components {
         return document.copy(nodes = nodes)
     }
 
-    /** 원본 루트를 뺀 자손 전체를 인스턴스 아래로 복사한다. */
+    /**
+     * 원본 루트를 뺀 자손 전체를 인스턴스 아래로 복사한다. 복사본이 [maxNodes]개를 넘으면 `null`이다.
+     * 원본 안의 인스턴스는 복사본에도 [SceneNode.instanceOf]를 남겨 다음 반복에서 다시 펼친다. 중첩 인스턴스는 이렇게 맞춘다.
+     */
     private fun copySubtree(
         document: SceneDocument,
         main: SceneNode,
         instance: SceneNode,
         overrides: Map<NodeId, Override>,
-    ): Map<NodeId, SceneNode> {
+        maxNodes: Int,
+    ): Map<NodeId, SceneNode>? {
         val copies = LinkedHashMap<NodeId, SceneNode>()
+        var overflow = false
         fun copy(sourceId: NodeId, parent: NodeId) {
+            if (overflow) return
+            if (copies.size >= maxNodes) {
+                overflow = true
+                return
+            }
             val source = document.nodes[sourceId] ?: return
             val id = childId(instance.id, sourceId)
             val override = overrides[sourceId]
@@ -149,7 +183,7 @@ public object Components {
             (source.content as? NodeContent.Container)?.childIds?.forEach { copy(it, id) }
         }
         (main.content as NodeContent.Frame).childIds.forEach { copy(it, instance.id) }
-        return copies
+        return copies.takeUnless { overflow }
     }
 
     private fun copiedContent(content: NodeContent, instanceId: NodeId, override: Override?): NodeContent = when (content) {
@@ -187,9 +221,59 @@ public object Components {
         }
 
     private const val MAX_NESTING = 8
+
+    /** 노드 수 한도를 받지 않는 [sync]가 쓰는 한도. 기본 문서 한도의 10배다. */
+    private const val LEGACY_MAX_NODES = 100_000
     private const val FNV_OFFSET = -0x340d631b7bdddcdbL
     private const val FNV_PRIME = 0x100000001b3L
     private const val HASH_DIGITS = 16
+}
+
+/**
+ * 컴포넌트 원본 A의 자손에 원본 B의 인스턴스가 있으면 A→B로 잇고, 이 그래프에 길이 2 이상의 순환이 있으면 `true`.
+ * 원본 안에 자기 인스턴스를 넣은 경우는 동기화가 일반 Frame으로 바꾸므로 순환으로 보지 않는다.
+ */
+private fun hasComponentCycle(document: SceneDocument): Boolean {
+    val edges = componentEdges(document)
+    // 반복 깊이 우선 탐색. 탐색 중인 노드를 다시 만나면 순환이다.
+    val visiting = HashSet<NodeId>()
+    val done = HashSet<NodeId>()
+    for (start in edges.keys) {
+        if (start in done) continue
+        val stack = ArrayDeque<Pair<NodeId, Iterator<NodeId>>>()
+        visiting += start
+        stack.addLast(start to edges[start].orEmpty().iterator())
+        while (stack.isNotEmpty()) {
+            val (id, next) = stack.last()
+            val child = if (next.hasNext()) next.next() else null
+            if (child == null) {
+                visiting -= id
+                done += id
+                stack.removeLast()
+            } else if (child in visiting) {
+                return true
+            } else if (child !in done) {
+                visiting += child
+                stack.addLast(child to edges[child].orEmpty().iterator())
+            }
+        }
+    }
+    return false
+}
+
+/** 컴포넌트 원본 id에서, 그 자손에 인스턴스로 들어 있는 다른 원본 id로 가는 간선. */
+private fun componentEdges(document: SceneDocument): Map<NodeId, Set<NodeId>> {
+    val edges = HashMap<NodeId, MutableSet<NodeId>>()
+    document.nodes.values.forEach { node ->
+        val target = node.instanceOf?.main ?: return@forEach
+        val visited = HashSet<NodeId>()
+        var ancestor = node.parentId?.let(document.nodes::get)
+        while (ancestor != null && visited.add(ancestor.id)) {
+            if (ancestor.component != null && ancestor.id != target) edges.getOrPut(ancestor.id, ::HashSet) += target
+            ancestor = ancestor.parentId?.let(document.nodes::get)
+        }
+    }
+    return edges
 }
 
 /** 디자인 토큰을 노드 색에 반영하는 순수 함수 모음. */
