@@ -72,6 +72,17 @@ KineticaTheme(surface = SurfaceStyles.CleanLight, design = KineticaDesigns.Fluen
 
 ## 3. 자주 쓰는 예
 
+화면 하나를 통째로 가져다 고쳐 쓰고 싶다면 쇼케이스의 시작 화면을 복사합니다. 파일마다 Kinetica UI와 Compose만 쓰므로 그 파일 하나를 옮기고 패키지 이름만 바꾸면 빌드됩니다. 쇼케이스 앱에서는 앱 화면 예 → 복사해서 시작하기에서 열어 볼 수 있습니다.
+
+| 화면 | 파일 |
+| --- | --- |
+| 로그인(입력 검사, 로딩 버튼, 로그인 상태 유지) | [LoginStarter.kt](../sample-showcase/src/main/kotlin/com/naury/kinetica/showcase/starter/LoginStarter.kt) |
+| 설정(묶음 목록, 스위치, 세그먼트, 확인 다이얼로그) | [SettingsStarter.kt](../sample-showcase/src/main/kotlin/com/naury/kinetica/showcase/starter/SettingsStarter.kt) |
+| 목록과 상세(넓은 화면에서 두 칸) | [ListDetailStarter.kt](../sample-showcase/src/main/kotlin/com/naury/kinetica/showcase/starter/ListDetailStarter.kt) |
+| 결제 확인(수량, 결제 수단, 아래에 붙은 결제 버튼) | [CheckoutStarter.kt](../sample-showcase/src/main/kotlin/com/naury/kinetica/showcase/starter/CheckoutStarter.kt) |
+
+쇼케이스의 다른 데모도 카드 오른쪽 위 '코드 보기'를 누르면 그 카드의 소스 파일이 열립니다.
+
 **효과 붙이기.** 어떤 Composable이든 수정자 한 줄로 붙습니다. 클릭과 스크롤은 그대로 동작합니다.
 
 ```kotlin
