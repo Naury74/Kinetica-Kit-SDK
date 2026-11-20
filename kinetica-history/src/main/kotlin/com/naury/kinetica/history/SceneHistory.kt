@@ -8,7 +8,8 @@ import com.naury.kinetica.core.scene.SceneDocument
  * 스레드 안전하지 않다. [KineticaSession]이 쓰기를 직렬화한다.
  *
  * @param capacity 보관할 최대 단계 수. 넘으면 가장 오래된 단계부터 버린다.
- * @param maxChangedNodes 모든 단계에 걸쳐 보관하는 바뀐 노드 수의 합계 한도. 메모리 예산 역할을 한다.
+ * @param maxChangedNodes 모든 단계에 걸쳐 보관하는 변경 크기의 합계 한도. 메모리 예산 역할을 한다. 바뀐 노드 하나를 1로 세고,
+ *   timeline 변경은 track과 keyframe 하나마다 1, 문서 머리(extensions, 토큰) 변경은 토큰 하나와 글자 256자마다 1로 함께 센다.
  * @throws IllegalArgumentException 한도가 0 이하인 경우
  */
 public class SceneHistory(private val capacity: Int = DEFAULT_CAPACITY, private val maxChangedNodes: Int = DEFAULT_MAX_CHANGED_NODES) {
@@ -56,9 +57,9 @@ public class SceneHistory(private val capacity: Int = DEFAULT_CAPACITY, private 
 
     private fun trim() {
         while (undoStack.size > capacity) undoStack.removeFirst()
-        var retained = undoStack.sumOf { it.diff.changedNodeCount }
+        var retained = undoStack.sumOf { it.diff.cost }
         while (retained > maxChangedNodes && undoStack.size > 1) {
-            retained -= undoStack.removeFirst().diff.changedNodeCount
+            retained -= undoStack.removeFirst().diff.cost
         }
     }
 

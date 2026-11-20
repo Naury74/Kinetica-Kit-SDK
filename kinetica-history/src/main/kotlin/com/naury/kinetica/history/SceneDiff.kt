@@ -22,6 +22,15 @@ internal class SceneDiff private constructor(
 ) {
     val changedNodeCount: Int get() = nodesAfter.size
 
+    /**
+     * 기록 예산에서 이 단계가 차지하는 크기. 바뀐 노드 하나를 1로 세고, timeline은 track과 keyframe 수로,
+     * 문서 머리(extensions, 토큰)와 최상위 순서는 길이에 맞춰 환산한다. 노드는 그대로 두고 timeline만 크게 바꾼 단계도 예산을 쓰게 하려는 것이다.
+     */
+    val cost: Long = nodesAfter.size.toLong() +
+        (timelines?.let { timelineCost(it.before) + timelineCost(it.after) } ?: 0L) +
+        (header?.let { headerCost(it.before) + headerCost(it.after) } ?: 0L) +
+        (rootOrder?.let { (it.before.size + it.after.size).toLong() / ROOT_IDS_PER_UNIT + 1 } ?: 0L)
+
     val isEmpty: Boolean
         get() = nodesAfter.isEmpty() && rootOrder == null && timelines == null && header == null
 
@@ -61,6 +70,15 @@ internal class SceneDiff private constructor(
     }
 
     companion object {
+        private const val ROOT_IDS_PER_UNIT = 64
+        private const val HEADER_CHARS_PER_UNIT = 256
+
+        private fun timelineCost(timelines: List<Timeline>): Long =
+            timelines.sumOf { timeline -> 1L + timeline.tracks.sumOf { 1L + it.keyframes.size } }
+
+        private fun headerCost(header: Header): Long = 1L + header.tokens.size +
+            header.extensions.entries.sumOf { (key, value) -> (key.length + value.length).toLong() } / HEADER_CHARS_PER_UNIT
+
         fun between(before: SceneDocument, after: SceneDocument): SceneDiff {
             val nodesBefore = HashMap<NodeId, SceneNode?>()
             val nodesAfter = HashMap<NodeId, SceneNode?>()
