@@ -7,11 +7,19 @@ asm = "9.11.1"
 compileSdk = "37"
 targetSdk = "37"
 minSdk = "26"
+# 호스트 앱이 이 값 이상의 compileSdk면 받을 수 있다. AAR 메타데이터(minCompileSdk)에 적는다(docs/compatibility.md).
+minCompileSdk = "36"
 
 androidxActivity = "1.13.0"
+# SDK를 빌드하고 시험할 때 쓰는 Compose BOM. 배포 메타데이터에는 실리지 않는다.
 androidxComposeBom = "2026.09.00"
-androidxCore = "1.19.1"
-androidxLifecycle = "2.11.0"
+# 배포 메타데이터에 적히는 Compose 최소 버전. 호스트가 더 높은 버전을 쓰면 Gradle이 그 버전을 고른다.
+# 낮추거나 올릴 때는 docs/compatibility.md의 하한 확인 빌드를 다시 돌린다.
+composeMin = "1.10.0"
+composeMaterial3Min = "1.4.0"
+# 아래 둘은 compileSdk 36에서 받을 수 있는 가장 높은 판이다(core 1.19, lifecycle 2.11부터 compileSdk 37 요구).
+androidxCore = "1.18.0"
+androidxLifecycle = "2.10.0"
 androidxExifinterface = "1.4.2"
 androidxWindow = "1.5.1"
 kotlinxCoroutines = "1.11.0"
@@ -46,15 +54,15 @@ material = { module = "com.google.android.material:material", version.ref = "mat
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidxLifecycle" }
 
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "androidxComposeBom" }
-androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
-androidx-compose-foundation = { module = "androidx.compose.foundation:foundation" }
-androidx-compose-animation = { module = "androidx.compose.animation:animation" }
-androidx-compose-ui = { module = "androidx.compose.ui:ui" }
-androidx-compose-ui-test = { module = "androidx.compose.ui:ui-test" }
-androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
-androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
-androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
-androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "composeMaterial3Min" }
+androidx-compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "composeMin" }
+androidx-compose-animation = { module = "androidx.compose.animation:animation", version.ref = "composeMin" }
+androidx-compose-ui = { module = "androidx.compose.ui:ui", version.ref = "composeMin" }
+androidx-compose-ui-test = { module = "androidx.compose.ui:ui-test", version.ref = "composeMin" }
+androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "composeMin" }
+androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "composeMin" }
+androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "composeMin" }
+androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "composeMin" }
 
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }

@@ -15,6 +15,9 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 resourcePrefix = "kinetica_"
                 defaultConfig {
                     minSdk = libs.version("minSdk").toInt()
+                    // 그대로 두면 AGP가 이 모듈의 compileSdk를 적어, 호스트가 그보다 낮은 compileSdk면 빌드가 멈춘다.
+                    // 실제로 필요한 값은 의존성(activity 1.13, core 1.18)이 요구하는 값이다.
+                    aarMetadata { minCompileSdk = libs.version("minCompileSdk").toInt() }
                 }
                 compileOptions {
                     sourceCompatibility = JavaVersion.VERSION_17
