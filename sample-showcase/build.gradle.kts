@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kinetica.quality)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -52,6 +53,10 @@ dependencies {
     implementation(project(":kinetica-editor-compose"))
     implementation(project(":kinetica-export-android"))
 
+    // 사이드로드 설치(adb, APK 내려받기)에서도 Baseline Profile이 적용되게 한다. Play 설치는 클라우드 프로파일을 쓴다.
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -66,4 +71,19 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test.junit4)
     // 앱 모듈의 Robolectric 테스트는 테스트용 빈 액티비티가 debug 매니페스트에 있어야 띄울 수 있다.
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+// 프로파일 생성용 nonMinifiedRelease는 release를 본떠 플러그인이 만든다. 플러그인은 옛 isMinifyEnabled만 끄고
+// AGP 9의 optimization.enable은 그대로 두어, 그대로면 이름이 난독화된 규칙이 나온다. 플러그인 뒤에 돌도록 여기서 끈다.
+androidComponents {
+    finalizeDsl { android ->
+        android.buildTypes.findByName("nonMinifiedRelease")?.optimization { enable = false }
+    }
+}
+
+// 앱 프로파일은 src/main/generated/baselineProfiles에 둔다. 라이브러리 몫은 루트 splitBaselineProfiles가 나눠 담는다.
+baselineProfile {
+    mergeIntoMain = true
+    // 생성은 기기가 필요해 빌드할 때 자동으로 돌리지 않는다. 갱신 명령은 docs/evaluation.md.
+    automaticGenerationDuringBuild = false
 }

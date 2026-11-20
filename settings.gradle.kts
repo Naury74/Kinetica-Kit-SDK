@@ -26,6 +26,7 @@ dependencyResolutionManagement {
 rootProject.name = "Kinetica"
 
 include(":sample-showcase")
+include(":baselineprofile")
 include(":kinetica-core")
 include(":kinetica-history")
 include(":kinetica-motion")

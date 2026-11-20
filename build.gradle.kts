@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.android.test) apply false
+    alias(libs.plugins.androidx.baselineprofile) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
     // 루트는 배포 모듈의 Dokka 결과를 모아 API 레퍼런스 사이트 하나(build/dokka/html)를 만든다.
@@ -418,6 +420,58 @@ tasks.register("publishToCentral") {
         logger.lifecycle("업로드 완료. 배포 ID: ${response.body()}")
         logger.lifecycle(if (auto) "검증이 끝나면 자동으로 공개됩니다." else "https://central.sonatype.com/publishing/deployments 에서 확인 후 Publish를 누르세요.")
     }
+}
+
+// Baseline Profile을 실을 Android 라이브러리 모듈과 그 패키지 경로. JVM 모듈(jar)은 프로파일을 실을 수 없어
+// 앱 프로파일(sample-showcase)과 호스트 앱이 만든 프로파일에만 들어간다.
+val baselineProfilePackages = mapOf(
+    "kinetica-ui" to "com/naury/kinetica/ui/",
+    "kinetica-ui-notifications" to "com/naury/kinetica/ui/notifications/",
+    "kinetica-render-compose" to "com/naury/kinetica/render/",
+    "kinetica-player-compose" to "com/naury/kinetica/player/",
+    "kinetica-board-compose" to "com/naury/kinetica/board/",
+    "kinetica-editor-compose" to "com/naury/kinetica/editor/",
+    "kinetica-gestures" to "com/naury/kinetica/gestures/",
+    "kinetica-export-android" to "com/naury/kinetica/export/",
+)
+
+/**
+ * sample-showcase가 만든 앱 프로파일에서 SDK 규칙만 골라 모듈마다 `src/main/baseline-prof.txt`에 쓴다.
+ * AGP는 라이브러리의 이 파일을 aar에 담고, 호스트 앱을 빌드할 때 앱 프로파일에 합친다. 기기 없이 돈다.
+ */
+val splitBaselineProfiles = tasks.register("splitBaselineProfiles") {
+    group = "baseline profile"
+    description = "sample-showcase 프로파일을 SDK 라이브러리 모듈별 src/main/baseline-prof.txt로 나눈다."
+    val source = layout.projectDirectory.file("sample-showcase/src/main/generated/baselineProfiles/baseline-prof.txt")
+    val targets = baselineProfilePackages.mapKeys { (module, _) -> layout.projectDirectory.file("$module/src/main/baseline-prof.txt").asFile }
+    inputs.file(source)
+    outputs.files(targets.keys)
+    val root = rootDir
+    doLast {
+        // 규칙은 플래그(H, S, P) 뒤에 L로 시작하는 클래스 서술자가 온다. 가장 긴 패키지 경로가 맞는 모듈에 넣는다.
+        val rules = source.asFile.readLines().filter { it.isNotBlank() }
+        val byModule = rules.groupBy { rule ->
+            val descriptor = rule.trimStart('H', 'S', 'P').removePrefix("L")
+            targets.entries.filter { descriptor.startsWith(it.value) }.maxByOrNull { it.value.length }?.key
+        }
+        targets.keys.forEach { file ->
+            val own = byModule[file].orEmpty()
+            if (own.isEmpty()) {
+                file.delete()
+            } else {
+                file.writeText(own.joinToString("\n", postfix = "\n"))
+                logger.lifecycle("${file.relativeTo(root)}: ${own.size}줄")
+            }
+        }
+    }
+}
+
+/** 연결된 기기에서 프로파일을 새로 만들고 라이브러리 몫을 나눈다. ANDROID_SERIAL로 기기를 고른다(docs/evaluation.md). */
+tasks.register("updateBaselineProfiles") {
+    group = "baseline profile"
+    description = "기기에서 sample-showcase 프로파일을 만들고 SDK 모듈별 baseline-prof.txt를 갱신한다."
+    dependsOn(":sample-showcase:generateBaselineProfile")
+    finalizedBy(splitBaselineProfiles)
 }
 
 /**
