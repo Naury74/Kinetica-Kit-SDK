@@ -240,7 +240,7 @@ class MediaCropTest {
     private fun setCropper(state: KCropState) {
         compose.setContent {
             CompositionLocalProvider(LocalKineticaReducedMotion provides true) {
-                KImageCropper(state, ColorPainter(Color.Gray), Modifier.size(300.dp).testTag("crop"))
+                KImageCropper(state, ColorPainter(Color.Gray), null, Modifier.size(300.dp).testTag("crop"))
             }
         }
     }
@@ -364,7 +364,7 @@ class MediaCropTest {
                 LocalKineticaReducedMotion provides reduced,
                 LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
             ) {
-                KImageCropper(state, ColorPainter(Color.Gray), Modifier.size(300.dp).testTag("crop"), enabled = enabled())
+                KImageCropper(state, ColorPainter(Color.Gray), null, Modifier.size(300.dp).testTag("crop"), enabled = enabled())
             }
         }
     }
@@ -433,7 +433,7 @@ class MediaCropTest {
         var shown by mutableStateOf(true)
         compose.setContent {
             CompositionLocalProvider(LocalKineticaReducedMotion provides false) {
-                if (shown) KImageCropper(state, ColorPainter(Color.Gray), Modifier.size(300.dp).testTag("crop"))
+                if (shown) KImageCropper(state, ColorPainter(Color.Gray), null, Modifier.size(300.dp).testTag("crop"))
             }
         }
         val density = compose.density.density

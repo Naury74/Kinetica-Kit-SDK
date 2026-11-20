@@ -72,29 +72,29 @@ import kotlinx.coroutines.Job
  *
  * ```kotlin
  * val crop = rememberKCropState(IntSize(photo.width, photo.height))
- * KImageCropper(crop, photo, Modifier.fillMaxWidth().weight(1f))
+ * KImageCropper(crop, photo, "프로필 사진", Modifier.fillMaxWidth().weight(1f))
  * KCropControls(crop)
  * ```
  *
  * @param image 그릴 이미지. [KCropState.imageSize] 크기로 늘여 그리므로 비율이 같아야 한다.
+ * @param contentDescription TalkBack이 읽는 이름. null이면 기본 이름("자르기 영역")이다. Compose `Image`처럼 기본값을 두지 않아 부르는 쪽이 정한다.
  * @param enabled false면 손, 키보드, TalkBack으로 바꿀 수 없다. 틀은 그대로 그린다.
  * @param guidelines false면 3분할 격자를 그리지 않는다.
  * @param frameColor 틀, 손잡이, 격자 색
  * @param scrimColor 틀 밖을 덮는 색
  * @param contentPadding 틀이 화면에 꽉 찰 때 가장자리와 띄우는 간격. 손잡이를 잡을 자리다. 음수면 0으로 본다.
- * @param contentDescription TalkBack이 읽는 이름. null이면 기본 이름("자르기 영역")이다.
  */
 @Composable
 public fun KImageCropper(
     state: KCropState,
     image: Painter,
+    contentDescription: String?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     guidelines: Boolean = true,
     frameColor: Color = Color.White,
     scrimColor: Color = Color.Black.copy(alpha = SCRIM_ALPHA),
     contentPadding: Dp = 24.dp,
-    contentDescription: String? = null,
 ) {
     val density = LocalDensity.current
     val view = remember(state) { CropViewport() }
@@ -140,16 +140,16 @@ public fun KImageCropper(
 public fun KImageCropper(
     state: KCropState,
     image: ImageBitmap,
+    contentDescription: String?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     guidelines: Boolean = true,
     frameColor: Color = Color.White,
     scrimColor: Color = Color.Black.copy(alpha = SCRIM_ALPHA),
     contentPadding: Dp = 24.dp,
-    contentDescription: String? = null,
 ) {
     val painter = remember(image) { BitmapPainter(image) }
-    KImageCropper(state, painter, modifier, enabled, guidelines, frameColor, scrimColor, contentPadding, contentDescription)
+    KImageCropper(state, painter, contentDescription, modifier, enabled, guidelines, frameColor, scrimColor, contentPadding)
 }
 
 /** 화면 배율과 틀 중심. */

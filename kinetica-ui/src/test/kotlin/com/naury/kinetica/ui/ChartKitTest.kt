@@ -48,9 +48,9 @@ class ChartKitTest {
 
     private val red = Color(0xFFFF0000)
     private val candles = listOf(
-        Candle(10f, 12f, 8f, 11f, 100f, "D1"),
-        Candle(11f, 14f, 10f, 12f, 200f, "D2"),
-        Candle(12f, 15f, 11f, 13f, 300f, "D3"),
+        KCandle(10f, 12f, 8f, 11f, 100f, "D1"),
+        KCandle(11f, 14f, 10f, 12f, 200f, "D2"),
+        KCandle(12f, 15f, 11f, 13f, 300f, "D3"),
     )
 
     private fun cell(row: Int) = SemanticsMatcher("cell $row") { node ->
@@ -94,7 +94,7 @@ class ChartKitTest {
     @Test
     fun `방사형 차트는 요약과 계열마다 값과 가장 높은 축을 읽는다`() {
         compose.setContent {
-            KRadarChart(listOf("A", "B", "C"), listOf(RadarSeries(listOf(1f, 3f, 2f), red, "Me")), Modifier.size(300.dp), maxValue = 5f)
+            KRadarChart(listOf("A", "B", "C"), listOf(KRadarSeries(listOf(1f, 3f, 2f), red, "Me")), Modifier.size(300.dp), maxValue = 5f)
         }
         compose.onNodeWithContentDescription("Radar chart, 3 axes, 1 series").assertExists()
         compose.onNodeWithContentDescription("Me: A 1, B 3, C 2, highest B").assert(cell(0))
@@ -106,7 +106,7 @@ class ChartKitTest {
         compose.setContent {
             KRadarChart(
                 listOf("A", "B", "C", "D"),
-                listOf(RadarSeries(listOf(4f, 3f, 2f, 1f), red, "Me")),
+                listOf(KRadarSeries(listOf(4f, 3f, 2f, 1f), red, "Me")),
                 Modifier.size(300.dp).testTag("radar"),
                 maxValue = 5f,
                 onSelectAxis = { picked = it },
@@ -129,14 +129,14 @@ class ChartKitTest {
     @Test
     fun `방사형 차트 값 개수가 축 수와 다르면 거부한다`() {
         assertThrows(IllegalArgumentException::class.java) {
-            compose.setContent { KRadarChart(listOf("A", "B", "C"), listOf(RadarSeries(listOf(1f, 2f), red))) }
+            compose.setContent { KRadarChart(listOf("A", "B", "C"), listOf(KRadarSeries(listOf(1f, 2f), red))) }
         }
     }
 
     @Test
     fun `방사형 차트는 애니메이션 삭제면 첫 프레임부터 계열을 다 그린다`() {
         firstFrame { modifier ->
-            KRadarChart(listOf("A", "B", "C"), listOf(RadarSeries(listOf(5f, 5f, 5f), red)), modifier.size(160.dp), maxValue = 5f)
+            KRadarChart(listOf("A", "B", "C"), listOf(KRadarSeries(listOf(5f, 5f, 5f), red)), modifier.size(160.dp), maxValue = 5f)
         }
         assertThat(count("still", red)).isGreaterThan(100)
         assertThat(count("moving", red)).isLessThan(10)
@@ -147,10 +147,10 @@ class ChartKitTest {
         compose.setContent {
             KTreemap(
                 listOf(
-                    TreemapItem("a", "Food", 30f),
-                    TreemapItem("b", "Rent", 50f),
-                    TreemapItem("c", "Gift", 0f),
-                    TreemapItem("d", "Bus", 20f),
+                    KTreemapItem("a", "Food", 30f),
+                    KTreemapItem("b", "Rent", 50f),
+                    KTreemapItem("c", "Gift", 0f),
+                    KTreemapItem("d", "Bus", 20f),
                 ),
                 Modifier.size(300.dp, 200.dp),
             )
@@ -167,7 +167,7 @@ class ChartKitTest {
         var selected by mutableStateOf<Any?>(null)
         compose.setContent {
             KTreemap(
-                listOf(TreemapItem("a", "Food", 30f), TreemapItem("b", "Rent", 70f)),
+                listOf(KTreemapItem("a", "Food", 30f), KTreemapItem("b", "Rent", 70f)),
                 Modifier.size(300.dp, 200.dp),
                 selectedKey = selected,
                 onItemClick = { selected = if (selected == it.key) null else it.key },
@@ -184,19 +184,19 @@ class ChartKitTest {
     fun `트리맵은 빈 목록과 높이 제약 없음에도 그리고 겹친 키는 거부한다`() {
         compose.setContent { KTreemap(emptyList(), Modifier.width(200.dp)) }
         compose.onNodeWithContentDescription("Treemap, 0 items, total 0").assertExists()
-        assertThrows(IllegalArgumentException::class.java) { TreemapItem("x", "X", -1f) }
+        assertThrows(IllegalArgumentException::class.java) { KTreemapItem("x", "X", -1f) }
     }
 
     @Test
     fun `트리맵 키가 겹치면 거부한다`() {
         assertThrows(IllegalArgumentException::class.java) {
-            compose.setContent { KTreemap(listOf(TreemapItem("a", "A", 1f), TreemapItem("a", "B", 2f))) }
+            compose.setContent { KTreemap(listOf(KTreemapItem("a", "A", 1f), KTreemapItem("a", "B", 2f))) }
         }
     }
 
     @Test
     fun `트리맵은 애니메이션 삭제면 첫 프레임부터 칸을 다 그린다`() {
-        firstFrame { modifier -> KTreemap(listOf(TreemapItem("a", "", 1f, red)), modifier.size(120.dp, 80.dp)) }
+        firstFrame { modifier -> KTreemap(listOf(KTreemapItem("a", "", 1f, red)), modifier.size(120.dp, 80.dp)) }
         assertThat(count("still", red)).isGreaterThan(1_000)
         assertThat(count("moving", red)).isLessThan(10)
     }
@@ -231,7 +231,7 @@ class ChartKitTest {
 
     @Test
     fun `캔들 차트를 가로로 끌면 끝에서 벗어나고 세로로 끌면 그대로다`() {
-        val many = List(200) { Candle(10f, 12f, 8f, 11f) }
+        val many = List(200) { KCandle(10f, 12f, 8f, 11f) }
         val state = KCandlestickState(30)
         compose.setContent { KCandlestickChart(many, Modifier.size(320.dp, 220.dp).testTag("candles"), state = state) }
         compose.onNodeWithTag("candles").performTouchInput { swipe(Offset(centerX, centerY), Offset(centerX, top + 2f), 200) }
@@ -245,15 +245,15 @@ class ChartKitTest {
         compose.setContent { KCandlestickChart(emptyList(), Modifier.size(300.dp, 200.dp)) }
         compose.onNodeWithContentDescription("No data").assertExists()
         // 고가와 저가가 시가, 종가를 감싸지 않는 줄은 거부하지 않고 네 값을 감싸게 그린다.
-        val odd = Candle(10f, 9f, 8f, 11f)
+        val odd = KCandle(10f, 9f, 8f, 11f)
         assertThat(odd.top).isEqualTo(11f)
         assertThat(odd.bottom).isEqualTo(8f)
-        assertThrows(IllegalArgumentException::class.java) { Candle(10f, 12f, 8f, 11f, volume = -1f) }
+        assertThrows(IllegalArgumentException::class.java) { KCandle(10f, 12f, 8f, 11f, volume = -1f) }
     }
 
     @Test
     fun `캔들 차트는 애니메이션 삭제면 첫 프레임부터 캔들을 다 그린다`() {
-        val rising = List(10) { Candle(10f, 20f, 5f, 18f) }
+        val rising = List(10) { KCandle(10f, 20f, 5f, 18f) }
         firstFrame { modifier -> KCandlestickChart(rising, modifier.size(150.dp, 160.dp), risingColor = red, showVolume = false) }
         assertThat(count("still", red)).isGreaterThan(200)
         assertThat(count("moving", red)).isLessThan(10)
@@ -307,7 +307,7 @@ class ChartKitTest {
     @Test
     fun `고가와 저가 순서가 어긋난 시세가 섞여도 차트가 그려진다`() {
         compose.setContent {
-            KCandlestickChart(List(30) { Candle(10f + it % 5, 12f + it % 5, 9f, 11f + it % 3, 100f) }, Modifier.size(300.dp, 200.dp))
+            KCandlestickChart(List(30) { KCandle(10f + it % 5, 12f + it % 5, 9f, 11f + it % 3, 100f) }, Modifier.size(300.dp, 200.dp))
         }
         compose.waitForIdle()
     }

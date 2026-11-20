@@ -189,7 +189,7 @@ private fun EmojiToggle(open: Boolean, onClick: () -> Unit) {
 @Composable
 private fun EmojiPanel(draft: TextFieldState, picker: KEmojiPickerState) {
     KEmojiPicker(
-        onPick = { emoji -> draft.edit { insert(selection.start, emoji) } },
+        onSelect = { emoji -> draft.edit { insert(selection.start, emoji) } },
         modifier = Modifier.fillMaxWidth().height(EMOJI_PANEL),
         state = picker,
         searchable = false,

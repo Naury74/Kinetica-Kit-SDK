@@ -57,7 +57,7 @@ internal class RadarMotion(val reveal: () -> Float, val selected: Int)
 
 internal class RadarFrame(
     val axes: List<String>,
-    val series: List<RadarSeries>,
+    val series: List<KRadarSeries>,
     val morph: ChartMorph,
     val plot: RadarPlot,
     val motion: RadarMotion,

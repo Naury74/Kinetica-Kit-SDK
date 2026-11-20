@@ -36,7 +36,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.consumer.R
-import com.naury.kinetica.ui.Candle
+import com.naury.kinetica.ui.KCandle
 import com.naury.kinetica.ui.KCandlestickChart
 import com.naury.kinetica.ui.KCodeBlock
 import com.naury.kinetica.ui.KDayEvent
@@ -50,6 +50,7 @@ import com.naury.kinetica.ui.KNotification
 import com.naury.kinetica.ui.KNotificationStack
 import com.naury.kinetica.ui.KPromptInput
 import com.naury.kinetica.ui.KRadarChart
+import com.naury.kinetica.ui.KRadarSeries
 import com.naury.kinetica.ui.KReviewSummary
 import com.naury.kinetica.ui.KShineButton
 import com.naury.kinetica.ui.KStretchyHeader
@@ -58,12 +59,11 @@ import com.naury.kinetica.ui.KThinkingIndicator
 import com.naury.kinetica.ui.KThinkingStep
 import com.naury.kinetica.ui.KTreeView
 import com.naury.kinetica.ui.KTreemap
+import com.naury.kinetica.ui.KTreemapItem
 import com.naury.kinetica.ui.KWordRotate
 import com.naury.kinetica.ui.KineticaScaffold
 import com.naury.kinetica.ui.KineticaTheme
-import com.naury.kinetica.ui.RadarSeries
 import com.naury.kinetica.ui.SurfaceStyles
-import com.naury.kinetica.ui.TreemapItem
 import com.naury.kinetica.ui.rememberKMentionInputState
 import com.naury.kinetica.ui.rememberKStretchyHeaderState
 import com.naury.kinetica.ui.rememberKTreeState
@@ -185,15 +185,15 @@ class NewKit2ScaffoldActivity : ComponentActivity() {
                 ) { task, _ -> Text(task.title, Modifier.padding(12.dp)) }
             }
             item { KDayTimeline(events, Modifier.height(300.dp).testTag("timeline"), startHour = 8, endHour = 12, scrollToNow = false) }
-            item { KRadarChart(listOf("속도", "힘", "지구력"), listOf(RadarSeries(listOf(3f, 4f, 5f), Color.Blue, "나")), Modifier.size(220.dp)) }
+            item { KRadarChart(listOf("속도", "힘", "지구력"), listOf(KRadarSeries(listOf(3f, 4f, 5f), Color.Blue, "나")), Modifier.size(220.dp)) }
             item {
                 KTreemap(
-                    listOf(TreemapItem("food", "식비", 50f), TreemapItem("home", "주거", 80f)),
+                    listOf(KTreemapItem("food", "식비", 50f), KTreemapItem("home", "주거", 80f)),
                     Modifier.fillMaxWidth().height(160.dp).testTag("treemap"),
                     onItemClick = { treemapClicked = it.label },
                 )
             }
-            item { KCandlestickChart(List(60) { Candle(10f + it % 5, 12f + it % 5, 9f, 11f + it % 3, 100f) }, Modifier.fillMaxWidth().height(220.dp).testTag("candle")) }
+            item { KCandlestickChart(List(60) { KCandle(10f + it % 5, 12f + it % 5, 9f, 11f + it % 3, 100f) }, Modifier.fillMaxWidth().height(220.dp).testTag("candle")) }
             item { KReviewSummary(4.6f, 120, listOf(80, 20, 10, 5, 5), onFilter = { filter = it }) }
             item { KWordRotate(listOf("산책", "캠핑"), prefix = "오늘은 ", suffix = " 하기 좋은 날") }
             item { KShineButton("시작하기", { shine++ }, Modifier.testTag("shine")) }
@@ -236,7 +236,7 @@ class NewKit2XmlActivity : AppCompatActivity() {
         findViewById<ComposeView>(R.id.newKit2Compose).setContent {
             KineticaTheme(surface = SurfaceStyles.CleanLight) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    KCandlestickChart(List(120) { Candle(10f + it % 7, 13f + it % 7, 9f, 11f + it % 4, 50f) }, Modifier.fillMaxWidth().height(240.dp).testTag("xmlCandle"))
+                    KCandlestickChart(List(120) { KCandle(10f + it % 7, 13f + it % 7, 9f, 11f + it % 4, 50f) }, Modifier.fillMaxWidth().height(240.dp).testTag("xmlCandle"))
                     KKanbanBoard(
                         listOf(KKanbanColumn("todo", "할 일", todo), KKanbanColumn("done", "완료", done)),
                         cardKey = { it.id },

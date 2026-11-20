@@ -23,7 +23,7 @@ import kotlin.math.ceil
 import kotlinx.coroutines.Job
 
 /** 기간 목록과 전체 최고가, 최저가 */
-internal class CandleContent(val candles: List<Candle>, val hasVolume: Boolean) {
+internal class CandleContent(val candles: List<KCandle>, val hasVolume: Boolean) {
     val highest: Float = candles.maxOfOrNull { it.top } ?: 0f
     val lowest: Float = candles.minOfOrNull { it.bottom } ?: 0f
 }
@@ -114,7 +114,7 @@ internal class CandlePlot {
     }
 
     /** 보이는 기간의 최저가와 최고가에 위아래 여유를 둔 가격 범위를 정한다. 비용은 보이는 기간 수에 비례한다. */
-    fun updateRange(candles: List<Candle>, range: IntRange) {
+    fun updateRange(candles: List<KCandle>, range: IntRange) {
         var lo = Float.POSITIVE_INFINITY
         var hi = Float.NEGATIVE_INFINITY
         var peak = 0f

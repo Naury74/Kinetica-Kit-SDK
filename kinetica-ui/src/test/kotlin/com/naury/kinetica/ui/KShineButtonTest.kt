@@ -67,7 +67,7 @@ class KShineButtonTest {
 
     @Test
     fun `주기가 너무 짧으면 거부한다`() {
-        val result = runCatching { compose.setContent { KShineButton("x", onClick = {}, period = 100) } }
+        val result = runCatching { compose.setContent { KShineButton("x", onClick = {}, periodMillis = 100) } }
         assertThat(result.exceptionOrNull()).isInstanceOf(IllegalArgumentException::class.java)
     }
 

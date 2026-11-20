@@ -47,7 +47,7 @@ import kotlin.math.floor
  * @property label 기간 이름(예: "11/3"). 아래 축, 십자선 말풍선, TalkBack이 읽는다. `null`이면 순서로 읽는다.
  */
 @Immutable
-public data class Candle(
+public data class KCandle(
     val open: Float,
     val high: Float,
     val low: Float,
@@ -189,7 +189,7 @@ public fun rememberKCandlestickState(initialVisibleCount: Int = DEFAULT_VISIBLE)
  */
 @Composable
 public fun KCandlestickChart(
-    candles: List<Candle>,
+    candles: List<KCandle>,
     modifier: Modifier = Modifier,
     state: KCandlestickState = rememberKCandlestickState(),
     showVolume: Boolean = true,
@@ -316,7 +316,7 @@ private fun candleSummary(content: CandleContent, format: CandleFormat): String 
 }
 
 @Composable
-private fun candleDescription(candles: List<Candle>, index: Int, format: CandleFormat): String {
+private fun candleDescription(candles: List<KCandle>, index: Int, format: CandleFormat): String {
     val candle = candles[index]
     val name = candle.label ?: stringResource(R.string.kinetica_ui_chart_point, index + 1)
     val parts = CandleStats(candle.open, candle.top, candle.bottom, candle.close).parts(format).toMutableList()
@@ -332,7 +332,7 @@ private val CANDLE_MIN_WIDTH = 280.dp
 private val CANDLE_MIN_HEIGHT = 200.dp
 
 /** 그리는 위 끝. 순서가 맞지 않는 시세도 네 값을 모두 감싸게 한다. */
-internal val Candle.top: Float get() = maxOf(open, high, low, close)
+internal val KCandle.top: Float get() = maxOf(open, high, low, close)
 
 /** 그리는 아래 끝 */
-internal val Candle.bottom: Float get() = minOf(open, high, low, close)
+internal val KCandle.bottom: Float get() = minOf(open, high, low, close)

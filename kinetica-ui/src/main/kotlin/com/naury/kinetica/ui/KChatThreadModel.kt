@@ -50,29 +50,40 @@ public class KChatQuote(public val key: Any, public val senderName: String, publ
 /**
  * [KChatThread]에 넣는 메시지 하나. 호스트의 데이터 모델을 그대로 넘기지 않고 화면에 필요한 값만 옮겨 담는다.
  *
+ * Kotlin에서는 같은 이름의 함수 `KChatMessage(key, sender, side, timeMillis, text, status, replyTo)`로 만들고,
+ * Java에서는 [Builder]로 만든다. 일부만 바꾼 값은 [copy]나 [toBuilder]로 만든다.
+ * 나중 판에서 값이 늘면 [Builder]에 설정만 더하므로 이미 컴파일된 호출자는 다시 컴파일하지 않아도 된다.
+ *
  * @property key 메시지를 가리키는 값. 목록 안에서 겹치면 안 되며, 밀어서 답장하는 중인 위치 같은 행 상태가 이 값에 묶인다.
  *   `LazyColumn` 키로 쓰므로 `Bundle`에 넣을 수 있는 값(String, Long 등)이어야 하고, 아니면 목록을 그릴 때 [IllegalArgumentException]이 난다.
  * @property sender 보낸 사람
  * @property side 내가 보냈는지([KChatSide.Sent]), 받았는지
  * @property timeMillis 보낸 시각. 1970-01-01T00:00Z부터 잰 밀리초다. 날짜 구분선과 묶기, 시각 글에 쓴다.
  * @property text 메시지 글. 말풍선 기본 내용이고, 사진처럼 다른 내용을 그릴 때도 TalkBack과 답장 인용이 이 글을 쓰므로 '사진' 같은 설명을 넣는다.
- * @property status 보낸 메시지의 전송 상태. 받은 메시지는 null로 둔다.
+ * @property status 보낸 메시지의 전송 상태. 받은 메시지는 null이다.
  * @property replyTo 이 메시지가 답장이면 인용한 메시지
  */
-// 메시지 하나를 이루는 값을 생성자에서 한 번에 받는 모델이라, 묶음 클래스로 나누면 호스트가 옮겨 담기 더 번거롭다.
-@Suppress("LongParameterList")
 @Immutable
-public class KChatMessage(
-    public val key: Any,
-    public val sender: KChatSender,
-    public val side: KChatSide,
-    public val timeMillis: Long,
-    public val text: String,
-    public val status: KChatStatus? = null,
-    public val replyTo: KChatQuote? = null,
-) {
+public class KChatMessage internal constructor(builder: Builder) {
+    public val key: Any = builder.key
+    public val sender: KChatSender = builder.sender
+    public val side: KChatSide = builder.side
+    public val timeMillis: Long = builder.timeMillis
+    public val text: String = builder.text
+    public val status: KChatStatus? = builder.status
+    public val replyTo: KChatQuote? = builder.replyTo
+
     /** 이 메시지를 인용하는 [KChatQuote]를 만든다. 답장을 보낼 때 새 메시지의 [replyTo]에 넣는다. */
     public fun toQuote(): KChatQuote = KChatQuote(key, sender.name, text)
+
+    /** 이 메시지의 값을 모두 옮겨 담은 [Builder] */
+    public fun toBuilder(): Builder = Builder(key, sender, side, timeMillis, text).also {
+        it.status = status
+        it.replyTo = replyTo
+    }
+
+    /** [block]에서 바꾼 값만 다른 복사본. 예: `message.copy { status = KChatStatus.Read }` */
+    public fun copy(block: Builder.() -> Unit): KChatMessage = toBuilder().apply(block).build()
 
     override fun equals(other: Any?): Boolean = other is KChatMessage &&
         key == other.key &&
@@ -92,7 +103,47 @@ public class KChatMessage(
         result = result * HASH + (status?.hashCode() ?: 0)
         return result * HASH + (replyTo?.hashCode() ?: 0)
     }
+
+    override fun toString(): String = "KChatMessage(key=$key, side=$side, timeMillis=$timeMillis, status=$status)"
+
+    /**
+     * [KChatMessage]를 만드는 빌더. 꼭 필요한 값은 생성자로 받고, 나머지는 속성으로 정한 뒤 [build]를 부른다.
+     * 각 값의 뜻은 [KChatMessage]의 같은 이름 속성과 같다.
+     */
+    public class Builder(
+        public var key: Any,
+        public var sender: KChatSender,
+        public var side: KChatSide,
+        public var timeMillis: Long,
+        public var text: String,
+    ) {
+        /** 보낸 메시지의 전송 상태. 받은 메시지는 null로 둔다. */
+        public var status: KChatStatus? = null
+
+        /** 이 메시지가 답장이면 인용한 메시지 */
+        public var replyTo: KChatQuote? = null
+
+        /** 지금 값으로 메시지를 만든다. */
+        public fun build(): KChatMessage = KChatMessage(this)
+    }
 }
+
+/**
+ * [KChatMessage]를 만든다. 값의 뜻은 [KChatMessage]의 같은 이름 속성과 같다. 이 함수의 파라미터는 늘리지 않고, 새 값은 [KChatMessage.Builder]에만 더한다.
+ */
+@Suppress("FunctionName", "LongParameterList") // 클래스 생성자처럼 쓰는 팩토리이고, 메시지 하나를 이루는 값을 한 번에 받는다.
+public fun KChatMessage(
+    key: Any,
+    sender: KChatSender,
+    side: KChatSide,
+    timeMillis: Long,
+    text: String,
+    status: KChatStatus? = null,
+    replyTo: KChatQuote? = null,
+): KChatMessage = KChatMessage.Builder(key, sender, side, timeMillis, text).also {
+    it.status = status
+    it.replyTo = replyTo
+}.build()
 
 /** [KChatThread]의 기본값 */
 public object KChatThreadDefaults {

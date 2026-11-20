@@ -57,20 +57,20 @@ import kotlinx.coroutines.launch
 /**
  * [KSeekBar]의 구간(챕터). 구간은 시작 시각만 정하고, 다음 구간 시작이나 영상 끝에서 끝난다.
  *
- * @property startMs 구간 시작(밀리초). 0 이하나 길이 이상이면 경계를 그리지 않는다.
+ * @property startMillis 구간 시작(밀리초). 0 이하나 길이 이상이면 경계를 그리지 않는다.
  * @property title 구간 이름. null이면 이름 없이 경계만 그린다.
  */
 @Immutable
-public class KSeekChapter(public val startMs: Long, public val title: String? = null) {
-    override fun equals(other: Any?): Boolean = other is KSeekChapter && other.startMs == startMs && other.title == title
+public class KSeekChapter(public val startMillis: Long, public val title: String? = null) {
+    override fun equals(other: Any?): Boolean = other is KSeekChapter && other.startMillis == startMillis && other.title == title
 
-    override fun hashCode(): Int = startMs.hashCode() * 31 + title.hashCode()
+    override fun hashCode(): Int = startMillis.hashCode() * 31 + title.hashCode()
 
-    override fun toString(): String = "KSeekChapter(startMs=$startMs, title=$title)"
+    override fun toString(): String = "KSeekChapter(startMillis=$startMillis, title=$title)"
 
     public companion object {
         /** 장면 시작 시각(밀리초) 목록을 이름 없는 구간으로 바꾼다. 순서는 상관없다. */
-        public fun starts(startsMs: List<Long>): List<KSeekChapter> = startsMs.map { KSeekChapter(it) }
+        public fun starts(startsMillis: List<Long>): List<KSeekChapter> = startsMillis.map { KSeekChapter(it) }
     }
 }
 
@@ -79,30 +79,30 @@ public class KSeekChapter(public val startMs: Long, public val title: String? = 
  * 끌거나 탭하면 그 위치로 이동하고, 끄는 동안 막대가 굵어지고 손잡이가 커지며 손잡이 위에 [thumbnail] 미리 보기가 뜬다.
  * 가로로 움직이기 시작해야 끌기로 보므로 세로 목록 안에서도 스크롤을 막지 않는다. 터치 높이는 48dp이고 RTL에서는 오른쪽부터 찬다.
  *
- * 키보드 좌우 방향키로 [keyStepMs]씩, Home·End 키로 처음·끝으로 옮긴다. TalkBack은 진행 범위와 값 설정 동작으로 조절하고
+ * 키보드 좌우 방향키로 [keyStepMillis]씩, Home·End 키로 처음·끝으로 옮긴다. TalkBack은 진행 범위와 값 설정 동작으로 조절하고
  * "1분 20초 / 3분"처럼 읽으며, 구간이 둘 이상이면 이전·다음 구간 동작이 붙는다.
  *
  * 끌기 한 번은 [onSeekStart] 한 번, [onValueChange] 여러 번, [onValueChangeFinished] 한 번으로 알린다. 탭, 키보드, TalkBack도
- * 같은 순서로 한 번씩 부른다. 끄는 동안에는 [positionMs]가 바뀌어도 손가락 위치를 그린다.
+ * 같은 순서로 한 번씩 부른다. 끄는 동안에는 [positionMillis]가 바뀌어도 손가락 위치를 그린다.
  *
  * ```kotlin
  * KSeekBar(
- *     player.positionMs, player.durationMs, { scrub = it },
+ *     player.positionMillis, player.durationMillis, { scrub = it },
  *     onSeekStart = player::pause, onValueChangeFinished = { player.seekTo(scrub); player.play() },
- *     bufferedMs = player.bufferedMs, chapters = KSeekChapter.starts(sceneStarts),
+ *     bufferedMillis = player.bufferedMillis, chapters = KSeekChapter.starts(sceneStarts),
  * )
  * ```
  *
- * @param positionMs 재생 위치(밀리초). 0..[durationMs] 밖이면 가까운 끝으로 그린다.
- * @param durationMs 전체 길이(밀리초). 0 이하면 길이를 모르는 것으로 보고 막대를 비운 채 입력을 받지 않는다.
- * @param onValueChange 사용자가 고른 위치(밀리초, 0..[durationMs])
+ * @param positionMillis 재생 위치(밀리초). 0..[durationMillis] 밖이면 가까운 끝으로 그린다.
+ * @param durationMillis 전체 길이(밀리초). 0 이하면 길이를 모르는 것으로 보고 막대를 비운 채 입력을 받지 않는다.
+ * @param onValueChange 사용자가 고른 위치(밀리초, 0..[durationMillis])
  * @param onSeekStart 끌기나 탭이 시작될 때 한 번. 재생을 잠시 멈출 때 쓴다.
  * @param onValueChangeFinished 손을 떼거나 탭, 키보드, TalkBack으로 옮긴 뒤 한 번
- * @param bufferedMs 미리 받아 둔 구간 끝(밀리초). [positionMs]보다 작으면 그리지 않는다.
+ * @param bufferedMillis 미리 받아 둔 구간 끝(밀리초). [positionMillis]보다 작으면 그리지 않는다.
  * @param chapters 구간. 비우면 한 줄 막대다.
  * @param enabled false면 입력을 받지 않고 흐리게 그린다.
  * @param showTime false면 아래 시간 줄을 그리지 않는다.
- * @param keyStepMs 방향키 한 번에 움직일 시간(밀리초). 1 미만이면 [IllegalArgumentException]을 던진다.
+ * @param keyStepMillis 방향키 한 번에 움직일 시간(밀리초). 1 미만이면 [IllegalArgumentException]을 던진다.
  * @param thumbnail 끄는 동안 손잡이 위에 띄울 미리 보기. 끄는 위치(밀리초)를 받는다. null이면 띄우지 않는다.
  * @param label TalkBack이 읽는 이름. null이면 기본 이름("재생 위치")이다.
  * @param stateDescription 위치와 길이(밀리초)를 받아 TalkBack이 읽을 상태 글자를 돌려준다. 위치는 초 단위로 내려 주고 초가 바뀔 때만 부른다.
@@ -111,43 +111,43 @@ public class KSeekChapter(public val startMs: Long, public val title: String? = 
  */
 @Composable
 public fun KSeekBar(
-    positionMs: Long,
-    durationMs: Long,
+    positionMillis: Long,
+    durationMillis: Long,
     onValueChange: (Long) -> Unit,
     modifier: Modifier = Modifier,
     onSeekStart: (() -> Unit)? = null,
     onValueChangeFinished: (() -> Unit)? = null,
-    bufferedMs: Long = 0L,
+    bufferedMillis: Long = 0L,
     chapters: List<KSeekChapter> = emptyList(),
     enabled: Boolean = true,
     showTime: Boolean = true,
-    keyStepMs: Long = 5_000L,
-    thumbnail: (@Composable (positionMs: Long) -> Unit)? = null,
+    keyStepMillis: Long = 5_000L,
+    thumbnail: (@Composable (positionMillis: Long) -> Unit)? = null,
     accent: Color = KineticaTheme.colors.accent,
     surface: SurfaceStyle = KineticaTheme.surface,
     label: String? = null,
-    stateDescription: ((positionMs: Long, durationMs: Long) -> String)? = null,
+    stateDescription: ((positionMillis: Long, durationMillis: Long) -> String)? = null,
     excludeSystemGestures: Boolean = true,
 ) {
-    require(keyStepMs >= 1L) { "keyStepMs는 1 이상이어야 합니다." }
+    require(keyStepMillis >= 1L) { "keyStepMillis는 1 이상이어야 합니다." }
     val scope = rememberCoroutineScope()
     val model = remember { SeekModel() }
-    val duration = durationMs.coerceAtLeast(0L)
+    val duration = durationMillis.coerceAtLeast(0L)
     model.duration = duration
-    model.position = positionMs
+    model.position = positionMillis
     model.onChange = onValueChange
     model.onStart = onSeekStart
     model.onFinished = onValueChangeFinished
-    model.keyStep = keyStepMs
+    model.keyStep = keyStepMillis
     val marks = remember(chapters, duration) { seekMarks(chapters, duration) }
     model.marks = marks
     model.markFractions = remember(marks, duration) { FloatArray(marks.size) { marks[it].toFloat() / duration } }
     model.reduced = isReducedMotion()
     val active = enabled && duration > 0L
-    LaunchedEffect(positionMs) {
+    LaunchedEffect(positionMillis) {
         // 비동기로 옮기는 플레이어는 손을 뗀 뒤에도 옛 위치를 몇 번 더 넘기므로, 고른 위치 가까이 왔을 때만 손을 뗀 위치를 내려놓는다.
         val held = model.pending
-        if (held != null && abs(positionMs - held) <= PENDING_NEAR_MS) model.pending = null
+        if (held != null && abs(positionMillis - held) <= PENDING_NEAR_MS) model.pending = null
     }
     LaunchedEffect(model.pending) {
         if (model.pending != null) {
@@ -173,7 +173,7 @@ public fun KSeekBar(
         .focusable(active)
         .onKeyEvent { active && it.type == KeyEventType.KeyDown && model.key(it.key, rtl) }
         .then(if (active) Modifier.pointerInput(model, rtl) { seekGesture(model, rtl, scope) } else Modifier)
-        .drawBehind { drawSeekBar(model, bufferedMs, rtl, paint) }
+        .drawBehind { drawSeekBar(model, bufferedMillis, rtl, paint) }
     Column(modifier.fillMaxWidth()) {
         SeekTrack(model, bar, thumbnail, surface)
         if (showTime) SeekTimes(model, chapters, surface)
@@ -185,7 +185,7 @@ public fun KSeekBar(
 private fun rememberSeekA11y(
     model: SeekModel,
     label: String?,
-    stateDescription: ((positionMs: Long, durationMs: Long) -> String)?,
+    stateDescription: ((positionMillis: Long, durationMillis: Long) -> String)?,
     active: Boolean,
 ): SeekA11y {
     val locale = LocalConfiguration.current.locales[0]
@@ -295,11 +295,11 @@ internal class SeekModel {
 
 /** [chapters]에서 막대 안쪽(0과 [duration] 사이) 경계만 골라 정렬한다. */
 internal fun seekMarks(chapters: List<KSeekChapter>, duration: Long): List<Long> =
-    chapters.map { it.startMs }.filter { it in 1 until duration }.distinct().sorted()
+    chapters.map { it.startMillis }.filter { it in 1 until duration }.distinct().sorted()
 
 /** [ms] 시각이 속한 구간. 시작이 가장 늦으면서 [ms] 이하인 구간이다. */
 internal fun chapterAt(chapters: List<KSeekChapter>, ms: Long): KSeekChapter? =
-    chapters.filter { it.startMs <= ms }.maxByOrNull { it.startMs }
+    chapters.filter { it.startMillis <= ms }.maxByOrNull { it.startMillis }
 
 /** 막대 접근성 정보. [shownMs]는 초 단위로 내린 위치라 끄는 동안 프레임마다 바뀌지 않는다. */
 internal class SeekA11y(

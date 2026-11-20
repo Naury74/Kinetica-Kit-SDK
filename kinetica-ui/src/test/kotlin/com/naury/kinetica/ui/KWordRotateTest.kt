@@ -47,7 +47,7 @@ class KWordRotateTest {
     fun `시간이 지나면 단어 자리 폭이 다음 단어 쪽으로 바뀐다`() {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            KWordRotate(listOf("go", "a much longer word"), Modifier.testTag("rotate"), interval = 1000)
+            KWordRotate(listOf("go", "a much longer word"), Modifier.testTag("rotate"), intervalMillis = 1000)
         }
         compose.mainClock.advanceTimeBy(100)
         val before = compose.onNodeWithTag("rotate").getUnclippedBoundsInRoot().width
@@ -60,7 +60,7 @@ class KWordRotateTest {
     fun `애니메이션 삭제면 첫 단어에 멈춘다`() {
         compose.setContent {
             CompositionLocalProvider(LocalKineticaReducedMotion provides true) {
-                KWordRotate(listOf("go", "a much longer word"), Modifier.testTag("rotate"), interval = 1000)
+                KWordRotate(listOf("go", "a much longer word"), Modifier.testTag("rotate"), intervalMillis = 1000)
             }
         }
         compose.waitForIdle()

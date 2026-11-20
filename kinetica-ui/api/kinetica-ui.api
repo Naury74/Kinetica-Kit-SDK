@@ -61,30 +61,6 @@ public final class com/naury/kinetica/ui/BorderSpinnerKt {
 	public static final fun borderSpinner-rT3HnGc (Landroidx/compose/ui/Modifier;ZLandroidx/compose/ui/graphics/Shape;JFIFLandroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
 }
 
-public final class com/naury/kinetica/ui/Candle {
-	public static final field $stable I
-	public fun <init> (FFFFFLjava/lang/String;)V
-	public synthetic fun <init> (FFFFFLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()F
-	public final fun component2 ()F
-	public final fun component3 ()F
-	public final fun component4 ()F
-	public final fun component5 ()F
-	public final fun component6 ()Ljava/lang/String;
-	public final fun copy (FFFFFLjava/lang/String;)Lcom/naury/kinetica/ui/Candle;
-	public static synthetic fun copy$default (Lcom/naury/kinetica/ui/Candle;FFFFFLjava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/Candle;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getClose ()F
-	public final fun getHigh ()F
-	public final fun getLabel ()Ljava/lang/String;
-	public final fun getLow ()F
-	public final fun getOpen ()F
-	public final fun getVolume ()F
-	public fun hashCode ()I
-	public final fun isRising ()Z
-	public fun toString ()Ljava/lang/String;
-}
-
 public final class com/naury/kinetica/ui/ChartSeries {
 	public static final field $stable I
 	public synthetic fun <init> (Ljava/util/List;JLjava/lang/String;Landroidx/compose/ui/graphics/Brush;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -999,6 +975,30 @@ public final class com/naury/kinetica/ui/KCallTopBarKt {
 	public static final fun KCallTopBar (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;Lcom/naury/kinetica/ui/KNetworkQuality;ZZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lcom/naury/kinetica/ui/SurfaceStyle;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
 }
 
+public final class com/naury/kinetica/ui/KCandle {
+	public static final field $stable I
+	public fun <init> (FFFFFLjava/lang/String;)V
+	public synthetic fun <init> (FFFFFLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun component3 ()F
+	public final fun component4 ()F
+	public final fun component5 ()F
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (FFFFFLjava/lang/String;)Lcom/naury/kinetica/ui/KCandle;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/ui/KCandle;FFFFFLjava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KCandle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClose ()F
+	public final fun getHigh ()F
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLow ()F
+	public final fun getOpen ()F
+	public final fun getVolume ()F
+	public fun hashCode ()I
+	public final fun isRising ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/naury/kinetica/ui/KCandlestickChartKt {
 	public static final fun KCandlestickChart-JXYZ-CY (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KCandlestickState;ZJJLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
 	public static final fun rememberKCandlestickState (ILandroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/ui/KCandlestickState;
@@ -1080,8 +1080,7 @@ public final class com/naury/kinetica/ui/KChatInputKt {
 
 public final class com/naury/kinetica/ui/KChatMessage {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/Object;Lcom/naury/kinetica/ui/KChatSender;Lcom/naury/kinetica/ui/KChatSide;JLjava/lang/String;Lcom/naury/kinetica/ui/KChatStatus;Lcom/naury/kinetica/ui/KChatQuote;)V
-	public synthetic fun <init> (Ljava/lang/Object;Lcom/naury/kinetica/ui/KChatSender;Lcom/naury/kinetica/ui/KChatSide;JLjava/lang/String;Lcom/naury/kinetica/ui/KChatStatus;Lcom/naury/kinetica/ui/KChatQuote;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Lkotlin/jvm/functions/Function1;)Lcom/naury/kinetica/ui/KChatMessage;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getKey ()Ljava/lang/Object;
 	public final fun getReplyTo ()Lcom/naury/kinetica/ui/KChatQuote;
@@ -1091,7 +1090,29 @@ public final class com/naury/kinetica/ui/KChatMessage {
 	public final fun getText ()Ljava/lang/String;
 	public final fun getTimeMillis ()J
 	public fun hashCode ()I
+	public final fun toBuilder ()Lcom/naury/kinetica/ui/KChatMessage$Builder;
 	public final fun toQuote ()Lcom/naury/kinetica/ui/KChatQuote;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KChatMessage$Builder {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/Object;Lcom/naury/kinetica/ui/KChatSender;Lcom/naury/kinetica/ui/KChatSide;JLjava/lang/String;)V
+	public final fun build ()Lcom/naury/kinetica/ui/KChatMessage;
+	public final fun getKey ()Ljava/lang/Object;
+	public final fun getReplyTo ()Lcom/naury/kinetica/ui/KChatQuote;
+	public final fun getSender ()Lcom/naury/kinetica/ui/KChatSender;
+	public final fun getSide ()Lcom/naury/kinetica/ui/KChatSide;
+	public final fun getStatus ()Lcom/naury/kinetica/ui/KChatStatus;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTimeMillis ()J
+	public final fun setKey (Ljava/lang/Object;)V
+	public final fun setReplyTo (Lcom/naury/kinetica/ui/KChatQuote;)V
+	public final fun setSender (Lcom/naury/kinetica/ui/KChatSender;)V
+	public final fun setSide (Lcom/naury/kinetica/ui/KChatSide;)V
+	public final fun setStatus (Lcom/naury/kinetica/ui/KChatStatus;)V
+	public final fun setText (Ljava/lang/String;)V
+	public final fun setTimeMillis (J)V
 }
 
 public final class com/naury/kinetica/ui/KChatQuote {
@@ -1145,6 +1166,8 @@ public final class com/naury/kinetica/ui/KChatThreadKt {
 }
 
 public final class com/naury/kinetica/ui/KChatThreadModelKt {
+	public static final fun KChatMessage (Ljava/lang/Object;Lcom/naury/kinetica/ui/KChatSender;Lcom/naury/kinetica/ui/KChatSide;JLjava/lang/String;Lcom/naury/kinetica/ui/KChatStatus;Lcom/naury/kinetica/ui/KChatQuote;)Lcom/naury/kinetica/ui/KChatMessage;
+	public static synthetic fun KChatMessage$default (Ljava/lang/Object;Lcom/naury/kinetica/ui/KChatSender;Lcom/naury/kinetica/ui/KChatSide;JLjava/lang/String;Lcom/naury/kinetica/ui/KChatStatus;Lcom/naury/kinetica/ui/KChatQuote;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KChatMessage;
 	public static final fun rememberKChatThreadState (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/KChatThreadState;
 }
 
@@ -2180,8 +2203,8 @@ public final class com/naury/kinetica/ui/KIcons {
 }
 
 public final class com/naury/kinetica/ui/KImageCropperKt {
-	public static final fun KImageCropper-8L-wENs (Lcom/naury/kinetica/ui/KCropState;Landroidx/compose/ui/graphics/ImageBitmap;Landroidx/compose/ui/Modifier;ZZJJFLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
-	public static final fun KImageCropper-8L-wENs (Lcom/naury/kinetica/ui/KCropState;Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/Modifier;ZZJJFLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun KImageCropper-IXVZ15E (Lcom/naury/kinetica/ui/KCropState;Landroidx/compose/ui/graphics/ImageBitmap;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZJJFLandroidx/compose/runtime/Composer;II)V
+	public static final fun KImageCropper-IXVZ15E (Lcom/naury/kinetica/ui/KCropState;Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZJJFLandroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/naury/kinetica/ui/KImagePalette {
@@ -3338,6 +3361,23 @@ public final class com/naury/kinetica/ui/KRadarChartKt {
 	public static final fun KRadarChart (Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/Float;FILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/naury/kinetica/ui/KRadarSeries {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/util/List;JLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/util/List;JLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2-0d7_KjU ()J
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy-bw27NRU (Ljava/util/List;JLjava/lang/String;)Lcom/naury/kinetica/ui/KRadarSeries;
+	public static synthetic fun copy-bw27NRU$default (Lcom/naury/kinetica/ui/KRadarSeries;Ljava/util/List;JLjava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KRadarSeries;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-0d7_KjU ()J
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getValues ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/naury/kinetica/ui/KRadioKt {
 	public static final fun KRadio (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLcom/naury/kinetica/ui/KTone;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
 	public static final fun KRadioGroup (Ljava/util/List;ILkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLcom/naury/kinetica/ui/KTone;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
@@ -3433,7 +3473,7 @@ public final class com/naury/kinetica/ui/KRichTooltipKt {
 }
 
 public final class com/naury/kinetica/ui/KScannerOverlayKt {
-	public static final fun KScannerOverlay-c3tZX1I (Lcom/naury/kinetica/ui/KQuad;FLandroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KScannerScale;ZFIJJFFFZLandroidx/compose/runtime/Composer;III)V
+	public static final fun KScannerOverlay-c3tZX1I (Lcom/naury/kinetica/ui/KQuad;FLandroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KScannerScale;ZFJJJFFFZLandroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/naury/kinetica/ui/KScannerScale : java/lang/Enum {
@@ -3496,7 +3536,7 @@ public final class com/naury/kinetica/ui/KSeekChapter {
 	public fun <init> (JLjava/lang/String;)V
 	public synthetic fun <init> (JLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getStartMs ()J
+	public final fun getStartMillis ()J
 	public final fun getTitle ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -3632,7 +3672,7 @@ public final class com/naury/kinetica/ui/KSheetPresentation : java/lang/Enum {
 }
 
 public final class com/naury/kinetica/ui/KShineButtonKt {
-	public static final fun KShineButton-usIlcnA (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KTone;Lcom/naury/kinetica/ui/KButtonSize;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;ZZZZIJLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/runtime/Composer;III)V
+	public static final fun KShineButton-usIlcnA (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KTone;Lcom/naury/kinetica/ui/KButtonSize;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;ZZZZJJLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/naury/kinetica/ui/KSignaturePadKt {
@@ -4323,6 +4363,25 @@ public final class com/naury/kinetica/ui/KTreeViewKt {
 	public static final fun KTreeView-Vmd5ePE (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KTreeState;ZZZLkotlin/jvm/functions/Function1;FLandroidx/compose/foundation/lazy/LazyListState;Lcom/naury/kinetica/ui/SurfaceStyle;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
 
+public final class com/naury/kinetica/ui/KTreemapItem {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/lang/Object;Ljava/lang/String;FLandroidx/compose/ui/graphics/Color;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/Object;Ljava/lang/String;FLandroidx/compose/ui/graphics/Color;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()F
+	public final fun component4-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
+	public final fun copy-gP2Z1ig (Ljava/lang/Object;Ljava/lang/String;FLandroidx/compose/ui/graphics/Color;)Lcom/naury/kinetica/ui/KTreemapItem;
+	public static synthetic fun copy-gP2Z1ig$default (Lcom/naury/kinetica/ui/KTreemapItem;Ljava/lang/Object;Ljava/lang/String;FLandroidx/compose/ui/graphics/Color;ILjava/lang/Object;)Lcom/naury/kinetica/ui/KTreemapItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
+	public final fun getKey ()Ljava/lang/Object;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getValue ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/naury/kinetica/ui/KTreemapKt {
 	public static final fun KTreemap (Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
 }
@@ -4479,7 +4538,7 @@ public final class com/naury/kinetica/ui/KWizardState {
 }
 
 public final class com/naury/kinetica/ui/KWordRotateKt {
-	public static final fun KWordRotate-1YH7lEI (Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;JILjava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun KWordRotate-1YH7lEI (Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;JJLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/naury/kinetica/ui/KineticaColors {
@@ -4846,23 +4905,6 @@ public final class com/naury/kinetica/ui/PushNavigationKt {
 	public static final fun PushNavigation (Ljava/util/List;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLcom/naury/kinetica/ui/KScreenTransition;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
-public final class com/naury/kinetica/ui/RadarSeries {
-	public static final field $stable I
-	public synthetic fun <init> (Ljava/util/List;JLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/util/List;JLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Ljava/util/List;
-	public final fun component2-0d7_KjU ()J
-	public final fun component3 ()Ljava/lang/String;
-	public final fun copy-bw27NRU (Ljava/util/List;JLjava/lang/String;)Lcom/naury/kinetica/ui/RadarSeries;
-	public static synthetic fun copy-bw27NRU$default (Lcom/naury/kinetica/ui/RadarSeries;Ljava/util/List;JLjava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/ui/RadarSeries;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getColor-0d7_KjU ()J
-	public final fun getLabel ()Ljava/lang/String;
-	public final fun getValues ()Ljava/util/List;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
 public final class com/naury/kinetica/ui/ReorderableListKt {
 	public static final fun ReorderableItem (Landroidx/compose/foundation/lazy/LazyItemScope;Lcom/naury/kinetica/ui/ReorderableListState;Ljava/lang/Object;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Shape;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun rememberReorderableListState (Landroidx/compose/foundation/lazy/LazyListState;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/ReorderableListState;
@@ -5123,25 +5165,6 @@ public final class com/naury/kinetica/ui/TextEffectsKt {
 public final class com/naury/kinetica/ui/TextMotionKt {
 	public static final fun RollingText (Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/runtime/Composer;II)V
 	public static final fun TypewriterText (Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;JZLandroidx/compose/runtime/Composer;II)V
-}
-
-public final class com/naury/kinetica/ui/TreemapItem {
-	public static final field $stable I
-	public synthetic fun <init> (Ljava/lang/Object;Ljava/lang/String;FLandroidx/compose/ui/graphics/Color;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/Object;Ljava/lang/String;FLandroidx/compose/ui/graphics/Color;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Ljava/lang/Object;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()F
-	public final fun component4-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
-	public final fun copy-gP2Z1ig (Ljava/lang/Object;Ljava/lang/String;FLandroidx/compose/ui/graphics/Color;)Lcom/naury/kinetica/ui/TreemapItem;
-	public static synthetic fun copy-gP2Z1ig$default (Lcom/naury/kinetica/ui/TreemapItem;Ljava/lang/Object;Ljava/lang/String;FLandroidx/compose/ui/graphics/Color;ILjava/lang/Object;)Lcom/naury/kinetica/ui/TreemapItem;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getColor-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
-	public final fun getKey ()Ljava/lang/Object;
-	public final fun getLabel ()Ljava/lang/String;
-	public final fun getValue ()F
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/naury/kinetica/ui/view/KDialogs {

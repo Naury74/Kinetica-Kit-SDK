@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
  * @property label 계열 이름. 범례, 값 말풍선, TalkBack이 읽는다. `null`이면 "1번째 계열"처럼 순서로 읽는다.
  */
 @Immutable
-public data class RadarSeries(val values: List<Float>, val color: Color, val label: String? = null) {
+public data class KRadarSeries(val values: List<Float>, val color: Color, val label: String? = null) {
     init {
         require(values.all { it.isFinite() }) { "values에 NaN이나 무한대를 넣을 수 없습니다." }
     }
@@ -30,7 +30,7 @@ public data class RadarSeries(val values: List<Float>, val color: Color, val lab
  * @property color 칸 색. `null`이면 큰 항목부터 차례로 팔레트 색을 쓴다.
  */
 @Immutable
-public data class TreemapItem(val key: Any, val label: String, val value: Float, val color: Color? = null) {
+public data class KTreemapItem(val key: Any, val label: String, val value: Float, val color: Color? = null) {
     init {
         require(value.isFinite() && value >= 0f) { "value는 0 이상의 유한한 값이어야 합니다." }
     }

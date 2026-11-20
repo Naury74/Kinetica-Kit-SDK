@@ -39,24 +39,24 @@ class ChartKitLiveDataTest {
     val compose = createComposeRule()
 
     private fun base() = mutableStateListOf(
-        Candle(10f, 12f, 8f, 11f, 100f, "D1"),
-        Candle(11f, 14f, 10f, 12f, 200f, "D2"),
-        Candle(12f, 15f, 11f, 13f, 300f, "D3"),
+        KCandle(10f, 12f, 8f, 11f, 100f, "D1"),
+        KCandle(11f, 14f, 10f, 12f, 200f, "D2"),
+        KCandle(12f, 15f, 11f, 13f, 300f, "D3"),
     )
 
     @Test
     fun `같은 목록에 캔들을 더하면 요약의 최고가와 기간 수가 따라온다`() {
         val candles = base()
         compose.setContent { KCandlestickChart(candles, Modifier.size(320.dp, 220.dp)) }
-        compose.runOnIdle { candles += Candle(13f, 20f, 12f, 19f, 400f, "D4") }
+        compose.runOnIdle { candles += KCandle(13f, 20f, 12f, 19f, 400f, "D4") }
         compose.onNodeWithContentDescription("Candlestick chart, 4 periods, D1 to D4. Open 10, High 20, Low 8, Close 19").assertExists()
     }
 
     @Test
     fun `같은 목록에 항목을 더하면 트리맵 칸과 합계가 따라온다`() {
-        val items = mutableStateListOf(TreemapItem("a", "Food", 30f), TreemapItem("b", "Rent", 70f))
+        val items = mutableStateListOf(KTreemapItem("a", "Food", 30f), KTreemapItem("b", "Rent", 70f))
         compose.setContent { KTreemap(items, Modifier.width(240.dp)) }
-        compose.runOnIdle { items += TreemapItem("c", "Bus", 100f) }
+        compose.runOnIdle { items += KTreemapItem("c", "Bus", 100f) }
         compose.onNodeWithContentDescription("Treemap, 3 items, total 200").assertExists()
     }
 
@@ -76,7 +76,7 @@ class ChartKitLiveDataTest {
         val live = SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)
         val quiet = SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion)
         compose.onNodeWithContentDescription("D3:", substring = true).assert(quiet)
-        compose.runOnIdle { candles[2] = Candle(12f, 16f, 11f, 15f, 300f, "D3") }
+        compose.runOnIdle { candles[2] = KCandle(12f, 16f, 11f, 15f, 300f, "D3") }
         compose.onNodeWithContentDescription("D3: Open 12, High 16", substring = true).assert(quiet)
         val actions = compose.onNodeWithContentDescription(
             "D3:",
@@ -84,13 +84,13 @@ class ChartKitLiveDataTest {
         ).fetchSemanticsNode().config[SemanticsActions.CustomActions]
         compose.runOnIdle { actions.first { it.label == "Previous item" }.action() }
         compose.onNodeWithContentDescription("D2:", substring = true).assert(live)
-        compose.runOnIdle { candles[1] = Candle(11f, 14f, 9f, 12f, 200f, "D2") }
+        compose.runOnIdle { candles[1] = KCandle(11f, 14f, 9f, 12f, 200f, "D2") }
         compose.onNodeWithContentDescription("D2: Open 11, High 14, Low 9", substring = true).assert(quiet)
     }
 
     @Test
     fun `가로 페이저 안에서 차트를 가로로 끌면 페이지는 그대로이고 차트만 옮겨진다`() {
-        val many = List(200) { Candle(10f, 12f, 8f, 11f) }
+        val many = List(200) { KCandle(10f, 12f, 8f, 11f) }
         val chart = KCandlestickState(30)
         lateinit var pager: PagerState
         var pagerMoved = false

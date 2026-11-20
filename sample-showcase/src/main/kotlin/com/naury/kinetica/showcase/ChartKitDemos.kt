@@ -19,20 +19,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.naury.kinetica.ui.Candle
 import com.naury.kinetica.ui.KButton
 import com.naury.kinetica.ui.KButtonSize
+import com.naury.kinetica.ui.KCandle
 import com.naury.kinetica.ui.KCandlestickChart
 import com.naury.kinetica.ui.KChartPalettes
 import com.naury.kinetica.ui.KRadarChart
+import com.naury.kinetica.ui.KRadarSeries
 import com.naury.kinetica.ui.KRating
 import com.naury.kinetica.ui.KReviewSummary
 import com.naury.kinetica.ui.KTreemap
+import com.naury.kinetica.ui.KTreemapItem
 import com.naury.kinetica.ui.KVariant
 import com.naury.kinetica.ui.KineticaTheme
 import com.naury.kinetica.ui.LocalKineticaContentColor
-import com.naury.kinetica.ui.RadarSeries
-import com.naury.kinetica.ui.TreemapItem
 import com.naury.kinetica.ui.rememberKCandlestickState
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -58,8 +58,8 @@ private fun RadarCard() {
         KRadarChart(
             axes = RADAR_AXES,
             series = listOf(
-                RadarSeries(THIS_SEASON, colors[0], "이번 시즌"),
-                RadarSeries(LAST_SEASON, colors[1], "지난 시즌"),
+                KRadarSeries(THIS_SEASON, colors[0], "이번 시즌"),
+                KRadarSeries(LAST_SEASON, colors[1], "지난 시즌"),
             ),
             modifier = Modifier.fillMaxWidth().widthIn(max = WIDE_CHART).align(Alignment.CenterHorizontally),
             maxValue = MAX_SCORE,
@@ -84,7 +84,7 @@ private fun TreemapCard() {
         var picked by rememberSaveable { mutableStateOf<String?>(null) }
         val total = SPENDING.sumOf { it.second }
         KTreemap(
-            items = SPENDING.map { (name, won) -> TreemapItem(name, name, won.toFloat()) },
+            items = SPENDING.map { (name, won) -> KTreemapItem(name, name, won.toFloat()) },
             modifier = Modifier.fillMaxWidth().height(TREEMAP_HEIGHT),
             selectedKey = picked,
             onItemClick = { picked = if (picked == it.key) null else it.key as String },
@@ -163,7 +163,7 @@ private fun muted(): Color = LocalKineticaContentColor.current.copy(alpha = MUTE
 private fun won(value: Float): String = "%,d원".format(value.roundToInt())
 
 /** 같은 화면이 늘 같도록 씨앗을 고정한 240거래일 가격. 주말은 건너뛴다. */
-private fun stockCandles(): List<Candle> {
+private fun stockCandles(): List<KCandle> {
     val random = Random(STOCK_SEED)
     var day = LocalDate.of(START_YEAR, START_MONTH, START_DAY)
     var close = START_PRICE
@@ -181,7 +181,7 @@ private fun stockCandles(): List<Candle> {
         val o = tick(open)
         val c = tick(next)
         // 호가 단위로 반올림하면 고가와 저가가 몸통 안으로 들어올 수 있어 다시 맞춘다.
-        Candle(o, maxOf(tick(high), o, c), minOf(tick(low), o, c), c, volume, label)
+        KCandle(o, maxOf(tick(high), o, c), minOf(tick(low), o, c), c, volume, label)
     }
 }
 

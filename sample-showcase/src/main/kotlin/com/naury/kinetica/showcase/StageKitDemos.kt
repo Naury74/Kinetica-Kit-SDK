@@ -257,7 +257,7 @@ private fun ShineButtonCard() {
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             KShineButton("프리미엄 구독", onClick = {}, tone = KTone.Positive, modifier = Modifier.weight(1f))
-            KShineButton("지금 신청", onClick = {}, tone = KTone.Destructive, modifier = Modifier.weight(1f), period = SLOW_SHINE_MS)
+            KShineButton("지금 신청", onClick = {}, tone = KTone.Destructive, modifier = Modifier.weight(1f), periodMillis = SLOW_SHINE_MS)
         }
     }
 }
@@ -292,4 +292,4 @@ private val APP_BADGE_ICON = 18.dp
 private val HeadlineStyle = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp)
 private const val LOADING_MS = 1400L
 private const val DONE_MS = 1600L
-private const val SLOW_SHINE_MS = 3600
+private const val SLOW_SHINE_MS = 3_600L

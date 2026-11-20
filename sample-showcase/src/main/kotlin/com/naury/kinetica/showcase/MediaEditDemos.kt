@@ -82,6 +82,7 @@ private fun CropCard() {
         KImageCropper(
             crop,
             photo,
+            null,
             Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(innerShape).background(Color(0xFF101014)),
             enabled = false,
         )
@@ -97,7 +98,7 @@ private fun CropCard() {
                 Box(Modifier.weight(1f)) { CropNote(crop) }
                 KButton("완료", { editing = false }, size = KButtonSize.Small)
             }
-            KImageCropper(crop, photo, Modifier.fillMaxWidth().weight(1f).clip(innerShape).background(Color(0xFF101014)))
+            KImageCropper(crop, photo, null, Modifier.fillMaxWidth().weight(1f).clip(innerShape).background(Color(0xFF101014)))
             KCropControls(crop)
         }
     }
@@ -244,7 +245,7 @@ private fun SeekBarCard() {
             Modifier.fillMaxWidth(),
             onSeekStart = { scrubbing = true },
             onValueChangeFinished = { scrubbing = false },
-            bufferedMs = (position + 40_000).coerceAtMost(VIDEO_MS),
+            bufferedMillis = (position + 40_000).coerceAtMost(VIDEO_MS),
             chapters = CHAPTERS,
             thumbnail = { ms -> Box(Modifier.size(width = 96.dp, height = 54.dp).background(sceneBrush(ms))) },
         )

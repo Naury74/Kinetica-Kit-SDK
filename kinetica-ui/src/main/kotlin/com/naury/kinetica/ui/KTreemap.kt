@@ -64,14 +64,14 @@ import kotlin.math.roundToInt
  *
  * ```kotlin
  * KTreemap(
- *     listOf(TreemapItem("food", "식비", 420_000f), TreemapItem("rent", "주거", 650_000f)),
+ *     listOf(KTreemapItem("food", "식비", 420_000f), KTreemapItem("rent", "주거", 650_000f)),
  *     Modifier.fillMaxWidth().height(220.dp),
  *     selectedKey = picked,
  *     onItemClick = { picked = if (picked == it.key) null else it.key },
  * )
  * ```
  *
- * @param items 항목. [TreemapItem.key]가 겹치면 [IllegalArgumentException]을 던진다. 비어 있거나 합이 0이면 빈 영역만 차지한다.
+ * @param items 항목. [KTreemapItem.key]가 겹치면 [IllegalArgumentException]을 던진다. 비어 있거나 합이 0이면 빈 영역만 차지한다.
  * @param selectedKey 강조할 항목의 키. 목록에 없는 키면 아무것도 강조하지 않는다.
  * @param onItemClick 칸을 누르면 부른다. `null`이면 누를 수 없다.
  * @param colors 색을 정하지 않은 항목에 큰 것부터 차례로 쓸 색. 모자라면 처음부터 돌려 쓴다. 비어 있으면 [IllegalArgumentException]을 던진다.
@@ -79,10 +79,10 @@ import kotlin.math.roundToInt
  */
 @Composable
 public fun KTreemap(
-    items: List<TreemapItem>,
+    items: List<KTreemapItem>,
     modifier: Modifier = Modifier,
     selectedKey: Any? = null,
-    onItemClick: ((TreemapItem) -> Unit)? = null,
+    onItemClick: ((KTreemapItem) -> Unit)? = null,
     colors: List<Color> = defaultChartColors(),
     valueFormatter: (Float) -> String = KChartDefaults::formatValue,
     surface: SurfaceStyle = KineticaTheme.surface,
@@ -140,12 +140,12 @@ private fun MeasureScope.placeTiles(
 }
 
 /** 큰 것부터 줄 세운 양수 항목과 비율. 배치 결과는 크기가 같으면 다시 계산하지 않는다. */
-private class TreemapModel(items: List<TreemapItem>) {
+private class TreemapModel(items: List<KTreemapItem>) {
     init {
         require(items.map { it.key }.toSet().size == items.size) { "items의 key가 겹칩니다." }
     }
 
-    val ranked: List<TreemapItem> = items.filter { it.value > 0f }.sortedByDescending { it.value }
+    val ranked: List<KTreemapItem> = items.filter { it.value > 0f }.sortedByDescending { it.value }
     val total: Float = ranked.sumOf { it.value.toDouble() }.toFloat()
     private val values = FloatArray(ranked.size) { ranked[it].value }
 
@@ -180,7 +180,7 @@ private class TreemapLook(
 private class TileState(val model: TreemapModel, val selected: Boolean)
 
 @Composable
-private fun TreemapTile(item: TreemapItem, rank: Int, state: TileState, look: TreemapLook, onClick: (() -> Unit)?) {
+private fun TreemapTile(item: KTreemapItem, rank: Int, state: TileState, look: TreemapLook, onClick: (() -> Unit)?) {
     val model = state.model
     val color = item.color ?: look.colors[rank % look.colors.size]
     val description =

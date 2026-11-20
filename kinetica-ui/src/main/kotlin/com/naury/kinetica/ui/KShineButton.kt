@@ -23,7 +23,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * 시선을 끄는 주 동작 버튼. [KButton]과 같은 크기, 모양, 색 역할을 쓰고, 그 위로 빛 띠가 [period] 간격으로 비스듬히 지나가며
+ * 시선을 끄는 주 동작 버튼. [KButton]과 같은 크기, 모양, 색 역할을 쓰고, 그 위로 빛 띠가 [periodMillis] 간격으로 비스듬히 지나가며
  * 안쪽 테두리가 은은하게 숨 쉬듯 빛난다. 누르면 [KIndication.BUTTON_PRESSED_SCALE] 배율로 살짝 눌린다.
  *
  * 빛은 버튼이 화면에 보이고 누를 수 있을 때만 돈다. 화면 밖으로 나가면 멈췄다가 돌아오면 이어 가고, [loading], [success],
@@ -34,7 +34,7 @@ import kotlin.math.sin
  * KShineButton("시작하기", onClick = ::start, size = KButtonSize.Large, fullWidth = true)
  * ```
  *
- * @param period 빛 띠가 한 번 지나가고 다음 띠가 올 때까지의 시간(ms). 400 이상이어야 하며 아니면 [IllegalArgumentException]을 던진다.
+ * @param periodMillis 빛 띠가 한 번 지나가고 다음 띠가 올 때까지의 시간(밀리초). 400 이상이어야 하며 아니면 [IllegalArgumentException]을 던진다.
  * @param shineColor 빛 띠와 테두리 빛 색. 알파로 진하기를 정한다. 기본값은 흰색 0.45다.
  * 그 밖의 파라미터는 [KButton]과 같다.
  */
@@ -51,18 +51,18 @@ public fun KShineButton(
     success: Boolean = false,
     enabled: Boolean = true,
     fullWidth: Boolean = false,
-    period: Int = DEFAULT_PERIOD_MS,
+    periodMillis: Long = DEFAULT_PERIOD_MS,
     shineColor: Color = Color.White.copy(alpha = DEFAULT_SHINE_ALPHA),
     surface: SurfaceStyle = KineticaTheme.surface,
     shape: Shape = shapeFor { button },
 ) {
-    require(period >= MIN_PERIOD_MS) { "period는 $MIN_PERIOD_MS 이상이어야 합니다." }
+    require(periodMillis >= MIN_PERIOD_MS) { "periodMillis는 $MIN_PERIOD_MS 이상이어야 합니다." }
     val still = isReducedMotion()
     val moving = enabled && !loading && !success && !still
     val clock = rememberLoopClock(running = moving)
     val interaction = remember { MutableInteractionSource() }
     val press = remember(shape) { KIndication(shape, Color.Transparent, 0f, KIndication.BUTTON_PRESSED_SCALE) }
-    val glow = Modifier.shine(ShineSpec(shape, shineColor, period / MS_PER_SECOND, !moving), clock)
+    val glow = Modifier.shine(ShineSpec(shape, shineColor, periodMillis / MS_PER_SECOND, !moving), clock)
     ButtonBody(
         ButtonSpec(text, KVariant.Filled, tone, size, loading, success, enabled, fullWidth, surface, shape, Color.Unspecified),
         onClick,
@@ -111,8 +111,8 @@ private fun Modifier.shine(spec: ShineSpec, clock: LoopClock): Modifier = drawWi
     }
 }
 
-private const val DEFAULT_PERIOD_MS = 2800
-private const val MIN_PERIOD_MS = 400
+private const val DEFAULT_PERIOD_MS = 2_800L
+private const val MIN_PERIOD_MS = 400L
 private const val MS_PER_SECOND = 1000f
 private const val DEFAULT_SHINE_ALPHA = 0.45f
 private const val BAND_RATIO = 1.1f

@@ -73,7 +73,7 @@ public object KEmojiPickerDefaults {
 
 /**
  * 이모지 선택판. 위에서부터 검색창, 분류 탭, 이모지 격자다. 격자를 스크롤하면 보이는 분류의 탭이 따라 고르고, 탭을 누르면 그 분류로 옮긴다.
- * 고른 이모지는 [onPick]으로 넘기고 [KEmojiPickerState.recent] 맨 앞에 넣는다. 최근 목록이 있으면 '최근' 탭이 맨 앞에 생긴다.
+ * 고른 이모지는 [onSelect]로 넘기고 [KEmojiPickerState.recent] 맨 앞에 넣는다. 최근 목록이 있으면 '최근' 탭이 맨 앞에 생긴다.
  *
  * 손과 사람 이모지는 칸 아래 끝에 작은 삼각형이 있고, 길게 누르면 피부색 6가지를 고르는 판이 뜬다. 고른 피부색은
  * [KEmojiPickerState.skinTone]이 되어 다음부터 그냥 눌러도 그 색으로 고른다. TalkBack은 칸마다 이모지 이름을 읽고,
@@ -83,7 +83,7 @@ public object KEmojiPickerDefaults {
  *
  * ```kotlin
  * val draft = rememberTextFieldState()
- * KEmojiPicker(onPick = { draft.edit { insert(selection.start, it) } }, Modifier.fillMaxWidth().height(320.dp))
+ * KEmojiPicker(onSelect = { draft.edit { insert(selection.start, it) } }, Modifier.fillMaxWidth().height(320.dp))
  * ```
  *
  * @param searchable false면 검색창을 두지 않는다.
@@ -91,7 +91,7 @@ public object KEmojiPickerDefaults {
  */
 @Composable
 public fun KEmojiPicker(
-    onPick: (String) -> Unit,
+    onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
     state: KEmojiPickerState = rememberKEmojiPickerState(),
     searchable: Boolean = true,
@@ -103,7 +103,7 @@ public fun KEmojiPicker(
     val query = state.query
     val recent = state.recent.toList()
     val sections = remember(recent, query) { emojiSections(recent, query) }
-    val pick by rememberUpdatedState(onPick)
+    val pick by rememberUpdatedState(onSelect)
     val choose: (String) -> Unit = { emoji ->
         state.record(emoji)
         pick(emoji)

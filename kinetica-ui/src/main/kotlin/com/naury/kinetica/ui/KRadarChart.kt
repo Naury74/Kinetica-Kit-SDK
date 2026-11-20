@@ -49,7 +49,7 @@ import kotlin.math.abs
  * ```kotlin
  * KRadarChart(
  *     axes = listOf("속도", "지구력", "근력", "유연성", "균형"),
- *     series = listOf(RadarSeries(listOf(82f, 70f, 64f, 55f, 77f), colors[0], "이번 시즌")),
+ *     series = listOf(KRadarSeries(listOf(82f, 70f, 64f, 55f, 77f), colors[0], "이번 시즌")),
  *     modifier = Modifier.fillMaxWidth(),
  *     maxValue = 100f,
  * )
@@ -67,7 +67,7 @@ import kotlin.math.abs
 @Composable
 public fun KRadarChart(
     axes: List<String>,
-    series: List<RadarSeries>,
+    series: List<KRadarSeries>,
     modifier: Modifier = Modifier,
     maxValue: Float? = null,
     minValue: Float = 0f,
@@ -200,11 +200,11 @@ private fun RadarBubble(frame: RadarFrame, axis: Int, valueFormatter: (Float) ->
 }
 
 @Composable
-private fun seriesName(series: RadarSeries, index: Int): String =
+private fun seriesName(series: KRadarSeries, index: Int): String =
     series.label ?: stringResource(R.string.kinetica_ui_data_series, index + 1)
 
 @Composable
-private fun seriesDescription(axes: List<String>, series: RadarSeries, index: Int, valueFormatter: (Float) -> String): String {
+private fun seriesDescription(axes: List<String>, series: KRadarSeries, index: Int, valueFormatter: (Float) -> String): String {
     val values = axes.indices.map { stringResource(R.string.kinetica_ui_data_pair, axes[it], valueFormatter(series.values[it])) }
     val best = series.values.indices.maxByOrNull { series.values[it] } ?: 0
     val text = joinChartParts(values + stringResource(R.string.kinetica_ui_radar_best, axes[best]))

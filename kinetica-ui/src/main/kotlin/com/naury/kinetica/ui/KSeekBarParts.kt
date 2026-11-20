@@ -42,22 +42,22 @@ import kotlin.math.roundToInt
 internal class SeekPaint(val played: Color, val track: Color, val buffer: Color)
 
 /** 막대를 그린다. 구간 경계마다 틈을 두고, 끄는 동안 지금 구간은 조금 더 굵게 그린다. */
-internal fun DrawScope.drawSeekBar(model: SeekModel, bufferedMs: Long, rtl: Boolean, paint: SeekPaint) {
+internal fun DrawScope.drawSeekBar(model: SeekModel, bufferedMillis: Long, rtl: Boolean, paint: SeekPaint) {
     if (rtl) {
-        scale(-1f, 1f) { drawSeekLine(model, bufferedMs, paint) }
+        scale(-1f, 1f) { drawSeekLine(model, bufferedMillis, paint) }
     } else {
-        drawSeekLine(model, bufferedMs, paint)
+        drawSeekLine(model, bufferedMillis, paint)
     }
 }
 
-private fun DrawScope.drawSeekLine(model: SeekModel, bufferedMs: Long, paint: SeekPaint) {
+private fun DrawScope.drawSeekLine(model: SeekModel, bufferedMillis: Long, paint: SeekPaint) {
     val grab = model.grab.value.coerceAtLeast(0f)
     val inset = THUMB_GRABBED.toPx()
     val length = (size.width - inset * 2).coerceAtLeast(0f)
     val cy = size.height / 2
     val thick = TRACK.toPx() + (TRACK_GRABBED.toPx() - TRACK.toPx()) * grab
     val played = model.fraction(model.shownMs())
-    val loaded = model.fraction(bufferedMs)
+    val loaded = model.fraction(bufferedMillis)
     val marks = model.markFractions
     val segments = marks.size + 1
     val gap = CHAPTER_GAP.toPx()

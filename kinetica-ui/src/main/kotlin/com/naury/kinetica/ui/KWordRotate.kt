@@ -27,7 +27,7 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /**
- * 문장 속 한 단어가 [interval]마다 다음 단어로 바뀌는 글. 새 단어는 아래에서 올라오며 흐림이 풀리고, 앞 단어는 위로 빠지며 흐려진다.
+ * 문장 속 한 단어가 [intervalMillis]마다 다음 단어로 바뀌는 글. 새 단어는 아래에서 올라오며 흐림이 풀리고, 앞 단어는 위로 빠지며 흐려진다.
  * 단어 자리의 폭은 두 단어 폭 사이를 부드럽게 오가므로 뒤 글자가 튀지 않는다. 랜딩 화면 머리글에 쓴다.
  *
  * 화면에 보일 때만 돌고, 화면 밖이면 멈췄다가 돌아오면 이어 간다. '애니메이션 삭제'가 켜져 있으면 첫 단어에 멈춘다.
@@ -44,7 +44,7 @@ import kotlin.math.roundToInt
  * @param suffix 단어 뒤 글. 비어 있으면 놓지 않는다.
  * @param style 글 전체의 모양
  * @param wordColor 단어 색. [Color.Unspecified]면 [KineticaColors.accent]를 쓴다.
- * @param interval 한 단어가 머무는 시간(ms). 바뀌는 움직임도 이 안에 든다. 800 이상이어야 하며 아니면 [IllegalArgumentException]을 던진다.
+ * @param intervalMillis 한 단어가 머무는 시간(밀리초). 바뀌는 움직임도 이 안에 든다. 800 이상이어야 하며 아니면 [IllegalArgumentException]을 던진다.
  * @param description TalkBack이 읽을 글. null이면 앞 글, 단어 목록, 뒤 글을 이어 만든다.
  */
 @Composable
@@ -55,17 +55,17 @@ public fun KWordRotate(
     suffix: String = "",
     style: TextStyle = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold),
     wordColor: Color = Color.Unspecified,
-    interval: Int = DEFAULT_INTERVAL_MS,
+    intervalMillis: Long = DEFAULT_INTERVAL_MS,
     description: String? = null,
 ) {
     require(words.isNotEmpty()) { "words가 비어 있습니다." }
-    require(interval >= MIN_INTERVAL_MS) { "interval은 $MIN_INTERVAL_MS 이상이어야 합니다." }
+    require(intervalMillis >= MIN_INTERVAL_MS) { "intervalMillis는 $MIN_INTERVAL_MS 이상이어야 합니다." }
     val ink = LocalKineticaContentColor.current
     val base = if (style.color.isSpecified) style else style.copy(color = ink)
     val wordStyle = base.copy(color = if (wordColor.isSpecified) wordColor else KineticaTheme.colors.accent)
     val still = isReducedMotion()
     val clock = rememberLoopClock(running = !still && words.size > 1)
-    val timeline = WordTimeline(clock, words.size, interval / MS_PER_SECOND, still)
+    val timeline = WordTimeline(clock, words.size, intervalMillis / MS_PER_SECOND, still)
     val spoken = description ?: listOf(prefix, words.joinToString(", "), suffix).filter { it.isNotEmpty() }.joinToString(" ")
     val gap = with(LocalDensity.current) { if (base.fontSize.isSpecified) base.fontSize.toDp() * GAP_EM else FALLBACK_GAP }
     FlowRow(
@@ -164,8 +164,8 @@ private fun WordSlot(words: List<String>, style: TextStyle, timeline: WordTimeli
     }
 }
 
-private const val DEFAULT_INTERVAL_MS = 2400
-private const val MIN_INTERVAL_MS = 800
+private const val DEFAULT_INTERVAL_MS = 2_400L
+private const val MIN_INTERVAL_MS = 800L
 private const val MS_PER_SECOND = 1000f
 private const val CHANGE_SHARE = 0.22f
 private const val RISE = 0.55f

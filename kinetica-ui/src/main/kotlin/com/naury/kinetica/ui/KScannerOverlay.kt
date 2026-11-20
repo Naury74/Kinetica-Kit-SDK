@@ -125,7 +125,7 @@ public enum class KScannerScale {
  * @param scale 미리보기를 화면에 맞추는 방식
  * @param locked 꼭짓점이 안정됐는지. false에서 true가 되는 순간 틀이 붙는 애니메이션을 한다.
  * @param progress 자동 촬영까지의 진행(0..1). 범위 밖이면 가까운 끝으로, NaN은 0으로 본다.
- * @param smoothingMillis 새 꼭짓점을 따라가는 데 걸리는 시간(ms). 0 이하면 바로 옮긴다. 호스트가 이미 부드럽게 했으면 0을 준다.
+ * @param smoothingMillis 새 꼭짓점을 따라가는 데 걸리는 시간(밀리초). 0 이하면 바로 옮긴다. 호스트가 이미 부드럽게 했으면 0을 준다.
  * @param color 찾는 중의 테두리, 채움, 점 색
  * @param lockedColor [locked]일 때의 색
  * @param strokeWidth 테두리 굵기
@@ -141,7 +141,7 @@ public fun KScannerOverlay(
     scale: KScannerScale = KScannerScale.Fill,
     locked: Boolean = false,
     progress: Float = 0f,
-    smoothingMillis: Int = 80,
+    smoothingMillis: Long = 80L,
     color: Color = KineticaTheme.colors.accent,
     lockedColor: Color = KineticaTheme.colors.positive,
     strokeWidth: Dp = 3.dp,
@@ -178,7 +178,7 @@ private class ScannerMotion(visible: Boolean) {
 }
 
 @Composable
-private fun rememberScannerMotion(quad: KQuad?, locked: Boolean, smoothingMillis: Int, reduced: Boolean): ScannerMotion {
+private fun rememberScannerMotion(quad: KQuad?, locked: Boolean, smoothingMillis: Long, reduced: Boolean): ScannerMotion {
     val motion = remember { ScannerMotion(quad != null) }
     LaunchedEffect(quad, smoothingMillis, reduced) {
         val alpha = motion.alpha
@@ -206,7 +206,7 @@ private fun rememberScannerMotion(quad: KQuad?, locked: Boolean, smoothingMillis
 private class QuadFollower {
     var shown by mutableStateOf<KQuad?>(null)
 
-    suspend fun chase(target: KQuad, smoothingMillis: Int) {
+    suspend fun chase(target: KQuad, smoothingMillis: Long) {
         var last = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }
@@ -223,7 +223,7 @@ private class QuadFollower {
  * [shown]에서 [target]으로 [dtMillis]만큼 다가간 꼭짓점. 지수적으로 다가가 [smoothingMillis]가 지나면 거의 닿고,
  * 남은 거리가 아주 작으면 [target]에 붙는다. [smoothingMillis]가 0 이하면 바로 [target]이다.
  */
-internal fun followQuad(shown: KQuad, target: KQuad, dtMillis: Float, smoothingMillis: Int): KQuad {
+internal fun followQuad(shown: KQuad, target: KQuad, dtMillis: Float, smoothingMillis: Long): KQuad {
     if (smoothingMillis <= 0) return target
     val t = 1f - exp(-dtMillis.coerceAtLeast(0f) * FOLLOW_RATE / smoothingMillis)
     val next = KQuad(
