@@ -40,6 +40,8 @@ dependencies {
     testImplementation(libs.androidx.fragment.ktx)
     // 폴더블 힌지를 테스트에서 주입한다.
     testImplementation(libs.androidx.window.testing)
+    // 공개 API 이름과 시간 단위 규칙 검사(ApiRulesTest)가 컴파일된 클래스의 Kotlin 메타데이터에서 파라미터 이름과 타입을 읽는다.
+    testImplementation(libs.kotlin.metadata.jvm)
 }
 
 // lint의 NotificationPermission은 라이브러리 바이트코드에서 알림을 올리는 호출을 찾으면, 그 기능을 쓰지 않는 앱에도
