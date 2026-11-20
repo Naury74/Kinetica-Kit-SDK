@@ -107,7 +107,7 @@ private fun ShoppingScene() {
                 trailing = {
                     KIconToggleButton(liked, {
                         liked = it
-                    }, Batch2Icons.Heart, "찜", checkedIcon = Batch2Icons.HeartFilled, tone = KTone.Destructive)
+                    }, ButtonDemoIcons.Heart, "찜", checkedIcon = ButtonDemoIcons.HeartFilled, tone = KTone.Destructive)
                 },
             )
             Row(Modifier.align(Alignment.TopStart).fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -141,7 +141,7 @@ private fun CartButton() {
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        KIconButton(Batch2Icons.Bag, "장바구니 보기", {}, variant = KVariant.Tonal, size = KIconButtonSizes.Large)
+        KIconButton(ButtonDemoIcons.Bag, "장바구니 보기", {}, variant = KVariant.Tonal, size = KIconButtonSizes.Large)
         KButton(
             "장바구니에 담기",
             { stage = 1 },
@@ -173,13 +173,13 @@ private fun ProfileScene() {
                 { following = !following },
                 Modifier.weight(1f),
                 variant = if (following) KVariant.Tonal else KVariant.Filled,
-                icon = if (following) null else Batch2Icons.Plus,
+                icon = if (following) null else ButtonDemoIcons.Plus,
                 fullWidth = true,
             )
             KButtonGroup(
                 listOf(
-                    KGroupItem(icon = Batch2Icons.Chat, contentDescription = "메시지"),
-                    KGroupItem(icon = Batch2Icons.Share, contentDescription = "공유"),
+                    KGroupItem(icon = ButtonDemoIcons.Chat, contentDescription = "메시지"),
+                    KGroupItem(icon = ButtonDemoIcons.Share, contentDescription = "공유"),
                 ),
                 {},
                 variant = KVariant.Tonal,
@@ -214,8 +214,8 @@ private fun VariantMatrixCard() {
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            KButton("다음", {}, variant = KVariant.Tonal, trailingIcon = Batch2Icons.Arrow)
-            KButton("새로 만들기", {}, icon = Batch2Icons.Plus)
+            KButton("다음", {}, variant = KVariant.Tonal, trailingIcon = ButtonDemoIcons.Arrow)
+            KButton("새로 만들기", {}, icon = ButtonDemoIcons.Plus)
             KButton("꺼짐", {}, enabled = false)
         }
         KButton("주문하기", {}, size = KButtonSize.Large, fullWidth = true)
@@ -229,20 +229,20 @@ private fun IconButtonsCard() {
     var expanded by rememberSaveable { mutableStateOf(true) }
     DemoCard("아이콘 버튼과 FAB", "토글 버튼은 켜질 때 색이 가운데에서 퍼집니다. 확장 FAB는 목록을 내리면 아이콘만 남도록 접히는데, 여기서는 버튼으로 접어 봅니다.") {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            KIconToggleButton(bookmarked, { bookmarked = it }, Batch2Icons.Bookmark, "북마크", checkedIcon = Batch2Icons.BookmarkFilled)
-            KIconToggleButton(muted, { muted = it }, Batch2Icons.Bell, "알림 끄기", variant = KVariant.Outlined, tone = KTone.Neutral)
-            KIconButton(Batch2Icons.Share, "공유", {}, size = KIconButtonSizes.Small, variant = KVariant.Tonal)
+            KIconToggleButton(bookmarked, { bookmarked = it }, ButtonDemoIcons.Bookmark, "북마크", checkedIcon = ButtonDemoIcons.BookmarkFilled)
+            KIconToggleButton(muted, { muted = it }, ButtonDemoIcons.Bell, "알림 끄기", variant = KVariant.Outlined, tone = KTone.Neutral)
+            KIconButton(ButtonDemoIcons.Share, "공유", {}, size = KIconButtonSizes.Small, variant = KVariant.Tonal)
             // shape 파라미터로 하나만 모양을 바꾸는 예라 형태 설정과 상관없이 12dp로 둔다.
-            KIconButton(Batch2Icons.Share, "공유", {}, variant = KVariant.Outlined, shape = RoundedCornerShape(12.dp))
-            KIconButton(Batch2Icons.Share, "공유", {}, size = KIconButtonSizes.Large, variant = KVariant.Filled)
+            KIconButton(ButtonDemoIcons.Share, "공유", {}, variant = KVariant.Outlined, shape = RoundedCornerShape(12.dp))
+            KIconButton(ButtonDemoIcons.Share, "공유", {}, size = KIconButtonSizes.Large, variant = KVariant.Filled)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            KFab(Batch2Icons.Plus, "추가", {}, size = KFabSize.Small)
-            KFab(Batch2Icons.Plus, "추가", {}, variant = KVariant.Tonal)
-            KFab(Batch2Icons.Pen, "쓰기", {}, size = KFabSize.Large)
+            KFab(ButtonDemoIcons.Plus, "추가", {}, size = KFabSize.Small)
+            KFab(ButtonDemoIcons.Plus, "추가", {}, variant = KVariant.Tonal)
+            KFab(ButtonDemoIcons.Pen, "쓰기", {}, size = KFabSize.Large)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            KExtendedFab("새 메일", Batch2Icons.Pen, {}, expanded = expanded)
+            KExtendedFab("새 메일", ButtonDemoIcons.Pen, {}, expanded = expanded)
             Pill(if (expanded) "접기" else "펼치기") { expanded = !expanded }
         }
     }
@@ -255,7 +255,7 @@ private fun SplitAndGroupCard() {
     var view by rememberSaveable { mutableStateOf(setOf(0)) }
     var sent by rememberSaveable { mutableStateOf("") }
     DemoCard("분할 버튼과 버튼 묶음", "버튼 묶음은 누르고 있는 칸이 넓어지고 양옆 칸이 비켜 줍니다. 묶음 전체 폭은 그대로라 주변이 흔들리지 않습니다.") {
-        KSplitButton("보내기", { sent = "지금 보냈어요" }, { menu = !menu }, menuExpanded = menu, icon = Batch2Icons.Send)
+        KSplitButton("보내기", { sent = "지금 보냈어요" }, { menu = !menu }, menuExpanded = menu, icon = ButtonDemoIcons.Send)
         AnimatedVisibility(menu) {
             KChipRow {
                 listOf("예약 전송", "임시 저장", "나에게 보내기").forEach {
@@ -277,7 +277,7 @@ private fun SplitAndGroupCard() {
             variant = KVariant.Outlined,
         )
         KToggleGroup(
-            listOf(KGroupItem("목록", Batch2Icons.Rows), KGroupItem("격자", Batch2Icons.Grid)),
+            listOf(KGroupItem("목록", ButtonDemoIcons.Rows), KGroupItem("격자", ButtonDemoIcons.Grid)),
             view,
             { view = it },
             variant = KVariant.Glass,
@@ -304,8 +304,8 @@ private fun ChipsCard() {
             if (people.isEmpty()) KSuggestionChip("받는 사람 되돌리기", { people = listOf("민지", "Ana", "준호") })
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            KAssistChip("일정에 추가", {}, leadingIcon = Batch2Icons.Calendar)
-            KAssistChip("길 찾기", {}, leadingIcon = Batch2Icons.Pin)
+            KAssistChip("일정에 추가", {}, leadingIcon = ButtonDemoIcons.Calendar)
+            KAssistChip("길 찾기", {}, leadingIcon = ButtonDemoIcons.Pin)
             KSuggestionChip("좋아요!", {})
             KSuggestionChip("곧 갈게요", {})
         }
@@ -374,7 +374,7 @@ private fun BadgesCard() {
 private val TONE_NAMES = mapOf(KTone.Accent to "강조", KTone.Neutral to "중립", KTone.Destructive to "삭제", KTone.Positive to "완료")
 
 /** 이 탭에서만 쓰는 아이콘(24 격자) */
-private object Batch2Icons {
+private object ButtonDemoIcons {
     val Plus = line {
         moveTo(12f, 5f)
         lineTo(12f, 19f)
