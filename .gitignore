@@ -41,4 +41,11 @@ Thumbs.db
 consumer-check/.gradle/
 consumer-check/build/
 consumer-check/app/build/
+consumer-check/floor/build/
 consumer-check/.kotlin/
+
+# 앱 크기 측정 빌드 산출물
+size-check/.gradle/
+size-check/build/
+size-check/app/build/
+size-check/.kotlin/
