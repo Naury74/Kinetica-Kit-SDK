@@ -68,6 +68,23 @@
 - Maven Central의 `-javadoc.jar`에 안내 파일 대신 그 모듈의 Dokka HTML 레퍼런스를 담습니다. 묶음 파일 수는 같습니다.
 - GitHub Pages 배포 워크플로 `.github/workflows/docs.yml`(Pages 설정은 저장소 관리자가 켭니다).
 
+### 고친 것
+
+1.0.0-alpha06 이하에 이미 있던 컴포넌트의 결함입니다.
+
+- `KIndexBar`: 범위 밖 `selected`나 줄어든 `labels`에서 예외가 나던 것, 누르는 중에 글자 수가 바뀌면 말풍선이 남던 것을 고쳤습니다.
+- `KImageViewer`: `open(pageCount)`나 마지막 사진 삭제 뒤 `aspectRatio`에 범위 밖 번호를 넘겨 호스트 목록에서 예외가 나던 것을 고쳤습니다.
+- `KDataTable`, `KBarChart`, `KGauge`, `KDonutChart`, `KHeatmap`, `KTagInput`: `mutableStateListOf`로 넘긴 목록의 내용만 바뀌면 정렬, 선택, 그림, 추천이 그대로이던 것을 고쳤습니다. `KDataTable`은 복원 직후 행이 잠깐 비어 있어도 선택을 지우지 않습니다.
+- `KSignaturePad`는 그리는 중에 `strokeWidth`가 바뀌어도 그리던 획을 남기고, 색 선택기 투명도 슬라이더는 터치가 취소돼도 끝을 알립니다. `KRangeSlider`와 `KCircularSlider`도 끌기가 취소될 때 끝을 알리게 정리했습니다.
+- `KSheet`: 안쪽 목록으로 던져 닫을 때 처음 받은 `onDismissRequest`를 부르던 것을 고쳤습니다.
+- `KCodeInput`: 아랍-인도 숫자나 전각 숫자를 ASCII 숫자로 바꿔 넘기고, 입력란 이름을 TalkBack이 한 번만 읽습니다.
+- `isReducedMotion`과 키트 컴포넌트가 앱을 쓰는 중에 바꾼 '애니메이션 삭제' 설정을 바로 따릅니다.
+- `KCalendar`: 범위를 `LocalDate.now()`로 만드는 화면에서 복원하거나 범위가 바뀌면 다른 달이 보이던 것을 고쳤습니다.
+- `KTagInput`: 칩으로 만들기 전 입력 중인 글자가 회전이나 접기 뒤에 사라지던 것을 고쳤습니다.
+- `KCopyButton`: '복사됨'을 알릴 때 TalkBack이 '버튼'부터 읽던 것, 복사된 동안 다시 누르면 표시 시간이 늘지 않던 것을 고쳤습니다.
+- `KSegmentedControl`, `KTabBar`, `KFloatingTabBar`: 고른 번호가 범위 밖이면 인디케이터가 이전 칸이나 막대 밖에 남던 것을 고쳤습니다.
+- `KDatePicker`: 아랍어처럼 고유 숫자를 쓰는 언어에서 날짜 휠은 ASCII, 시간 휠은 그 언어 숫자로 달리 보이던 것을 언어 숫자로 맞췄습니다.
+
 ## 1.0.0-alpha07
 
 Maven Central 월간 파일 수 한도에 걸려 Central에는 올라가지 않았습니다. 아래 변경은 모두 1.0.0-alpha08에 들어갑니다.
