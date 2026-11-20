@@ -284,8 +284,10 @@ private fun ExpandedTabs(row: TabRow, state: KFloatingTabBarState, surface: Surf
     val width = geometry.rowWidth
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val motion = KineticaTheme.design.motion
+    // 고른 탭이 범위 밖이면(-1이나 줄어든 목록) 인디케이터를 막대 밖으로 옮기지 않고 아래에서 숨긴다.
+    val shown = selectedIndex in tabs.indices
     LaunchedEffect(selectedIndex, width, tabs.size, rtl, lens.parts.drops) {
-        indicator.moveTo(selectedIndex, tabs.size, width.toFloat(), rtl, motion)
+        if (shown) indicator.moveTo(selectedIndex, tabs.size, width.toFloat(), rtl, motion)
     }
     val look = tabBarLook(surface, TAB_INSET)
     Row(
@@ -305,7 +307,7 @@ private fun ExpandedTabs(row: TabRow, state: KFloatingTabBarState, surface: Surf
             .drawBehind {
                 val left = indicator.left.value
                 val right = indicator.right.value
-                if (right > left) drawBarIndicator(look, left, right, 1f - lens.parts.clear())
+                if (right > left && shown) drawBarIndicator(look, left, right, 1f - lens.parts.clear())
             }
             .then(if (state.isCollapsed) Modifier.clearAndSetSemantics { } else Modifier.selectableGroup()),
         horizontalArrangement = Arrangement.SpaceEvenly,

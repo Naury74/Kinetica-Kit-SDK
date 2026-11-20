@@ -309,16 +309,13 @@ private fun ViewerCore(
             // 확대한 채 닫으면 확대된 일부만 썸네일로 줄어드니 확대도 함께 푼다.
             if (zoom.zoomed) zoom.zoomTo(scope, 1f)
             // 썸네일이 없으면 끌던 방향으로 조금 더 밀려나며 사라진다.
-            if (state.sources[state.page] == null &&
-                drag.value != 0f
-            ) {
-                drag.settle(scope, drag.value + height[0] * FLY_AWAY * sign(drag.value))
-            }
+            val noSource = state.sources[state.page.coerceIn(0, pageCount - 1)] == null
+            if (noSource && drag.value != 0f) drag.settle(scope, drag.value + height[0] * FLY_AWAY * sign(drag.value))
             progress.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
             state.isVisible = false
         }
     }
-    LaunchedEffect(state.openCount) { if (pager.currentPage != state.page) pager.scrollToPage(state.page.coerceIn(0, pageCount - 1)) }
+    LaunchedEffect(state.openCount) { syncOpenedPage(state, pager, pageCount) }
     LaunchedEffect(pager) {
         snapshotFlow { pager.currentPage }.collect {
             state.page = it
@@ -337,9 +334,11 @@ private fun ViewerCore(
             height[0] = full.height.coerceAtLeast(1f)
             if (zoom.viewport != full.size) {
                 zoom.viewport = full.size
-                zoom.content = viewerFitRect(full, aspect(pager.currentPage)).size
+                zoom.content = viewerFitRect(full, aspect(pager.currentPage.coerceIn(0, pageCount - 1))).size
             }
-            val frame = ViewerFrame(state, full, aspect, { progress.value }, { drag.value })
+            // 비율 람다는 구성 중에만 부른다. 그리기 단계에서는 목록이 줄어든 직후 새 pageCount보다 먼저 불려 범위 밖을 읽는다.
+            val shownAspect = aspect(state.page.coerceIn(0, pageCount - 1))
+            val frame = ViewerFrame(state, pageCount, full, shownAspect, { progress.value }, { drag.value })
             ViewerBody(ViewerParts(state, pager, zoom, drag, frame), look, content)
         }
     }
@@ -368,10 +367,18 @@ internal class ViewerParts(
  * 열림 정도와 끌어서 닫기 이동에 따라 사진이 놓일 자리를 계산한다. 썸네일([KImageViewerState.sources])에서 사진 영역으로 커지고,
  * 끄는 동안에는 손가락을 따라 내려가며 조금 작아진다. 썸네일이 없으면 제자리에서 살짝 커지며 나타난다. 값은 그리기 단계에서 읽는다.
  */
+private suspend fun syncOpenedPage(state: KImageViewerState, pager: PagerState, pageCount: Int) {
+    if (pager.currentPage == state.page) return
+    pager.scrollToPage(state.page.coerceIn(0, pageCount - 1))
+    // 범위 밖 번호로 열면 pager가 같은 페이지에 머물러 currentPage 흐름이 값을 내지 않으니 직접 맞춘다.
+    state.page = pager.currentPage
+}
+
 internal class ViewerFrame(
     private val state: KImageViewerState,
+    private val pageCount: Int,
     private val full: Rect,
-    private val aspect: (Int) -> Float?,
+    private val aspect: Float?,
     private val progress: () -> Float,
     private val drag: () -> Float,
 ) {
@@ -382,16 +389,20 @@ internal class ViewerFrame(
 
     val backgroundAlpha: Float get() = level * (1f - dragged)
 
-    val hasSource: Boolean get() = state.sources[state.page] != null
+    /** 지금 페이지. open(pageCount)나 마지막 사진 삭제로 [KImageViewerState.page]가 범위 밖일 수 있어 줄인다. 페이지가 없으면 null이다. */
+    private val page: Int? get() = if (pageCount > 0) state.page.coerceIn(0, pageCount - 1) else null
+
+    val hasSource: Boolean get() = page?.let { state.sources[it] } != null
 
     /** 지금 프레임의 자르기 영역, 배율, 화면 가운데 기준 이동을 [out]에 채운다. */
     fun compute(out: FrameValues) {
         val p = progress().coerceAtLeast(0f)
         val d = drag()
-        val image = viewerFitRect(full, aspect(state.page))
+        val at = page
+        val image = viewerFitRect(full, aspect)
         val dragScale = 1f - min(abs(d) / full.height, 1f) * DRAG_SHRINK
         val center = full.center + Offset(0f, d)
-        val source = state.sources[state.page]?.translate(-state.hostOrigin) ?: image.viewerScaled(FALLBACK_SCALE, center)
+        val source = at?.let { state.sources[it] }?.translate(-state.hostOrigin) ?: image.viewerScaled(FALLBACK_SCALE, center)
         val startScale = viewerCoverScale(image, source)
         out.scale = lerp(startScale, dragScale, p)
         out.translation = lerp(source.center, center, p) - full.center

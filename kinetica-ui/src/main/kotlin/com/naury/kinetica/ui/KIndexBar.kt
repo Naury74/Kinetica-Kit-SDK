@@ -135,9 +135,11 @@ public fun KIndexBar(
                 Modifier
                     .clearAndSetSemantics {
                         contentDescription = name
-                        selected?.let { stateDescription = labels[it] }
+                        // 목록이 줄어드는 사이에 호스트가 낡은 순번을 줄 수 있어 범위 밖은 고르지 않은 것으로 본다.
+                        val shown = selected?.takeIf { it in labels.indices }
+                        shown?.let { stateDescription = labels[it] }
                         if (labels.size > 1) {
-                            val at = selected ?: 0
+                            val at = shown ?: 0
                             progressBarRangeInfo = ProgressBarRangeInfo(at.toFloat(), 0f..labels.lastIndex.toFloat(), labels.size - 2)
                             setProgress { target ->
                                 val next = target.roundToInt().coerceIn(labels.indices)
@@ -160,7 +162,7 @@ public fun KIndexBar(
                     IndexCell(slot?.let { labels[it] }, slot != null && slot == selected, cell, accent, surface.muted(DOT_ALPHA))
                 }
             }
-            touch.active?.let { IndexBubble(labels[it], touch, surface, accent) }
+            touch.active?.let { labels.getOrNull(it) }?.let { IndexBubble(it, touch, surface, accent) }
         }
     }
 }
@@ -183,16 +185,21 @@ private fun Modifier.indexGestures(count: Int, touch: IndexTouch, onChange: (Int
             onChange(index)
         }
     }
-    awaitEachGesture {
-        val down = awaitFirstDown()
-        down.consume()
-        pick(down.position.y)
-        var change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
-        while (change != null && change.pressed) {
-            change.consume()
-            pick(change.position.y)
-            change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+    // 누르는 중에 글자 수가 바뀌면 이 블록이 취소되고 새로 시작하므로, 말풍선이 남지 않게 finally에서 푼다.
+    try {
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            down.consume()
+            pick(down.position.y)
+            var change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+            while (change != null && change.pressed) {
+                change.consume()
+                pick(change.position.y)
+                change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+            }
+            touch.active = null
         }
+    } finally {
         touch.active = null
     }
 }

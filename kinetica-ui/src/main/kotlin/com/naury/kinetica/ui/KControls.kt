@@ -183,7 +183,8 @@ public fun KSegmentedControl(
                 .drawBehind {
                     val left = indicator.left.value
                     val right = indicator.right.value
-                    if (right > left) {
+                    // 고른 칸이 없으면(-1이나 줄어든 목록) 인디케이터가 이전 칸에 남지 않게 그리지 않는다.
+                    if (right > left && selectedIndex in segments.indices) {
                         drawSegmentIndicator(paint, left, right, 1f - drag.clear())
                     }
                 },

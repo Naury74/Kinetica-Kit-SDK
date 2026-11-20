@@ -115,7 +115,11 @@ public fun KTabBar(
     val indicator = remember { LiquidIndicator() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val design = KineticaTheme.design
-    LaunchedEffect(selectedIndex, width, tabs.size, rtl) { indicator.moveTo(selectedIndex, tabs.size, width.toFloat(), rtl, design.motion) }
+    // 고른 탭이 범위 밖이면(-1이나 줄어든 목록) 인디케이터를 막대 밖으로 옮기지 않고 아래에서 숨긴다.
+    val shown = selectedIndex in tabs.indices
+    LaunchedEffect(selectedIndex, width, tabs.size, rtl) {
+        if (shown) indicator.moveTo(selectedIndex, tabs.size, width.toFloat(), rtl, design.motion)
+    }
     val compact = compactHeight()
     val look = tabBarLook(surface, TAB_INSET)
     Box(
@@ -136,7 +140,7 @@ public fun KTabBar(
                 .drawBehind {
                     val left = indicator.left.value
                     val right = indicator.right.value
-                    if (right > left) drawBarIndicator(look, left, right)
+                    if (right > left && shown) drawBarIndicator(look, left, right)
                 },
         )
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly) {
