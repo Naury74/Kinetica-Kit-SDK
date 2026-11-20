@@ -1,6 +1,6 @@
 # 35 — UI kit (`kinetica-ui`)
 
-> Summary of the Korean [35-ui-kit.md](../35-ui-kit.md) at commit `e3f475d` (2026-11-20). If the two differ, the Korean version is current.
+> Summary of the Korean [35-ui-kit.md](../35-ui-kit.md) at commit `367a320` (2026-11-20). If the two differ, the Korean version is current.
 > This page covers the overview, installation, theme, surface styles, and a component index. Every option, parameter table, and caveat lives in the Korean guide; each section below links to it.
 
 Compose components and motion effects you can drop straight into app screens: buttons and text fields, dialogs, bottom sheets, toasts, charts, chat, photo viewer, and more.
@@ -17,7 +17,7 @@ implementation("com.naurylab:kinetica-ui:1.0.0-alpha06")
 
 Built on Compose foundation; it does not depend on Material 3 and works next to it. It brings in `androidx.window` to read foldable state.
 
-Components added in 1.0.0-alpha07 (AI chat, productivity tools, more charts, and so on) are not on Maven Central yet. See the [CHANGELOG](../../CHANGELOG.md).
+Features added after 1.0.0-alpha06 are only in the development build until 1.0.0-alpha08 is published (unreleased). They are marked "1.0.0-alpha08, unreleased" below; the full list is in the [CHANGELOG](../../CHANGELOG.md).
 
 Naming rules:
 
@@ -54,30 +54,40 @@ Details: [Scaffold](../35-ui-kit.md#화면-골격-kineticascaffold).
 MaterialTheme(colorScheme = scheme) {
     KineticaTheme(
         darkTheme = dark,
-        surface = if (dark) SurfaceStyles.CleanDark else SurfaceStyles.CleanLight,
-        colors = KineticaColors(
-            accent = MaterialTheme.colorScheme.primary,
-            onAccent = MaterialTheme.colorScheme.onPrimary,
-            destructive = MaterialTheme.colorScheme.error,
-            onDestructive = MaterialTheme.colorScheme.onError,
-        ),
+        surface = KAdaptiveSurfaces.Clean, // CleanLight when light, CleanDark when dark (1.0.0-alpha08, unreleased)
+        colors = KineticaColors.from(MaterialTheme.colorScheme),
         textStyle = MaterialTheme.typography.bodyLarge,
     ) { App() }
 }
 ```
 
+When you set colors yourself, pass each color with its matching content color. Material's dark `error` (#FFB4AB by default) is a light color meant for a dark `onError`; passing only `destructive` makes filled buttons darken it to reach 4.5:1 contrast with white text, which turns it a muddy pink. `KineticaColors.from(colorScheme)` pairs them for you ([With Material themes](#with-material-themes)).
+
 | Parameter | Meaning |
 | --- | --- |
-| `darkTheme` | Defaults to the system dark mode. Pass your own value if the app controls dark mode |
-| `surface` | Default surface style. Without it, `SurfaceStyles.Liquid` or `LiquidDark` depending on `darkTheme` |
+| `darkTheme` | Defaults to the system dark mode. Pass your own value if the app controls dark mode. Read it inside with `KineticaTheme.isDarkTheme` |
+| `surface` | Default surface style. Without it, `SurfaceStyles.Liquid` or `LiquidDark` depending on `darkTheme`. A light/dark pair such as `KAdaptiveSurfaces.Clean` uses the side that matches `darkTheme` (pairs are 1.0.0-alpha08, unreleased) |
 | `colors` | `KineticaColors(accent, onAccent, positive, destructive, onPositive, onDestructive)` |
 | `textStyle` | Only font settings (fontFamily, …) are taken; components set size, weight, and line height |
+| `textScale` | Multiplier for kit text sizes. Defaults to 1 and applies on top of the system font scale (1.0.0-alpha08, unreleased) |
 | `indication` | The inner `LocalIndication`. Defaults to `KIndication()`; `null` keeps the host's value |
 | `design` | The design language that sets component form (see below) |
 
-Pass colors together with their matching content colors. Material's dark `error` is a light color meant for a dark `onError`; passing only `destructive` makes filled buttons darken it to reach 4.5:1 contrast with white text.
 For your own components, read `KineticaTheme.surface`, `KineticaTheme.colors`, `KineticaTheme.textStyle`, and the type scale `KineticaTheme.typography` (`largeTitle` 34sp down to `micro` 11sp).
 Details: [KineticaTheme](../35-ui-kit.md#kineticatheme).
+
+### With Material themes
+
+(1.0.0-alpha08, unreleased)
+
+In a Material 3 app, one `ColorScheme` gives you both the kit colors and a solid surface. Both functions take Material 3 types, so the app must depend on `androidx.compose.material3:material3`; the kit itself does not pull in Material 3.
+
+| Function | What it builds |
+| --- | --- |
+| `KineticaColors.from(colorScheme)` | `accent`/`onAccent` = `primary`/`onPrimary`, `destructive`/`onDestructive` = `error`/`onError`. `positive` is not in Material 3, so it stays the default green; pass it as an argument to change it |
+| `SurfaceStyles.material(colorScheme)` | A solid surface: cards use `surfaceContainer`, the background `surface`, text `onSurface`, secondary text `onSurfaceVariant`, tracks `surfaceContainerHighest`. A dark scheme gives a dark surface |
+
+Dynamic color (Android 12+) works as is: pass `dynamicLightColorScheme(context)` or `dynamicDarkColorScheme(context)` as the scheme. For a glass surface, change only `surface` (for example `KAdaptiveSurfaces.MaterialGlass`) and keep `colors`. In Kotlin both functions are extensions, so import `com.naury.kinetica.ui.from` and `com.naury.kinetica.ui.material` (the IDE does this for you). Details: [Material themes](../35-ui-kit.md#material-테마와-함께-쓰기).
 
 ## Surface styles
 
@@ -100,6 +110,7 @@ Box(Modifier.kSurface(shape = RoundedCornerShape(20.dp)).padding(16.dp)) { Text(
 - Dialogs and sheets use `surface.forPopup()`: stronger blur and denser tint for glass, a larger shadow for solid and tonal.
 - `LiteGlass` and `LiteGlassDark` are lightweight glass without blur: translucent fill, sheen, gradient border, and shadow only. They look the same from API 26 and cost the same as solid. Use them for small elements floating over a canvas or video.
 - `contentMuted` and `raised` on `SurfaceStyle.Solid` let you bring a host palette's secondary text color and raised surface color.
+- Solid and tonal surfaces do not follow dark mode by themselves. Pass a light/dark pair `KAdaptiveSurface` instead (1.0.0-alpha08, unreleased): `KineticaTheme(surface = KAdaptiveSurfaces.Clean)` uses `CleanLight` or `CleanDark` depending on `darkTheme`. Presets are `Clean`, `OneUi`, `Material`, `LiteGlass`, `Tonal`, `Liquid`, `Acrylic`, `OneUiGlass`, `Mica`, `MaterialGlass`, `BarGlass`, and `KAdaptiveSurfaces.tonal(color)`; build your own with `KAdaptiveSurface(light, dark)`. For a single component or `KineticaScaffold`, pass the side for the current theme, such as `KAdaptiveSurfaces.Clean.current`.
 
 Details: [Surface styles](../35-ui-kit.md#표면-스타일-surfacestyle), [Glass over a specific image](../35-ui-kit.md#특정-이미지-위에-글래스-올리기), [Glass effects](../35-ui-kit.md#글래스-효과), [Dimensions](../35-ui-kit.md#치수-기준), [Icons](../35-ui-kit.md#아이콘-kicons).
 
@@ -123,7 +134,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KButtonGroup`, `KToggleGroup` | Connected button groups with single or multiple selection |
 | `KShapeMorphButton`, `KShapeToggle` | Icon buttons whose shape morphs while pressed or when toggled |
 | `KBlobButton` | Liquid button that dents where pressed and wobbles back |
-| `KShineButton` | Button with a sweeping highlight |
+| `KShineButton` | Button with a sweeping highlight (1.0.0-alpha08, unreleased) |
 
 ### [Selection controls](../35-ui-kit.md#선택-컨트롤)
 
@@ -150,8 +161,8 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KTagInput`, `KAmountInput` | Tag input and currency amount input with presets |
 | `KColorPicker`, `KSignaturePad` | Color picker and signature pad |
 | `KChatInput` | Chat message input |
-| `KFormRules`, `KFormErrorSummary` | Form validation rules (sync and async) and error summary |
-| `KPhoneInput` | Phone number input with country code |
+| `rememberKFormState`, `KFormRules`, `Modifier.kFormField`, `KFormErrorSummary` | Form validation rules (sync and async), focus on the first error, and error summary (1.0.0-alpha08, unreleased) |
+| `KPhoneInput` | Phone number input with country code (1.0.0-alpha08, unreleased) |
 | `KWheelPicker`, `KDatePicker`, `KTimePicker` | Wheel, date, and time pickers |
 | `KCalendar`, `KWeekStrip` | Month calendar with single or range selection, and a week strip |
 | `KDateRangeDialog`, `KTimeRangeDialog` | Date and time range dialogs with presets |
@@ -170,7 +181,8 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KStackedCards`, `SwipeCardStack` | Stacked cards and a swipe-away card stack |
 | `KScratchCard` | Scratch to reveal the content underneath |
 | `KAvatar`, `KBadge`, `KStatusBadge` | Avatar with status, badge, and status badge |
-| `KLoadingIndicator` | Load more at the end of a list |
+| `KLoadingIndicator` | Loading indicator |
+| `rememberKLoadMoreState`, `kLoadMoreFooter` | Load the next page at the end of a lazy list or grid (1.0.0-alpha08, unreleased) |
 
 ### [App bars and tabs](../35-ui-kit.md#앱-바와-탭), [navigation](../35-ui-kit.md#화면-이동), [transitions](../35-ui-kit.md#화면-이동-전환)
 
@@ -205,7 +217,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KToastHost`, `KToaster` | Toast and stacked toasts |
 | `KSnackbarHost` | Snackbar with action |
 | `KIslandHost` | Dynamic Island style notification |
-| `KLiveActivityHost`, `KCountdownPill`, `KTimePill` | Live activity capsule with countdown and elapsed-time pills; can be mirrored to system notifications with `kinetica-ui-notifications` ([details](../35-ui-kit.md#라이브-활동을-시스템-알림으로도-보이기)) |
+| `KLiveActivityHost`, `KCountdownPill`, `KTimePill` | Live activity capsule with countdown and elapsed-time pills; can be mirrored to system notifications with `kinetica-ui-notifications` (1.0.0-alpha08, unreleased) ([details](../35-ui-kit.md#라이브-활동을-시스템-알림으로도-보이기)) |
 | `KBanner`, `KAlert`, `KNoticeBar` | Banner, inline alert, and scrolling one-line notice |
 | `KProgressBar`, `KProgressRing`, `KWavyProgressBar`, `KWavyProgressRing` | Linear, circular, and wavy progress |
 | `KSegmentedProgressBar`, `KBufferProgressBar`, `KStepProgressBar` | Segmented, buffered, and step progress |
@@ -220,13 +232,13 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KLineChart`, `KAreaChart`, `KBarChart`, `KMultiBarChart` | Line, area, bar, and grouped or stacked bar charts |
 | `KDonutChart`, `KPieChart`, `KGauge` | Donut, pie, and gauge |
 | `KHeatmap`, `KCalendarHeatmap` | Heatmaps |
-| `KRadarChart`, `KTreemap`, `KCandlestickChart` | Radar chart, treemap, and candlestick chart with drag inspection |
-| `KReviewSummary`, `KStatCard` | Rating summary and stat card |
+| `KRadarChart`, `KTreemap`, `KCandlestickChart` | Radar chart, treemap, and candlestick chart with drag inspection (1.0.0-alpha08, unreleased) |
+| `KReviewSummary`, `KStatCard` | Rating summary (1.0.0-alpha08, unreleased) and stat card |
 | `KTimeline`, `KProfileHeader`, `KPriceTag`, `KPricingCard` | Timeline, profile header, price tag, and pricing card |
 | `KBentoGrid` | Bento grid with mixed cell sizes |
 | `KCommandPalette` | Ctrl+K command palette with shortcuts, recent commands, and Korean initial-consonant search |
 | `KDataTable` | Data table with sortable columns, a pinned first column, and row selection |
-| `KTreeView`, `KKanbanBoard`, `KDayTimeline`, `KMentionInput` | Tree view, kanban board, day timeline, and @mention input |
+| `KTreeView`, `KKanbanBoard`, `KDayTimeline`, `KMentionInput` | Tree view, kanban board, day timeline, and @mention input (1.0.0-alpha08, unreleased) |
 
 ### [Media](../35-ui-kit.md#미디어), [photo editing and scanner](../35-ui-kit.md#사진-편집-문서-스캐너-탐색-막대), [chat and social](../35-ui-kit.md#채팅과-소셜), [threads and emoji](../35-ui-kit.md#대화-목록과-이모지), [AI chat](../35-ui-kit.md#ai-채팅)
 
@@ -235,14 +247,14 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KImageViewer` | Photo viewer with zoom and drag to dismiss |
 | `KMiniPlayer`, `KMiniPlayerBar` | Mini player that expands to full screen |
 | `KOnboarding` | Onboarding pager |
-| `KImageCropper`, `KScannerOverlay`, `KQuadEditor` | Image cropper, document scanner overlay, and corner editor |
-| `KSeekBar` | Seek bar with chapters |
-| `KChatBubble`, `KChatThread`, `KTypingIndicator` | Chat bubbles, thread, and typing indicator |
+| `KImageCropper`, `KScannerOverlay`, `KQuadEditor` | Image cropper, document scanner overlay, and corner editor (1.0.0-alpha08, unreleased) |
+| `KSeekBar` | Seek bar with chapters (1.0.0-alpha08, unreleased) |
+| `KChatBubble`, `KChatThread`, `KTypingIndicator` | Chat bubbles, thread (1.0.0-alpha08, unreleased), and typing indicator |
 | `KVoiceRecorderButton`, `KWaveform`, `KLiveWaveform` | Voice recording button and waveforms |
 | `KStoryRing`, `KStoryViewer` | Story ring and story viewer |
 | `KAttachmentChip`, `KFileDropZone`, `KMapPin` | Attachment chip, file drop zone, and map pin |
-| `KEmojiPicker`, `KReactionPicker` | Emoji and reaction pickers |
-| `KMarkdownText`, `KCodeBlock`, `KPromptInput`, `KThinkingIndicator` | Streaming Markdown, syntax-highlighted code block, prompt input, and thinking indicator |
+| `KEmojiPicker`, `KReactionPicker` | Emoji (1.0.0-alpha08, unreleased) and reaction pickers |
+| `KMarkdownText`, `KCodeBlock`, `KPromptInput`, `KThinkingIndicator` | Streaming Markdown, syntax-highlighted code block, prompt input, and thinking indicator (1.0.0-alpha08, unreleased) |
 
 ### [Effects and motion](../35-ui-kit.md#효과와-모션)
 
@@ -252,7 +264,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `Modifier.glassLens`, `KGlassGroup`, `Modifier.scrollEdgeBlur` | Glass lens, liquid-merging glass panels, and progressive edge blur ([details](../35-ui-kit.md#글래스-효과)) |
 | `RollingText`, `TypewriterText`, `ConfettiHost`, `KCopyButton`, morph icons | Rolling numbers, typewriter text, confetti, copy button, and icon morphs ([details](../35-ui-kit.md#글자-배경-파티클)) |
 | `KBlurTextReveal`, `KBubblePicker`, `KMarquee`, `KAnimatedBeam`, `KDock`, `KOrbitingIcons` | Animated components ([details](../35-ui-kit.md#움직이는-컴포넌트)) |
-| `KStretchyHeader`, `KNotificationStack`, `KWordRotate` | Stretchy header, notification stack, and rotating words ([details](../35-ui-kit.md#화면-연출)) |
+| `KStretchyHeader`, `KNotificationStack`, `KWordRotate` | Stretchy header, notification stack, and rotating words (1.0.0-alpha08, unreleased) ([details](../35-ui-kit.md#화면-연출)) |
 | `KCircularReveal`, `KSharedTransitionHost`, `Modifier.scrollTransform`, `KFlyToHost` | Reveal, shared element, list scroll effects, and fly-to-cart ([details](../35-ui-kit.md#화면-전환과-목록-모션)) |
 
 ### [Large screens and foldables](../35-ui-kit.md#넓은-화면과-폴더블)

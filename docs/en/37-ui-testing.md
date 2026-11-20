@@ -1,6 +1,6 @@
 # 37 — UI testing helpers
 
-> Translated from the Korean [37-ui-testing.md](../37-ui-testing.md) at commit `e3f475d` (2026-11-20). If the two differ, the Korean version is current.
+> Translated from the Korean [37-ui-testing.md](../37-ui-testing.md) at commit `08d09f7` (2026-11-20). If the two differ, the Korean version is current.
 
 `kinetica-ui-testing` helps apps that use Kinetica UI find and drive Kinetica components in their own Compose tests. It works in both Robolectric tests (`src/test`) and instrumented tests (`src/androidTest`). The app chooses the test rule (`createComposeRule`, `createAndroidComposeRule`).
 
@@ -15,8 +15,8 @@ dependencies {
 }
 ```
 
-Use the same version as `kinetica-ui`. The module is new in 1.0.0-alpha08 and is not on Maven Central yet.
-It brings in `kinetica-ui`, `androidx.compose.ui:ui-test`, and `androidx.compose.ui:ui-test-junit4`. Their versions follow the Compose BOM exported by `kinetica-ui`.
+Use the same version as `kinetica-ui`; with `kinetica-bom` you can leave the version out. The module is new in 1.0.0-alpha08 and is not on Maven Central yet (unreleased).
+It brings in `kinetica-ui`, `androidx.compose.ui:ui-test`, and `androidx.compose.ui:ui-test-junit4`. The Compose test library versions follow the app's Compose BOM; Kinetica only declares minimum versions.
 
 ## Example
 

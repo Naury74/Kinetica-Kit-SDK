@@ -1,6 +1,6 @@
 # 36 — Quick start
 
-> Translated from the Korean [36-quick-start.md](../36-quick-start.md) at commit `e3f475d` (2026-11-20). If the two differ, the Korean version is current.
+> Translated from the Korean [36-quick-start.md](../36-quick-start.md) at commit `08d09f7` (2026-11-20). If the two differ, the Korean version is current.
 
 The fastest way to add the Kinetica UI kit and effects to a Compose app. The full component list is in the [UI kit](35-ui-kit.md) guide; press and appear effects are in [33 Effects](../33-effects.md) (Korean).
 
@@ -16,7 +16,20 @@ dependencies {
 
 `kinetica-ui` is built on Compose foundation and does not depend on Material 3. It works fine next to Material 3 in the same app.
 
-Components added in 1.0.0-alpha07 (AI chat, productivity tools, more charts, and so on) are not on Maven Central yet. See the [CHANGELOG](../../CHANGELOG.md) for what they include.
+If you use several modules, write the version once with the BOM (from 1.0.0-alpha08, unreleased). Every module also carries the same BOM, so if Kinetica module versions get mixed in the dependency graph, Gradle aligns them all to the higher one.
+
+```kotlin
+dependencies {
+    implementation(platform("com.naurylab:kinetica-bom:1.0.0-alpha08"))
+    implementation("com.naurylab:kinetica-ui")
+    implementation("com.naurylab:kinetica-board-compose")
+    androidTestImplementation("com.naurylab:kinetica-ui-testing")
+}
+```
+
+The app needs compileSdk 36, Kotlin 2.2, Android Gradle Plugin 9.0, and Compose 1.10 (BOM `2025.12.00`) or later. Kinetica does not raise the app's Compose version. See [Versions and compatibility](../compatibility.md) (Korean) for the full range.
+
+Features added after 1.0.0-alpha06 (AI chat, productivity tools, form validation, chat threads, the notification module, Material integration, and so on) are only in the development build until 1.0.0-alpha08 is published (unreleased). See the [CHANGELOG](../../CHANGELOG.md) for what they include.
 
 ## 2. Theme and surface style
 
@@ -25,19 +38,26 @@ Wrap the screen root in `KineticaTheme` once. Match the accent color and font to
 ```kotlin
 MaterialTheme(colorScheme = scheme, typography = typography) {
     KineticaTheme(
-        colors = KineticaColors(accent = MaterialTheme.colorScheme.primary, onAccent = MaterialTheme.colorScheme.onPrimary),
+        surface = SurfaceStyles.material(MaterialTheme.colorScheme), // Follows the scheme's brightness
+        colors = KineticaColors.from(MaterialTheme.colorScheme), // Pairs primary with onPrimary, error with onError
         textStyle = MaterialTheme.typography.bodyLarge, // Only the font is taken
     ) { App() }
 }
 ```
 
-Without `surface`, the theme uses the `SurfaceStyles.Liquid` or `LiquidDark` glass surface depending on dark mode. For a solid surface without blur, or a tonal surface tinted with your brand color, pass one of these values.
+Dynamic color (Android 12+) works too: put `dynamicLightColorScheme(context)` or `dynamicDarkColorScheme(context)` in `scheme`. See [With Material themes](35-ui-kit.md#with-material-themes) for an example.
+Without Material 3, pass colors directly, as in `colors = KineticaColors(accent = brandColor)`.
+`SurfaceStyles.material`, `KineticaColors.from`, `KAdaptiveSurfaces`, and `textScale` arrive in 1.0.0-alpha08 (unreleased). On 1.0.0-alpha06, pass `KineticaColors(accent = …)` and choose between `SurfaceStyles.CleanLight` and `CleanDark` with `isSystemInDarkTheme()`.
+
+Without `surface`, the theme uses the `SurfaceStyles.Liquid` or `LiquidDark` glass surface depending on dark mode. For another look, pass one of these values. Values in `KAdaptiveSurfaces` pick the light or dark side for you based on dark mode.
 
 | Look | `KineticaTheme(surface = …)` |
 | --- | --- |
-| Glass that shows the background | `SurfaceStyles.Liquid`, `Acrylic`, `OneUiGlass`, `Vision`, and others. On dark screens, use the `Dark` variants such as `LiquidDark` |
-| Clean solid | `SurfaceStyles.CleanLight`, `CleanDark`, `OneUi`, `Material`, and others |
-| Tonal, lightly tinted with a brand color | `SurfaceStyles.tonal(brandColor, dark = isDark)` |
+| Glass that shows the background | `KAdaptiveSurfaces.Liquid`, `Acrylic`, `OneUiGlass`, and others. For a single brightness, `SurfaceStyles.Liquid`, `LiquidDark`, `Vision` |
+| Clean solid | `KAdaptiveSurfaces.Clean`, `OneUi`, `Material`. In a Material 3 app, `SurfaceStyles.material(colorScheme)` |
+| Tonal, lightly tinted with a brand color | `KAdaptiveSurfaces.tonal(brandColor)` |
+
+To scale text across the kit, pass `KineticaTheme(textScale = 1.1f)`.
 
 To have dialogs, bottom sheets, and toasts blur the background behind them on a glass surface, wrap the screen in `KineticaScaffold`. Without it they still work, but draw a translucent color in a separate window.
 
@@ -242,8 +262,8 @@ Box(
 | --- | --- |
 | Glass has no blur and looks like a translucent color | There is nothing behind it to show. Put a photo or gradient in `KineticaScaffold`'s `background`. Devices below Android 12 cannot blur and always draw a translucent color. |
 | `Modifier.glass()` on a Material `Card` shows no glass | `Card` paints its own background over the glass. Pass `CardDefaults.cardColors(containerColor = Color.Transparent)` or apply it to a `Box`. |
-| Surfaces stay light in dark mode | The screen is not wrapped in `KineticaTheme`, or a light surface was passed to `KineticaTheme(surface = …)` or `KineticaScaffold(surface = …)`. Solid and tonal surfaces do not follow dark mode, so pass a dark style such as `CleanDark` or `tonal(color, dark = true)`. |
-| Button colors differ from the app's colors | Set them with `KineticaTheme(colors = KineticaColors(accent = …))`. You can also change the color role per component, such as `tone = KTone.Destructive`. |
+| Surfaces stay light in dark mode | The screen is not wrapped in `KineticaTheme`, or a light surface was passed to `KineticaTheme(surface = …)` or `KineticaScaffold(surface = …)`. Solid and tonal surfaces such as `CleanLight` do not follow dark mode on their own, so pass a light/dark pair such as `KineticaTheme(surface = KAdaptiveSurfaces.Clean)`, or `KAdaptiveSurfaces.Clean.current` to `KineticaScaffold`. |
+| Button colors differ from the app's colors | In a Material 3 app use `KineticaTheme(colors = KineticaColors.from(MaterialTheme.colorScheme))`; otherwise `KineticaColors(accent = …)`. You can also change the color role per component, such as `tone = KTone.Destructive`. |
 | A Material `Card(onClick)` shows a ripple | Material components use their own ripple instead of `LocalIndication`. Use `KSurface(onClick = …)` or `Modifier.kClickable(shape)` instead. Wrapping `MaterialTheme` again inside `KineticaTheme` also brings the ripple back, so always keep `MaterialTheme` outside. |
 | Part of a badge or sparkle is cut off | These effects draw outside the element. Put them before `clip` and give the parent enough room so it does not clip them. |
 | Items lower in a list appear late | You passed the item's position in the whole list to `EffectPresets.listItem(index)`. Pass the order in which items first become visible, or use `listItem(0)`. |

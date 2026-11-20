@@ -13,7 +13,7 @@
 
 <p align="center"><b>English</b> | <a href="README.md">한국어</a></p>
 
-> Translated from the Korean [README.md](README.md) at commit `e3f475d` (2026-11-20). If the two differ, the Korean version is current.
+> Translated from the Korean [README.md](README.md) at commit `367a320` (2026-11-20). If the two differ, the Korean version is current.
 
 **Kinetica** is a UI kit for Jetpack Compose.
 It ships more than 240 components, from buttons and dialogs to charts, chat, and video call screens, and every press, swipe, and screen change is animated.
@@ -97,19 +97,20 @@ dependencies {
 }
 ```
 
-For the UI kit, `kinetica-ui` is all you need. Add other modules only for the features you use.
+For the UI kit, `kinetica-ui` is all you need. Add other modules only for the features you use. If you use several modules, a BOM lets you write the version once (from 1.0.0-alpha08, unreleased): `implementation(platform("com.naurylab:kinetica-bom:1.0.0-alpha08"))`, then `implementation("com.naurylab:kinetica-ui")` without a version. See the [quick start](docs/en/36-quick-start.md#1-dependencies).
 
 | Module | Purpose |
 | --- | --- |
 | `kinetica-ui` | Components, surface styles, design languages, motion |
-| `kinetica-ui-notifications` | Mirror live activities to system notifications. The app must declare `POST_NOTIFICATIONS` |
+| `kinetica-ui-notifications` | Mirror live activities to system notifications. The notification permissions are merged into the app manifest. From 1.0.0-alpha08, unreleased |
+| `kinetica-ui-testing` | Helpers for finding and driving kit components in the app's Compose tests. Add it only with `testImplementation` or `androidTestImplementation`. From 1.0.0-alpha08, unreleased |
 | `kinetica-render-compose`, `kinetica-presets` | The `Modifier.kineticaEffects` effect modifier and presets |
 | `kinetica-board-compose` | Widget board |
 | `kinetica-player-compose`, `kinetica-serialization` | Animation player, server-driven UI |
 | `kinetica-editor-compose` | Screen editor |
 | `kinetica-export-android`, `kinetica-java` | PNG export, Java entry points |
 
-minSdk 26, Kotlin 2.2 or later. Works with or without Material 3.
+minSdk 26, compileSdk 36, Kotlin 2.2, AGP 9.0, Compose 1.10 or later. Works with or without Material 3. The full range and API promises are in [Versions and compatibility](docs/compatibility.md) (Korean).
 
 ## Usage
 
