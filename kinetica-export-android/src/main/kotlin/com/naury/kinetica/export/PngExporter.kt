@@ -1,9 +1,11 @@
 package com.naury.kinetica.export
 
+import android.app.ActivityManager
 import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -40,7 +42,7 @@ import kotlinx.coroutines.withContext
 /**
  * 장면을 PNG로 내보낸다(docs 13). 화면과 같은 [drawScene]으로 그리므로 미리보기와 결과가 같다.
  *
- * 크기 상한과 남은 메모리를 먼저 확인한 뒤, 그리기는 [renderDispatcher]에서, 파일 쓰기는 [ioDispatcher]에서 실행한다.
+ * 크기 상한과 남은 메모리(Android 8.0 이상은 시스템 메모리, 미리 읽은 이미지 포함)를 먼저 확인한 뒤, 그리기는 [renderDispatcher]에서, 파일 쓰기는 [ioDispatcher]에서 실행한다.
  * 색 공간은 sRGB이고, 알파는 premultiplied가 아닌 PNG 표준을 따른다. 출력 위치는 호스트가 정하며, 공유 기능은 제공하지 않는다.
  *
  * @param images 이미지 노드에 쓸 이미지. `null`이면 내보내기 전에 문서의 `content://` 이미지를 [ContentImageLoader]로 읽는다.
@@ -55,6 +57,7 @@ public class PngExporter(
 ) {
     private val fontResolver = createFontFamilyResolver(context.applicationContext)
     private val loader = ContentImageLoader(context, ioDispatcher = ioDispatcher)
+    private val activityManager = context.applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
 
     /** [output]에 PNG를 쓴다. [output]은 닫지 않는다. */
     public suspend fun export(document: SceneDocument, request: ExportRequest, output: OutputStream): ExportResult {
@@ -108,30 +111,50 @@ public class PngExporter(
             ExportResult.Failure(ExportError.WriteFailed)
         }
 
-    // 그리는 도중에는 입출력을 하지 않도록, 호스트가 이미지를 주지 않았으면 문서의 이미지를 미리 읽어 둔다.
-    private suspend fun imagesFor(document: SceneDocument): SceneImageProvider {
-        images?.let { return it }
+    /** 그리는 도중에는 입출력을 하지 않도록, 호스트가 이미지를 주지 않았으면 문서의 이미지를 미리 읽어 둔다. 읽은 총량을 함께 돌려준다. */
+    private suspend fun imagesFor(document: SceneDocument): Pair<SceneImageProvider, Long> {
+        images?.let { return it to 0L }
         val uris = document.nodes.values.mapNotNull { (it.content as? NodeContent.Image)?.uri }.toSet()
-        val loaded = uris.mapNotNull { uri -> loader.load(uri)?.let { uri to it } }.toMap()
-        return SceneImageProvider { loaded[it] }
+        val loaded = HashMap<String, ImageBitmap>()
+        var total = 0L
+        // 이미지가 많아도 메모리를 다 쓰지 않게 총량 상한을 넘는 이미지는 읽지 않고 빈자리로 그린다.
+        for (uri in uris) {
+            val image = loader.load(uri)
+            val bytes = image?.let { it.width.toLong() * it.height * BYTES_PER_PIXEL } ?: 0L
+            if (image != null && total + bytes <= ContentImageLoader.DEFAULT_MAX_TOTAL_BYTES) {
+                loaded[uri] = image
+                total += bytes
+            }
+        }
+        return SceneImageProvider { loaded[it] } to total
     }
 
     private suspend fun render(document: SceneDocument, request: ExportRequest): Rendered {
-        val provider = imagesFor(document)
-        return draw(document, request, provider)
+        val artboard = document.artboard
+        // 크기가 0이거나 유한하지 않은 artboard는 높이를 계산할 수 없다. 이미지를 읽기 전에 거절한다.
+        if (!artboard.width.isPositiveFinite() || !artboard.height.isPositiveFinite()) {
+            return Rendered.Failed(ExportError.InvalidSize)
+        }
+        val (provider, imageBytes) = imagesFor(document)
+        return draw(document, request, provider, imageBytes)
     }
 
-    private suspend fun draw(document: SceneDocument, request: ExportRequest, images: SceneImageProvider): Rendered =
+    private suspend fun draw(document: SceneDocument, request: ExportRequest, images: SceneImageProvider, imageBytes: Long): Rendered =
         withContext(renderDispatcher) {
             val artboard = document.artboard
             val width = request.widthPx
-            val mockup = request.mockup?.let { MockupLayout(it, width, artboard.height / artboard.width) }
-            val height = mockup?.height ?: (width * artboard.height / artboard.width).roundToInt()
+            val aspect = artboard.height / artboard.width
+            val mockup = request.mockup?.let { MockupLayout(it, width, aspect) }
+            val height = mockup?.height ?: heightFor(width, aspect)
             val pixels = width.toLong() * height
             when {
                 width <= 0 || height <= 0 -> return@withContext Rendered.Failed(ExportError.InvalidSize)
+
                 pixels > request.maxPixels -> return@withContext Rendered.Failed(ExportError.DimensionsExceeded)
-                pixels * BYTES_PER_PIXEL > availableMemory() -> return@withContext Rendered.Failed(ExportError.OutOfMemoryPrevented)
+
+                pixels * BYTES_PER_PIXEL + imageBytes > availableMemory() -> return@withContext Rendered.Failed(
+                    ExportError.OutOfMemoryPrevented,
+                )
             }
             val timeline = document.timelines.firstOrNull()
             val evaluated = if (timeline == null) document else TimelineEvaluator.evaluate(document, timeline, request.timeMs)
@@ -169,9 +192,20 @@ public class PngExporter(
         with(mockup) { drawOverScreen() }
     }
 
+    // Android 8.0부터 비트맵 픽셀은 Java heap이 아니라 네이티브 메모리에 있으므로, 시스템이 저메모리 상태에 들어가기 전까지 남은 양
+    // (availMem - threshold)을 쓴다. 그보다 낮은 버전이거나 시스템 값을 얻지 못하면 Java heap 여유를 쓴다.
+    // 아주 긴 artboard는 Int를 넘을 수 있으므로 반올림 전에 막는다. 0이면 InvalidSize가 된다.
+    private fun heightFor(width: Int, aspect: Double): Int = (width * aspect).let { if (it < Int.MAX_VALUE) it.roundToInt() else 0 }
+
+    private fun Double.isPositiveFinite(): Boolean = this > 0.0 && isFinite()
+
     private fun availableMemory(): Long {
         val runtime = Runtime.getRuntime()
-        return runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory())
+        val javaHeap = runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory())
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return javaHeap
+        val info = ActivityManager.MemoryInfo()
+        activityManager?.getMemoryInfo(info) ?: return javaHeap
+        return if (info.availMem > 0) info.availMem - info.threshold else javaHeap
     }
 
     private sealed interface Rendered {
