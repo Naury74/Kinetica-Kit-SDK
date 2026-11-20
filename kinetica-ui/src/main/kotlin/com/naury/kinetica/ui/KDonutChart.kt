@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -102,7 +103,8 @@ public fun KDonutChart(
     center: @Composable BoxScope.(selected: Int?) -> Unit = { DonutCenter(slices, it, valueFormatter) },
 ) {
     require(thickness > 0.dp) { "thickness는 0보다 커야 합니다." }
-    val arcs = remember(slices) { DonutArcs(slices.map { it.value }) }
+    // 받은 목록이 SnapshotStateList면 같은 객체 안 내용만 바뀌어 remember 키로는 못 보므로 읽기를 추적해 다시 계산한다.
+    val arcs by remember(slices) { derivedStateOf { DonutArcs(slices.map { it.value }) } }
     val still = reducedMotion()
     val reveal = rememberChartReveal(DONUT_REVEAL_MS)
     var picked by remember { mutableIntStateOf(-1) }

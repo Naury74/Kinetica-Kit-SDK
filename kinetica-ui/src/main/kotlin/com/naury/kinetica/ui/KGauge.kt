@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -110,7 +112,8 @@ public fun KGauge(
     LaunchedEffect(fraction, still) {
         if (still) progress.snapTo(fraction) else progress.animateTo(fraction, spring(GAUGE_DAMPING, Spring.StiffnessLow))
     }
-    val sorted = remember(segments) { segments.sortedBy { it.until } }
+    // 받은 목록이 SnapshotStateList면 같은 객체 안 내용만 바뀌어 remember 키로는 못 보므로 읽기를 추적해 다시 계산한다.
+    val sorted by remember(segments) { derivedStateOf { segments.sortedBy { it.until } } }
     val segment = sorted.firstOrNull { shown <= it.until } ?: sorted.lastOrNull()
     val fill = segment?.color ?: color
     val state = joinChartParts(listOfNotNull(valueFormatter(shown), segment?.label))

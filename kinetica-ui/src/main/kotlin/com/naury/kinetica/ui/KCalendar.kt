@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,7 +39,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -212,7 +213,11 @@ public fun rememberKCalendarState(
     require(!range.endInclusive.isBefore(range.start)) { "range의 끝이 시작보다 앞입니다." }
     val first = YearMonth.from(range.start)
     val count = monthsBetween(first, YearMonth.from(range.endInclusive)) + 1
-    val pager = rememberPagerState(initialPage = monthsBetween(first, initialMonth).coerceIn(0, count - 1)) { count }
+    // 페이지 번호만 저장하면 범위가 LocalDate.now()처럼 복원 때 다시 계산될 때 시작 달이 달라져 다른 달이 보인다.
+    // 보이는 달 자체를 저장하고, 범위가 바뀌면 그 달에서 새 pager를 시작한다.
+    var shown by rememberSaveable { mutableStateOf(initialMonth) }
+    val pager = remember(first, count) { PagerState(currentPage = monthsBetween(first, shown).coerceIn(0, count - 1)) { count } }
+    LaunchedEffect(pager, first) { snapshotFlow { pager.currentPage }.collect { shown = first.plusMonths(it.toLong()) } }
     return remember(pager, range) { KCalendarState(pager, first, range) }
 }
 

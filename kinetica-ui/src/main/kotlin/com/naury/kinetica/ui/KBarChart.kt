@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -88,7 +89,8 @@ public fun KBarChart(
     require(values.all { it.isFinite() }) { "values에 NaN이나 무한대를 넣을 수 없습니다." }
     require(colors.isNotEmpty()) { "colors는 하나 이상이어야 합니다." }
     val horizontal = orientation == KBarOrientation.Horizontal
-    val arrays = remember(values) { listOf(values.toFloatArray()) }
+    // 받은 목록이 SnapshotStateList면 같은 객체 안 내용만 바뀌어 remember 키로는 못 보므로 읽기를 추적해 다시 계산한다.
+    val arrays by remember(values) { derivedStateOf { listOf(values.toFloatArray()) } }
     val still = reducedMotion()
     val timing = remember(values.size) { BarTiming(values.size) }
     val reveal = rememberChartReveal(timing.totalMs)

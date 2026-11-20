@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -166,11 +167,14 @@ public fun <T> KDataTable(
 ) {
     require(columns.isNotEmpty()) { "columns가 비어 있습니다." }
     val sort = state.sort
-    val sorted = remember(rows, sort, columns) { sortRows(rows, columns, sort) }
+    // rows가 SnapshotStateList면 같은 객체 안 내용만 바뀌므로 remember 키로는 못 본다. 읽기를 추적해 다시 계산하고,
+    // 아래 remember(sorted)가 바뀐 것을 알도록 늘 새 목록으로 만든다.
+    val sorted by remember(rows, sort, columns) { derivedStateOf { sortRows(rows.toList(), columns, sort) } }
     val keys = remember(sorted) { sorted.map(key) }
     val present = remember(keys) { keys.toHashSet<Any>() }
     DisposableEffect(state, present) {
-        state.retainSelection(present)
+        // 복원 직후 행을 불러오는 동안 잠깐 비어 있으면 복원된 선택을 지우게 되므로 행이 있을 때만 정리한다.
+        if (present.isNotEmpty()) state.retainSelection(present)
         onDispose {}
     }
     val scroll = rememberScrollState()

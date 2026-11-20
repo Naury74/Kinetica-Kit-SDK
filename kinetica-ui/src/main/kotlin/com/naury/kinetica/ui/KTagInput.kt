@@ -27,11 +27,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -127,13 +130,15 @@ public fun KTagInput(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     fieldModifier: Modifier = Modifier,
 ) {
-    val model = remember { TagInputModel() }
+    // 칩으로 만들기 전 입력 중인 글자는 호스트가 들고 있지 않으므로 회전이나 접기 뒤에도 남게 저장한다.
+    val model = rememberSaveable(saver = TagInputModelSaver) { TagInputModel() }
     model.tags = tags
     model.onChange = onTagsChange
     val requester = remember { FocusRequester() }
     val focus = remember { Animatable(0f) }
     LaunchedEffect(model.focused) { focus.animateTo(if (model.focused) 1f else 0f) }
-    val matches = remember(suggestions, tags, model.text) { matchSuggestions(suggestions, tags, model.text, MAX_SUGGESTIONS) }
+    // 받은 목록이 SnapshotStateList면 같은 객체 안 내용만 바뀌어 remember 키로는 못 보므로 읽기를 추적해 다시 계산한다.
+    val matches by remember(suggestions, tags) { derivedStateOf { matchSuggestions(suggestions, tags, model.text, MAX_SUGGESTIONS) } }
     val accent = KineticaTheme.colors.accent
     val anchor = remember { SuggestionAnchor() }
     val boxShape = roundedShapeFor(BOX_CORNER) { this.field }
@@ -172,6 +177,11 @@ public fun KTagInput(
 }
 
 /** 태그 입력란의 글자, 마지막 칩 선택 여부, 중복으로 흔들 칩을 담고 태그 목록 변경을 처리한다. */
+private val TagInputModelSaver = Saver<TagInputModel, String>(
+    save = { it.text },
+    restore = { TagInputModel().apply { text = it } },
+)
+
 internal class TagInputModel {
     var text by mutableStateOf("")
     var armed by mutableStateOf(false)

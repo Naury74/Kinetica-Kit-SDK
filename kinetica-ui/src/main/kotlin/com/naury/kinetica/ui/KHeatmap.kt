@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -207,7 +208,8 @@ private fun HeatmapCore(spec: HeatmapSpec, modifier: Modifier, text: HeatmapText
     require(spec.values.all { row -> row.all { it == null || it.isFinite() } }) { "values에 NaN이나 무한대를 넣을 수 없습니다." }
     val rows = spec.values.size
     val columns = spec.values.maxOfOrNull { it.size } ?: 0
-    val range = remember(spec.values) { heatRange(spec.values) }
+    // 받은 목록이 SnapshotStateList면 같은 객체 안 내용만 바뀌어 remember 키로는 못 보므로 읽기를 추적해 다시 계산한다.
+    val range by remember(spec.values) { derivedStateOf { heatRange(spec.values) } }
     var picked by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val latestSelect = rememberUpdatedState(onSelect)
     val choose: (Pair<Int, Int>) -> Unit = { cell ->
