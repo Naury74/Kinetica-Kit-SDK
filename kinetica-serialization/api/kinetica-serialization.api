@@ -165,6 +165,13 @@ public final class com/naury/kinetica/serialization/RemoteSceneError$Network : c
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/naury/kinetica/serialization/RemoteSceneError$NotInBundle : com/naury/kinetica/serialization/RemoteSceneError {
+	public static final field INSTANCE Lcom/naury/kinetica/serialization/RemoteSceneError$NotInBundle;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/naury/kinetica/serialization/RemoteSceneError$Rejected : com/naury/kinetica/serialization/RemoteSceneError {
 	public static final field INSTANCE Lcom/naury/kinetica/serialization/RemoteSceneError$Rejected;
 	public fun equals (Ljava/lang/Object;)Z
@@ -274,18 +281,38 @@ public final class com/naury/kinetica/serialization/SceneBundleCodec$Companion {
 public final class com/naury/kinetica/serialization/SceneCodec {
 	public static final field Companion Lcom/naury/kinetica/serialization/SceneCodec$Companion;
 	public static final field DEFAULT_MAX_JSON_BYTES I
+	public static final field DEFAULT_MAX_JSON_TOKENS I
+	public static final field DEFAULT_REMOTE_MAX_JSON_BYTES I
+	public static final field DEFAULT_REMOTE_MAX_JSON_TOKENS I
 	public static final field MAX_JSON_DEPTH I
 	public fun <init> ()V
+	public fun <init> (Lcom/naury/kinetica/core/scene/SceneLimits;)V
+	public fun <init> (Lcom/naury/kinetica/core/scene/SceneLimits;I)V
 	public fun <init> (Lcom/naury/kinetica/core/scene/SceneLimits;ILcom/naury/kinetica/serialization/SceneMigrations;)V
+	public fun <init> (Lcom/naury/kinetica/core/scene/SceneLimits;ILcom/naury/kinetica/serialization/SceneMigrations;I)V
 	public synthetic fun <init> (Lcom/naury/kinetica/core/scene/SceneLimits;ILcom/naury/kinetica/serialization/SceneMigrations;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun decode (Ljava/lang/String;)Lcom/naury/kinetica/serialization/DecodeResult;
 	public final fun decode ([B)Lcom/naury/kinetica/serialization/DecodeResult;
 	public final fun encode (Lcom/naury/kinetica/core/scene/SceneDocument;)Ljava/lang/String;
 	public final fun getMaxJsonBytes ()I
+	public final fun getMaxJsonTokens ()I
+	public static final fun remote ()Lcom/naury/kinetica/serialization/SceneCodec;
+	public static final fun remote (Lcom/naury/kinetica/core/scene/SceneLimits;)Lcom/naury/kinetica/serialization/SceneCodec;
+	public static final fun remote (Lcom/naury/kinetica/core/scene/SceneLimits;I)Lcom/naury/kinetica/serialization/SceneCodec;
+	public static final fun remote (Lcom/naury/kinetica/core/scene/SceneLimits;ILjava/util/Set;)Lcom/naury/kinetica/serialization/SceneCodec;
+	public static final fun remote (Lcom/naury/kinetica/core/scene/SceneLimits;ILjava/util/Set;Lcom/naury/kinetica/serialization/SceneMigrations;)Lcom/naury/kinetica/serialization/SceneCodec;
+	public static final fun remote (Lcom/naury/kinetica/core/scene/SceneLimits;ILjava/util/Set;Lcom/naury/kinetica/serialization/SceneMigrations;I)Lcom/naury/kinetica/serialization/SceneCodec;
 	public final fun validate (Lcom/naury/kinetica/core/scene/SceneDocument;)Ljava/util/List;
 }
 
 public final class com/naury/kinetica/serialization/SceneCodec$Companion {
+	public final fun remote ()Lcom/naury/kinetica/serialization/SceneCodec;
+	public final fun remote (Lcom/naury/kinetica/core/scene/SceneLimits;)Lcom/naury/kinetica/serialization/SceneCodec;
+	public final fun remote (Lcom/naury/kinetica/core/scene/SceneLimits;I)Lcom/naury/kinetica/serialization/SceneCodec;
+	public final fun remote (Lcom/naury/kinetica/core/scene/SceneLimits;ILjava/util/Set;)Lcom/naury/kinetica/serialization/SceneCodec;
+	public final fun remote (Lcom/naury/kinetica/core/scene/SceneLimits;ILjava/util/Set;Lcom/naury/kinetica/serialization/SceneMigrations;)Lcom/naury/kinetica/serialization/SceneCodec;
+	public final fun remote (Lcom/naury/kinetica/core/scene/SceneLimits;ILjava/util/Set;Lcom/naury/kinetica/serialization/SceneMigrations;I)Lcom/naury/kinetica/serialization/SceneCodec;
+	public static synthetic fun remote$default (Lcom/naury/kinetica/serialization/SceneCodec$Companion;Lcom/naury/kinetica/core/scene/SceneLimits;ILjava/util/Set;Lcom/naury/kinetica/serialization/SceneMigrations;IILjava/lang/Object;)Lcom/naury/kinetica/serialization/SceneCodec;
 }
 
 public abstract interface class com/naury/kinetica/serialization/SceneFetch {
@@ -294,9 +321,11 @@ public abstract interface class com/naury/kinetica/serialization/SceneFetch {
 public final class com/naury/kinetica/serialization/SceneFetch$Body : com/naury/kinetica/serialization/SceneFetch {
 	public fun <init> ([BLjava/lang/String;[B)V
 	public synthetic fun <init> ([BLjava/lang/String;[BILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> ([BLjava/lang/String;[BLcom/naury/kinetica/serialization/SignedPeriod;)V
 	public final fun getBytes ()[B
 	public final fun getEtag ()Ljava/lang/String;
 	public final fun getSignature ()[B
+	public final fun getSignedPeriod ()Lcom/naury/kinetica/serialization/SignedPeriod;
 }
 
 public final class com/naury/kinetica/serialization/SceneFetch$Failed : com/naury/kinetica/serialization/SceneFetch {
@@ -401,8 +430,14 @@ public abstract interface class com/naury/kinetica/serialization/SceneVerifier {
 	public static final field Companion Lcom/naury/kinetica/serialization/SceneVerifier$Companion;
 	public static fun anyOf (Ljava/util/List;)Lcom/naury/kinetica/serialization/SceneVerifier;
 	public static fun anyOf (Ljava/util/List;Ljava/lang/String;)Lcom/naury/kinetica/serialization/SceneVerifier;
+	public static fun boundMessage (Ljava/lang/String;Lcom/naury/kinetica/serialization/SignedPeriod;[B)[B
+	public static fun boundSignature (Ljava/security/PublicKey;Ljava/lang/String;)Lcom/naury/kinetica/serialization/SceneVerifier;
+	public static fun boundSignature (Ljava/security/PublicKey;Ljava/lang/String;Ljava/lang/String;)Lcom/naury/kinetica/serialization/SceneVerifier;
+	public static fun boundSignature (Ljava/security/PublicKey;Ljava/lang/String;Ljava/lang/String;J)Lcom/naury/kinetica/serialization/SceneVerifier;
+	public static fun boundSignature (Ljava/security/PublicKey;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function0;)Lcom/naury/kinetica/serialization/SceneVerifier;
 	public static fun signature (Ljava/security/PublicKey;)Lcom/naury/kinetica/serialization/SceneVerifier;
 	public static fun signature (Ljava/security/PublicKey;Ljava/lang/String;)Lcom/naury/kinetica/serialization/SceneVerifier;
+	public fun verify (Lcom/naury/kinetica/serialization/SceneFetch$Body;)Z
 	public abstract fun verify ([B[B)Z
 }
 
@@ -410,8 +445,31 @@ public final class com/naury/kinetica/serialization/SceneVerifier$Companion {
 	public final fun anyOf (Ljava/util/List;)Lcom/naury/kinetica/serialization/SceneVerifier;
 	public final fun anyOf (Ljava/util/List;Ljava/lang/String;)Lcom/naury/kinetica/serialization/SceneVerifier;
 	public static synthetic fun anyOf$default (Lcom/naury/kinetica/serialization/SceneVerifier$Companion;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/serialization/SceneVerifier;
+	public final fun boundMessage (Ljava/lang/String;Lcom/naury/kinetica/serialization/SignedPeriod;[B)[B
+	public final fun boundSignature (Ljava/security/PublicKey;Ljava/lang/String;)Lcom/naury/kinetica/serialization/SceneVerifier;
+	public final fun boundSignature (Ljava/security/PublicKey;Ljava/lang/String;Ljava/lang/String;)Lcom/naury/kinetica/serialization/SceneVerifier;
+	public final fun boundSignature (Ljava/security/PublicKey;Ljava/lang/String;Ljava/lang/String;J)Lcom/naury/kinetica/serialization/SceneVerifier;
+	public final fun boundSignature (Ljava/security/PublicKey;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function0;)Lcom/naury/kinetica/serialization/SceneVerifier;
+	public static synthetic fun boundSignature$default (Lcom/naury/kinetica/serialization/SceneVerifier$Companion;Ljava/security/PublicKey;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/naury/kinetica/serialization/SceneVerifier;
 	public final fun signature (Ljava/security/PublicKey;)Lcom/naury/kinetica/serialization/SceneVerifier;
 	public final fun signature (Ljava/security/PublicKey;Ljava/lang/String;)Lcom/naury/kinetica/serialization/SceneVerifier;
 	public static synthetic fun signature$default (Lcom/naury/kinetica/serialization/SceneVerifier$Companion;Ljava/security/PublicKey;Ljava/lang/String;ILjava/lang/Object;)Lcom/naury/kinetica/serialization/SceneVerifier;
+}
+
+public final class com/naury/kinetica/serialization/SceneVerifier$DefaultImpls {
+	public static fun verify (Lcom/naury/kinetica/serialization/SceneVerifier;Lcom/naury/kinetica/serialization/SceneFetch$Body;)Z
+}
+
+public final class com/naury/kinetica/serialization/SignedPeriod {
+	public fun <init> (JJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun copy (JJ)Lcom/naury/kinetica/serialization/SignedPeriod;
+	public static synthetic fun copy$default (Lcom/naury/kinetica/serialization/SignedPeriod;JJILjava/lang/Object;)Lcom/naury/kinetica/serialization/SignedPeriod;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExpiresAtEpochMs ()J
+	public final fun getIssuedAtEpochMs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 

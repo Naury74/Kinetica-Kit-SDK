@@ -122,7 +122,7 @@ class RemoteSceneBundleTest {
     fun `캐시한 화면 하나가 손상되면 ETag를 보내지 않아 서버가 전체를 다시 보낸다`() = runTest {
         val cache = RemoteSceneCache(FileSceneRepository(folder.root, ioDispatcher = StandardTestDispatcher(testScheduler)), "shop")
         RemoteSceneBundleLoader({ body(bundles.encode(mapOf("home" to home, "promo" to promo)), "v3") }, cache).refresh()
-        java.io.File(folder.root, "shop-promo.kinetica.json").writeText("{broken")
+        java.io.File(folder.root, "shop.s.promo.kinetica.json").writeText("{broken")
         var sent: String? = "unset"
         val restarted = RemoteSceneBundleLoader({ etag ->
             sent = etag

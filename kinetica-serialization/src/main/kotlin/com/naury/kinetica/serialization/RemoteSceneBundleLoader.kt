@@ -1,6 +1,7 @@
 package com.naury.kinetica.serialization
 
 import com.naury.kinetica.core.scene.Artboard
+import com.naury.kinetica.core.scene.NodeId
 import com.naury.kinetica.core.scene.SceneDocument
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -28,12 +29,13 @@ import kotlinx.serialization.json.jsonPrimitive
 /**
  * [RemoteSceneBundleLoader] 설정.
  *
+ * @param codec 번들을 읽는 코덱. 기본값은 [SceneCodec.remote]로 장면을 읽어 기기 안의 이미지 URI를 막는다.
  * @param verifier 있으면 서명이 맞는 번들만 읽는다.
  * @param minRefreshIntervalMs 마지막 요청 뒤 이 시간(ms)이 지나기 전에 호출한 `refresh()`는 서버에 요청하지 않고 현재 상태를 돌려준다.
  *   `refresh(force = true)`는 항상 요청한다.
  */
 public data class RemoteBundleSettings @JvmOverloads constructor(
-    val codec: SceneBundleCodec = SceneBundleCodec(),
+    val codec: SceneBundleCodec = SceneBundleCodec(SceneCodec.remote()),
     val verifier: SceneVerifier? = null,
     val minRefreshIntervalMs: Long = 2_000L,
 )
@@ -43,13 +45,14 @@ public data class RemoteBundleSettings @JvmOverloads constructor(
  *
  * - 처음 [refresh]할 때 화면마다 캐시를 먼저 읽고, 캐시가 없으면 [fallback]에서 같은 id의 문서를 보여 준다.
  * - 받은 번들에서 올바르고 [accept]를 통과한 화면만 교체한다. 깨졌거나 거절된 화면은 이전 문서를 유지하고 실패 이유만 남긴다.
- *   번들에 없는 화면은 건드리지 않는다.
+ *   번들에 없는 화면은 건드리지 않는다. 문서가 하나도 없는데 번들에도 없는 화면은 [RemoteSceneError.NotInBundle]로 실패한다.
  * - 서명([RemoteBundleSettings.verifier])과 ETag는 번들 전체에 하나씩이며, ETag는 캐시에 함께 저장한다. 캐시한 화면 중 하나라도
- *   읽지 못하면 ETag를 보내지 않고 번들 전체를 다시 받는다.
+ *   읽지 못했거나 받은 번들에서 깨졌거나 거절된 화면이 있으면 ETag를 저장하지도 보내지도 않고 다음에 번들 전체를 다시 받는다.
  * - 여러 화면이 함께 열려 [refresh]가 동시에 호출되면 진행 중인 요청 하나의 결과를 같이 기다린다.
  *   마지막 요청이 [RemoteBundleSettings.minRefreshIntervalMs] 안에 끝났다면 다시 요청하지 않는다.
  *
- * @param cache 화면마다 `"<prefix>-<화면 id>"` 이름으로 저장한다.
+ * @param cache [RemoteSceneCache.id]를 접두사로 화면마다 `"<접두사>.s.<화면 id>"`, 목록은 `"<접두사>.meta"` 이름으로 저장한다.
+ *   이름이 128자를 넘으면 해시로 줄인다. 1.0.0-alpha07까지 쓰던 `"<접두사>-<화면 id>"` 캐시는 읽지 않으며, 처음 한 번 번들 전체를 다시 받는다.
  */
 public class RemoteSceneBundleLoader(
     private val fetcher: SceneFetcher,
@@ -62,6 +65,9 @@ public class RemoteSceneBundleLoader(
     private val mutable =
         MutableStateFlow(fallback.mapValues { (_, document) -> RemoteSceneState.Ready(document, SceneOrigin.Fallback) as RemoteSceneState })
     private val failure = MutableStateFlow<RemoteSceneError?>(null)
+
+    // 번들 내용을 한 번이라도 알게 되면(받았거나 서버가 304로 캐시가 최신이라고 답하면) 없는 화면을 더 기다리지 않는다.
+    private val received = MutableStateFlow(false)
     private val lock = Mutex()
     private var inFlight: CompletableDeferred<Map<String, RemoteSceneState>>? = null
     private var etag: String? = null
@@ -73,8 +79,10 @@ public class RemoteSceneBundleLoader(
     /**
      * 화면 하나의 상태. 아직 문서가 없는 화면은 요청 중이면 [RemoteSceneState.Loading], 마지막 요청이 실패했으면 [RemoteSceneState.Failed]다.
      */
-    public fun state(sceneId: String): Flow<RemoteSceneState> = combine(states, failure) { all, error ->
-        all[sceneId] ?: error?.let(RemoteSceneState::Failed) ?: RemoteSceneState.Loading
+    public fun state(sceneId: String): Flow<RemoteSceneState> = combine(states, failure, received) { all, error, seen ->
+        all[sceneId]
+            ?: error?.let(RemoteSceneState::Failed)
+            ?: if (seen) RemoteSceneState.Failed(RemoteSceneError.NotInBundle) else RemoteSceneState.Loading
     }.distinctUntilChanged()
 
     /**
@@ -127,6 +135,7 @@ public class RemoteSceneBundleLoader(
 
             SceneFetch.NotModified -> {
                 failure.value = null
+                if (etag != null) received.value = true
                 update { it.clearError() }
             }
 
@@ -153,17 +162,19 @@ public class RemoteSceneBundleLoader(
             runCatching { Json.parseToJsonElement(raw).jsonArray.mapNotNull { it.jsonPrimitive.contentOrNull } }.getOrNull()
         }.orEmpty()
         val loaded = ids.mapNotNull { id ->
-            (cacheCall { repository.load(sceneCacheId(id)) } as? LoadResult.Loaded)?.document?.takeIf { accept(id, it) }?.let { id to it }
+            (cacheCall { repository.load(sceneCacheId(id)) } as? LoadResult.Loaded)?.document
+                ?.takeIf { document -> acceptSafely { accept(id, document) } }
+                ?.let { id to it }
         }
         // 캐시한 화면 중 하나라도 읽지 못했으면 ETag를 보내지 않는다. 보내면 서버가 304로 답해 그 화면을 다시 받을 수 없다.
-        if (loaded.isNotEmpty() && loaded.size == ids.size) etag = meta?.extensions?.get(ETAG_KEY)
+        if (loaded.isNotEmpty() && loaded.size == ids.size) etag = meta?.extensions?.get(ETAG_KEY)?.takeIf(::isSafeEtag)
         mutable.value = mutable.value + loaded.associate { (id, document) -> id to RemoteSceneState.Ready(document, SceneOrigin.Cache) }
     }
 
     private suspend fun receive(body: SceneFetch.Body) {
         // 서명 확인과 파싱은 메인 스레드를 막지 않도록 다른 스레드에서 한다.
         val (verified, decodedResult) = withContext(Dispatchers.Default) {
-            val ok = settings.verifier?.verify(body.bytes, body.signature) != false
+            val ok = verifySafely(settings.verifier, body)
             ok to if (ok) settings.codec.decode(body.bytes) else null
         }
         if (!verified) return failAll(RemoteSceneError.Unverified)
@@ -177,7 +188,7 @@ public class RemoteSceneBundleLoader(
                 val document = (result as? DecodeResult.Success)?.document
                 val error = when {
                     result is DecodeResult.Failure -> RemoteSceneError.Invalid(result.error)
-                    document != null && !accept(id, document) -> RemoteSceneError.Rejected
+                    document != null && !acceptSafely { accept(id, document) } -> RemoteSceneError.Rejected
                     else -> null
                 }
                 if (error == null && document != null) {
@@ -189,7 +200,9 @@ public class RemoteSceneBundleLoader(
             }
         }
         failure.value = null
-        etag = body.etag
+        received.value = true
+        // 깨졌거나 거절된 화면이 있으면 ETag를 버린다. 남겨 두면 서버가 304로 답해 고친 화면을 영영 받지 못한다.
+        etag = body.etag?.takeIf { isSafeEtag(it) && accepted.size == decoded.size }
         saveCache(accepted)
     }
 
@@ -225,14 +238,24 @@ public class RemoteSceneBundleLoader(
             ?: state
     }
 
-    private fun metaId() = "${cache?.id ?: DEFAULT_PREFIX}-bundle"
+    private fun metaId() = cacheName("${cache?.id ?: DEFAULT_PREFIX}.meta")
 
-    private fun sceneCacheId(sceneId: String) = "${cache?.id ?: DEFAULT_PREFIX}-$sceneId"
+    // 화면 이름은 모두 `.s.`로 이어지므로 목록 이름(`.meta`)과 겹치지 않는다.
+    private fun sceneCacheId(sceneId: String) = cacheName("${cache?.id ?: DEFAULT_PREFIX}.s.$sceneId")
 
     private companion object {
         const val DEFAULT_PREFIX = "remote-bundle"
         const val NANOS_PER_MS = 1_000_000L
         const val IDS_KEY = "kinetica.remote.ids"
-        const val ETAG_KEY = "kinetica.remote.etag"
     }
+}
+
+private const val HASHED_PREFIX = "kinetica.bundle.h."
+
+// 저장소 id는 128자까지라 넘으면 저장이 조용히 실패한다. 긴 이름은 SHA-256으로 줄인다.
+private fun cacheName(name: String): String = if (NodeId.isValid(name)) {
+    name
+} else {
+    val digest = java.security.MessageDigest.getInstance("SHA-256").digest(name.toByteArray(Charsets.UTF_8))
+    HASHED_PREFIX + digest.joinToString("") { "%02x".format(it) }
 }

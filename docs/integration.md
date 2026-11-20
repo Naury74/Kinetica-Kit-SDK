@@ -74,15 +74,32 @@ val fetcher = SceneFetcher { etag ->                       // etag: 지난번 �
         client.newCall(request).execute().use { response ->
             when {
                 response.code == 304 -> SceneFetch.NotModified
-                response.isSuccessful -> SceneFetch.Body(response.body!!.bytes(), etag = response.header("ETag"))
+                response.isSuccessful -> response.body?.let { body ->
+                    readLimited(body, SceneCodec.DEFAULT_REMOTE_MAX_JSON_BYTES)?.let { SceneFetch.Body(it, etag = response.header("ETag")) }
+                } ?: SceneFetch.Failed
                 else -> SceneFetch.Failed                   // 실패 이유는 호스트가 기록하고, SDK는 지금 화면을 유지한다
             }
         }
     }
 }
+// 본문을 다 읽기 전에 크기를 잘라 본다. 서버가 Content-Length 없이 아주 큰 본문을 보내도 메모리를 다 쓰지 않는다.
+fun readLimited(body: ResponseBody, maxBytes: Int): ByteArray? {
+    if (body.contentLength() > maxBytes) return null
+    val buffer = ByteArrayOutputStream()
+    body.byteStream().use { input ->
+        val chunk = ByteArray(8_192)
+        while (true) {
+            val read = input.read(chunk)
+            if (read < 0) break
+            if (buffer.size() + read > maxBytes) return null
+            buffer.write(chunk, 0, read)
+        }
+    }
+    return buffer.toByteArray()
+}
 val loader = RemoteSceneLoader(
     fetcher,
-    cache = RemoteSceneCache(FileSceneRepository(File(filesDir, "remote"))),   // 생략 가능: 앱을 다시 켰을 때 먼저 보여 줄 마지막 문서
+    cache = RemoteSceneCache(FileSceneRepository(File(filesDir, "remote")), "promo"), // 생략 가능: 앱을 다시 켰을 때 먼저 보여 줄 마지막 문서. id는 로더마다 다르게
     fallback = bundledPromo,                                                    // 생략 가능: 받기 전이나 실패했을 때 보여 줄 문서
 )
 ```
@@ -95,6 +112,34 @@ RemoteKineticaPlayer(loader, Modifier.fillMaxWidth(), data = data, onAction = { 
 - `SceneFetcher`가 예외를 던지면 네트워크 실패로 처리합니다.
 - 로더는 화면보다 오래 살아야 하므로 ViewModel이나 앱 범위에 둡니다.
 - 서명 확인, 여러 화면 번들, 키 교체는 [30 UI 조립의 서버 주도 재생](30-ui-composer.md#서버-주도-재생)에 있습니다.
+- 로더의 기본 코덱은 `SceneCodec.remote()`입니다. 본문은 2 MiB, JSON 값은 25만 개까지 읽고, 이미지 URI 중 기기 안을 가리키는 `content://`와 `file://`은 막습니다.
+  서버 문서가 사진 보관함(`content://media/...`) 같은 사용자 콘텐츠를 화면에 띄우지 못하게 하려는 것입니다.
+  앱 자신의 ContentProvider 이미지를 써야 하면 `codec = SceneCodec.remote(contentAuthorities = setOf("com.example.app.images"))`처럼 authority를 허용합니다.
+- 응답의 ETag에 제어 문자나 공백이 있으면 저장하지도 다음 요청에 보내지도 않습니다. 문서 `extensions`에 서버가 넣은 `kinetica.remote.etag` 값은 버립니다.
+- `RemoteSceneCache`의 id를 생략하면 모든 로더가 `remote-scene` 하나를 함께 써서 캐시가 섞입니다. id를 생략하는 생성자는 1.0.0-alpha08부터 사용 중단 경고가 납니다.
+- 문서의 동작 파라미터는 `SceneAction.parse`가 `%` 인코딩을 풀어 돌려줍니다. 푼 값에는 `/`, `..`, 줄 바꿈 같은 어떤 문자든 올 수 있으니
+  딥링크, 인텐트, URL, 파일 경로에 넣기 전에 허용 목록이나 형식 검사로 확인합니다.
+
+### 서명에 화면과 유효 기간 묶기
+
+`SceneVerifier.signature`는 본문만 확인하므로, 예전에 받은 서명된 응답을 다시 보내거나(재전송) 다른 화면의 서명된 응답으로 바꿔치기해도 통과합니다.
+이를 막으려면 서버가 화면 id와 발급, 만료 시각까지 함께 서명하고 `SceneVerifier.boundSignature`로 확인합니다.
+
+```kotlin
+// 서버는 SceneVerifier.boundMessage(sceneId, period, body)와 같은 바이트열에 서명한다:
+// "kinetica-scene-v1\n" + sceneId + "\n" + issuedAtEpochMs + "\n" + expiresAtEpochMs + "\n" + 본문
+val period = SignedPeriod(
+    issuedAtEpochMs = response.header("X-Scene-Issued")!!.toLong(),
+    expiresAtEpochMs = response.header("X-Scene-Expires")!!.toLong(),
+)
+SceneFetch.Body(bytes, etag = response.header("ETag"), signature = signature, signedPeriod = period)
+
+val loader = RemoteSceneLoader(fetcher, verifier = SceneVerifier.boundSignature(publicKey, sceneId = "promo"))
+```
+
+- 유효 기간 밖이거나(기기 시계 오차는 기본 5분 허용) 다른 화면 id로 서명한 응답, 기간 없이 본문만 서명한 응답은 `Unverified`가 됩니다.
+- 만료 전의 같은 응답을 다시 보내는 것까지는 막지 못하므로 유효 기간은 짧게 둡니다. 번들이면 `sceneId`에 번들 이름처럼 서버와 정한 값을 씁니다.
+- 기존 `SceneVerifier.signature`와 직접 구현한 `SceneVerifier`는 그대로 동작합니다.
 
 ## XML 화면
 

@@ -4,6 +4,7 @@ import com.naury.kinetica.core.scene.NodeId
 import com.naury.kinetica.core.scene.SceneDocument
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -14,6 +15,7 @@ import kotlinx.serialization.json.putJsonObject
 /**
  * 여러 화면을 한 번에 주고받는 번들 JSON을 읽는다. 형식은 `{"bundleVersion":1,"scenes":{"home":{…장면…},"promo":{…}}}`이다.
  * 화면 id는 [NodeId] 규칙을 따른다. 장면마다 [codec]으로 따로 검증하므로 한 화면이 깨져도 나머지 화면은 읽는다.
+ * 번들 전체의 JSON 값 개수는 [codec]의 [SceneCodec.maxJsonTokens]를 넘을 수 없고, 장면 하나의 크기는 [maxBundleBytes]만 따른다.
  *
  * @param maxBundleBytes 번들 전체의 최대 크기(UTF-8 바이트). 기본값은 20 MiB다.
  * @param maxScenes 번들 하나에 담을 수 있는 최대 화면 수
@@ -26,7 +28,7 @@ public class SceneBundleCodec @JvmOverloads constructor(
     public fun encode(scenes: Map<String, SceneDocument>): String = buildJsonObject {
         put(BUNDLE_VERSION, CURRENT_VERSION)
         putJsonObject(SCENES) {
-            scenes.toSortedMap().forEach { (id, document) -> put(id, Json.parseToJsonElement(codec.encode(document))) }
+            scenes.toSortedMap().forEach { (id, document) -> put(id, codec.encodeElement(document)) }
         }
     }.toString()
 
@@ -34,15 +36,21 @@ public class SceneBundleCodec @JvmOverloads constructor(
     public fun decode(bytes: ByteArray): BundleDecodeResult {
         if (bytes.size > maxBundleBytes) return BundleDecodeResult.Failure(SceneLoadError.TooLarge(bytes.size.toLong(), maxBundleBytes))
         return try {
-            BundleDecodeResult.Success(scenes(bytes.toString(Charsets.UTF_8)).mapValues { (_, scene) -> codec.decode(scene.toString()) })
+            BundleDecodeResult.Success(scenes(bytes.toString(Charsets.UTF_8)).mapValues { (_, scene) -> decodeScene(scene) })
         } catch (failure: LoadFailure) {
             BundleDecodeResult.Failure(failure.error)
         }
     }
 
+    private fun decodeScene(scene: JsonElement): DecodeResult =
+        (scene as? JsonObject)?.let(codec::decodeElement) ?: DecodeResult.Failure(SceneLoadError.Malformed("$", "최상위 값은 객체여야 합니다."))
+
     private fun scenes(text: String): JsonObject {
         // 장면 하나의 중첩 한도에 번들 구조가 차지하는 두 단계를 더한다.
-        if (nestingDepth(text) > SceneCodec.MAX_JSON_DEPTH + BUNDLE_DEPTH) fail("$", "JSON 중첩이 너무 깊습니다.")
+        val shape = jsonShape(text)
+        if (shape.depth > SceneCodec.MAX_JSON_DEPTH + BUNDLE_DEPTH) fail("$", "JSON 중첩이 너무 깊습니다.")
+        // 번들 전체의 값 개수에 장면 하나의 한도를 그대로 쓴다. 파서가 트리를 만들기 전에 걸러 내야 메모리를 아낄 수 있다.
+        if (shape.tokens > codec.maxJsonTokens) fail("$", "JSON 값이 최대 ${codec.maxJsonTokens} 개를 넘습니다.")
         val root = try {
             Json.parseToJsonElement(text) as? JsonObject
         } catch (_: SerializationException) {

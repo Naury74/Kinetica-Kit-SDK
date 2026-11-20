@@ -28,12 +28,12 @@ class RemoteSceneLoaderTest {
     @Test
     fun `받은 문서를 보여 주고 캐시에 저장해 다음 실행에서 먼저 꺼낸다`() = runTest {
         val cache = FileSceneRepository(folder.root, ioDispatcher = StandardTestDispatcher(testScheduler))
-        val online = RemoteSceneLoader({ body(first) }, RemoteSceneCache(cache))
+        val online = RemoteSceneLoader({ body(first) }, RemoteSceneCache(cache, "home"))
 
         assertThat(online.state.value).isEqualTo(RemoteSceneState.Loading)
         assertThat(online.refresh()).isEqualTo(RemoteSceneState.Ready(first, SceneOrigin.Network))
 
-        val offline = RemoteSceneLoader({ SceneFetch.Failed }, RemoteSceneCache(cache))
+        val offline = RemoteSceneLoader({ SceneFetch.Failed }, RemoteSceneCache(cache, "home"))
         assertThat(offline.refresh()).isEqualTo(RemoteSceneState.Ready(first, SceneOrigin.Cache, RemoteSceneError.Network))
     }
 
@@ -85,13 +85,13 @@ class RemoteSceneLoaderTest {
     @Test
     fun `버전 표시를 캐시에 남겨 다시 켠 뒤 첫 요청에도 보낸다`() = runTest {
         val cache = FileSceneRepository(folder.root, ioDispatcher = StandardTestDispatcher(testScheduler))
-        RemoteSceneLoader({ body(first, "v7") }, RemoteSceneCache(cache)).refresh()
+        RemoteSceneLoader({ body(first, "v7") }, RemoteSceneCache(cache, "home")).refresh()
         var sent: String? = null
 
         val restarted = RemoteSceneLoader({ etag ->
             sent = etag
             SceneFetch.NotModified
-        }, RemoteSceneCache(cache))
+        }, RemoteSceneCache(cache, "home"))
 
         assertThat(restarted.refresh()).isEqualTo(RemoteSceneState.Ready(first, SceneOrigin.Cache))
         assertThat(sent).isEqualTo("v7")
@@ -111,8 +111,8 @@ class RemoteSceneLoaderTest {
             override suspend fun delete(id: String): Boolean = false
         }
         // ETag를 extensions에 넣어 저장하므로, 저장소 codec 한도를 넘으면 저장만 실패한다.
-        val tagged = RemoteSceneLoader({ body(first, "v".repeat(32)) }, RemoteSceneCache(small))
-        val throwing = RemoteSceneLoader({ body(first) }, RemoteSceneCache(broken))
+        val tagged = RemoteSceneLoader({ body(first, "v".repeat(32)) }, RemoteSceneCache(small, "home"))
+        val throwing = RemoteSceneLoader({ body(first) }, RemoteSceneCache(broken, "home"))
 
         assertThat(tagged.refresh()).isEqualTo(RemoteSceneState.Ready(first, SceneOrigin.Network))
         assertThat(throwing.refresh()).isEqualTo(RemoteSceneState.Ready(first, SceneOrigin.Network))
@@ -121,7 +121,7 @@ class RemoteSceneLoaderTest {
     @Test
     fun `캐시를 읽다가 화면을 떠나 취소되면 다음 새로 고침에서 캐시를 다시 읽는다`() = runTest {
         val files = FileSceneRepository(folder.root, ioDispatcher = StandardTestDispatcher(testScheduler))
-        RemoteSceneLoader({ body(first, "v1") }, RemoteSceneCache(files)).refresh()
+        RemoteSceneLoader({ body(first, "v1") }, RemoteSceneCache(files, "home")).refresh()
         val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
         val slow = object : SceneRepository by files {
             override suspend fun load(id: String): LoadResult {
@@ -133,7 +133,7 @@ class RemoteSceneLoaderTest {
         val loader = RemoteSceneLoader({ etag ->
             sent = etag
             SceneFetch.NotModified
-        }, RemoteSceneCache(slow))
+        }, RemoteSceneCache(slow, "home"))
 
         val leaving = launch { loader.refresh() }
         testScheduler.runCurrent()

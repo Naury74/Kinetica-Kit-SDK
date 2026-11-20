@@ -8,6 +8,7 @@ import java.io.IOException
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.UUID
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,7 +32,8 @@ public class FileSceneRepository(
         } catch (_: IllegalArgumentException) {
             return@withContext SaveResult.Failed(SaveFailure.InvalidDocument)
         }
-        val temp = File(directory, "$id$TEMP_SUFFIX")
+        // 같은 id를 동시에 저장해도 서로의 임시 파일을 덮어쓰지 않게 저장마다 다른 이름을 쓴다. 마지막으로 이름을 바꾼 쪽이 남는다.
+        val temp = File(directory, "$id.${UUID.randomUUID()}$TEMP_SUFFIX")
         try {
             directory.mkdirs()
             FileOutputStream(temp).use { stream ->
@@ -85,6 +87,6 @@ public class FileSceneRepository(
 
     private companion object {
         const val SUFFIX = ".kinetica.json"
-        const val TEMP_SUFFIX = ".kinetica.json.partial"
+        const val TEMP_SUFFIX = ".partial"
     }
 }

@@ -76,10 +76,13 @@ class FileSceneRepositoryTest {
     fun `저장에 실패해도 이전 파일은 그대로다`() = runTest {
         val repository = FileSceneRepository(folder.root, ioDispatcher = StandardTestDispatcher(testScheduler))
         repository.save("keep", TestScenes.sample())
-        // 임시 파일 자리에 폴더를 만들어 쓰기를 실패시킨다.
-        File(folder.root, "keep.kinetica.json.partial").mkdirs()
-
-        val result = repository.save("keep", SceneDocumentFixtures.changed())
+        // 폴더를 읽기 전용으로 만들어 임시 파일 쓰기를 실패시킨다.
+        folder.root.setWritable(false)
+        val result = try {
+            repository.save("keep", SceneDocumentFixtures.changed())
+        } finally {
+            folder.root.setWritable(true)
+        }
 
         assertThat(result).isEqualTo(SaveResult.Failed(SaveFailure.IoError))
         assertThat(repository.load("keep")).isEqualTo(LoadResult.Loaded(TestScenes.sample()))
