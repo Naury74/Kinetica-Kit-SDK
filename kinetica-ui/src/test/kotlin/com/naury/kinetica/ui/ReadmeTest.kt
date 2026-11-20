@@ -13,6 +13,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import com.google.common.truth.Truth.assertThat
+import java.io.File
 import kotlinx.coroutines.launch
 import org.junit.Rule
 import org.junit.Test
@@ -21,7 +23,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** README.md 사용법의 예와 docs/35 다이얼로그 예가 지금 API로 컴파일되고 동작하는지 확인한다. README 예를 고치면 여기도 함께 고친다. */
+/**
+ * README.md와 README.en.md 사용법의 예, docs/35 다이얼로그 예가 지금 API로 컴파일되고 동작하는지 확인한다.
+ * README 예를 고치면 여기도 함께 고친다. 두 README의 예가 이 파일과 어긋나면 [README 사용법 예가 이 테스트와 같다]가 실패한다.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34])
@@ -55,6 +60,51 @@ class ReadmeTest {
         compose.onNodeWithText("공유하기").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("링크 복사").assertExists()
+    }
+
+    @Test
+    fun `영어 README의 테마와 표면 예에서 버튼을 누르면 바텀 시트가 열린다`() {
+        compose.setContent {
+            val dark = isSystemInDarkTheme()
+            KineticaTheme(
+                // Solid surface. For glass use SurfaceStyles.Liquid, for tonal SurfaceStyles.tonal(brandColor)
+                surface = if (dark) SurfaceStyles.CleanDark else SurfaceStyles.CleanLight,
+                colors = KineticaColors(accent = Color(0xFF3B5BDB)),
+                design = KineticaDesigns.Material,
+            ) {
+                var sharing by remember { mutableStateOf(false) }
+                KineticaScaffold { padding ->
+                    Column(Modifier.padding(padding).padding(24.dp)) {
+                        KButton("Share", onClick = { sharing = true }, fullWidth = true)
+                    }
+                    KSheet(sharing, onDismissRequest = { sharing = false }) {
+                        KListItem("Copy link", onClick = { sharing = false })
+                        KListItem("Send as message", onClick = { sharing = false })
+                    }
+                }
+            }
+        }
+
+        compose.onNodeWithText("Copy link").assertDoesNotExist()
+        compose.onNodeWithText("Share").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Copy link").assertExists()
+    }
+
+    @Test
+    fun `README 사용법 예가 이 테스트와 같다`() {
+        val source = File("src/test/kotlin/com/naury/kinetica/ui/ReadmeTest.kt").readText()
+        for ((readme, heading) in listOf("README.md" to "## 사용법", "README.en.md" to "## Usage")) {
+            val text = File("../$readme").readText()
+            val section = text.substringAfter(heading)
+            val code = section.substringAfter("```kotlin\n").substringBefore("```")
+            // setContent { … } 껍데기만 빼고, 예의 모든 줄이 이 파일에 그대로 있어야 한다.
+            val lines = code.lines().map { it.trim() }.filter { it.isNotEmpty() && it != "setContent {" && it != "}" }
+            assertThat(lines).isNotEmpty()
+            for (line in lines) {
+                assertThat(source).contains(line)
+            }
+        }
     }
 
     @Test

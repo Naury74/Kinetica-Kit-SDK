@@ -11,6 +11,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue" alt="License"></a>
 </p>
 
+<p align="center"><a href="README.en.md">English</a> | <b>한국어</b></p>
+
 **Kinetica**는 Jetpack Compose용 UI 키트입니다.
 버튼과 다이얼로그 같은 기본 컴포넌트부터 차트, 채팅, 영상 통화 화면까지 240개가 넘는 컴포넌트를 담았고, 누르고 넘기고 화면을 옮기는 순간마다 자연스럽게 움직이도록 만들었습니다.
 
@@ -140,6 +142,7 @@ setContent {
 | 앱의 Compose 테스트에서 시트, 알림, 슬라이더 다루기 | [UI 테스트 도우미](docs/37-ui-testing.md) |
 | 효과 수정자와 화면 전환 | [모션 효과](docs/33-effects.md) |
 | 위젯 보드 | [위젯 보드](docs/31-board.md) |
+| 클래스와 함수 설명(KDoc으로 만든 API 레퍼런스, 한국어) | [배포: API 레퍼런스](docs/publishing.md#api-레퍼런스) |
 | 화면 에디터, 애니메이션 플레이어, 서버 드리븐 UI | [UI 조립](docs/30-ui-composer.md), [화면 에디터](docs/32-studio.md), [화면 JSON](docs/34-scene-json.md), [연동 예](docs/integration.md) |
 
 ## 주의사항
