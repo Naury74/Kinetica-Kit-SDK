@@ -151,7 +151,7 @@ setContent {
 
 ## 문서
 
-[아키텍처](docs/architecture.md) · [성능](docs/performance.md) · [검증 가이드](docs/evaluation.md) · [변경 이력](CHANGELOG.md) · [기여](CONTRIBUTING.md) · [배포](docs/publishing.md)
+[아키텍처](docs/architecture.md) · [성능](docs/performance.md) · [검증 가이드](docs/evaluation.md) · [접근성](docs/accessibility.md) · [플랫폼 버전별 동작](docs/platform-behavior.md) · [변경 이력](CHANGELOG.md) · [기여](CONTRIBUTING.md) · [배포](docs/publishing.md)
 
 ## License
 
