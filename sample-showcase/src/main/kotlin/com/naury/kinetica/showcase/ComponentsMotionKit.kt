@@ -52,6 +52,8 @@ import com.naury.kinetica.ui.KineticaTheme
 import com.naury.kinetica.ui.LocalKineticaContentColor
 import kotlinx.coroutines.delay
 
+private const val DEMO_SOURCE = "ComponentsMotionKit.kt"
+
 /** 움직임 묶음: 흐림 글, 거품 선택기, 마키, 빛줄기, 독, 궤도 아이콘. */
 internal fun LazyListScope.motionDemos() {
     item { BlurRevealCard() }
@@ -78,7 +80,7 @@ private fun BlurRevealCard() {
             delay(90)
         }
     }
-    DemoCard("흐림 글", "단어마다 블러가 풀리며 떠오릅니다. 글이 스트리밍으로 늘어나도 새 단어만 이어서 나타납니다.") {
+    DemoCard(DEMO_SOURCE, "흐림 글", "단어마다 블러가 풀리며 떠오릅니다. 글이 스트리밍으로 늘어나도 새 단어만 이어서 나타납니다.") {
         KBlurTextReveal(shown, Modifier.fillMaxWidth().height(96.dp), style = TextStyle(fontSize = 17.sp, lineHeight = 26.sp))
         KButton("다시 받기", { run++ }, variant = KVariant.Tonal)
     }
@@ -89,7 +91,7 @@ private val GENRES = listOf("팝", "재즈", "힙합", "록", "클래식", "R&B"
 @Composable
 private fun BubbleCard() {
     var picked by rememberSaveable { mutableStateOf(setOf("재즈", "인디")) }
-    DemoCard("거품 선택기", "좋아하는 장르를 눌러 보세요. 고른 거품이 커지며 둘레 거품을 밀어냅니다. 여러 개를 고를 수 있습니다.") {
+    DemoCard(DEMO_SOURCE, "거품 선택기", "좋아하는 장르를 눌러 보세요. 고른 거품이 커지며 둘레 거품을 밀어냅니다. 여러 개를 고를 수 있습니다.") {
         KBubblePicker(GENRES, picked, { picked = it }, Modifier.fillMaxWidth().height(380.dp))
         Label("고른 장르: " + picked.joinToString(", ").ifEmpty { "없음" }, 13)
     }
@@ -100,7 +102,7 @@ private val TAGS = listOf("디자인", "모션", "글래스", "접근성", "RTL"
 @Composable
 private fun MarqueeCard() {
     var fade by rememberSaveable { mutableStateOf(true) }
-    DemoCard("마키", "내용이 끝없이 흐릅니다. 두 줄은 반대로 흐르고, 누르고 있으면 멈춥니다.") {
+    DemoCard(DEMO_SOURCE, "마키", "내용이 끝없이 흐릅니다. 두 줄은 반대로 흐르고, 누르고 있으면 멈춥니다.") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Label("끝 흐림", 14, modifier = Modifier.weight(1f))
             KSwitch(fade, { fade = it })
@@ -135,7 +137,7 @@ private fun BeamCard() {
         KBeam("cal", "hub", curvature = (-36).dp, delayMs = 400),
         KBeam("hub", "phone", delayMs = 800),
     )
-    DemoCard("빛줄기", "여러 서비스가 가운데로 모이고 휴대전화로 이어지는 흐름을 빛이 따라갑니다.") {
+    DemoCard(DEMO_SOURCE, "빛줄기", "여러 서비스가 가운데로 모이고 휴대전화로 이어지는 흐름을 빛이 따라갑니다.") {
         KAnimatedBeam(beams, Modifier.fillMaxWidth().height(200.dp)) {
             // Column 안에서는 바깥 범위의 수정자를 바로 부를 수 없어 미리 만든다.
             val mail = Modifier.beamAnchor("mail")
@@ -176,7 +178,7 @@ private val DOCK_APPS = listOf(
 private fun DockCard() {
     var running by rememberSaveable { mutableStateOf(setOf("메일")) }
     var last by rememberSaveable { mutableStateOf("") }
-    DemoCard("독", "아이콘 위를 손가락으로 훑으면 가까운 아이콘이 커지고, 뗀 곳의 앱이 실행됩니다. 태블릿에서는 마우스를 올려 보세요.") {
+    DemoCard(DEMO_SOURCE, "독", "아이콘 위를 손가락으로 훑으면 가까운 아이콘이 커지고, 뗀 곳의 앱이 실행됩니다. 태블릿에서는 마우스를 올려 보세요.") {
         KDock(
             DOCK_APPS.map { app ->
                 KDockItem(app.name, app.name in running, onClick = {
@@ -202,7 +204,7 @@ private fun DockTile(app: DockApp) {
 private fun OrbitCard() {
     val inner = listOf(KIcons.Mail, KIcons.Message, KIcons.Calendar).map { orbitIcon(it, 36.dp) }
     val outer = listOf(KIcons.Camera, KIcons.Image, KIcons.Location, KIcons.Bell, KIcons.Star).map { orbitIcon(it, 40.dp) }
-    DemoCard("궤도 아이콘", "가운데 로고 둘레를 아이콘들이 서로 다른 빠르기와 방향으로 돕니다.") {
+    DemoCard(DEMO_SOURCE, "궤도 아이콘", "가운데 로고 둘레를 아이콘들이 서로 다른 빠르기와 방향으로 돕니다.") {
         KOrbitingIcons(
             listOf(KOrbit(64.dp, periodMs = 14_000, icons = inner), KOrbit(120.dp, periodMs = 26_000, reverse = true, icons = outer)),
             Modifier.align(Alignment.CenterHorizontally),

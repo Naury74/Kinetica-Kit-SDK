@@ -58,6 +58,8 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 
+private const val DEMO_SOURCE = "MediaEditDemos.kt"
+
 /** 사진 편집과 스캐너, 영상 탐색 묶음: 이미지 자르기, 문서 찾기 덮개, 꼭짓점 맞추기, 구간 있는 탐색 막대. */
 internal fun LazyListScope.mediaEditDemos() {
     item { CropCard() }
@@ -72,6 +74,7 @@ private fun CropCard() {
     val crop = rememberKCropState(IntSize(1600, 1200))
     var editing by rememberSaveable { mutableStateOf(false) }
     DemoCard(
+        DEMO_SOURCE,
         "이미지 자르기",
         "모서리와 변 손잡이로 틀을 바꾸고, 틀 안을 끌거나 두 손가락으로 벌려 사진을 옮깁니다. 놓으면 틀이 다시 꽉 차고, 사진은 늘 틀을 덮습니다.",
     ) {
@@ -140,6 +143,7 @@ private fun ScannerCard() {
         progress = 0f
     }
     DemoCard(
+        DEMO_SOURCE,
         "문서 스캐너 덮개",
         "카메라 미리 보기 위에 얹어 찾은 문서를 표시합니다. 꼭짓점을 부드럽게 따라가다 안정되면 틀이 착 붙고 색이 바뀌며, 자동 촬영까지의 진행은 채움으로 보여 줍니다.",
     ) {
@@ -201,6 +205,7 @@ private fun QuadEditorCard() {
     val photo = remember { DeskPhoto() }
     var quad by remember { mutableStateOf(KQuad(Offset(0.24f, 0.2f), Offset(0.76f, 0.24f), Offset(0.8f, 0.82f), Offset(0.2f, 0.78f))) }
     DemoCard(
+        DEMO_SOURCE,
         "꼭짓점 맞추기",
         "찍은 뒤 자동으로 찾은 꼭짓점이 어긋나면 손잡이를 끌어 맞춥니다. 끄는 동안 손가락 위 돋보기로 꼭짓점 아래를 크게 봅니다. 꼬이는 모양은 받지 않습니다.",
     ) {
@@ -227,6 +232,7 @@ private fun SeekBarCard() {
         if (position >= VIDEO_MS) playing = false
     }
     DemoCard(
+        DEMO_SOURCE,
         "탐색 막대",
         "구간 경계에 틈이 있고, 끄는 동안 막대가 굵어지며 손잡이 위에 그 장면 미리 보기가 뜹니다. 아래 줄에는 경과·남은 시간과 지금 구간 이름이 나옵니다.",
     ) {

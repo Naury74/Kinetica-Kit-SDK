@@ -70,13 +70,15 @@ import com.naury.kinetica.ui.rememberKStaggerState
 import com.naury.kinetica.ui.scrollTransform
 import com.naury.kinetica.ui.staggerIn
 
+private const val DEMO_SOURCE = "ComponentsMotionCards.kt"
+
 /** 모달, 원형 드러내기, 공유 요소 전환. 셋 다 예측형 뒤로 가기 제스처를 따라간다. */
 @Composable
 internal fun TransitionsCard() {
     var modal by rememberSaveable { mutableStateOf(false) }
     var dark by rememberSaveable { mutableStateOf(false) }
     var origin by remember { mutableStateOf<Offset?>(null) }
-    DemoCard("화면 전환", "모달은 아래에서 올라오고 아래로 끌면 닫힙니다. 원형 드러내기는 누른 버튼에서 퍼집니다. 사진을 누르면 상세 화면으로 커지며, 셋 모두 뒤로 가기 제스처를 따라 되감깁니다.") {
+    DemoCard(DEMO_SOURCE, "화면 전환", "모달은 아래에서 올라오고 아래로 끌면 닫힙니다. 원형 드러내기는 누른 버튼에서 퍼집니다. 사진을 누르면 상세 화면으로 커지며, 셋 모두 뒤로 가기 제스처를 따라 되감깁니다.") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KButton("새 게시물", { modal = true }, size = KButtonSize.Small)
             KButton(if (dark) "밝게" else "어둡게", {
@@ -158,7 +160,7 @@ private fun SharedPhotos() {
 internal fun ListMotionCard() {
     var round by remember { mutableIntStateOf(0) }
     var effect by rememberSaveable { mutableIntStateOf(0) }
-    DemoCard("목록 모션", "다시 보기를 누르면 항목이 차례로 떠오릅니다. 아래 목록은 위아래 가장자리로 갈수록 작아지거나 눕습니다.") {
+    DemoCard(DEMO_SOURCE, "목록 모션", "다시 보기를 누르면 항목이 차례로 떠오릅니다. 아래 목록은 위아래 가장자리로 갈수록 작아지거나 눕습니다.") {
         androidx.compose.runtime.key(round) {
             val stagger = rememberKStaggerState()
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -199,7 +201,7 @@ internal fun MicroCard() {
     var cart by rememberSaveable { mutableIntStateOf(0) }
     var likes by rememberSaveable { mutableIntStateOf(128) }
     var deleted by rememberSaveable { mutableStateOf(false) }
-    DemoCard("마이크로 인터랙션", "담기를 누르면 상품이 장바구니로 날아갑니다. 빨간 원은 1초 동안 눌러야 삭제됩니다. 쿠폰 코드는 복사하면 체크로 바뀌고, 하트는 +1이 떠오릅니다.") {
+    DemoCard(DEMO_SOURCE, "마이크로 인터랙션", "담기를 누르면 상품이 장바구니로 날아갑니다. 빨간 원은 1초 동안 눌러야 삭제됩니다. 쿠폰 코드는 복사하면 체크로 바뀌고, 하트는 +1이 떠오릅니다.") {
         KFlyToHost(fly, Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -269,7 +271,7 @@ private fun HoldDelete(deleted: Boolean, onConfirm: () -> Unit) {
 @Composable
 internal fun MorphCard() {
     var on by rememberSaveable { mutableStateOf(setOf<Int>()) }
-    DemoCard("모핑 아이콘", "선의 점을 이어 옮겨 두 아이콘 사이를 모핑합니다. 하트는 안이 차오르며 튑니다. 뒤로 가기 화살표는 RTL에서 뒤집힙니다.") {
+    DemoCard(DEMO_SOURCE, "모핑 아이콘", "선의 점을 이어 옮겨 두 아이콘 사이를 모핑합니다. 하트는 안이 차오르며 튑니다. 뒤로 가기 화살표는 RTL에서 뒤집힙니다.") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             MORPH_PAIRS.forEachIndexed { i, (name, pair) ->
                 val active = i in on

@@ -40,6 +40,8 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
+private const val DEMO_SOURCE = "ChartKitDemos.kt"
+
 /** 방사형 차트, 트리맵, 캔들 차트, 리뷰 요약 데모 카드들. */
 internal fun LazyListScope.chartKitDemos() {
     item { RadarCard() }
@@ -50,7 +52,7 @@ internal fun LazyListScope.chartKitDemos() {
 
 @Composable
 private fun RadarCard() {
-    DemoCard("운동 능력 비교", "이번 시즌과 지난 시즌 측정값을 겹쳐 봅니다. 축 근처를 누르면 그 항목의 두 시즌 값이 뜹니다.") {
+    DemoCard(DEMO_SOURCE, "운동 능력 비교", "이번 시즌과 지난 시즌 측정값을 겹쳐 봅니다. 축 근처를 누르면 그 항목의 두 시즌 값이 뜹니다.") {
         val colors = KChartPalettes.categorical(KineticaTheme.surface)
         var axis by remember { mutableStateOf<Int?>(null) }
         KRadarChart(
@@ -78,7 +80,7 @@ private fun RadarCard() {
 
 @Composable
 private fun TreemapCard() {
-    DemoCard("11월 지출 분류", "넓이가 금액에 비례합니다. 칸을 누르면 그 분류를 강조하고, 좁은 칸은 이름만 적거나 비웁니다.") {
+    DemoCard(DEMO_SOURCE, "11월 지출 분류", "넓이가 금액에 비례합니다. 칸을 누르면 그 분류를 강조하고, 좁은 칸은 이름만 적거나 비웁니다.") {
         var picked by rememberSaveable { mutableStateOf<String?>(null) }
         val total = SPENDING.sumOf { it.second }
         KTreemap(
@@ -101,6 +103,7 @@ private fun TreemapCard() {
 @Composable
 private fun CandlestickCard() {
     DemoCard(
+        DEMO_SOURCE,
         "키네틱전자 일봉",
         "거래일 240일 가운데 최근 40일을 보입니다. 옆으로 끌어 지난 날을 보고, 두 손가락으로 벌리면 확대됩니다. 길게 누르면 십자선이 뜹니다.",
     ) {
@@ -128,7 +131,7 @@ private fun CandlestickCard() {
 
 @Composable
 private fun ReviewCard() {
-    DemoCard("상품 리뷰", "분포 막대를 누르면 그 점수의 리뷰만 보입니다. 같은 막대를 다시 누르면 모두 보입니다.") {
+    DemoCard(DEMO_SOURCE, "상품 리뷰", "분포 막대를 누르면 그 점수의 리뷰만 보입니다. 같은 막대를 다시 누르면 모두 보입니다.") {
         var stars by rememberSaveable { mutableStateOf<Int?>(null) }
         KReviewSummary(
             average = AVERAGE,

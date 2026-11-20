@@ -91,6 +91,8 @@ import com.naury.kinetica.ui.staggerIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val DEMO_SOURCE = "ComponentsSocial.kt"
+
 /** 소셜·모션 탭: 채팅, 대화 목록과 이모지 선택판, 스토리, 첨부, 연락처 색인, 페이지 이동, 지도 핀, 전환, 마이크로 인터랙션, 배경 효과. */
 @Composable
 internal fun SocialMotionTab(padding: PaddingValues, connection: NestedScrollConnection) {
@@ -122,7 +124,7 @@ private fun ChatScene() {
     var uploading by remember { mutableStateOf<Float?>(null) }
     val stagger = rememberKStaggerState()
     val scope = rememberCoroutineScope()
-    DemoCard("채팅 장면", "같은 사람이 이어 보낸 말풍선은 묶이고 마지막에만 꼬리가 붙습니다. 보내면 상대가 입력 중 점을 보이다 답합니다. + 버튼은 파일을 첨부합니다.") {
+    DemoCard(DEMO_SOURCE, "채팅 장면", "같은 사람이 이어 보낸 말풍선은 묶이고 마지막에만 꼬리가 붙습니다. 보내면 상대가 입력 중 점을 보이다 답합니다. + 버튼은 파일을 첨부합니다.") {
         ChatHeader(typing)
         ChatMessages(messages, typing, stagger)
         uploading?.let {
@@ -230,7 +232,7 @@ private fun StoriesCard() {
             loading = -1
         }
     }
-    DemoCard("스토리", "안 본 스토리는 그라디언트 링입니다. 화면 오른쪽을 누르면 다음, 왼쪽은 이전, 길게 누르면 멈추고 아래로 끌면 닫힙니다.") {
+    DemoCard(DEMO_SOURCE, "스토리", "안 본 스토리는 그라디언트 링입니다. 화면 오른쪽을 누르면 다음, 왼쪽은 이전, 길게 누르면 멈추고 아래로 끌면 닫힙니다.") {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(PEOPLE_STORIES.size) { i ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -275,7 +277,7 @@ private fun FilesCard() {
             }
         }
     }
-    DemoCard("파일 첨부", "영역을 누르면 업로드가 시작됩니다. 분할 화면에서는 다른 앱의 파일을 끌어다 놓을 수도 있습니다.") {
+    DemoCard(DEMO_SOURCE, "파일 첨부", "영역을 누르면 업로드가 시작됩니다. 분할 화면에서는 다른 앱의 파일을 끌어다 놓을 수도 있습니다.") {
         KFileDropZone({
             names.indices.forEach { upload(it) }
         }, subtitle = "PDF, 이미지, 음성 최대 20MB", onDrop = { names.indices.forEach { upload(it) } })
@@ -312,7 +314,7 @@ private fun ContactsCard() {
     val current by remember {
         androidx.compose.runtime.derivedStateOf { labels.indexOf(KIndexBarDefaults.keyOf(contacts[list.firstVisibleItemIndex])) }
     }
-    DemoCard("연락처 색인", "오른쪽 막대를 위아래로 끌면 큰 글자 말풍선이 따라오고 그 초성으로 이동합니다.") {
+    DemoCard(DEMO_SOURCE, "연락처 색인", "오른쪽 막대를 위아래로 끌면 큰 글자 말풍선이 따라오고 그 초성으로 이동합니다.") {
         Box(Modifier.fillMaxWidth().height(320.dp).clip(kitShape { KShapeToken.Medium })) {
             LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(end = 28.dp)) {
                 items(contacts.size) { i ->
@@ -338,7 +340,7 @@ private fun ContactsCard() {
 private fun PagesCard() {
     var page by rememberSaveable { mutableIntStateOf(4) }
     var path by rememberSaveable { mutableStateOf(listOf("내 드라이브", "디자인", "2026", "브랜드", "아이콘", "최종")) }
-    DemoCard("페이지와 경로", "페이지 수가 많으면 처음과 끝을 남기고 가운데를 줄입니다. 경로는 길면 접히고 '…'을 누르면 펼쳐집니다.") {
+    DemoCard(DEMO_SOURCE, "페이지와 경로", "페이지 수가 많으면 처음과 끝을 남기고 가운데를 줄입니다. 경로는 길면 접히고 '…'을 누르면 펼쳐집니다.") {
         KPagination(page, 24, { page = it })
         KPagination(page, 24, { page = it }, style = KPaginationStyle.Compact)
         KBreadcrumb(path, { i -> if (i < path.lastIndex) path = path.take(i + 1) })
@@ -357,7 +359,7 @@ private fun PagesCard() {
 private fun MapCard() {
     var picked by rememberSaveable { mutableIntStateOf(1) }
     var round by remember { mutableIntStateOf(0) }
-    DemoCard("지도 핀", "가격 핀을 누르면 강조색으로 바뀌며 커집니다. 다시 놓기를 누르면 핀이 위에서 떨어지며 튑니다.") {
+    DemoCard(DEMO_SOURCE, "지도 핀", "가격 핀을 누르면 강조색으로 바뀌며 커집니다. 다시 놓기를 누르면 핀이 위에서 떨어지며 튑니다.") {
         Box(Modifier.fillMaxWidth().height(240.dp).clip(kitShape { KShapeToken.Medium }).drawBehind { drawFakeMap() }) {
             androidx.compose.runtime.key(round) {
                 PIN_SPOTS.forEachIndexed { i, (x, y) ->
@@ -414,7 +416,7 @@ private fun SkyCard() {
     var cover by rememberSaveable { mutableIntStateOf(0) }
     val image = remember(cover) { coverBitmap(COVERS[cover]) }
     val palette = rememberImagePalette(image)
-    DemoCard("배경 효과", "화면 밖으로 스크롤하거나 앱을 내리면 움직임을 멈춥니다. 대표색 배경은 표지를 바꾸면 색이 부드럽게 넘어갑니다.") {
+    DemoCard(DEMO_SOURCE, "배경 효과", "화면 밖으로 스크롤하거나 앱을 내리면 움직임을 멈춥니다. 대표색 배경은 표지를 바꾸면 색이 부드럽게 넘어갑니다.") {
         KSegmentedControl(listOf("오로라", "별빛", "대표색"), kind, { kind = it }, Modifier.fillMaxWidth())
         Box(Modifier.fillMaxWidth().height(220.dp).clip(kitShape { KShapeToken.Medium })) {
             when (kind) {

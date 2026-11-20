@@ -66,6 +66,8 @@ import com.naury.kinetica.ui.rememberKFloatingToolbarState
 import com.naury.kinetica.ui.rememberKTopAppBarState
 import kotlinx.coroutines.launch
 
+private const val DEMO_SOURCE = "ComponentsOverlays.kt"
+
 /** 내비게이션과 오버레이 탭: 앱 바, 탭 인디케이터, 메뉴, 선택 상자, 다이얼로그, 동작 시트, 검색 화면, 모달 서랍. */
 @Composable
 internal fun NavOverlayTab(padding: PaddingValues, connection: NestedScrollConnection) {
@@ -85,7 +87,7 @@ private fun AppBarsCard() {
     val toolbar = rememberKFloatingToolbarState()
     val scroll = rememberScrollState()
     val bar = rememberKTopAppBarState(scroll)
-    DemoCard("앱 바", "맨 위에서는 배경 없이 화면과 이어지다가, 목록이 바 아래로 지나가면 배경이 나타납니다. 안쪽 목록을 스크롤해 보세요.") {
+    DemoCard(DEMO_SOURCE, "앱 바", "맨 위에서는 배경 없이 화면과 이어지다가, 목록이 바 아래로 지나가면 배경이 나타납니다. 안쪽 목록을 스크롤해 보세요.") {
         KSegmentedControl(listOf("작게", "가운데", "중간"), variant, { variant = it }, Modifier.fillMaxWidth())
         Box(Modifier.fillMaxWidth().height(320.dp).clip(innerShape)) {
             // 첫 줄이 바 바로 아래에서 시작하도록 바 높이(한 줄 바 56dp, 두 줄 바는 제목 줄까지 약 110dp)만큼 띄운다.
@@ -130,7 +132,7 @@ private fun TabsCard() {
     var view by rememberSaveable { mutableIntStateOf(0) }
     var days by rememberSaveable { mutableStateOf(setOf(0, 2)) }
     val tabs = listOf(KTab("전체"), KTab("사진", badge = 4), KTab("동영상", dot = true))
-    DemoCard("탭과 세그먼트", "인디케이터 모양을 캡슐, 밑줄, 세그먼트 중에서 고르고 탭에 배지를 붙입니다. 아래 칸을 옆으로 넘기면 세 탭이 함께 움직입니다.") {
+    DemoCard(DEMO_SOURCE, "탭과 세그먼트", "인디케이터 모양을 캡슐, 밑줄, 세그먼트 중에서 고르고 탭에 배지를 붙입니다. 아래 칸을 옆으로 넘기면 세 탭이 함께 움직입니다.") {
         KTopTabs(tabs, pager, indicator = KTabIndicator.Pill)
         KTopTabs(tabs, pager, indicator = KTabIndicator.Underline)
         KTopTabs(tabs, pager, indicator = KTabIndicator.Segmented)
@@ -161,7 +163,7 @@ private fun MenusCard() {
     var morph by remember { mutableIntStateOf(-1) }
     var order by rememberSaveable { mutableStateOf("최신순") }
     var filter by rememberSaveable { mutableStateOf("전체") }
-    DemoCard("메뉴와 선택", "메뉴는 아래 공간이 모자라면 위로 뒤집히고, 키보드 방향키로 항목을 옮깁니다. 하위 메뉴는 같은 판 안에서 넘어갑니다. 아래 칩은 누르면 칩이 그대로 메뉴로 바뀝니다.") {
+    DemoCard(DEMO_SOURCE, "메뉴와 선택", "메뉴는 아래 공간이 모자라면 위로 뒤집히고, 키보드 방향키로 항목을 옮깁니다. 하위 메뉴는 같은 판 안에서 넘어갑니다. 아래 칩은 누르면 칩이 그대로 메뉴로 바뀝니다.") {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             KMorphMenu(
                 order,
@@ -217,7 +219,7 @@ private fun DialogsCard() {
     var alert by remember { mutableIntStateOf(0) }
     var sheet by remember { mutableStateOf(false) }
     var tip by remember { mutableStateOf(false) }
-    DemoCard("다이얼로그와 시트", "알림 다이얼로그는 버튼 글자가 길거나 셋이면 세로로 쌓습니다. 동작 시트는 넓은 화면에서 버튼 옆 팝오버로 바뀝니다.") {
+    DemoCard(DEMO_SOURCE, "다이얼로그와 시트", "알림 다이얼로그는 버튼 글자가 길거나 셋이면 세로로 쌓습니다. 동작 시트는 넓은 화면에서 버튼 옆 팝오버로 바뀝니다.") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Pill("삭제 확인") { alert = 1 }
             Pill("버튼 셋") { alert = 2 }
@@ -263,7 +265,7 @@ private fun SearchCard() {
     var open by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var recent by rememberSaveable { mutableStateOf(listOf("강아지", "제주 여행", "노을")) }
-    DemoCard("검색 화면", "누르면 검색창이 커지며 검색 화면이 됩니다. 비어 있으면 최근 검색을, 글자를 치면 제안을 보여 줍니다.") {
+    DemoCard(DEMO_SOURCE, "검색 화면", "누르면 검색창이 커지며 검색 화면이 됩니다. 비어 있으면 최근 검색을, 글자를 치면 제안을 보여 줍니다.") {
         KSearchView(
             open,
             { open = it },
@@ -287,7 +289,7 @@ private fun SearchCard() {
 private fun DrawerCard() {
     val drawer = rememberKDrawerState()
     val scope = rememberCoroutineScope()
-    DemoCard("모달 서랍", "기본 서랍은 뒤 화면을 밀어내고, 모달 서랍은 뒤 화면을 그 자리에서 어둡게 덮습니다. 가장자리에서 끌어도 열립니다.") {
+    DemoCard(DEMO_SOURCE, "모달 서랍", "기본 서랍은 뒤 화면을 밀어내고, 모달 서랍은 뒤 화면을 그 자리에서 어둡게 덮습니다. 가장자리에서 끌어도 열립니다.") {
         Box(Modifier.fillMaxWidth().height(260.dp).clip(innerShape)) {
             KDrawer(
                 drawerContent = {

@@ -57,13 +57,15 @@ import com.naury.kinetica.ui.holographic
 import com.naury.kinetica.ui.rememberParticleFieldState
 import com.naury.kinetica.ui.rippleDistortion
 
+private const val DEMO_SOURCE = "ComponentsEffects.kt"
+
 /** 효과 탭: 물결 왜곡, 파티클, 뒤집는 카드, 액체 버튼과 방울 묶음, 홀로그램 카드. */
 @Composable
 internal fun EffectsTab(padding: PaddingValues, connection: NestedScrollConnection, notify: (String) -> Unit) {
     val glassMode = rememberSaveable { mutableIntStateOf(0) }
     ComponentTabList(padding, connection) {
         item {
-            DemoCard("물결 왜곡", "그림을 누르면 그 자리에서 물결이 퍼지며 그림이 일렁입니다. 여러 번 누르면 물결이 겹칩니다. Android 13보다 낮으면 빛 고리로 대신합니다.") {
+            DemoCard(DEMO_SOURCE, "물결 왜곡", "그림을 누르면 그 자리에서 물결이 퍼지며 그림이 일렁입니다. 여러 번 누르면 물결이 겹칩니다. Android 13보다 낮으면 빛 고리로 대신합니다.") {
                 Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(innerShape).rippleDistortion()) {
                     Landscape(vivid = true, Modifier.fillMaxSize())
                 }
@@ -83,7 +85,7 @@ internal fun EffectsTab(padding: PaddingValues, connection: NestedScrollConnecti
 private fun ParticleCard() {
     var preset by rememberSaveable { mutableStateOf(ParticlePreset.Snow) }
     val particles = rememberParticleFieldState()
-    DemoCard("파티클", "칩으로 프리셋을 바꿉니다. 버튼을 누르면 불꽃놀이로 바꾸고 바로 하나를 터뜨립니다.") {
+    DemoCard(DEMO_SOURCE, "파티클", "칩으로 프리셋을 바꿉니다. 버튼을 누르면 불꽃놀이로 바꾸고 바로 하나를 터뜨립니다.") {
         KChipGroup(PARTICLE_NAMES, setOf(preset.ordinal), { picked ->
             picked.firstOrNull()?.let { preset = ParticlePreset.entries[it] }
         })
@@ -104,7 +106,7 @@ private fun ParticleCard() {
 @Composable
 private fun FlipCardCard() {
     var flipped by rememberSaveable { mutableStateOf(false) }
-    DemoCard("뒤집는 카드", "카드를 좌우로 끌면 손을 따라 돌고, 놓으면 가까운 면에 멈춥니다. 버튼으로도 뒤집을 수 있습니다.") {
+    DemoCard(DEMO_SOURCE, "뒤집는 카드", "카드를 좌우로 끌면 손을 따라 돌고, 놓으면 가까운 면에 멈춥니다. 버튼으로도 뒤집을 수 있습니다.") {
         FlipCard(
             flipped,
             { flipped = it },
@@ -155,7 +157,7 @@ private fun PaymentCardBack() {
 private fun BlobCard(notify: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     val gap by animateDpAsState(if (open) 20.dp else 0.dp, spring(dampingRatio = 0.6f, stiffness = 300f), label = "blob-gap")
-    DemoCard("액체 버튼과 방울 묶음", "버튼을 누르면 누른 자리가 오목하게 들어갔다가 출렁이며 돌아옵니다. 방울은 가까워지면 녹아 붙고 멀어지면 떨어집니다.") {
+    DemoCard(DEMO_SOURCE, "액체 버튼과 방울 묶음", "버튼을 누르면 누른 자리가 오목하게 들어갔다가 출렁이며 돌아옵니다. 방울은 가까워지면 녹아 붙고 멀어지면 떨어집니다.") {
         KBlobButton("구매하기", { notify("구매 버튼을 눌렀어요") }, Modifier.fillMaxWidth())
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             KBlobGroup(Modifier.padding(16.dp), color = Color(0xFF7B61FF)) {
@@ -180,7 +182,7 @@ private fun BlobCard(notify: (String) -> Unit) {
 @Composable
 private fun HoloCard() {
     var sensor by remember { mutableStateOf(false) }
-    DemoCard("홀로그램 카드", "카드를 누른 채 움직이면 무지개빛 광택이 따라옵니다. 센서를 켜면 기기를 기울여도 움직입니다.") {
+    DemoCard(DEMO_SOURCE, "홀로그램 카드", "카드를 누른 채 움직이면 무지개빛 광택이 따라옵니다. 센서를 켜면 기기를 기울여도 움직입니다.") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Label("기울기 센서", 15, FontWeight.SemiBold, Modifier.weight(1f))
             KSwitch(sensor, { sensor = it })

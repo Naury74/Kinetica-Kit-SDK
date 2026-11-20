@@ -62,6 +62,8 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlin.random.Random
 
+private const val DEMO_SOURCE = "MotionDemo.kt"
+
 /** 모션 효과 데모. kinetica-ui의 효과와 kinetica-render의 누름, 등장, 반복 프리셋을 한 화면에서 눌러 본다. */
 @Composable
 internal fun MotionDemo(onBack: () -> Unit) {
@@ -77,7 +79,7 @@ internal fun MotionDemo(onBack: () -> Unit) {
             item { GlowCard(siri) { siri = !siri } }
             item { JellyCard() }
             item {
-                DemoCard("기울이는 3D 카드", "Modifier.motionTilt입니다. 휴대폰을 기울이면 카드가 함께 기울고 빛이 흐릅니다. 실기기에서 확인해 보세요.") {
+                DemoCard(DEMO_SOURCE, "기울이는 3D 카드", "Modifier.motionTilt입니다. 휴대폰을 기울이면 카드가 함께 기울고 빛이 흐릅니다. 실기기에서 확인해 보세요.") {
                     TiltCard()
                 }
             }
@@ -85,7 +87,7 @@ internal fun MotionDemo(onBack: () -> Unit) {
             item { TypewriterCard() }
             item {
                 var origin by remember { mutableStateOf(Offset.Zero) }
-                DemoCard("컨페티", "ConfettiHost입니다. 결제를 마치거나 목표를 달성한 순간에 터뜨려 보세요.") {
+                DemoCard(DEMO_SOURCE, "컨페티", "ConfettiHost입니다. 결제를 마치거나 목표를 달성한 순간에 터뜨려 보세요.") {
                     Pill(
                         "축하하기",
                         Modifier.onGloballyPositioned {
@@ -103,7 +105,7 @@ internal fun MotionDemo(onBack: () -> Unit) {
 
 @Composable
 private fun JellyCard() {
-    DemoCard("젤리 버튼과 자석 버튼", "Modifier.jellyPress와 Modifier.magnetic입니다. 누르면 젤리처럼 납작해지고, 끌면 손가락을 따라옵니다.") {
+    DemoCard(DEMO_SOURCE, "젤리 버튼과 자석 버튼", "Modifier.jellyPress와 Modifier.magnetic입니다. 누르면 젤리처럼 납작해지고, 끌면 손가락을 따라옵니다.") {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Pill("젤리 버튼", Modifier.heightIn(min = 44.dp), filled = true) {}
             Box(
@@ -127,7 +129,7 @@ private fun JellyCard() {
 
 @Composable
 private fun GlowCard(on: Boolean, toggle: () -> Unit) {
-    DemoCard("글로우 테두리", "Modifier.glowBorder입니다. Siri처럼 가장자리를 따라 빛이 돌고, 화면 전체에도 붙일 수 있습니다.") {
+    DemoCard(DEMO_SOURCE, "글로우 테두리", "Modifier.glowBorder입니다. Siri처럼 가장자리를 따라 빛이 돌고, 화면 전체에도 붙일 수 있습니다.") {
         Box(
             Modifier.fillMaxWidth().height(
                 90.dp,
@@ -141,7 +143,7 @@ private fun GlowCard(on: Boolean, toggle: () -> Unit) {
 @Composable
 private fun RollingCard() {
     var sales by rememberSaveable { mutableLongStateOf(1_284_000L) }
-    DemoCard("숫자 롤링", "RollingText입니다. 주행 거리계처럼 바뀐 자릿수만 위아래로 굴러갑니다.") {
+    DemoCard(DEMO_SOURCE, "숫자 롤링", "RollingText입니다. 주행 거리계처럼 바뀐 자릿수만 위아래로 굴러갑니다.") {
         RollingText(
             NumberFormat.getNumberInstance(Locale.KOREA).format(sales) + "원",
             style = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Bold, color = LocalKineticaContentColor.current),
@@ -157,7 +159,7 @@ private fun RollingCard() {
 private fun TypewriterCard() {
     var round by remember { mutableIntStateOf(0) }
     val lines = listOf("오늘 매출이 어제보다 12% 늘었어요.", "가장 많이 팔린 메뉴는 아메리카노예요.", "오후 3시에 손님이 가장 많아요.")
-    DemoCard("타자기 효과", "TypewriterText입니다. 안내 문구나 AI 답변을 한 글자씩 써 내려갑니다.") {
+    DemoCard(DEMO_SOURCE, "타자기 효과", "TypewriterText입니다. 안내 문구나 AI 답변을 한 글자씩 써 내려갑니다.") {
         TypewriterText(lines[round % lines.size], style = TextStyle(fontSize = 17.sp, color = LocalKineticaContentColor.current))
         Pill("다음 문장") { round++ }
     }
@@ -166,7 +168,7 @@ private fun TypewriterCard() {
 @Composable
 private fun PresetsCard() {
     var taps by rememberSaveable { mutableIntStateOf(0) }
-    DemoCard("프리셋 효과", "Modifier.kineticaEffects(EffectPresets.…) 한 줄로 어떤 뷰에든 누름, 등장, 반복 애니메이션을 붙입니다. 누른 횟수 $taps") {
+    DemoCard(DEMO_SOURCE, "프리셋 효과", "Modifier.kineticaEffects(EffectPresets.…) 한 줄로 어떤 뷰에든 누름, 등장, 반복 애니메이션을 붙입니다. 누른 횟수 $taps") {
         // 세 칸씩 나눠 카드 폭을 고르게 채운다.
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PRESETS.chunked(3).forEach { row ->

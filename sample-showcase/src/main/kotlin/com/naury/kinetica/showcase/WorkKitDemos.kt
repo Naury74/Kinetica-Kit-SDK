@@ -50,6 +50,8 @@ import com.naury.kinetica.ui.rememberKMentionInputState
 import com.naury.kinetica.ui.rememberKTreeState
 import java.time.LocalTime
 
+private const val DEMO_SOURCE = "WorkKitDemos.kt"
+
 /** 업무 도구 묶음: 파일 트리, 칸반 보드, 하루 일정, 멘션 입력. */
 internal fun LazyListScope.workKitDemos() {
     item { FileTreeCard() }
@@ -96,6 +98,7 @@ private fun FileTreeCard() {
     var guides by rememberSaveable { mutableStateOf(true) }
     var opened by rememberSaveable { mutableStateOf("파일을 고르세요") }
     DemoCard(
+        DEMO_SOURCE,
         "파일 트리",
         "폴더를 누르면 펼쳐지고 화살표가 돕니다. 하드웨어 키보드에서는 방향키로 옮기고 오른쪽은 펼치기, 왼쪽은 접기, Enter는 열기입니다. " +
             "체크박스를 켜면 폴더는 아래 파일이 일부만 골라졌을 때 가로 막대로 보입니다.",
@@ -180,6 +183,7 @@ private fun KanbanCard() {
     var board by remember { mutableStateOf(initialBoard()) }
     var last by remember { mutableStateOf("카드를 길게 눌러 들어 올리세요") }
     DemoCard(
+        DEMO_SOURCE,
         "칸반 보드",
         "카드를 길게 눌러 들어 올린 뒤 같은 열 안이나 옆 열로 옮깁니다. 가장자리로 끌면 보드와 열이 스크롤됩니다. " +
             "TalkBack과 키보드(Alt+방향키)로도 옮길 수 있고, 펼친 폴더블과 태블릿에서는 네 열이 한 화면에 들어옵니다.",
@@ -242,6 +246,7 @@ private fun TodayCard() {
     var events by remember { mutableStateOf(TODAY) }
     var note by remember { mutableStateOf("빈 시간을 길게 누르면 30분 일정이 생깁니다") }
     DemoCard(
+        DEMO_SOURCE,
         "오늘 일정",
         "겹치는 일정은 나란히 나뉘고, 강조색 선은 지금 시각입니다(1분마다 움직이고 화면 밖이면 멈춥니다). 처음 보일 때 지금 시각 근처로 스크롤합니다.",
     ) {
@@ -284,6 +289,7 @@ private fun MentionCard() {
     var mentions by remember { mutableStateOf(emptyList<KMention>()) }
     val sent = remember { mutableStateListOf<String>() }
     DemoCard(
+        DEMO_SOURCE,
         "멘션 입력",
         "@를 치면 사람, #를 치면 주제를 제안합니다. 키보드에서는 위아래와 Enter로 고르고 Esc로 닫습니다. 들어간 멘션은 지우기 한 번에 통째로 지워집니다.",
     ) {

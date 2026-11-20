@@ -53,6 +53,8 @@ import com.naury.kinetica.ui.imageViewerSource
 import com.naury.kinetica.ui.kClickable
 import com.naury.kinetica.ui.rememberKImageViewerState
 
+private const val DEMO_SOURCE = "ComponentsMedia.kt"
+
 /** 미디어 탭: 사진 뷰어, 전후 비교, 자르기·스캐너·탐색 막대, 온보딩, 빈 화면. [onOnboarding]은 온보딩을 전체 화면으로 다시 띄운다. */
 @Composable
 internal fun MediaTab(padding: PaddingValues, connection: NestedScrollConnection, onOnboarding: () -> Unit) {
@@ -64,7 +66,7 @@ internal fun MediaTab(padding: PaddingValues, connection: NestedScrollConnection
         item { CompareCard() }
         mediaEditDemos()
         item {
-            DemoCard("온보딩", "넘길 때마다 그림이 한 박자 늦게 따라오고 배경색이 섞이며 바뀝니다. 마지막 페이지에 가까워지면 버튼이 '시작하기'로 늘어납니다.") {
+            DemoCard(DEMO_SOURCE, "온보딩", "넘길 때마다 그림이 한 박자 늦게 따라오고 배경색이 섞이며 바뀝니다. 마지막 페이지에 가까워지면 버튼이 '시작하기'로 늘어납니다.") {
                 Pill("온보딩 다시 보기", filled = true, onClick = onOnboarding)
             }
         }
@@ -75,7 +77,7 @@ internal fun MediaTab(padding: PaddingValues, connection: NestedScrollConnection
 
 @Composable
 private fun PhotoGridCard(viewer: KImageViewerState, photos: List<Painter>) {
-    DemoCard("사진 뷰어", "썸네일을 누르면 그 자리에서 커지며 열립니다. 두 손가락으로 확대하고, 위아래로 끌면 닫힙니다.") {
+    DemoCard(DEMO_SOURCE, "사진 뷰어", "썸네일을 누르면 그 자리에서 커지며 열립니다. 두 손가락으로 확대하고, 위아래로 끌면 닫힙니다.") {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             photos.indices.chunked(3).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -100,7 +102,7 @@ private fun PhotoGridCard(viewer: KImageViewerState, photos: List<Painter>) {
 
 @Composable
 private fun CompareCard() {
-    DemoCard("전후 비교", "가운데 손잡이를 좌우로 끌거나 원하는 위치를 누르세요. 세로 스크롤은 그대로 됩니다.") {
+    DemoCard(DEMO_SOURCE, "전후 비교", "가운데 손잡이를 좌우로 끌거나 원하는 위치를 누르세요. 세로 스크롤은 그대로 됩니다.") {
         BeforeAfterSlider(
             before = { Landscape(vivid = false, Modifier.fillMaxSize()) },
             after = { Landscape(vivid = true, Modifier.fillMaxSize()) },
@@ -113,7 +115,7 @@ private fun CompareCard() {
 private fun EmptyStateCard() {
     var kind by remember { mutableIntStateOf(0) }
     val empty = EMPTY_STATES[kind]
-    DemoCard("빈 화면", "검색 결과가 없거나 오프라인일 때 보여 줄 화면입니다. 그림이 천천히 떠 있습니다.") {
+    DemoCard(DEMO_SOURCE, "빈 화면", "검색 결과가 없거나 오프라인일 때 보여 줄 화면입니다. 그림이 천천히 떠 있습니다.") {
         KChipGroup(EMPTY_STATES.map { it.chip }, setOf(kind), { kind = it.firstOrNull() ?: kind })
         KEmptyState(
             empty.title,

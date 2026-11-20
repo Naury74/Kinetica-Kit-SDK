@@ -69,6 +69,8 @@ import com.naury.kinetica.ui.rememberKToasterState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val DEMO_SOURCE = "ComponentsFeedback.kt"
+
 /** 피드백·로딩 탭: 토스트와 스낵바, 배너와 알림 상자, 로딩 표시, 진행 막대, 스켈레톤, 빈 화면, 새로 고침, 햅틱을 눌러 본다. */
 @Composable
 internal fun FeedbackTab(padding: PaddingValues, connection: NestedScrollConnection) {
@@ -104,7 +106,7 @@ private fun ToastCard(
 ) {
     val scope = rememberCoroutineScope()
     var uploads by rememberSaveable { mutableIntStateOf(0) }
-    DemoCard("토스트", "종류마다 아이콘과 색이 다르고, 여러 개를 띄우면 겹쳐 쌓입니다. 쌓인 토스트를 누르면 펼쳐지고, 옆으로 쓸면 닫힙니다.") {
+    DemoCard(DEMO_SOURCE, "토스트", "종류마다 아이콘과 색이 다르고, 여러 개를 띄우면 겹쳐 쌓입니다. 쌓인 토스트를 누르면 펼쳐지고, 옆으로 쓸면 닫힙니다.") {
         KSegmentedControl(listOf("위", "아래"), if (bottom) 1 else 0, { onBottom(it == 1) }, Modifier.fillMaxWidth())
         KSegmentedControl(listOf("아이콘만", "바탕 색"), if (rich) 1 else 0, { onRich(it == 1) }, Modifier.fillMaxWidth())
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -142,7 +144,7 @@ private fun ToastCard(
 @Composable
 private fun SnackbarCard(snackbar: com.naury.kinetica.ui.KSnackbarState) {
     val scope = rememberCoroutineScope()
-    DemoCard("스낵바", "문구는 두 줄까지 보이고, 동작 버튼 글자가 길면 버튼이 아래 줄로 내려갑니다. 오른쪽 링이 닫기 버튼입니다.") {
+    DemoCard(DEMO_SOURCE, "스낵바", "문구는 두 줄까지 보이고, 동작 버튼 글자가 길면 버튼이 아래 줄로 내려갑니다. 오른쪽 링이 닫기 버튼입니다.") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             KButton("긴 동작", {
                 scope.launch { snackbar.show("대화방 3개를 보관함으로 옮겼어요. 보관함은 설정에서 볼 수 있어요.", "보관함으로 이동하기") }
@@ -160,7 +162,7 @@ private fun SnackbarCard(snackbar: com.naury.kinetica.ui.KSnackbarState) {
 @Composable
 private fun BannerCard() {
     var offline by rememberSaveable { mutableStateOf(true) }
-    DemoCard("배너와 알림 상자", "배너는 사용자가 처리할 때까지 화면 위에 남고, 알림 상자는 본문 안에서 정보를 전합니다.") {
+    DemoCard(DEMO_SOURCE, "배너와 알림 상자", "배너는 사용자가 처리할 때까지 화면 위에 남고, 알림 상자는 본문 안에서 정보를 전합니다.") {
         KBanner(
             offline,
             "인터넷에 연결되어 있지 않아요. 저장한 내용은 연결되면 올라가요.",
@@ -184,7 +186,7 @@ private fun BannerCard() {
 @Composable
 private fun LoadingCard() {
     var syncing by rememberSaveable { mutableStateOf(true) }
-    DemoCard("로딩 표시", "점, 물결 막대, 도형 모핑, 궤도, 펄스 다섯 가지입니다. '애니메이션 삭제'를 켜면 멈춘 아이콘과 글자로 바뀝니다.") {
+    DemoCard(DEMO_SOURCE, "로딩 표시", "점, 물결 막대, 도형 모핑, 궤도, 펄스 다섯 가지입니다. '애니메이션 삭제'를 켜면 멈춘 아이콘과 글자로 바뀝니다.") {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             KLoadingStyle.entries.forEach { KLoadingIndicator(style = it, size = 44.dp) }
         }
@@ -217,7 +219,7 @@ private fun ProgressVariantsCard() {
             }
         }
     }
-    DemoCard("진행 막대", "스토리처럼 칸으로 나뉜 막대, 미리 받은 구간이 보이는 막대, 단계 막대입니다.") {
+    DemoCard(DEMO_SOURCE, "진행 막대", "스토리처럼 칸으로 나뉜 막대, 미리 받은 구간이 보이는 막대, 단계 막대입니다.") {
         KSegmentedProgressBar(story, segments = 5)
         KBufferProgressBar((story * 2) % 1f, minOf(1f, (story * 2) % 1f + 0.25f))
         KStepProgressBar(step, 5)
@@ -233,7 +235,7 @@ private fun SkeletonCard() {
     var loading by rememberSaveable { mutableStateOf(true) }
     var pulse by rememberSaveable { mutableStateOf(false) }
     val style = if (pulse) KSkeletonStyle.Pulse else KSkeletonStyle.Shimmer
-    DemoCard("스켈레톤", "목록 행, 카드, 아바타 프리셋입니다. 빛이 흐르는 모양과 깜박이는 모양 중에서 고릅니다.") {
+    DemoCard(DEMO_SOURCE, "스켈레톤", "목록 행, 카드, 아바타 프리셋입니다. 빛이 흐르는 모양과 깜박이는 모양 중에서 고릅니다.") {
         KSegmentedControl(listOf("빛 흐름", "깜박임"), if (pulse) 1 else 0, { pulse = it == 1 }, Modifier.fillMaxWidth())
         if (loading) {
             KSkeletonListItem(style = style, trailing = true)
@@ -255,7 +257,7 @@ private fun EmptyCard() {
     val titles = listOf("결과가 없어요", "오프라인이에요", "받은 편지가 없어요", "불러오지 못했어요", "볼 수 없는 내용이에요", "검색해 보세요", "모두 끝냈어요", "점검 중이에요")
     // 버튼에는 그림 종류를 짧게 적는다. 제목을 글자 수로 자르면 "오프라인이에"처럼 말이 끊긴다.
     val labels = listOf("결과 없음", "오프라인", "빈 편지함", "오류", "권한 없음", "검색 전", "완료", "점검 중")
-    DemoCard("빈 화면 그림", "그림 8가지 중 새로 넣은 권한 없음, 검색 전, 완료, 점검 중을 고를 수 있습니다.") {
+    DemoCard(DEMO_SOURCE, "빈 화면 그림", "그림 8가지 중 새로 넣은 권한 없음, 검색 전, 완료, 점검 중을 고를 수 있습니다.") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             kinds.forEachIndexed { i, k ->
                 KButton(
@@ -280,7 +282,7 @@ private fun RefreshCard() {
             refreshing = false
         }
     }
-    DemoCard("당겨서 새로 고침", "아래 목록을 당겨 보세요. 물방울, 원 화살표, 점 세 개 중에서 고릅니다.") {
+    DemoCard(DEMO_SOURCE, "당겨서 새로 고침", "아래 목록을 당겨 보세요. 물방울, 원 화살표, 점 세 개 중에서 고릅니다.") {
         KSegmentedControl(listOf("물방울", "원 화살표", "점"), indicator, { indicator = it }, Modifier.fillMaxWidth())
         KRefreshBox(
             refreshing,
@@ -298,7 +300,7 @@ private fun RefreshCard() {
 @Composable
 private fun HapticsCard() {
     val haptics = rememberKHaptics()
-    DemoCard("햅틱", "KHaptics로 키트 컴포넌트와 같은 진동을 냅니다. LocalKineticaHaptics로 앱 전체에서 끌 수 있습니다.") {
+    DemoCard(DEMO_SOURCE, "햅틱", "KHaptics로 키트 컴포넌트와 같은 진동을 냅니다. LocalKineticaHaptics로 앱 전체에서 끌 수 있습니다.") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 "선택" to KHapticType.Selection,

@@ -49,6 +49,8 @@ import com.naury.kinetica.ui.rememberKCommandPaletteState
 import java.text.NumberFormat
 import java.util.Locale
 
+private const val DEMO_SOURCE = "LayoutsDemos.kt"
+
 /** 화면 구성 묶음: 크기가 다른 칸을 맞춰 놓는 소개 격자, 단축키로 여는 명령 판, 정렬과 선택이 되는 데이터 표. */
 internal fun LazyListScope.layoutsDemos() {
     item { BentoCard() }
@@ -60,6 +62,7 @@ internal fun LazyListScope.layoutsDemos() {
 private fun BentoCard() {
     var round by remember { mutableIntStateOf(0) }
     DemoCard(
+        DEMO_SOURCE,
         "소개 격자",
         "1x1, 2x1, 1x2, 2x2 칸을 앞쪽 빈 자리부터 채우고 남은 구멍은 옆 칸을 늘려 메웁니다. 폰은 2열, 펼친 폴더블과 태블릿은 3~4열입니다.",
     ) {
@@ -121,6 +124,7 @@ private fun PaletteCard() {
     var last by rememberSaveable { mutableStateOf("아직 실행한 명령이 없습니다") }
     val sections = remember { paletteSections { last = "실행: $it" } }
     DemoCard(
+        DEMO_SOURCE,
         "명령 판",
         "하드웨어 키보드에서 Ctrl+K로 열고 방향키로 고른 뒤 Enter로 실행합니다. 띄엄띄엄 친 글자로도 찾고(예: 새주), 실행한 명령은 최근 목록에 남습니다.",
         Modifier.commandPaletteShortcut(palette),
@@ -188,6 +192,7 @@ private fun TableCard() {
     val won = remember { NumberFormat.getNumberInstance(Locale.KOREA) }
     val picked = ORDERS.filter { it.id in state.selection }
     DemoCard(
+        DEMO_SOURCE,
         "데이터 표",
         "열 머리를 누르면 정렬하고 화살표가 돌아갑니다. 첫 열은 고정되고 나머지는 머리와 함께 가로로 스크롤됩니다. 체크박스로 여러 주문을 고릅니다.",
     ) {

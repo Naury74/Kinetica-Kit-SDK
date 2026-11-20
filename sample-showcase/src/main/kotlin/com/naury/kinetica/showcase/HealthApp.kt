@@ -57,6 +57,8 @@ import com.naury.kinetica.ui.rememberKLargeTitleState
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
+private const val DEMO_SOURCE = "HealthApp.kt"
+
 /** 건강 앱: 활동 링, 주간 걸음 수, 수면·지출 차트, 운동 달력, 다음 운동까지 플립 카운트다운, 심박 범위. */
 @Composable
 internal fun HealthApp(onBack: () -> Unit) {
@@ -90,7 +92,7 @@ internal fun HealthApp(onBack: () -> Unit) {
 
 @Composable
 private fun RingsCard() {
-    DemoCard("오늘의 활동", "링이 차례로 차오르고, 목표를 넘으면 한 바퀴 더 겹쳐 돕니다.") {
+    DemoCard(DEMO_SOURCE, "오늘의 활동", "링이 차례로 차오르고, 목표를 넘으면 한 바퀴 더 겹쳐 돕니다.") {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             ActivityRings(
                 listOf(
@@ -123,7 +125,7 @@ private fun RingLegend(name: String, value: String, color: Color) {
 
 @Composable
 private fun StepsCard() {
-    DemoCard("걸음 수", "선이 그려지며 나타납니다. 손가락을 대고 옆으로 움직이면 그날 값이 보입니다.") {
+    DemoCard(DEMO_SOURCE, "걸음 수", "선이 그려지며 나타납니다. 손가락을 대고 옆으로 움직이면 그날 값이 보입니다.") {
         KLineChart(
             listOf(
                 ChartSeries(
@@ -159,7 +161,7 @@ private fun StepsCard() {
 
 @Composable
 private fun SpendCard() {
-    DemoCard("이번 달 지출", "조각을 누르면 튀어나오고 가운데에 금액이 나옵니다.") {
+    DemoCard(DEMO_SOURCE, "이번 달 지출", "조각을 누르면 튀어나오고 가운데에 금액이 나옵니다.") {
         KDonutChart(
             listOf(
                 ChartSlice(42f, "식비", KChartDefaults.Palette[0]),
@@ -176,7 +178,7 @@ private fun SpendCard() {
 @Composable
 private fun HeartRateCard() {
     var range by rememberSaveable(saver = rangeStateSaver) { mutableStateOf(100f..150f) }
-    DemoCard("목표 심박 범위", "두 손잡이를 끌어 운동할 때 유지할 심박 범위를 정합니다.") {
+    DemoCard(DEMO_SOURCE, "목표 심박 범위", "두 손잡이를 끌어 운동할 때 유지할 심박 범위를 정합니다.") {
         Label("${range.start.roundToInt()}–${range.endInclusive.roundToInt()} bpm", 22, FontWeight.Bold)
         KRangeSlider(range, { range = it }, valueRange = 40f..200f, valueLabel = { "${it.roundToInt()}" })
     }
@@ -187,7 +189,7 @@ private fun WorkoutCalendarCard() {
     val calendar = rememberKCalendarState()
     var selection by rememberSaveable(saver = calendarRangeSaver) { mutableStateOf<KCalendarSelection>(KCalendarSelection.Range()) }
     val today = remember { LocalDate.now() }
-    DemoCard("운동 기록", "운동한 날에는 점이 찍혀 있습니다. 두 날을 누르면 그 기간이 이어진 띠로 칠해집니다.") {
+    DemoCard(DEMO_SOURCE, "운동 기록", "운동한 날에는 점이 찍혀 있습니다. 두 날을 누르면 그 기간이 이어진 띠로 칠해집니다.") {
         KCalendar(
             calendar,
             selection,
@@ -204,7 +206,7 @@ private fun NextWorkoutCard() {
     val target = remember { System.currentTimeMillis() + 2 * 60 * 60 * 1000L + 15 * 60 * 1000L }
     val left by rememberCountdown(target)
     var started by remember { mutableStateOf(false) }
-    DemoCard("다음 운동까지", "숫자가 바뀔 때마다 위 반쪽이 접혀 내려갑니다.") {
+    DemoCard(DEMO_SOURCE, "다음 운동까지", "숫자가 바뀔 때마다 위 반쪽이 접혀 내려갑니다.") {
         FlipDigits(countdownText(left), Modifier.align(Alignment.CenterHorizontally))
         KSlideToConfirm(if (started) "운동 시작됨" else "밀어서 지금 시작", { started = true }, Modifier.fillMaxWidth(), confirmed = started)
     }

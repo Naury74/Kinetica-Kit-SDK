@@ -46,6 +46,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val DEMO_SOURCE = "AiKitDemos.kt"
+
 /** AI 채팅 앱용 묶음: 마크다운, 코드 블록, 프롬프트 입력창, 생각 중 표시. 맨 위는 이 넷을 엮은 채팅 화면이다. */
 internal fun LazyListScope.aiKitDemos() {
     item { AiChatCard() }
@@ -79,6 +81,7 @@ private fun AiChatCard() {
         job = scope.launch { streamReply(turn) }
     }
     DemoCard(
+        DEMO_SOURCE,
         "AI 채팅",
         "질문을 보내면 생각 중 표시가 단계를 채운 뒤 답변이 마크다운과 코드 블록으로 차오릅니다. 생성 중에는 보내기 버튼이 멈춤 버튼으로 바뀝니다.",
     ) {
@@ -143,7 +146,7 @@ private fun ModelMenu() {
 @Composable
 private fun MarkdownCard() {
     var opened by remember { mutableStateOf<String?>(null) }
-    DemoCard("마크다운", "제목, 강조, 목록, 인용, 코드 블록을 그립니다. 링크를 누르면 주소를 앱이 받습니다.") {
+    DemoCard(DEMO_SOURCE, "마크다운", "제목, 강조, 목록, 인용, 코드 블록을 그립니다. 링크를 누르면 주소를 앱이 받습니다.") {
         KMarkdownText(RELEASE_NOTES, Modifier.fillMaxWidth(), onLinkClick = { opened = it })
         opened?.let { Note("받은 링크: $it") }
     }
@@ -155,7 +158,7 @@ private fun CodeBlockCard() {
     var numbers by rememberSaveable { mutableStateOf(true) }
     var wrap by rememberSaveable { mutableStateOf(false) }
     var dark by rememberSaveable { mutableStateOf(true) }
-    DemoCard("코드 블록", "언어별 구문 강조와 복사 버튼이 있습니다. 긴 줄은 가로로 스크롤하거나 접을 수 있습니다.") {
+    DemoCard(DEMO_SOURCE, "코드 블록", "언어별 구문 강조와 복사 버튼이 있습니다. 긴 줄은 가로로 스크롤하거나 접을 수 있습니다.") {
         KSegmentedControl(CODE_SAMPLES.map { it.first }, language, { language = it }, Modifier.fillMaxWidth())
         val (name, code) = CODE_SAMPLES[language]
         KCodeBlock(code, Modifier.fillMaxWidth(), language = name, showLineNumbers = numbers, wrapLines = wrap, dark = dark)
@@ -179,7 +182,7 @@ private fun PromptInputCard() {
     var generating by rememberSaveable { mutableStateOf(false) }
     val files = remember { SAMPLE_FILES.toMutableStateList() }
     var sent by remember { mutableStateOf<String?>(null) }
-    DemoCard("프롬프트 입력창", "첨부 칩과 모델 선택 칩을 함께 둡니다. 생성 중이면 테두리에 빛이 돌고 버튼이 멈춤으로 바뀝니다. 키보드에서는 Enter로 보내고 Shift+Enter로 줄을 바꿉니다.") {
+    DemoCard(DEMO_SOURCE, "프롬프트 입력창", "첨부 칩과 모델 선택 칩을 함께 둡니다. 생성 중이면 테두리에 빛이 돌고 버튼이 멈춤으로 바뀝니다. 키보드에서는 Enter로 보내고 Shift+Enter로 줄을 바꿉니다.") {
         KPromptInput(
             prompt,
             onSend = {
@@ -224,7 +227,7 @@ private fun ThinkingCard() {
         }
         thinking = false
     }
-    DemoCard("생각 중 표시", "생각하는 동안 글자가 반짝이며 경과 시간을 셉니다. 눌러 펼치면 추론 단계가 보이고, 끝나면 생각한 시간으로 접힙니다.") {
+    DemoCard(DEMO_SOURCE, "생각 중 표시", "생각하는 동안 글자가 반짝이며 경과 시간을 셉니다. 눌러 펼치면 추론 단계가 보이고, 끝나면 생각한 시간으로 접힙니다.") {
         val steps = THINKING_STEPS.mapIndexed { index, title -> KThinkingStep("t$index", title, done = index < done) }
         KThinkingIndicator(thinking = thinking, steps = steps, initiallyExpanded = true)
         KButton("다시 생각하기", { run++ }, variant = KVariant.Tonal, size = KButtonSize.Small, enabled = !thinking)

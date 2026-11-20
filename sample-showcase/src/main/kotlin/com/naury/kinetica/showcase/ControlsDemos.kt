@@ -55,6 +55,8 @@ import com.naury.kinetica.ui.rememberKStackedCardsState
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
+private const val DEMO_SOURCE = "ControlsDemos.kt"
+
 /** 컨트롤 묶음 데모: 물결 진행 표시, 원형 슬라이더, 모양 바뀜 버튼, 쌓인 카드, 긁는 카드. */
 internal fun LazyListScope.controlsDemos() {
     item { WavyProgressCard() }
@@ -78,6 +80,7 @@ private fun WavyProgressCard() {
     }
     val progress by animateFloatAsState(target, tween(600), label = "download")
     DemoCard(
+        DEMO_SOURCE,
         "물결 진행 표시",
         "받는 동안에는 진행된 부분이 물결치고, 멈추면 1.5초 뒤 물결이 잦아들어 평평해집니다. 멈춤을 눌러 보세요.",
     ) {
@@ -98,7 +101,7 @@ private fun WavyProgressCard() {
 @Composable
 private fun HueRingCard() {
     var hue by rememberSaveable { mutableFloatStateOf(210f) }
-    DemoCard("색상환", "trackColors로 트랙을 색상환으로 칠하고, 손잡이 안쪽은 지금 고른 색입니다. 편집기의 '직접 고르기' 색에 씁니다.") {
+    DemoCard(DEMO_SOURCE, "색상환", "trackColors로 트랙을 색상환으로 칠하고, 손잡이 안쪽은 지금 고른 색입니다. 편집기의 '직접 고르기' 색에 씁니다.") {
         KCircularSlider(
             hue,
             { hue = it },
@@ -117,7 +120,7 @@ private fun HueRingCard() {
 @Composable
 private fun CircularSliderCard() {
     var minutes by rememberSaveable { mutableFloatStateOf(25f) }
-    DemoCard("원형 슬라이더", "손잡이나 트랙을 잡고 돌리면 5분 눈금마다 햅틱이 옵니다. 60분 끝에서는 더 돌려도 0으로 넘어가지 않습니다.") {
+    DemoCard(DEMO_SOURCE, "원형 슬라이더", "손잡이나 트랙을 잡고 돌리면 5분 눈금마다 햅틱이 옵니다. 60분 끝에서는 더 돌려도 0으로 넘어가지 않습니다.") {
         KCircularSlider(
             minutes,
             { minutes = it },
@@ -135,7 +138,7 @@ private fun CircularSliderCard() {
 private fun SleepRangeCard() {
     var bed by rememberSaveable { mutableFloatStateOf(23f) }
     var wake by rememberSaveable { mutableFloatStateOf(7f) }
-    DemoCard("수면 시간", "취침과 기상 손잡이를 따로 옮기거나, 두 손잡이 사이 원호를 끌어 길이는 그대로 둔 채 함께 옮깁니다. 자정을 넘는 범위도 됩니다.") {
+    DemoCard(DEMO_SOURCE, "수면 시간", "취침과 기상 손잡이를 따로 옮기거나, 두 손잡이 사이 원호를 끌어 길이는 그대로 둔 채 함께 옮깁니다. 자정을 넘는 범위도 됩니다.") {
         KCircularRangeSlider(
             bed,
             wake,
@@ -171,7 +174,7 @@ private fun ShapeMorphCard() {
     var liked by rememberSaveable { mutableStateOf(false) }
     var starred by rememberSaveable { mutableStateOf(true) }
     var saved by rememberSaveable { mutableStateOf(false) }
-    DemoCard("모양 바뀜 버튼", "누르는 동안 원이 둥근 사각형이나 쿠키 모양으로 이어서 바뀝니다. 오른쪽 셋은 켜면 모양과 색이 함께 바뀝니다.") {
+    DemoCard(DEMO_SOURCE, "모양 바뀜 버튼", "누르는 동안 원이 둥근 사각형이나 쿠키 모양으로 이어서 바뀝니다. 오른쪽 셋은 켜면 모양과 색이 함께 바뀝니다.") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             KShapeMorphButton(KIcons.Send, "보내기", {})
             KShapeMorphButton(KIcons.Plus, "추가", {}, pressedShape = KMorphShape.Cookie9, tone = KTone.Positive)
@@ -195,7 +198,7 @@ private val walletCards = listOf(
 @Composable
 private fun StackedCardsCard() {
     val state = rememberKStackedCardsState()
-    DemoCard("쌓인 카드", "누르면 펼쳐지고, 한 장을 누르면 그 카드만 앞으로 나오고 나머지는 아래로 접힙니다. 다시 누르거나 뒤로 가기를 하면 돌아갑니다.") {
+    DemoCard(DEMO_SOURCE, "쌓인 카드", "누르면 펼쳐지고, 한 장을 누르면 그 카드만 앞으로 나오고 나머지는 아래로 접힙니다. 다시 누르거나 뒤로 가기를 하면 돌아갑니다.") {
         KStackedCards(walletCards.size, Modifier.fillMaxWidth(), state = state, cardHeight = 190.dp) { i ->
             val card = walletCards[i]
             Column(
@@ -218,7 +221,7 @@ private fun ScratchCardCard() {
     var round by rememberSaveable { mutableIntStateOf(0) }
     val state = rememberKScratchCardState()
     val prizes = remember { listOf("아메리카노 쿠폰", "다음 기회에", "500 포인트", "무료 배송") }
-    DemoCard("긁는 카드", "손가락으로 긁으면 아래가 드러나고, 반쯤 긁으면 나머지가 사라지며 다 열립니다.") {
+    DemoCard(DEMO_SOURCE, "긁는 카드", "손가락으로 긁으면 아래가 드러나고, 반쯤 긁으면 나머지가 사라지며 다 열립니다.") {
         KScratchCard(
             Modifier.fillMaxWidth().height(150.dp),
             state = state,

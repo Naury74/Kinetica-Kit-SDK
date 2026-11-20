@@ -54,6 +54,8 @@ import com.naury.kinetica.ui.rememberKStretchyHeaderState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val DEMO_SOURCE = "StageKitDemos.kt"
+
 /** 늘어나는 헤더, 알림 묶음, 단어 회전 문구, 빛나는 버튼 데모 카드들. */
 internal fun LazyListScope.stageKitDemos() {
     item { StretchyHeaderCard() }
@@ -78,6 +80,7 @@ private val spots = listOf(
 @Composable
 private fun StretchyHeaderCard() {
     DemoCard(
+        DEMO_SOURCE,
         "늘어나는 헤더",
         "여행지 상세 화면처럼 대표 이미지가 목록 맨 위에 놓입니다. 맨 위에서 더 당기면 이미지가 늘어나고, 올리면 느리게 사라지며 제목이 상단 바로 넘어갑니다.",
     ) {
@@ -166,6 +169,7 @@ private fun NotificationStackCard() {
     val messages = remember { mutableStateListOf<KNotification>().apply { addAll(sampleMessages()) } }
     val delivery = remember { mutableStateListOf<KNotification>().apply { addAll(sampleDelivery()) } }
     DemoCard(
+        DEMO_SOURCE,
         "알림 묶음",
         "같은 앱 알림이 겹쳐 쌓입니다. 누르면 목록으로 펼쳐지고, 카드를 옆으로 끝까지 밀면 지워집니다. 접힌 묶음을 밀면 묶음 전체가 지워집니다.",
     ) {
@@ -216,7 +220,7 @@ private fun sampleDelivery() = listOf(
 
 @Composable
 private fun WordRotateCard() {
-    DemoCard("단어 회전 문구", "랜딩 화면 머리글에서 한 단어만 돌아가며 바뀝니다. 화면 밖으로 나가거나 '애니메이션 삭제'가 켜져 있으면 멈춥니다.") {
+    DemoCard(DEMO_SOURCE, "단어 회전 문구", "랜딩 화면 머리글에서 한 단어만 돌아가며 바뀝니다. 화면 밖으로 나가거나 '애니메이션 삭제'가 켜져 있으면 멈춥니다.") {
         KWordRotate(
             listOf("산책", "캠핑", "독서", "자전거 타기", "빨래"),
             prefix = "오늘은",
@@ -232,7 +236,7 @@ private fun ShineButtonCard() {
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
-    DemoCard("빛나는 버튼", "화면의 주 동작 하나에 빛 띠가 주기적으로 지나갑니다. 누르면 살짝 눌리고, 불러오는 동안에는 빛이 멈춥니다.") {
+    DemoCard(DEMO_SOURCE, "빛나는 버튼", "화면의 주 동작 하나에 빛 띠가 주기적으로 지나갑니다. 누르면 살짝 눌리고, 불러오는 동안에는 빛이 멈춥니다.") {
         KShineButton(
             "시작하기",
             onClick = {

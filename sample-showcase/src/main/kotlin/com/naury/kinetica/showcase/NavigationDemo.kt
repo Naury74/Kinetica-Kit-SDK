@@ -55,6 +55,8 @@ import com.naury.kinetica.ui.PushNavigation
 import com.naury.kinetica.ui.kClickable
 import com.naury.kinetica.ui.kOrigin
 
+private const val DEMO_SOURCE = "NavigationDemo.kt"
+
 /**
  * 화면 이동 데모. 첫 화면에서 전환을 고르고 목록 항목을 누르면 그 전환으로 다음 화면이 들어온다. 예시 칸은 실제 앱에서 어울리는 전환 짝을
  * 보여 주고, 아래쪽에는 탭 내용을 바꾸는 [KTransitionContent]와 작은 요소가 화면으로 커지는 컨테이너 변환이 있다.
@@ -204,6 +206,7 @@ private fun NavigationHome(nav: NavDemoState, onBack: () -> Unit, onOverlayDark:
 @Composable
 private fun PickerCard(nav: NavDemoState) {
     DemoCard(
+        DEMO_SOURCE,
         "전환 고르기",
         "고른 전환으로 아래 목록의 다음 화면이 들어옵니다. 상세 화면에서 더 깊이 들어가도 같은 전환을 쓰고, 뒤로 가면 같은 전환이 되감깁니다.",
         Modifier.widthIn(max = READING_WIDTH),
@@ -238,6 +241,7 @@ internal fun MenuRows(items: List<String>, nav: NavDemoState, modifier: Modifier
 @Composable
 private fun BackGestureCard() {
     DemoCard(
+        DEMO_SOURCE,
         "뒤로 가기는 되감기",
         "시작 쪽 가장자리에서 안쪽으로 끌거나 Android 14 이상에서 예측형 뒤로 가기를 하면, 화면이 들어올 때의 전환이 손가락을 따라 거꾸로 움직입니다. " +
             "충분히 끌고 놓으면 돌아가고, 조금만 끌고 놓으면 제자리로 돌아옵니다.",
@@ -252,6 +256,7 @@ private fun TabContentCard() {
     var kind by rememberSaveable { mutableIntStateOf(0) }
     val transition = TAB_TRANSITIONS[kind].second
     DemoCard(
+        DEMO_SOURCE,
         "탭 내용 바꾸기",
         "KTransitionContent는 값이 바뀌면 고른 전환으로 내용을 바꾸고, 앞 탭으로 돌아가면 같은 전환을 거꾸로 재생합니다.",
         Modifier.widthIn(max = READING_WIDTH),

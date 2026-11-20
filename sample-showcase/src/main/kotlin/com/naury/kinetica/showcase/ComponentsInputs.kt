@@ -49,6 +49,8 @@ import com.naury.kinetica.ui.rememberSignaturePadState
 import java.util.Locale
 import kotlinx.coroutines.delay
 
+private const val DEMO_SOURCE = "ComponentsInputs.kt"
+
 /** 입력 탭: 폼 검증, 전화번호, 목록 끝 불러오기, 인증번호, 태그, 색 선택, 눈금 다이얼, 서명, 비밀번호. */
 @Composable
 internal fun InputTab(padding: PaddingValues, connection: NestedScrollConnection) {
@@ -76,7 +78,7 @@ private fun CodeCard() {
         delay(1200)
         result = if (sent == SAMPLE_CODE) KResult.Success else KResult.Failure
     }
-    DemoCard("인증번호", "${SAMPLE_CODE}을 넣으면 확인 표시가, 다른 번호를 넣으면 실패 표시가 그려집니다. 붙여 넣기와 SMS 자동 채우기도 받습니다.") {
+    DemoCard(DEMO_SOURCE, "인증번호", "${SAMPLE_CODE}을 넣으면 확인 표시가, 다른 번호를 넣으면 실패 표시가 그려집니다. 붙여 넣기와 SMS 자동 채우기도 받습니다.") {
         KCodeInput(
             code,
             {
@@ -102,7 +104,7 @@ private fun CodeCard() {
 @Composable
 private fun TagCard() {
     var tags by rememberSaveable { mutableStateOf(listOf("디자인", "모션")) }
-    DemoCard("태그", "쉼표나 완료 키를 누르면 칩이 됩니다. 이미 있는 태그를 넣으면 그 칩이 흔들리고, 빈 입력란에서 지우기를 두 번 누르면 마지막 칩이 지워집니다.") {
+    DemoCard(DEMO_SOURCE, "태그", "쉼표나 완료 키를 누르면 칩이 됩니다. 이미 있는 태그를 넣으면 그 칩이 흔들리고, 빈 입력란에서 지우기를 두 번 누르면 마지막 칩이 지워집니다.") {
         KTagInput(tags, { tags = it }, Modifier.fillMaxWidth(), placeholder = "태그 추가", suggestions = TAG_SUGGESTIONS)
     }
 }
@@ -111,7 +113,7 @@ private fun TagCard() {
 private fun ColorCard() {
     var color by rememberSaveable(saver = colorStateSaver) { mutableStateOf(Color(0xFF5B6CFF)) }
     val shown by animateColorAsState(color, label = "preview")
-    DemoCard("색 선택", "고리에서 색조를, 가운데 사각형에서 채도와 명도를 고릅니다. 고른 색이 위 카드에 바로 반영됩니다.") {
+    DemoCard(DEMO_SOURCE, "색 선택", "고리에서 색조를, 가운데 사각형에서 채도와 명도를 고릅니다. 고른 색이 위 카드에 바로 반영됩니다.") {
         Box(Modifier.fillMaxWidth().heightIn(min = 96.dp).background(shown, innerShape).padding(18.dp)) {
             val ink = if (shown.isLight() || shown.alpha < 0.4f) Color(0xFF15161A) else Color.White
             Column {
@@ -128,7 +130,7 @@ private fun DialCard() {
     var exposure by rememberSaveable { mutableFloatStateOf(0f) }
     var angle by rememberSaveable { mutableFloatStateOf(0f) }
     var commits by rememberSaveable { mutableIntStateOf(0) }
-    DemoCard("눈금 다이얼", "눈금을 끌어 값을 고릅니다. 세게 밀면 미끄러지고, 0 근처에서 놓으면 0에 붙고, 두 번 탭하면 0으로 돌아갑니다.") {
+    DemoCard(DEMO_SOURCE, "눈금 다이얼", "눈금을 끌어 값을 고릅니다. 세게 밀면 미끄러지고, 0 근처에서 놓으면 0에 붙고, 두 번 탭하면 0으로 돌아갑니다.") {
         KDialSlider(
             exposure,
             { exposure = it },
@@ -157,7 +159,7 @@ private fun DialCard() {
 private fun SignatureCard() {
     val signature = rememberSignaturePadState()
     var saved by remember { mutableStateOf<ImageBitmap?>(null) }
-    DemoCard("서명", "빠르게 그으면 가늘게, 천천히 그으면 굵게 그려집니다. 저장을 누르면 이미지로 내보낸 결과를 아래에 보여 줍니다.") {
+    DemoCard(DEMO_SOURCE, "서명", "빠르게 그으면 가늘게, 천천히 그으면 굵게 그려집니다. 저장을 누르면 이미지로 내보낸 결과를 아래에 보여 줍니다.") {
         KSignaturePad(Modifier.fillMaxWidth().height(180.dp), signature)
         Pill("저장", filled = true) {
             if (!signature.isEmpty) saved = signature.toImageBitmap(width = 600, color = Color(0xFF15161A), background = Color.White)
@@ -181,7 +183,7 @@ private fun SignatureCard() {
 private fun PasswordCard() {
     var password by rememberSaveable { mutableStateOf("") }
     val strength = passwordStrength(password)
-    DemoCard("비밀번호", "눈 아이콘으로 보이거나 숨깁니다. 입력하는 동안 강도 막대와 조건 목록이 바뀝니다.") {
+    DemoCard(DEMO_SOURCE, "비밀번호", "눈 아이콘으로 보이거나 숨깁니다. 입력하는 동안 강도 막대와 조건 목록이 바뀝니다.") {
         KPasswordField(password, { password = it }, "새 비밀번호", Modifier.fillMaxWidth(), showChecklist = true)
         if (password.isNotEmpty()) Label("passwordStrength() 결과: ${STRENGTH_NAMES.getValue(strength)}", 13)
     }

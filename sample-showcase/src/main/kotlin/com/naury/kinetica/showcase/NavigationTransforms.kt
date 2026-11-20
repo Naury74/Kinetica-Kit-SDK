@@ -63,6 +63,8 @@ import com.naury.kinetica.ui.kClickable
 import com.naury.kinetica.ui.rememberKExpandState
 import com.naury.kinetica.ui.rememberKImageViewerState
 
+private const val DEMO_SOURCE = "NavigationTransforms.kt"
+
 /** 컨테이너 변환 예시의 상태. 변환 모양마다 [KExpandHost]를 하나씩 둔다. */
 @Stable
 internal class TransformDemo(
@@ -132,6 +134,7 @@ private fun StoryCover(story: NavStory) {
 @Composable
 private fun MailRowsCard(expand: KExpandState) {
     DemoCard(
+        DEMO_SOURCE,
         "목록 행",
         "KContainerTransform.listRow는 행 자리에서 상자가 화면 전체로 커지고, 상세 내용은 상자가 반쯤 커진 뒤 나타납니다.",
         Modifier.widthIn(max = READING_WIDTH),
@@ -159,6 +162,7 @@ private fun MailRowsCard(expand: KExpandState) {
 @Composable
 private fun FabAndPhotosCard(demo: TransformDemo) {
     DemoCard(
+        DEMO_SOURCE,
         "플로팅 버튼과 사진",
         "버튼은 KContainerTransform.fab으로 모서리가 펴지며 화면이 되고, 사진은 KImageViewer가 썸네일 자리에서 커지며 열립니다.",
         Modifier.widthIn(max = READING_WIDTH),

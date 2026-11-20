@@ -73,6 +73,8 @@ import com.naury.kinetica.ui.KVariant
 import com.naury.kinetica.ui.LocalKineticaContentColor
 import kotlinx.coroutines.delay
 
+private const val DEMO_SOURCE = "ComponentsButtons.kt"
+
 /** 버튼, 칩, 카드 탭: 변형과 색 역할을 모두 보여 주고, 쇼핑과 프로필 화면에 실제로 놓아 본다. */
 @Composable
 internal fun ButtonsChipsCardsTab(padding: PaddingValues, connection: NestedScrollConnection) {
@@ -94,7 +96,7 @@ private fun ShoppingScene() {
     var liked by rememberSaveable { mutableStateOf(false) }
     var size by rememberSaveable { mutableStateOf(setOf(1)) }
     var colors by rememberSaveable { mutableStateOf(setOf(0)) }
-    DemoCard("쇼핑 장면", "사진 카드 위에 할인 배지와 찜 버튼을 얹고, 크기는 이어 붙인 버튼 묶음으로, 색은 칩으로 고릅니다. 담기를 누르면 로딩 뒤 체크로 바뀝니다.") {
+    DemoCard(DEMO_SOURCE, "쇼핑 장면", "사진 카드 위에 할인 배지와 찜 버튼을 얹고, 크기는 이어 붙인 버튼 묶음으로, 색은 칩으로 고릅니다. 담기를 누르면 로딩 뒤 체크로 바뀝니다.") {
         Box {
             KMediaCard(
                 { Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFFFFD3A5), Color(0xFFFD6585))))) },
@@ -158,7 +160,7 @@ private fun CartButton() {
 private fun ProfileScene() {
     var following by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf(setOf(0)) }
-    DemoCard("프로필 장면", "아바타의 상태 점, 상태 배지, 팔로우 토글과 분리된 버튼 묶음, 관심사 칩, 가로 카드로 마이페이지를 꾸몄습니다.") {
+    DemoCard(DEMO_SOURCE, "프로필 장면", "아바타의 상태 점, 상태 배지, 팔로우 토글과 분리된 버튼 묶음, 관심사 칩, 가로 카드로 마이페이지를 꾸몄습니다.") {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             KAvatar(KAvatarData("김하늘"), size = KAvatarSize.ExtraLarge, status = KAvatarStatus.Online)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -204,7 +206,7 @@ private fun ProfileScene() {
 
 @Composable
 private fun VariantMatrixCard() {
-    DemoCard("버튼 변형과 색 역할", "모양 여섯 가지와 색 역할 네 가지를 자유롭게 조합합니다. 위 스타일 버튼으로 표면을 글래스, 단색, 톤으로 바꿔 보세요.") {
+    DemoCard(DEMO_SOURCE, "버튼 변형과 색 역할", "모양 여섯 가지와 색 역할 네 가지를 자유롭게 조합합니다. 위 스타일 버튼으로 표면을 글래스, 단색, 톤으로 바꿔 보세요.") {
         KVariant.entries.forEach { variant ->
             Label(variant.name, 12, FontWeight.SemiBold, color = LocalKineticaContentColor.current.copy(alpha = 0.6f))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -227,9 +229,11 @@ private fun IconButtonsCard() {
     var bookmarked by rememberSaveable { mutableStateOf(true) }
     var muted by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(true) }
-    DemoCard("아이콘 버튼과 FAB", "토글 버튼은 켜질 때 색이 가운데에서 퍼집니다. 확장 FAB는 목록을 내리면 아이콘만 남도록 접히는데, 여기서는 버튼으로 접어 봅니다.") {
+    DemoCard(DEMO_SOURCE, "아이콘 버튼과 FAB", "토글 버튼은 켜질 때 색이 가운데에서 퍼집니다. 확장 FAB는 목록을 내리면 아이콘만 남도록 접히는데, 여기서는 버튼으로 접어 봅니다.") {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            KIconToggleButton(bookmarked, { bookmarked = it }, ButtonDemoIcons.Bookmark, "북마크", checkedIcon = ButtonDemoIcons.BookmarkFilled)
+            KIconToggleButton(bookmarked, {
+                bookmarked = it
+            }, ButtonDemoIcons.Bookmark, "북마크", checkedIcon = ButtonDemoIcons.BookmarkFilled)
             KIconToggleButton(muted, { muted = it }, ButtonDemoIcons.Bell, "알림 끄기", variant = KVariant.Outlined, tone = KTone.Neutral)
             KIconButton(ButtonDemoIcons.Share, "공유", {}, size = KIconButtonSizes.Small, variant = KVariant.Tonal)
             // shape 파라미터로 하나만 모양을 바꾸는 예라 형태 설정과 상관없이 12dp로 둔다.
@@ -254,7 +258,7 @@ private fun SplitAndGroupCard() {
     var format by rememberSaveable { mutableStateOf(setOf(0)) }
     var view by rememberSaveable { mutableStateOf(setOf(0)) }
     var sent by rememberSaveable { mutableStateOf("") }
-    DemoCard("분할 버튼과 버튼 묶음", "버튼 묶음은 누르고 있는 칸이 넓어지고 양옆 칸이 비켜 줍니다. 묶음 전체 폭은 그대로라 주변이 흔들리지 않습니다.") {
+    DemoCard(DEMO_SOURCE, "분할 버튼과 버튼 묶음", "버튼 묶음은 누르고 있는 칸이 넓어지고 양옆 칸이 비켜 줍니다. 묶음 전체 폭은 그대로라 주변이 흔들리지 않습니다.") {
         KSplitButton("보내기", { sent = "지금 보냈어요" }, { menu = !menu }, menuExpanded = menu, icon = ButtonDemoIcons.Send)
         AnimatedVisibility(menu) {
             KChipRow {
@@ -290,7 +294,7 @@ private fun ChipsCard() {
     var filters by rememberSaveable { mutableStateOf(setOf("무료 배송")) }
     var people by rememberSaveable { mutableStateOf(listOf("민지", "Ana", "준호")) }
     var sort by rememberSaveable { mutableStateOf(setOf(0)) }
-    DemoCard("칩", "필터 칩은 켜면 체크가 그려지고, 입력 칩은 ×로 지웁니다. 많은 칩은 한 줄로 두고 가로로 스크롤합니다.") {
+    DemoCard(DEMO_SOURCE, "칩", "필터 칩은 켜면 체크가 그려지고, 입력 칩은 ×로 지웁니다. 많은 칩은 한 줄로 두고 가로로 스크롤합니다.") {
         KChipRow {
             listOf("무료 배송", "오늘 도착", "할인", "리뷰 4점 이상", "새 상품").forEach { name ->
                 KFilterChip(name, name in filters, { filters = if (it) filters + name else filters - name })
@@ -315,7 +319,7 @@ private fun ChipsCard() {
 @Composable
 private fun CardsCard() {
     var plan by rememberSaveable { mutableStateOf(1) }
-    DemoCard("카드", "같은 내용을 네 가지 카드 모양으로 놓았습니다. 아래 요금제 카드는 하나만 고를 수 있고, 고르면 테두리가 굵어지며 체크가 튀어나옵니다.") {
+    DemoCard(DEMO_SOURCE, "카드", "같은 내용을 네 가지 카드 모양으로 놓았습니다. 아래 요금제 카드는 하나만 고를 수 있고, 고르면 테두리가 굵어지며 체크가 튀어나옵니다.") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(KVariant.Glass, KVariant.Elevated, KVariant.Filled, KVariant.Outlined).forEach { variant ->
                 KCard(Modifier.weight(1f), onClick = {}, variant = variant, contentPadding = 12.dp) {
@@ -343,7 +347,7 @@ private fun CardsCard() {
 @Composable
 private fun BadgesCard() {
     var unread by rememberSaveable { mutableStateOf(3) }
-    DemoCard("배지와 아바타", "숫자 배지는 글자 옆에 놓고, 상태 배지는 주문이나 서버 상태를 짧게 알립니다. 아바타는 이름에 따라 같은 색을 고릅니다.") {
+    DemoCard(DEMO_SOURCE, "배지와 아바타", "숫자 배지는 글자 옆에 놓고, 상태 배지는 주문이나 서버 상태를 짧게 알립니다. 아바타는 이름에 따라 같은 색을 고릅니다.") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Label("받은편지함", 15, FontWeight.SemiBold)
             KBadge(unread)

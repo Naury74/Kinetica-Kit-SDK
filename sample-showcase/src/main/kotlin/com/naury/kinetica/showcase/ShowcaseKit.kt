@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -69,6 +70,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import com.naury.kinetica.ui.KButton
+import com.naury.kinetica.ui.KButtonSize
 import com.naury.kinetica.ui.KCornerStyle
 import com.naury.kinetica.ui.KIconButton
 import com.naury.kinetica.ui.KIcons
@@ -215,17 +218,41 @@ internal fun ReadingContainer(content: @Composable () -> Unit) {
 @Composable
 internal fun navigationBarBottom(): Dp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-/** 제목과 설명이 있는 데모 카드. 시연할 내용은 [content]에 넣는다. */
+/**
+ * 제목과 설명이 있는 데모 카드. 시연할 내용은 [content]에 넣는다.
+ * [source]는 이 카드를 만든 소스 파일 이름(`ComponentsButtons.kt`)이고, 제목 옆 "코드 보기"가 GitHub의 그 파일을 연다.
+ * 파일마다 `private const val DEMO_SOURCE`로 자기 이름을 두고 넘기며, `DemoSourceTest`가 실제 파일 이름과 맞는지 확인한다.
+ */
 @Composable
-internal fun DemoCard(title: String, description: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun DemoCard(
+    source: String,
+    title: String,
+    description: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     KSurface(modifier.fillMaxWidth(), shape = cardShape) {
         // 폭을 채워야 넓은 화면에서 폭을 묶은 내용을 align(CenterHorizontally)로 카드 가운데에 놓을 수 있다.
         Column(Modifier.fillMaxWidth().padding(CARD_PADDING), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Label(title, 18, FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Label(title, 18, FontWeight.Bold, Modifier.weight(1f))
+                ViewSourceButton(source)
+            }
             Label(description, 13, color = LocalKineticaContentColor.current.copy(alpha = 0.7f))
             content()
         }
     }
+}
+
+/** 쇼케이스 소스 파일이 있는 GitHub 폴더. 파일 이름을 붙이면 그 파일 화면이 된다. */
+internal const val SHOWCASE_SOURCE_URL =
+    "https://github.com/Naury74/Kinetica-Kit-SDK/blob/main/sample-showcase/src/main/kotlin/com/naury/kinetica/showcase/"
+
+/** [file] 소스를 브라우저로 여는 작은 글자 버튼 */
+@Composable
+internal fun ViewSourceButton(file: String, modifier: Modifier = Modifier) {
+    val uri = LocalUriHandler.current
+    KButton("코드 보기", { uri.openUri(SHOWCASE_SOURCE_URL + file) }, modifier, variant = KVariant.Text, size = KButtonSize.Small)
 }
 
 /**

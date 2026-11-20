@@ -58,6 +58,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val DEMO_SOURCE = "ChatKitDemos.kt"
+
 /** 메신저 묶음: 대화 목록과 이모지 선택판. 대화 목록 입력줄에서 이모지 판을 열 수 있다. */
 internal fun LazyListScope.chatKitDemos() {
     item { ChatThreadCard() }
@@ -126,6 +128,7 @@ private fun ChatThreadCard() {
         }
     }
     DemoCard(
+        DEMO_SOURCE,
         "대화 목록",
         "같은 사람이 이어 보낸 메시지는 묶이고 날마다 구분선이 생깁니다. 말풍선을 오른쪽으로 밀면 답장하고, 길게 누르면 반응을 고릅니다. " +
             "위로 올리면 이전 메시지를 불러오고, 그동안 온 메시지는 아래 버튼에 개수로 보입니다. 보내지 못한 메시지는 다시 보낼 수 있습니다.",
@@ -198,6 +201,7 @@ private fun EmojiPickerCard() {
     val picker = rememberKEmojiPickerState(initialRecent = listOf("👍", "🎉", "❤️"))
     var last by remember { mutableStateOf<String?>(null) }
     DemoCard(
+        DEMO_SOURCE,
         "이모지 선택판",
         "분류 탭과 격자가 함께 움직이고, 한국어나 영어 이름으로 찾습니다. 손과 사람 이모지는 길게 눌러 피부색을 고르고, 고른 피부색이 기본이 됩니다. " +
             "최근 쓴 이모지는 상태가 들고 있어 앱이 저장할 수 있습니다.",

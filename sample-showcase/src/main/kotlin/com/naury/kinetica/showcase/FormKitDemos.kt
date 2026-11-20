@@ -47,6 +47,8 @@ import com.naury.kinetica.ui.rememberKFormState
 import com.naury.kinetica.ui.rememberKLoadMoreState
 import kotlinx.coroutines.delay
 
+private const val DEMO_SOURCE = "FormKitDemos.kt"
+
 /** 폼 묶음: 입력 검증을 붙인 가입 폼, 국가를 고르는 전화번호 입력, 끝에서 다음 쪽을 부르는 목록. */
 internal fun LazyListScope.formKitDemos() {
     item { SignUpCard() }
@@ -67,6 +69,7 @@ private fun SignUpCard() {
     var phone by rememberSaveable(stateSaver = KPhoneNumber.Saver) { mutableStateOf(KPhoneNumber.empty()) }
     var joined by rememberSaveable { mutableStateOf<String?>(null) }
     DemoCard(
+        DEMO_SOURCE,
         "가입 폼 검증",
         "입력란을 처음 떠난 뒤부터 오류가 보이고, 가입을 누르면 첫 오류 칸으로 스크롤해 포커스를 옮깁니다. " +
             "이메일은 taken@kinetica.dev를 넣으면 서버 확인에서 걸립니다.",
@@ -135,6 +138,7 @@ private val TakenEmail = KFormAsyncRule { value, _ ->
 private fun PhoneCard() {
     var phone by rememberSaveable(stateSaver = KPhoneNumber.Saver) { mutableStateOf(KPhoneNumber.parse("+82 10-1234-5678")) }
     DemoCard(
+        DEMO_SOURCE,
         "전화번호 입력",
         "국기를 누르면 국가를 검색해 고릅니다. 나라마다 자리 묶음이 다르고, +1 415 555 0100처럼 국제 형식을 붙여 넣으면 국가가 함께 바뀝니다.",
     ) {
@@ -168,6 +172,7 @@ private fun LoadMoreCard() {
         pages < PAGE_COUNT
     }
     DemoCard(
+        DEMO_SOURCE,
         "목록 끝 자동 불러오기",
         "끝에서 네 줄이 남으면 다음 쪽을 부르고, 실패하면 다시 시도 버튼을, 다 불렀으면 끝 문구를 보입니다. 세 번째 쪽은 한 번 실패합니다.",
     ) {

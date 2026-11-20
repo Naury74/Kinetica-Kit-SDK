@@ -72,6 +72,8 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Currency
 
+private const val DEMO_SOURCE = "ComponentsData.kt"
+
 /** 데이터·도메인 탭: 대시보드, 배송 추적, 결제 단계, 요금제, 송금처럼 실제 화면에 놓아 본다. */
 @Composable
 internal fun DataDomainTab(padding: PaddingValues, connection: NestedScrollConnection) {
@@ -99,7 +101,7 @@ private val MONTHS = listOf("1월", "2월", "3월", "4월", "5월", "6월")
 private fun DashboardScene() {
     var stacked by rememberSaveable { mutableIntStateOf(0) }
     val colors = KChartPalettes.categorical(KineticaTheme.surface)
-    DemoCard("대시보드", "숫자 카드는 변화율과 흐름을 함께 보이고, 지출처럼 내려야 좋은 지표는 색이 뒤집힙니다. 차트를 누르거나 끌면 값이 뜹니다.") {
+    DemoCard(DEMO_SOURCE, "대시보드", "숫자 카드는 변화율과 흐름을 함께 보이고, 지출처럼 내려야 좋은 지표는 색이 뒤집힙니다. 차트를 누르거나 끌면 값이 뜹니다.") {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             KStatCard(
                 "이번 주 방문",
@@ -147,7 +149,7 @@ private fun DashboardScene() {
 @Composable
 private fun GaugePieScene() {
     val colors = KChartPalettes.categorical(KineticaTheme.surface)
-    DemoCard("게이지와 파이", "구간을 준 반원 게이지는 지금 값의 구간 색으로 채웁니다. 파이 조각을 누르면 튀어나옵니다.") {
+    DemoCard(DEMO_SOURCE, "게이지와 파이", "구간을 준 반원 게이지는 지금 값의 구간 색으로 채웁니다. 파이 조각을 누르면 튀어나옵니다.") {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             KGauge(
                 782f,
@@ -181,7 +183,7 @@ private fun GaugePieScene() {
 private fun HeatmapScene() {
     val end = LocalDate.now()
     val workouts = (0 until 150).associate { end.minusDays(it.toLong()) to ((it * 37 + 11) % 7).toFloat() }.filterValues { it > 0f }
-    DemoCard("히트맵", "요일과 시간대별 활동량, 그리고 최근 20주 운동 기록입니다. 시간 축이라 RTL에서도 오른쪽이 최근입니다.") {
+    DemoCard(DEMO_SOURCE, "히트맵", "요일과 시간대별 활동량, 그리고 최근 20주 운동 기록입니다. 시간 축이라 RTL에서도 오른쪽이 최근입니다.") {
         KHeatmap(
             List(5) { r -> List(8) { c -> ((r * 5 + c * 3 + r * c) % 9).toFloat() } },
             Modifier.fillMaxWidth(),
@@ -195,7 +197,7 @@ private fun HeatmapScene() {
 
 @Composable
 private fun DeliveryScene() {
-    DemoCard("배송 추적", "세로 타임라인은 지금 단계 점이 숨 쉬듯 퍼지고, 가로 타임라인은 짧은 단계를 한 줄로 보입니다.") {
+    DemoCard(DEMO_SOURCE, "배송 추적", "세로 타임라인은 지금 단계 점이 숨 쉬듯 퍼지고, 가로 타임라인은 짧은 단계를 한 줄로 보입니다.") {
         KTimeline(
             listOf(
                 KTimelineItem("주문 접수", "결제가 끝났어요", "10:02", KTimelineStatus.Done),
@@ -222,7 +224,7 @@ private fun CheckoutScene() {
     var shoes by rememberSaveable { mutableIntStateOf(1) }
     var socks by rememberSaveable { mutableIntStateOf(0) }
     var done by rememberSaveable { mutableStateOf(false) }
-    DemoCard("결제 단계", "단계 마법사는 단계 표시, 넘어가는 내용, 이전과 다음 버튼을 묶습니다. 끝난 단계 번호를 눌러 되돌아갈 수 있습니다.") {
+    DemoCard(DEMO_SOURCE, "결제 단계", "단계 마법사는 단계 표시, 넘어가는 내용, 이전과 다음 버튼을 묶습니다. 끝난 단계 번호를 눌러 되돌아갈 수 있습니다.") {
         KWizard(wizard, listOf("장바구니", "배송", "결제"), onFinish = { done = true }, nextEnabled = shoes + socks > 0) { step ->
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (step) {
@@ -263,7 +265,7 @@ private fun CartLine(name: String, price: Double, original: Double?, stepper: @C
 @Composable
 private fun ProfileHeaderScene() {
     var following by rememberSaveable { mutableStateOf(false) }
-    DemoCard("프로필 머리", "커버 위에 아바타를 겹치고 숫자 칸과 버튼 줄을 놓습니다. 숫자 칸은 누를 수 있습니다.") {
+    DemoCard(DEMO_SOURCE, "프로필 머리", "커버 위에 아바타를 겹치고 숫자 칸과 버튼 줄을 놓습니다. 숫자 칸은 누를 수 있습니다.") {
         KProfileHeader(
             "김하늘",
             avatar = KAvatarData("김하늘"),
@@ -288,7 +290,7 @@ private fun ProfileHeaderScene() {
 private fun PricingScene() {
     var yearly by rememberSaveable { mutableStateOf(true) }
     var plan by rememberSaveable { mutableIntStateOf(1) }
-    DemoCard("요금제", "결제 기간을 바꾸면 가격이 바뀌고, 추천 요금제에는 위 테두리에 배지가 걸립니다.") {
+    DemoCard(DEMO_SOURCE, "요금제", "결제 기간을 바꾸면 가격이 바뀌고, 추천 요금제에는 위 테두리에 배지가 걸립니다.") {
         KBillingPeriodToggle(yearly, { yearly = it }, yearlyBadge = "2개월 무료")
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             KPricingCard(
@@ -312,7 +314,7 @@ private fun PricingScene() {
 private fun TransferScene() {
     var amount by rememberSaveable { mutableStateOf("") }
     val over = (amount.toBigDecimalOrNull() ?: BigDecimal.ZERO) > BigDecimal(1_200_000)
-    DemoCard("송금", "키패드로만 입력하고 금액은 통화 형식으로 굴러가며 바뀝니다. 지우기 키를 길게 누르면 모두 지웁니다.") {
+    DemoCard(DEMO_SOURCE, "송금", "키패드로만 입력하고 금액은 통화 형식으로 굴러가며 바뀝니다. 지우기 키를 길게 누르면 모두 지웁니다.") {
         KAmountInput(
             amount,
             { amount = it },
@@ -334,7 +336,7 @@ private fun TransferScene() {
 private fun PinScene() {
     var pin by rememberSaveable { mutableStateOf("") }
     var wrong by rememberSaveable { mutableStateOf(false) }
-    DemoCard("PIN 입력", "여섯 자리를 다 넣으면 확인합니다. 123456이 아니면 점이 빨갛게 흔들립니다. 지문 버튼은 바로 통과합니다.") {
+    DemoCard(DEMO_SOURCE, "PIN 입력", "여섯 자리를 다 넣으면 확인합니다. 123456이 아니면 점이 빨갛게 흔들립니다. 지문 버튼은 바로 통과합니다.") {
         Column(
             Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -379,7 +381,7 @@ private fun ScheduleScene() {
     var dateOpen by rememberSaveable { mutableStateOf(false) }
     var timeOpen by rememberSaveable { mutableStateOf(false) }
     val format = DateTimeFormatter.ofPattern("M월 d일")
-    DemoCard("일정", "주간 띠를 넘겨 날짜를 고르고, 기간과 시간 범위는 빠른 선택이 있는 다이얼로그로 고릅니다.") {
+    DemoCard(DEMO_SOURCE, "일정", "주간 띠를 넘겨 날짜를 고르고, 기간과 시간 범위는 빠른 선택이 있는 다이얼로그로 고릅니다.") {
         KWeekStrip(day, { day = it }, Modifier.fillMaxWidth(), events = {
             if (it.dayOfMonth % 4 ==
                 0

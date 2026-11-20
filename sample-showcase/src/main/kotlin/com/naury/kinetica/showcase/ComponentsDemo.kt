@@ -108,6 +108,8 @@ import com.naury.kinetica.ui.spotlight
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
+private const val DEMO_SOURCE = "ComponentsDemo.kt"
+
 /**
  * 컴포넌트 모음: kinetica-ui 컴포넌트를 종류별 탭(기본, 입력, 미디어, 효과, 버튼·칩·카드 등)으로 나눠 눌러 본다.
  * 탭 바는 큰 제목 아래에 붙어 있고, 탭마다 목록이 따로 스크롤된다. [initialTab]은 처음 열 탭의 순서다(UI 키트 허브에서 분류를 눌러 들어올 때).
@@ -257,7 +259,7 @@ private fun DemoDial(open: Boolean, onOpenChange: (Boolean) -> Unit, notify: (St
 @Composable
 private fun ButtonsCard() {
     var loading by remember { mutableStateOf(false) }
-    DemoCard("버튼", "채움, 옅은 색, 글래스, 글자만 있는 버튼입니다. 누르면 젤리처럼 눌리고, 로딩 중에는 폭을 유지한 채 링이 돕니다.") {
+    DemoCard(DEMO_SOURCE, "버튼", "채움, 옅은 색, 글래스, 글자만 있는 버튼입니다. 누르면 젤리처럼 눌리고, 로딩 중에는 폭을 유지한 채 링이 돕니다.") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             KButton("결제하기", { loading = !loading }, loading = loading)
             KButton("장바구니", {}, variant = KVariant.Tonal)
@@ -277,7 +279,7 @@ private fun ButtonsCard() {
 private fun StepperCard() {
     var count by rememberSaveable { mutableIntStateOf(2) }
     var chips by rememberSaveable { mutableStateOf(setOf(0)) }
-    DemoCard("스테퍼, 칩, 배지", "숫자는 굴러가며 바뀌고, 길게 누르면 점점 빨라집니다. 배지는 숫자가 바뀔 때 톡 튑니다.") {
+    DemoCard(DEMO_SOURCE, "스테퍼, 칩, 배지", "숫자는 굴러가며 바뀌고, 길게 누르면 점점 빨라집니다. 배지는 숫자가 바뀔 때 톡 튑니다.") {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             KStepper(count, { count = it }, range = 0..120)
             // 앱 아이콘처럼 그린 알림 아이콘에 배지를 붙인다.
@@ -296,7 +298,7 @@ private fun StepperCard() {
 @Composable
 private fun ProgressCard() {
     var progress by remember { mutableFloatStateOf(0.35f) }
-    DemoCard("진행 표시", "값이 바뀌면 용수철처럼 따라가고, 물결을 켜면 액체가 차오르듯 출렁입니다.") {
+    DemoCard(DEMO_SOURCE, "진행 표시", "값이 바뀌면 용수철처럼 따라가고, 물결을 켜면 액체가 차오르듯 출렁입니다.") {
         KProgressBar(progress, Modifier.fillMaxWidth(), thickness = 12.dp, wave = true)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             KProgressRing(progress, Modifier.size(88.dp), wave = true) { Label("${(progress * 100).toInt()}%", 16, FontWeight.Bold) }
@@ -312,7 +314,7 @@ private fun InputCard() {
     var email by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var tries by rememberSaveable { mutableIntStateOf(0) }
-    DemoCard("검색과 입력", "검색창을 누르면 취소 버튼이 밀려 들어옵니다. 이메일 형식이 틀리면 테두리가 빨개지며 흔들립니다.") {
+    DemoCard(DEMO_SOURCE, "검색과 입력", "검색창을 누르면 취소 버튼이 밀려 들어옵니다. 이메일 형식이 틀리면 테두리가 빨개지며 흔들립니다.") {
         KSearchBar(query, { query = it }, {}, placeholder = "메뉴나 가게 이름")
         KTextField(
             email,
@@ -342,7 +344,7 @@ private fun PickerCard() {
     var date by rememberSaveable { mutableStateOf(LocalDate.now()) }
     var hour by rememberSaveable { mutableIntStateOf(9) }
     var minute by rememberSaveable { mutableIntStateOf(30) }
-    DemoCard("휠 피커", "iOS처럼 원통에 붙은 휠입니다. 굴리면 항목마다 가볍게 진동하고 가운데에 맞춰 멈춥니다.") {
+    DemoCard(DEMO_SOURCE, "휠 피커", "iOS처럼 원통에 붙은 휠입니다. 굴리면 항목마다 가볍게 진동하고 가운데에 맞춰 멈춥니다.") {
         KDatePicker(date, { date = it }, Modifier.fillMaxWidth())
         KTimePicker(hour, minute, { h, m ->
             hour = h
@@ -354,7 +356,7 @@ private fun PickerCard() {
 @Composable
 private fun CarouselCard() {
     val pager = rememberPagerState { PHOTO_COLORS.size }
-    DemoCard("캐러셀", "옆 카드가 살짝 보이고, 멀어질수록 작아지며 기웁니다. 아래 인디케이터가 액체처럼 이어집니다.") {
+    DemoCard(DEMO_SOURCE, "캐러셀", "옆 카드가 살짝 보이고, 멀어질수록 작아지며 기웁니다. 아래 인디케이터가 액체처럼 이어집니다.") {
         KCarousel(PHOTO_COLORS.size, Modifier.fillMaxWidth().height(180.dp), state = pager) { page ->
             Box(Modifier.fillMaxSize().clip(kitShape { card }).background(Brush.linearGradient(PHOTO_COLORS[page])))
         }
@@ -366,7 +368,7 @@ private fun CarouselCard() {
 private fun CardStackCard(notify: (String) -> Unit) {
     val stack = rememberSwipeCardStackState()
     val scope = rememberCoroutineScope()
-    DemoCard("카드 더미", "카드를 끌어 좌우로 던집니다. 넘긴 카드는 되돌릴 수 있습니다.") {
+    DemoCard(DEMO_SOURCE, "카드 더미", "카드를 끌어 좌우로 던집니다. 넘긴 카드는 되돌릴 수 있습니다.") {
         SwipeCardStack(
             PEOPLE,
             { name, direction -> notify(if (direction == SwipeDirection.Right) "$name 좋아요" else "$name 넘김") },
@@ -396,7 +398,7 @@ private fun CardStackCard(notify: (String) -> Unit) {
 @Composable
 private fun TextEffectsCard() {
     var round by remember { mutableIntStateOf(0) }
-    DemoCard("글자 효과", "빛이 흐르는 글자, 색이 흐르는 글자, 뒤섞였다 맞춰지는 글자. 카드에 손가락을 대고 움직여 보세요.") {
+    DemoCard(DEMO_SOURCE, "글자 효과", "빛이 흐르는 글자, 색이 흐르는 글자, 뒤섞였다 맞춰지는 글자. 카드에 손가락을 대고 움직여 보세요.") {
         KSurface(Modifier.fillMaxWidth().spotlight(shape = innerShape).sparkle(), shape = innerShape) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ShimmerText("밀어서 잠금 해제", style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold))
@@ -410,7 +412,7 @@ private fun TextEffectsCard() {
 
 @Composable
 private fun NotifyCard(onIsland: () -> Unit, onTimer: () -> Unit, onSnackbar: () -> Unit) {
-    DemoCard("알림", "화면 위 캡슐이 부풀며 알림이 되고, 아래 스낵바는 되돌리기 버튼과 남은 시간을 보여 줍니다. 오른쪽 아래 버튼도 눌러 보세요.") {
+    DemoCard(DEMO_SOURCE, "알림", "화면 위 캡슐이 부풀며 알림이 되고, 아래 스낵바는 되돌리기 버튼과 남은 시간을 보여 줍니다. 오른쪽 아래 버튼도 눌러 보세요.") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Pill("메시지 알림", onClick = onIsland)
             Pill("타이머", onClick = onTimer)

@@ -46,6 +46,8 @@ import com.naury.kinetica.ui.imageViewerSource
 import com.naury.kinetica.ui.kClickable
 import com.naury.kinetica.ui.rememberKImageViewerState
 
+private const val DEMO_SOURCE = "ComponentsPicker.kt"
+
 /**
  * 사진 고르기 데모. 제목을 눌러 앨범을 바꾸고, 썸네일을 누르면 고른 순서가 붙는다.
  * 아래 '크게 보기'로 뷰어를 열면 위 바의 표시로 고르고 아래 필름 줄로 옮겨 다닌다.
@@ -61,7 +63,7 @@ internal fun PhotoPickerCard() {
         if (!selection.remove(index)) selection += index
     }
     fun orderOf(index: Int): Int? = selection.indexOf(index).takeIf { it >= 0 }?.plus(1)
-    DemoCard("사진 고르기", "제목을 눌러 앨범을 고릅니다. 사진을 누르면 고른 순서가 붙고, 크게 보기에서는 위 버튼으로 고르고 필름 줄로 옮겨 다닙니다.") {
+    DemoCard(DEMO_SOURCE, "사진 고르기", "제목을 눌러 앨범을 고릅니다. 사진을 누르면 고른 순서가 붙고, 크게 보기에서는 위 버튼으로 고르고 필름 줄로 옮겨 다닙니다.") {
         KTopAppBar(
             title = {
                 KTopAppBarDropdownTitle(album, expanded = albumOpen, onClick = { albumOpen = !albumOpen }, onClickLabel = "앨범 고르기")

@@ -66,6 +66,8 @@ import com.naury.kinetica.ui.KStatus
 import com.naury.kinetica.ui.KTone
 import com.naury.kinetica.ui.rememberKReactionState
 
+private const val DEMO_SOURCE = "ComponentsCall.kt"
+
 /** 컴포넌트 데모에서 '통화' 탭의 순서 */
 internal const val CALL_TAB = 9
 
@@ -95,7 +97,7 @@ internal fun CallTab(padding: PaddingValues, connection: NestedScrollConnection)
 private fun ControlsCard() {
     var muted by remember { mutableStateOf(true) }
     var sharing by remember { mutableStateOf(false) }
-    DemoCard("조작 버튼과 도크", "KCallControlButton은 켜짐, 진행 중, 위험 상태와 배지를 보여 줍니다. KCallDock은 좁으면 원을 줄이고 남는 버튼을 '더보기'로 접습니다.") {
+    DemoCard(DEMO_SOURCE, "조작 버튼과 도크", "KCallControlButton은 켜짐, 진행 중, 위험 상태와 배지를 보여 줍니다. KCallDock은 좁으면 원을 줄이고 남는 버튼을 '더보기'로 접습니다.") {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             KCallControlButton(KIcons.Mic, "마이크", { muted = !muted }, checked = muted, checkedIcon = KIcons.MicOff)
             KCallControlButton(KCallIcons.ScreenShare, "화면 공유", {
@@ -121,7 +123,7 @@ private fun demoDock(muted: Boolean, sharing: Boolean, onMute: () -> Unit, onSha
 @Composable
 private fun TilesCard() {
     var pinned by remember { mutableStateOf(false) }
-    DemoCard("참가자 타일", "영상 슬롯, 말하는 중 글로우 테두리, 마이크 꺼짐, 손 들기, 약한 연결 표시. 길게 누르면 고정합니다.") {
+    DemoCard(DEMO_SOURCE, "참가자 타일", "영상 슬롯, 말하는 중 글로우 테두리, 마이크 꺼짐, 손 들기, 약한 연결 표시. 길게 누르면 고정합니다.") {
         Row(Modifier.fillMaxWidth().height(180.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             KParticipantTile(
                 "윤아",
@@ -148,7 +150,7 @@ private fun TilesCard() {
 private fun GridCard() {
     var count by rememberSaveable { mutableIntStateOf(4) }
     var focus by rememberSaveable { mutableStateOf(false) }
-    DemoCard("참가자 격자", "인원과 화면 비율에 맞춰 열 수를 고르고, 크게 보기는 큰 화면과 한 줄 띠로 바뀝니다. 2명이면 내 화면이 모서리 작은 창이 되어 끌어 옮길 수 있습니다.") {
+    DemoCard(DEMO_SOURCE, "참가자 격자", "인원과 화면 비율에 맞춰 열 수를 고르고, 크게 보기는 큰 화면과 한 줄 띠로 바뀝니다. 2명이면 내 화면이 모서리 작은 창이 되어 끌어 옮길 수 있습니다.") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KButton("빼기", { if (count > 1) count-- }, size = KButtonSize.Small, tone = KTone.Neutral)
             KButton("더하기", { if (count < 12) count++ }, size = KButtonSize.Small)
@@ -180,7 +182,7 @@ private fun GridCard() {
 @Composable
 private fun BarCard() {
     val start = remember { SystemClock.elapsedRealtime() - 754_000 }
-    DemoCard("상단 바와 표시기", "글자가 커져도 끝 버튼은 밀려나지 않습니다. 시간은 바뀐 자리만 굴러 올라가고, 소리 크기는 그리기 단계에서만 읽습니다.") {
+    DemoCard(DEMO_SOURCE, "상단 바와 표시기", "글자가 커져도 끝 버튼은 밀려나지 않습니다. 시간은 바뀐 자리만 굴러 올라가고, 소리 크기는 그리기 단계에서만 읽습니다.") {
         KCallTopBar(
             title = "주간 디자인 싱크",
             startedAtMillis = start,
@@ -203,7 +205,7 @@ private fun BarCard() {
 private fun StatusCard() {
     var index by rememberSaveable { mutableIntStateOf(0) }
     val statuses = listOf(KCallStatus.Connecting, KCallStatus.Reconnecting, KCallStatus.Ended, KCallStatus.Failed)
-    DemoCard("상태 화면", "연결 중과 재연결은 펄스 링이 퍼지고, 문구가 바뀌면 TalkBack이 읽어 줍니다. 실패하면 다시 시도와 오류 코드를 보여 줍니다.") {
+    DemoCard(DEMO_SOURCE, "상태 화면", "연결 중과 재연결은 펄스 링이 퍼지고, 문구가 바뀌면 TalkBack이 읽어 줍니다. 실패하면 다시 시도와 오류 코드를 보여 줍니다.") {
         KSegmentedControl(listOf("연결", "재연결", "종료", "실패"), index, { index = it }, Modifier.fillMaxWidth())
         Box(
             Modifier.fillMaxWidth().consumeWindowInsets(WindowInsets.safeDrawing).height(460.dp).clip(
@@ -227,7 +229,7 @@ private fun StatusCard() {
 
 @Composable
 private fun IncomingCard() {
-    DemoCard("걸려 온 전화", "KIncomingCall은 내용만, KIncomingCallScreen은 배경까지 그립니다. 영상 통화면 음성과 영상 받기를 나눕니다.") {
+    DemoCard(DEMO_SOURCE, "걸려 온 전화", "KIncomingCall은 내용만, KIncomingCallScreen은 배경까지 그립니다. 영상 통화면 음성과 영상 받기를 나눕니다.") {
         Box(
             Modifier.fillMaxWidth().consumeWindowInsets(WindowInsets.safeDrawing).height(520.dp).clip(
                 kitShape {
@@ -244,7 +246,7 @@ private fun IncomingCard() {
 @Composable
 private fun ListsCard() {
     var route by remember { mutableStateOf("bt") }
-    DemoCard("참가자 목록과 오디오 출력", "참가자 행은 상태를 글자로도 써서 TalkBack이 한 번에 읽습니다. 오디오 출력은 행 전체가 라디오 버튼입니다.") {
+    DemoCard(DEMO_SOURCE, "참가자 목록과 오디오 출력", "참가자 행은 상태를 글자로도 써서 TalkBack이 한 번에 읽습니다. 오디오 출력은 행 전체가 라디오 버튼입니다.") {
         KParticipantRow("박준호", role = "진행자", muted = true, handRaised = true, onPin = {}, onRemove = {})
         KParticipantRow("윤아", speaking = true, audioLevel = { 0.6f }, onPin = {})
         KAudioRouteList(
@@ -267,7 +269,7 @@ private fun NoticesCard() {
     var anchor by remember { mutableStateOf<Rect?>(null) }
     var hand by remember { mutableStateOf(true) }
     val start = remember { SystemClock.elapsedRealtime() - 95_000 }
-    DemoCard("알림과 반응", "경고 배너, 버튼을 가리키는 말풍선, 손 든 동안의 캡슐, 통화 중 캡슐, 떠오르는 반응입니다.") {
+    DemoCard(DEMO_SOURCE, "알림과 반응", "경고 배너, 버튼을 가리키는 말풍선, 손 든 동안의 캡슐, 통화 중 캡슐, 떠오르는 반응입니다.") {
         KCallBanner("화면을 공유하고 있어요. 알림도 함께 보여요.", status = KStatus.Error, actionLabel = "중지", onAction = {})
         KRaisedHandPill(hand, { hand = false })
         KOngoingCallPill(start, {}, label = "윤아", onEnd = {})
@@ -292,7 +294,7 @@ private fun LobbyCard() {
     var mic by remember { mutableStateOf(true) }
     var camera by remember { mutableStateOf(true) }
     var name by remember { mutableStateOf("김하늘") }
-    DemoCard("입장 전 화면과 내 작은 창", "카메라 미리보기, 마이크 소리 크기, 켜고 끄기, 이름, 참여 버튼. 미리보기 위 작은 창은 끌어서 모서리에 붙습니다.") {
+    DemoCard(DEMO_SOURCE, "입장 전 화면과 내 작은 창", "카메라 미리보기, 마이크 소리 크기, 켜고 끄기, 이름, 참여 버튼. 미리보기 위 작은 창은 끌어서 모서리에 붙습니다.") {
         Box(Modifier.fillMaxWidth().consumeWindowInsets(WindowInsets.safeDrawing).height(640.dp)) {
             KCallLobby(
                 "주간 디자인 싱크",

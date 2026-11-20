@@ -75,13 +75,15 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.launch
 
+private const val DEMO_SOURCE = "GlassFxDemos.kt"
+
 /**
  * iOS 26 Liquid Glass 계열 효과 묶음: 렌즈 손잡이, 탭 바 렌즈, 녹아 붙는 글래스, 점진 블러, 떠 있는 글래스 시트.
  * 맨 위 비교 칸에서 효과를 끄면 같은 화면을 기존 동작으로 그려, 같은 조작으로 프레임 시간을 번갈아 잴 수 있다.
  */
 internal fun LazyListScope.glassFxDemos(mode: MutableIntState) {
     item {
-        DemoCard("효과 비교", "효과를 끄면 아래 카드가 모두 기존 동작으로 바뀝니다. 같은 조작을 번갈아 해 보며 차이를 비교하세요.") {
+        DemoCard(DEMO_SOURCE, "효과 비교", "효과를 끄면 아래 카드가 모두 기존 동작으로 바뀝니다. 같은 조작을 번갈아 해 보며 차이를 비교하세요.") {
             KSegmentedControl(listOf("효과 켜기", "효과 끄기"), mode.intValue, { mode.intValue = it }, Modifier.fillMaxWidth())
         }
     }
@@ -99,6 +101,7 @@ private fun LensControlsCard(fx: Boolean) {
     var wifi by rememberSaveable { mutableStateOf(true) }
     var range by rememberSaveable { mutableIntStateOf(0) }
     DemoCard(
+        DEMO_SOURCE,
         "유리 렌즈 손잡이",
         "손잡이를 잡고 있는 동안 유리 방울로 부풀어 아래 트랙을 확대합니다. 세그먼트는 선택된 칸을 잡고 옆으로 끌어 옮길 수 있습니다.",
     ) {
@@ -118,7 +121,7 @@ private fun LensRulerCard(fx: Boolean) {
     val scope = rememberCoroutineScope()
     var x by remember { mutableFloatStateOf(0.5f) }
     var width by remember { mutableIntStateOf(1) }
-    DemoCard("렌즈 수정자", "glassLens를 직접 붙인 눈금자입니다. 손잡이를 끌면 렌즈가 지나가는 숫자를 확대하고, 놓으면 불투명한 손잡이로 돌아옵니다.") {
+    DemoCard(DEMO_SOURCE, "렌즈 수정자", "glassLens를 직접 붙인 눈금자입니다. 손잡이를 끌면 렌즈가 지나가는 숫자를 확대하고, 놓으면 불투명한 손잡이로 돌아옵니다.") {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -152,7 +155,7 @@ private fun LensRulerCard(fx: Boolean) {
 private fun LensTabBarCard(fx: Boolean) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf(KTab("홈", KIcons.Home), KTab("검색", KIcons.Search), KTab("알림", KIcons.Bell), KTab("설정", KIcons.Settings))
-    DemoCard("탭 바 렌즈", "선택된 탭을 잡고 끌면 인디케이터가 렌즈가 되어 지나가는 탭을 확대합니다. 놓으면 가까운 탭에 붙습니다.") {
+    DemoCard(DEMO_SOURCE, "탭 바 렌즈", "선택된 탭을 잡고 끌면 인디케이터가 렌즈가 되어 지나가는 탭을 확대합니다. 놓으면 가까운 탭에 붙습니다.") {
         KFloatingTabBar(tabs, tab, { tab = it }, lens = fx)
     }
 }
@@ -172,7 +175,7 @@ private fun GlassGroupCard(fx: Boolean) {
         scope.launch { spread.animateTo(if (open) 1f else 0f, spring(0.7f, Spring.StiffnessVeryLow)) }
         Unit
     }
-    DemoCard("녹아 붙는 글래스", "가운데 버튼을 누르면 버튼들이 펼쳐지며 갈라지고, 다시 누르면 하나로 녹아 붙습니다. 배경이 판을 통해 비칩니다.") {
+    DemoCard(DEMO_SOURCE, "녹아 붙는 글래스", "가운데 버튼을 누르면 버튼들이 펼쳐지며 갈라지고, 다시 누르면 하나로 녹아 붙습니다. 배경이 판을 통해 비칩니다.") {
         Box(Modifier.fillMaxWidth().height(260.dp).clip(innerShape)) {
             ColorfulBackdrop(backdrop)
             CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
@@ -225,7 +228,7 @@ private fun BoxScope.FabCluster(spread: () -> Float, open: Boolean, onToggle: ()
 @Composable
 private fun EdgeBlurCard(fx: Boolean) {
     val list = rememberLazyListState()
-    DemoCard("점진 블러", "목록 위아래 끝에서 내용이 점점 흐려지며 사라집니다. 맨 위에서는 위쪽이 흐려지지 않습니다.") {
+    DemoCard(DEMO_SOURCE, "점진 블러", "목록 위아래 끝에서 내용이 점점 흐려지며 사라집니다. 맨 위에서는 위쪽이 흐려지지 않습니다.") {
         Box(Modifier.fillMaxWidth().height(320.dp).clip(innerShape)) {
             val edge = if (fx) Modifier.scrollEdgeBlur(list, top = 56.dp, bottom = 56.dp) else Modifier.verticalFadingEdges(list, 56.dp)
             LazyColumn(Modifier.fillMaxSize().then(edge), state = list) {
@@ -248,7 +251,7 @@ private fun EdgeBlurCard(fx: Boolean) {
 private fun FloatingSheetCard(fx: Boolean) {
     val backdrop = rememberGlassBackdrop()
     val sheet = rememberKDetentSheetState(listOf(Detent.Peek(96.dp), Detent.Fraction(0.5f), Detent.Full))
-    DemoCard("떠 있는 글래스 시트", "낮은 높이에서는 가장자리에서 떨어진 유리 판이고, 맨 위로 끌어 올리면 가장자리에 붙으며 불투명해집니다.") {
+    DemoCard(DEMO_SOURCE, "떠 있는 글래스 시트", "낮은 높이에서는 가장자리에서 떨어진 유리 판이고, 맨 위로 끌어 올리면 가장자리에 붙으며 불투명해집니다.") {
         Box(Modifier.fillMaxWidth().height(440.dp).clip(innerShape)) {
             ColorfulBackdrop(backdrop)
             CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {

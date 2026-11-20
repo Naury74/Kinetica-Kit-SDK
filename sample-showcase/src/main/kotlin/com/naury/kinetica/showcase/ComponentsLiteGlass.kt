@@ -34,11 +34,14 @@ import com.naury.kinetica.ui.SurfaceStyle
 import com.naury.kinetica.ui.SurfaceStyles
 import com.naury.kinetica.ui.kSurface
 
+private const val DEMO_SOURCE = "ComponentsLiteGlass.kt"
+
 /** 블러 없는 가벼운 유리와 세로 동작 버튼. 편집 화면의 캔버스 위 버튼과 하단 도구 줄을 흉내 낸다. */
 @Composable
 internal fun LiteGlassCard() {
     var tool by rememberSaveable { mutableIntStateOf(0) }
     DemoCard(
+        DEMO_SOURCE,
         "가벼운 유리와 도구 버튼",
         "LiteGlass는 블러 없이 채움, 광택, 테두리, 그림자로만 그려 API 26에서도 같은 모양입니다. 아래 줄은 아이콘 위, 이름 아래인 도구 버튼입니다.",
     ) {

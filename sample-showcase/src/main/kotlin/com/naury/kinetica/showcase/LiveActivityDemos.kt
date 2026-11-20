@@ -82,6 +82,8 @@ import kotlin.random.Random
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val DEMO_SOURCE = "LiveActivityDemos.kt"
+
 /** 오래 떠 있는 활동, 시간 캡슐, 음성 녹음 버튼, 파형 데모 카드들. */
 internal fun LazyListScope.liveActivityDemos() {
     item { LiveActivityCard() }
@@ -104,6 +106,7 @@ private fun LiveActivityCard() {
         delivery.animateTo(0.9f, tween(60_000, easing = LinearEasing))
     }
     DemoCard(
+        DEMO_SOURCE,
         "라이브 액티비티",
         "배달, 타이머, 녹음처럼 오래 이어지는 활동을 캡슐로 띄웁니다. 둘을 켜면 뒤 활동이 원으로 떨어져 나오고, 누르거나 길게 누르면 큰 화면으로 부풉니다. " +
             "펼친 화면은 다시 누르거나 가장자리 쪽으로 밀면 접힙니다.",
@@ -291,7 +294,7 @@ private fun TimePillsCard() {
     var round by remember { mutableIntStateOf(0) }
     val ends = remember(round) { System.currentTimeMillis() + 45_000L }
     val started = remember(round) { System.currentTimeMillis() }
-    DemoCard("시간 캡슐", "초가 바뀔 때 숫자가 굴러가고, 링과 막대가 남은 몫만큼 부드럽게 줄어듭니다. 라이브 액티비티 슬롯에 그대로 넣을 수 있습니다.") {
+    DemoCard(DEMO_SOURCE, "시간 캡슐", "초가 바뀔 때 숫자가 굴러가고, 링과 막대가 남은 몫만큼 부드럽게 줄어듭니다. 라이브 액티비티 슬롯에 그대로 넣을 수 있습니다.") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             KCountdownPill(ends, 45_000L, label = "남은 시간", surface = KineticaTheme.surface)
             KCountdownPill(ends, 45_000L, label = "남은 시간", progress = KPillProgress.Bar, surface = KineticaTheme.surface)
@@ -310,6 +313,7 @@ private fun VoiceRecorderCard() {
     val level = rememberFakeLevel(recorder.isActive)
     var note by remember { mutableStateOf("마이크를 길게 눌러 보세요.") }
     DemoCard(
+        DEMO_SOURCE,
         "음성 녹음 버튼",
         "길게 눌러 녹음하고, 떼면 보냅니다. 누른 채 위로 밀면 잠겨서 손을 떼도 이어지고, 시작 쪽으로 밀면 취소됩니다. " +
             "채팅 입력줄의 voiceButton 자리에 넣었습니다.",
@@ -384,7 +388,7 @@ private fun WaveformCard() {
     var live by remember { mutableStateOf(true) }
     val level = rememberFakeLevel(live)
     val clip = remember { VoiceClip(7, 23_000L) }
-    DemoCard("파형", "위는 녹음 중 소리 크기를 흘려 보이는 막대이고, 아래는 재생 위치 파형입니다. 아래 파형은 누르거나 끌어서 위치를 옮깁니다.") {
+    DemoCard(DEMO_SOURCE, "파형", "위는 녹음 중 소리 크기를 흘려 보이는 막대이고, 아래는 재생 위치 파형입니다. 아래 파형은 누르거나 끌어서 위치를 옮깁니다.") {
         KLiveWaveform({ level.floatValue }, Modifier.fillMaxWidth().height(40.dp), active = live)
         Pill(if (live) "멈추기" else "다시 듣기") { live = !live }
         VoiceClipRow(clip)

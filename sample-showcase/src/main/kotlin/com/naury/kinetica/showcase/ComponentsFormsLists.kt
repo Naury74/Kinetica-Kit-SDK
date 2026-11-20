@@ -40,6 +40,8 @@ import com.naury.kinetica.ui.KTriStateCheckbox
 import com.naury.kinetica.ui.KValueRow
 import com.naury.kinetica.ui.LocalKineticaContentColor
 
+private const val DEMO_SOURCE = "ComponentsFormsLists.kt"
+
 /**
  * 폼과 목록: 설정 앱처럼 꾸민 목록 섹션, 스위치 모양 고르기, 라디오와 체크박스, 입력란 모양 고르기를 입력 탭 맨 위에 놓는다.
  */
@@ -172,7 +174,7 @@ private fun FieldVariantsCard() {
     var weight by rememberSaveable { mutableStateOf("") }
     var bio by rememberSaveable { mutableStateOf("") }
     val shape = FIELD_VARIANTS[variant].second
-    DemoCard("입력란 모양", "같은 폼을 네 가지 모양으로 바꿔 봅니다. 접두와 접미 글자는 라벨이 떠오르면 나타나고, 글자 수 제한을 넘는 입력은 잘립니다.") {
+    DemoCard(DEMO_SOURCE, "입력란 모양", "같은 폼을 네 가지 모양으로 바꿔 봅니다. 접두와 접미 글자는 라벨이 떠오르면 나타나고, 글자 수 제한을 넘는 입력은 잘립니다.") {
         KSegmentedControl(FIELD_VARIANTS.map { it.first }, variant, { variant = it }, Modifier.fillMaxWidth())
         KTextField(nickname, { nickname = it }, "닉네임", Modifier.fillMaxWidth(), variant = shape, prefix = "@", maxLength = 15)
         KTextField(
