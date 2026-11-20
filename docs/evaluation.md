@@ -166,7 +166,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 | 공개 API 관리 | `<모듈>/api/*.api` | 배포 라이브러리 16개(JVM 7개, Android 9개) 모두 `check`가 dump와 비교합니다. 코드가 없는 `kinetica-bom`은 dump가 없습니다([ADR-0005](adr/0005-abi-dumps.md)) |
 | 안정성 | `./gradlew check` | 단위 테스트, Robolectric 화면 테스트, 적대적 입력 fuzz 테스트를 합쳐 1,600여 개 |
 | 안전 | [SECURITY.md](../SECURITY.md) | SDK는 네트워크를 직접 쓰지 않고, 서버 화면도 호스트가 받아 옵니다. 외부 문서는 크기 상한과 검증을 거치고, 웹 URL과 파일 URI 이미지는 열지 않습니다 |
-| 성능 | [performance.md](performance.md), [docs 35 성능](35-ui-kit.md#성능) | 실기기 쇼케이스 스크롤 끊김 0.5% 미만, 보드 스크롤 p50 5 ms, JVM에서 노드 2,000개 장면의 명령 처리 p95 약 0.4 ms |
+| 성능 | [performance.md](performance.md), [docs 35 성능](35-ui-kit.md#성능), [아래 Baseline Profile](#시작-시간과-baseline-profile) | 실기기 쇼케이스 스크롤 끊김 0.5% 미만, 보드 스크롤 p50 5 ms, JVM에서 노드 2,000개 장면의 명령 처리 p95 약 0.4 ms. Android 모듈 aar에 Baseline Profile이 들어 있습니다 |
 | Java | [integration.md#java](integration.md#java) | `kinetica-java`의 정적 진입점과 Java 테스트가 있습니다 |
 
 호스트 앱 빌드와 lint는 배포 artifact로 확인합니다. 기존 판을 덮지 않도록 따로 버전을 줍니다. consumer-check는 저장소 밖 빌드라 `ANDROID_HOME`이 필요합니다.
@@ -214,6 +214,46 @@ export ANDROID_HOME=~/Library/Android/sdk
 size-check/measure.sh                 # 올리고 재기
 SKIP_PUBLISH=1 size-check/measure.sh  # 이미 올린 판으로 다시 재기
 ```
+
+### 시작 시간과 Baseline Profile
+
+Android 라이브러리 모듈의 aar에는 `baseline-prof.txt`가 들어 있습니다. 호스트 앱을 빌드하면 AGP가 이 규칙을 앱 프로파일에 합치고, 설치할 때 그 메서드를 미리 컴파일하므로 첫 실행과 첫 스크롤에서 JIT를 덜 거칩니다. Play로 설치하면 그대로 적용되고, adb나 APK로 설치하는 앱은 `androidx.profileinstaller`가 있어야 적용됩니다(Compose를 쓰면 이미 들어 있습니다). JVM 모듈(core, motion 등)은 jar라 프로파일을 실을 수 없어서, 그 코드는 호스트 앱이 직접 만든 프로파일에만 들어갑니다.
+
+| 프로파일 | 규칙 수(줄) | 들어가는 곳 |
+| --- | --- | --- |
+| `kinetica-ui/src/main/baseline-prof.txt` | 8,475 | `kinetica-ui` aar |
+| `kinetica-ui-notifications/src/main/baseline-prof.txt` | 20 | `kinetica-ui-notifications` aar |
+| `kinetica-render-compose/src/main/baseline-prof.txt` | 5 | `kinetica-render-compose` aar |
+| `sample-showcase/src/main/generated/baselineProfiles/` | 34,964(시작 프로파일 14,576) | 쇼케이스 앱(배포하지 않음) |
+
+보드, 편집기, 재생기 화면은 아직 시나리오에 없어서 `kinetica-board-compose`, `kinetica-editor-compose`, `kinetica-player-compose`에는 프로파일이 없습니다.
+
+프로파일은 `:baselineprofile` 모듈(배포하지 않음)이 sample-showcase를 움직여 만듭니다. 시나리오는 앱 시작, UI 키트 허브 스크롤, 컴포넌트 탭 열 개 스크롤, 다이얼로그와 동작 시트 열고 닫기, 표면과 디자인(글래스) 화면, 메신저 대화 목록, 화면 이동 전환입니다. 갱신 명령은 다음과 같습니다. API 33 이상 기기나 에뮬레이터 하나만 골라 둡니다.
+
+```bash
+export ANDROID_SERIAL=emulator-5554   # adb devices에 보이는 기기 하나
+./gradlew updateBaselineProfiles      # 기기에서 생성 → sample-showcase/src/main/generated/baselineProfiles → 모듈별 src/main/baseline-prof.txt
+./gradlew splitBaselineProfiles       # 기기 없이 모듈별 파일만 다시 나누기
+```
+
+시작 시간과 프레임 시간은 같은 모듈의 Macrobenchmark로 잽니다. 프로파일 없이(`CompilationMode.None`)와 Baseline Profile만 적용해서(`CompilationMode.Partial`)를 한 번에 잽니다.
+
+```bash
+./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest
+# 결과: baselineprofile/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/<기기>/*.json
+```
+
+2026-11-20 측정값입니다. 폴드 에뮬레이터(kinetica_fold, Android 15, 펼친 화면 2076×2152, `-gpu host`)에서 호스트 부하 5~16일 때 쟀습니다. 에뮬레이터는 호스트 CPU를 쓰므로 실제 기기보다 JIT 비용이 작게 보이고 값이 크게 흔들립니다. 참고용으로만 보세요.
+
+| 측정(반복 10회) | 지표 | 프로파일 없음 | Baseline Profile |
+| --- | --- | --- | --- |
+| 콜드 스타트 | 첫 화면 표시 시간 중앙값(최대) | 336 ms(541), 다른 회차 344 ms(814) | 325 ms(408), 다른 회차 355 ms(539) |
+| 허브 스크롤(앱을 새로 띄워 위아래로 세 번씩) | 프레임 CPU 시간 P50 / P90 / P95 / P99 | 33.4 / 51.8 / 59.8 / 84.2 ms | 32.5 / 35.5 / 38.4 / 51.9 ms |
+| 동작 시트 열고 닫기(앱을 새로 띄운 뒤 처음) | 프레임 CPU 시간 P50 / P90 / P95 / P99 | 28.1 / 54.3 / 75.5 / 134.7 ms | 32.6 / 36.5 / 55.8 / 135.0 ms |
+
+시작 시간은 이 에뮬레이터에서 차이가 회차 사이 흔들림보다 작았습니다. 처음 그리는 화면을 스크롤하거나 시트를 처음 열 때는 느린 프레임(P90, P95)이 줄었습니다. P50은 두 경우 모두 30 ms 안팎으로 비슷했습니다.
+
+저사양 실기기 측정은 사람이 기기를 준비해야 합니다. 화면을 켜 두고 잠금을 풀고, 배터리를 넉넉히 충전해 둡니다. 개발자 옵션에서 애니메이션 배율을 1배로 두고, 다른 앱을 닫은 뒤 위 명령을 `ANDROID_SERIAL=<기기>`로 돌립니다. 같은 기기에서 프로파일 유무를 번갈아 재는 이 테스트 구조를 그대로 쓰면 되고, 값은 기기 이름과 Android 버전을 함께 적어 이 표에 더합니다.
 
 ## 6. 알려진 제한
 

@@ -25,6 +25,7 @@ PR을 올리기 전에 이 명령이 통과해야 합니다. CI(`.github/workflo
 
 - 배포 모듈은 라이브러리 16개(JVM 7개, Android 9개)와 BOM(`kinetica-bom`)입니다. 새 SDK 모듈은 루트 `build.gradle.kts`의 `sdkModules`에 넣어야 배포, BOM 제약, Central 묶음 검사에 함께 들어갑니다.
 - 모든 SDK 모듈(JVM과 Android)의 공개 ABI는 `<모듈>/api/<모듈>.api`에 고정되어 있고 `check`가 비교합니다. 의도해서 바꾼 것이라면 `./gradlew updateKotlinAbi`로 파일을 갱신해 함께 커밋하고 CHANGELOG에도 적습니다.
+- 공개 컴포넌트를 크게 바꾸거나 새로 더했으면(첫 화면 구성, 그리는 경로, 자주 쓰는 컴포넌트) Baseline Profile을 다시 만들어 함께 커밋합니다. 명령과 기기 준비는 [docs/evaluation.md](docs/evaluation.md#시작-시간과-baseline-profile)에 있습니다. 쇼케이스 화면 글자를 바꿨다면 `baselineprofile/` 시나리오가 그 글자를 찾는지도 확인합니다.
 - 재생기(`kinetica-player-compose`)의 release 런타임 클래스패스에는 재생에 필요한 render, motion, serialization, core 모듈만 들어가야 합니다. `check`에 포함된 `verifyReleaseClasspath`가 이를 검사합니다.
 
 ## 작업 흐름

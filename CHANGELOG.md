@@ -25,6 +25,7 @@
 - Android Studio 미리보기 지원: `LocalInspectionMode`에서는 글래스가 배경을 기록하지 않고 반투명 대체 색을 칠하고, 셰이더와 블러 효과는 대체 모양으로, 반복 애니메이션은 첫 프레임에서 멈추며, 센서와 접힘 정보는 쓰지 않습니다([docs/35](docs/35-ui-kit.md#미리보기에서의-모습)).
 - 바뀐 함수(`KCircularSlider`, `KSlider`, `KineticaTheme`)의 1.0.0-alpha07 시그니처는 바이너리 호환을 위해 숨긴 오버로드로 남깁니다.
 - 새 모듈 `kinetica-bom`: 모든 Kinetica 모듈의 버전을 한 곳에 적는 BOM. `implementation(platform("com.naurylab:kinetica-bom:<버전>"))` 뒤로는 버전 없이 모듈을 적습니다. 각 모듈도 이 BOM을 품고 있어서, 의존성 그래프에 서로 다른 Kinetica 모듈 버전이 섞이면 Gradle이 모두 높은 쪽으로 맞춥니다. 이 판의 배포 모듈은 `kinetica-ui-testing`과 `kinetica-ui-notifications`를 더한 라이브러리 16개와 BOM 하나입니다([docs/36](docs/36-quick-start.md#1-의존성)).
+- Baseline Profile: `kinetica-ui` 등 Android 모듈의 aar에 `baseline-prof.txt`가 들어갑니다. 호스트 앱을 빌드하면 앱 프로파일에 합쳐져 첫 실행과 첫 스크롤에서 JIT 대신 미리 컴파일된 코드를 씁니다(갱신 방법은 [docs/evaluation.md](docs/evaluation.md#시작-시간과-baseline-profile)).
 
 ### 바뀐 것
 
