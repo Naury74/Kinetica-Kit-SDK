@@ -199,7 +199,7 @@ internal fun ColorAlphaSlider(color: Color, onAlphaChange: (Float) -> Unit, onFi
                 }
             }
             .pointerInput(rtl) {
-                detectHorizontalDragGestures(onDragEnd = { finished() }) { change, _ ->
+                detectHorizontalDragGestures(onDragEnd = { finished() }, onDragCancel = { finished() }) { change, _ ->
                     change.consume()
                     latest(alphaAt(change.position.x, size.width.toFloat(), size.height.toFloat(), rtl))
                 }

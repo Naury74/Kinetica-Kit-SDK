@@ -251,11 +251,15 @@ internal fun Modifier.circleDrag(
         val down = awaitFirstDown(requireUnconsumed = false)
         if (!onDown(down.position)) return@awaitEachGesture
         down.consume()
-        drag(down.id) { change ->
-            onMove(change)
-            change.consume()
+        // 끄는 중에 key가 바뀌거나 비활성이 되어 블록이 취소돼도 잡은 상태를 풀고 끝을 알린다.
+        try {
+            drag(down.id) { change ->
+                onMove(change)
+                change.consume()
+            }
+        } finally {
+            onEnd()
         }
-        onEnd()
     }
 }
 

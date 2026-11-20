@@ -373,7 +373,10 @@ private fun SheetPanel(
     val surface = frame.surface
     val scope = rememberCoroutineScope()
     val design = KineticaTheme.design
-    val connection = remember(drag) { SheetDismissConnection(drag, height, { frame.onDismiss() }) }
+    // 연결은 한 번만 만들므로 처음 받은 frame을 쥐면 플링으로 닫을 때 옛 onDismissRequest를 부른다.
+    val latestFrame by rememberUpdatedState(frame)
+    val latestHeight by rememberUpdatedState(height)
+    val connection = remember(drag) { SheetDismissConnection(drag, { latestHeight() }, { latestFrame.onDismiss() }) }
     Column(
         modifier
             // 태블릿이나 펼친 폴더블에서는 화면 끝까지 늘이지 않고 가운데에 읽기 좋은 폭으로 둔다.

@@ -329,13 +329,17 @@ private fun Modifier.rangeGesture(latest: State<RangeGesture>, thumbs: RangeThum
             val isStart = gesture.pickStart(fractionAt(down.position.x), (overSlop > 0f) != gesture.rtl)
             val grab = if (isStart) thumbs.start else thumbs.end
             scope.launch { grab.animateTo(1f, GrabSpring) }
-            gesture.move(isStart, gesture.model.valueAt(fractionAt(drag.position.x)))
-            horizontalDrag(drag.id) { change ->
-                gesture.move(isStart, gesture.model.valueAt(fractionAt(change.position.x)))
-                change.consume()
+            // 끄는 중에 비활성이 되거나 화면에서 빠지면 이 블록이 취소된다. 그때도 말풍선과 굵은 트랙을 풀고 끝을 알린다.
+            try {
+                gesture.move(isStart, gesture.model.valueAt(fractionAt(drag.position.x)))
+                horizontalDrag(drag.id) { change ->
+                    gesture.move(isStart, gesture.model.valueAt(fractionAt(change.position.x)))
+                    change.consume()
+                }
+            } finally {
+                scope.launch { grab.animateTo(0f, GrabSpring) }
+                gesture.finish()
             }
-            scope.launch { grab.animateTo(0f, GrabSpring) }
-            gesture.finish()
         }
     }
 

@@ -350,14 +350,19 @@ private fun Modifier.signatureInput(state: SignaturePadState, strokeWidth: Dp): 
                 down.consume()
                 view.parent?.requestDisallowInterceptTouchEvent(true)
                 state.begin(down.position.x, down.position.y, base, down.uptimeMillis)
-                do {
-                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
-                    change?.historical?.forEach { state.extend(it.position.x, it.position.y, it.uptimeMillis, base, density) }
-                    change?.let { state.extend(it.position.x, it.position.y, it.uptimeMillis, base, density) }
-                    change?.consume()
-                } while (change?.pressed == true)
-                state.end()
-                view.parent?.requestDisallowInterceptTouchEvent(false)
+                // 그리는 중에 strokeWidth가 바뀌면 이 블록이 취소되고 새로 시작한다. 그리던 획을 남겨 두면 다음 획에 덮여 사라지고
+                // 부모 가로채기도 막힌 채 남으니 finally에서 마무리한다.
+                try {
+                    do {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+                        change?.historical?.forEach { state.extend(it.position.x, it.position.y, it.uptimeMillis, base, density) }
+                        change?.let { state.extend(it.position.x, it.position.y, it.uptimeMillis, base, density) }
+                        change?.consume()
+                    } while (change?.pressed == true)
+                } finally {
+                    state.end()
+                    view.parent?.requestDisallowInterceptTouchEvent(false)
+                }
             }
         }
 }
