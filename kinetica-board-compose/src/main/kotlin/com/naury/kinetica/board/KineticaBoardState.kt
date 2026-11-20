@@ -231,7 +231,12 @@ public class KineticaBoardState private constructor(
         return if (usesBaseLayout) rectOf(node) else layoutRects(session.document.value, activeColumns)[node.id.value]
     }
 
-    /** 저장용 JSON. 지금 목록의 키를 함께 남겨 두어, 다음에 열 때 새로 생긴 위젯과 사용자가 삭제한 위젯을 구분한다. */
+    /**
+     * 저장용 JSON. 지금 목록의 키를 함께 남겨 두어, 다음에 열 때 새로 생긴 위젯과 사용자가 삭제한 위젯을 구분한다.
+     *
+     * @throws IllegalArgumentException 문서가 저장 한도(확장 데이터 256 KiB 등)를 넘은 경우. [rememberKineticaBoardState]와
+     *   [BoardStates]의 자동 저장은 이 예외를 잡아 저장만 건너뛴다.
+     */
     public fun toJson(): String {
         val known = JsonArray(catalog.map { JsonPrimitive(it.key) })
         val document = session.document.value

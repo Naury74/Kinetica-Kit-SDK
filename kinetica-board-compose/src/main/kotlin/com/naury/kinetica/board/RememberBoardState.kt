@@ -1,6 +1,7 @@
 package com.naury.kinetica.board
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -61,12 +62,16 @@ public fun rememberKineticaBoardState(
     val holder = viewModel(key = key) { BoardStateHolder(KineticaBoardState.create(catalog, arrangement, storage.load()), storage) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(holder, lifecycle) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) holder.save() }
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) holder.save()
+        }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
     return holder.state
 }
+
+private const val TAG = "KineticaBoard"
 
 internal class BoardStateHolder(val state: KineticaBoardState, private val storage: BoardStorage) : ViewModel() {
     private val opened = state.document.value
@@ -83,7 +88,9 @@ internal class BoardStateHolder(val state: KineticaBoardState, private val stora
         observed = java.lang.ref.WeakReference(lifecycle)
         lifecycle.addObserver(
             object : DefaultLifecycleObserver {
-                override fun onStop(owner: LifecycleOwner) = save()
+                override fun onStop(owner: LifecycleOwner) {
+                    save()
+                }
 
                 override fun onDestroy(owner: LifecycleOwner) {
                     owner.lifecycle.removeObserver(this)
@@ -93,10 +100,19 @@ internal class BoardStateHolder(val state: KineticaBoardState, private val stora
         )
     }
 
-    fun save() {
+    /** 저장하고 성공 여부를 돌려준다. 문서가 저장 한도를 넘거나 저장소가 예외를 던져도 화면이 가려질 때 앱을 죽이지 않는다. */
+    // 호스트 저장소 구현이 어떤 예외를 던질지 알 수 없다. 저장 실패는 다음 저장에서 다시 시도하면 되므로 기록만 남긴다.
+    @Suppress("TooGenericExceptionCaught")
+    fun save(): Boolean {
         // 읽지 못한 저장본도 덮어쓰면 복구할 수 없으므로 사용자가 배치를 바꾸기 전까지 남겨 둔다.
-        if (state.restoreFailed && state.document.value == opened) return
-        storage.save(state.toJson())
+        if (state.restoreFailed && state.document.value == opened) return false
+        return try {
+            storage.save(state.toJson())
+            true
+        } catch (failure: RuntimeException) {
+            Log.w(TAG, "보드 배치를 저장하지 못했습니다: ${failure::class.java.simpleName}")
+            false
+        }
     }
 
     override fun onCleared() {

@@ -27,7 +27,8 @@ internal fun SceneNode.stackMembers(): List<StackMember> = metadata[STACK_KEY]?.
             val item = element.jsonObject
             val id = item[MEMBER_ID]?.jsonPrimitive?.contentOrNull
             val key = item[MEMBER_KEY]?.jsonPrimitive?.contentOrNull
-            if (id != null && key != null) StackMember(id, key) else null
+            // 손상된 저장본의 id로 NodeId를 만들면 앱 시작에서 예외가 나므로 형식이 맞는 id만 남긴다.
+            if (id != null && key != null && NodeId.isValid(id)) StackMember(id, key) else null
         }
     }.getOrNull()
 }.orEmpty()
@@ -89,8 +90,9 @@ public fun KineticaBoardState.stack(targetId: String, itemId: String): String? {
     // 둘을 지운 뒤 원래 대상이 있던 그리기 순서에 넣는다.
     val index = document.rootOrder.takeWhile { it != target.id }.count { it != item.id }
     if (!commands.beginTransaction("stack")) return null
-    val ok =
-        commands.execute(
+    var ok = false
+    try {
+        ok = commands.execute(
             SceneCommand.RemoveNodes(
                 setOfNotNull(
                     item.id,
@@ -102,7 +104,10 @@ public fun KineticaBoardState.stack(targetId: String, itemId: String): String? {
         ) is CommandResult.Applied &&
             (stackId == target.id.value || commands.execute(SceneCommand.AddNode(stackNode, index)) is CommandResult.Applied) &&
             (stackId != target.id.value || commands.execute(SceneCommand.UpdateProperties(stackNode)) is CommandResult.Applied)
-    if (ok) commands.commitTransaction() else commands.rollbackTransaction()
+    } finally {
+        // 도중에 예외가 나도 트랜잭션을 열어 둔 채 두지 않는다.
+        if (ok) commands.commitTransaction() else commands.rollbackTransaction()
+    }
     return stackId.takeIf { ok }
 }
 
@@ -113,15 +118,27 @@ public fun KineticaBoardState.unstack(stackId: String): Boolean {
     val start = document.value
     val stackNode = NodeId.parseOrNull(stackId)?.let(start::node)
     val members = stackNode?.stackMembers().orEmpty()
-    if (stackNode == null || members.isEmpty() || !commands.beginTransaction("unstack")) return false
+    if (stackNode == null || members.isEmpty()) return false
     val first = members.first()
     val firstNode = stackNode.copy(
         id = NodeId(first.id),
         content = slot(stackNode, first.id),
         metadata = KineticaBoardState.widgetMetadata(first.id, first.key) + stackNode.columnCellsMetadata(),
     )
+    // 값 확인과 노드 준비는 트랜잭션을 열기 전에 끝낸다. 열고 나서 예외가 나도 finally에서 되돌린다.
+    if (!commands.beginTransaction("unstack")) return false
+    var ok = false
+    try {
+        ok = unstackInto(stackNode, firstNode, members, start.rootOrder.indexOf(stackNode.id))
+    } finally {
+        if (ok) commands.commitTransaction() else commands.rollbackTransaction()
+    }
+    return ok
+}
+
+private fun KineticaBoardState.unstackInto(stackNode: SceneNode, firstNode: SceneNode, members: List<StackMember>, index: Int): Boolean {
     var ok = commands.execute(SceneCommand.RemoveNodes(setOf(stackNode.id))) is CommandResult.Applied &&
-        commands.execute(SceneCommand.AddNode(firstNode, start.rootOrder.indexOf(stackNode.id))) is CommandResult.Applied
+        commands.execute(SceneCommand.AddNode(firstNode, index)) is CommandResult.Applied
     members.drop(1).forEach { member ->
         val widget = catalog.firstOrNull { it.key == member.key }
         val placed = widget?.let { placementFor(it, document.value, member.id) }
@@ -134,6 +151,5 @@ public fun KineticaBoardState.unstack(stackId: String): Boolean {
                 SceneCommand.AddNode(node.copy(metadata = KineticaBoardState.widgetMetadata(member.id, member.key) + cells)),
             ) is CommandResult.Applied
     }
-    if (ok) commands.commitTransaction() else commands.rollbackTransaction()
     return ok
 }
