@@ -6,10 +6,10 @@
 
 ### 새 기능
 
-- 새 모듈 `kinetica-ui-testing`: 앱의 Compose 테스트에서 시트, 다이얼로그, 토스트, 스낵바, 아일랜드를 찾고 닫으며, 슬라이더 값과 스위치, 세그먼트를 바꾸고, 테스트 테마(단색 표면, 애니메이션 줄이기)와 멈춘 시계, TalkBack 읽기 문구를 확인하는 도우미. 배포 모듈은 15개가 됩니다([docs/37](docs/37-ui-testing.md)).
+- 새 모듈 `kinetica-ui-testing`: 앱의 Compose 테스트에서 시트, 다이얼로그, 토스트, 스낵바, 아일랜드를 찾고 닫으며, 슬라이더 값과 스위치, 세그먼트를 바꾸고, 테스트 테마(단색 표면, 애니메이션 줄이기)와 멈춘 시계, TalkBack 읽기 문구를 확인하는 도우미.([docs/37](docs/37-ui-testing.md)).
 - `KCircularSlider`의 `trackColors`와 `thumbShowsValueColor`: 트랙을 위치별 색으로 칠하고(색상환이면 `{ Color.hsv(it * 360f, 1f, 1f) }`) 손잡이 안쪽을 지금 위치의 색으로 칠합니다. 주지 않으면 전과 같습니다.
 - `KSlider`의 `lensKeepsThumb`: `lens`일 때 쉬는 손잡이를 캡슐 대신 `thumb` 모양 그대로 둡니다. 잡는 동안에는 그 손잡이가 옅어지며 렌즈가 그 자리를 맡습니다.
-- 새 모듈 `kinetica-ui-notifications`(`com.naury.kinetica.ui.notifications`)의 `KLiveActivityNotificationEffect`와 `KLiveActivityNotifications`: 앱 안 라이브 활동을 시스템 알림으로도 보입니다. Android 16부터는 진행 구간과 지점이 있는 `ProgressStyle` 알림으로 Live Update 승격을 요청하고, 그 아래에서는 일반 진행 알림입니다. 갱신은 초당 한 번으로 묶고, 권한 선언은 모듈 매니페스트에서 합쳐지고 실행 중 요청은 호스트가 합니다. 알림 내용 `KLiveActivityNotification`은 빌더(`KLiveActivityNotification.Builder`, Kotlin은 `KLiveActivityNotification(smallIcon, title, text) { … }`)로 만들고 `copy { … }`로 바꿉니다. 회전이나 접기로 화면이 다시 만들어져도 같은 알림을 이어받고, 프로세스가 죽어 남은 진행 중 알림은 다음 시작 때 정리하거나 제한 시간(기본 10분) 뒤 시스템이 지웁니다. `kinetica-ui`와 따로 둔 까닭은 Android lint의 `NotificationPermission` 검사 때문입니다. `kinetica-ui`만 쓰는 앱은 `POST_NOTIFICATIONS`를 선언하지 않아도 되고, 알림 모듈을 넣으면 모듈 매니페스트의 `POST_NOTIFICATIONS`와 `POST_PROMOTED_NOTIFICATIONS`가 앱에 합쳐집니다. 배포 모듈은 16개가 됩니다([docs/35](docs/35-ui-kit.md#라이브-활동을-시스템-알림으로도-보이기)).
+- 새 모듈 `kinetica-ui-notifications`(`com.naury.kinetica.ui.notifications`)의 `KLiveActivityNotificationEffect`와 `KLiveActivityNotifications`: 앱 안 라이브 활동을 시스템 알림으로도 보입니다. Android 16부터는 진행 구간과 지점이 있는 `ProgressStyle` 알림으로 Live Update 승격을 요청하고, 그 아래에서는 일반 진행 알림입니다. 갱신은 초당 한 번으로 묶고, 권한 선언은 모듈 매니페스트에서 합쳐지고 실행 중 요청은 호스트가 합니다. 알림 내용 `KLiveActivityNotification`은 빌더(`KLiveActivityNotification.Builder`, Kotlin은 `KLiveActivityNotification(smallIcon, title, text) { … }`)로 만들고 `copy { … }`로 바꿉니다. 회전이나 접기로 화면이 다시 만들어져도 같은 알림을 이어받고, 프로세스가 죽어 남은 진행 중 알림은 다음 시작 때 정리하거나 제한 시간(기본 10분) 뒤 시스템이 지웁니다. `kinetica-ui`와 따로 둔 까닭은 Android lint의 `NotificationPermission` 검사 때문입니다. `kinetica-ui`만 쓰는 앱은 `POST_NOTIFICATIONS`를 선언하지 않아도 되고, 알림 모듈을 넣으면 모듈 매니페스트의 `POST_NOTIFICATIONS`와 `POST_PROMOTED_NOTIFICATIONS`가 앱에 합쳐집니다.([docs/35](docs/35-ui-kit.md#라이브-활동을-시스템-알림으로도-보이기)).
 - `KImageCropper`, `KCropControls`, `rememberKCropState`: 손잡이로 틀을 바꾸고 끌어 옮기고 두 손가락으로 확대하는 이미지 자르기. 비율 고정, 90° 회전과 ±45° 미세 회전, 좌우 뒤집기를 하고, 결과는 원본 픽셀 좌표와 정규화 좌표로 받습니다. 비트맵은 `ImageBitmap.cropTo`로 자릅니다.
 - `KScannerOverlay`, `KQuad`: 카메라 미리 보기 위에 찾은 문서의 네 꼭짓점을 그리는 덮개. 미리 보기와 같은 `Fit`, `Fill` 맞춤을 하고, 안정되면 틀이 붙으며 자동 촬영 진행을 채움으로 보여 줍니다. 터치를 받지 않고 TalkBack에서 숨습니다.
 - `KQuadEditor`: 찍은 문서의 꼭짓점을 돋보기를 보며 끌어 맞추는 편집기. 꼭짓점마다 키보드 초점과 TalkBack 옮기기 동작이 있습니다.
@@ -24,15 +24,19 @@
 - `KineticaTheme(textScale)`과 `KineticaTheme.resolve(style)`: 키트 글자 크기에 곱하는 배율. 글꼴은 전처럼 `textStyle`로 바꿉니다. 단계별 크기 덮어쓰기는 다음 판에서 합니다.
 - Android Studio 미리보기 지원: `LocalInspectionMode`에서는 글래스가 배경을 기록하지 않고 반투명 대체 색을 칠하고, 셰이더와 블러 효과는 대체 모양으로, 반복 애니메이션은 첫 프레임에서 멈추며, 센서와 접힘 정보는 쓰지 않습니다([docs/35](docs/35-ui-kit.md#미리보기에서의-모습)).
 - 바뀐 함수(`KCircularSlider`, `KSlider`, `KineticaTheme`)의 1.0.0-alpha07 시그니처는 바이너리 호환을 위해 숨긴 오버로드로 남깁니다.
+- 새 모듈 `kinetica-bom`: 모든 Kinetica 모듈의 버전을 한 곳에 적는 BOM. `implementation(platform("com.naurylab:kinetica-bom:<버전>"))` 뒤로는 버전 없이 모듈을 적습니다. 각 모듈도 이 BOM을 품고 있어서, 의존성 그래프에 서로 다른 Kinetica 모듈 버전이 섞이면 Gradle이 모두 높은 쪽으로 맞춥니다. 이 판의 배포 모듈은 `kinetica-ui-testing`과 `kinetica-ui-notifications`를 더한 라이브러리 16개와 BOM 하나입니다([docs/36](docs/36-quick-start.md#1-의존성)).
 
-### 문서와 샘플
+### 바뀐 것
 
-- [플랫폼 버전별 동작](docs/platform-behavior.md): API 26–30, 31–32, 33–35, 36 이상과 창 블러가 꺼진 기기, '애니메이션 삭제' 설정에서 글래스, 효과, 화면 전환, 햅틱, 알림이 어떻게 달라지는지 한 표로 모았습니다.
-- [접근성](docs/accessibility.md): WCAG 2.2 항목별 상태, TalkBack 확인 범위와 방법, 알려진 예외를 정리했습니다. 누를 수 있는 요소의 기본 크기는 44dp로 두고, Compose가 터치 영역을 48dp까지 넓혀 주므로 크기 옵션은 넣지 않았습니다.
-- 매일 밤과 수동 실행으로 소비자 앱 계측 테스트를 API 26과 API 36 에뮬레이터에서 돌리는 CI 워크플로(`.github/workflows/instrumented.yml`).
-- 쇼케이스: 데모 카드마다 GitHub 소스 파일을 여는 '코드 보기' 버튼, 파일 하나만 복사하면 되는 시작 화면 네 가지(로그인, 설정, 목록과 상세, 결제 확인, 앱 화면 예 → 복사해서 시작하기). `ComponentsBatch*.kt` 파일은 담긴 데모에 맞는 이름으로 바꿨습니다.
+- 배포 메타데이터가 Compose BOM을 내보내지 않습니다. 전에는 Kinetica를 넣으면 앱의 Compose가 Kinetica를 빌드한 BOM(2026.09.00, Compose 1.12) 버전으로 올라갔습니다. 이제 Compose는 1.10.0, Material 3는 1.4.0을 최소 버전으로 적고, 앱이 더 높은 버전을 쓰면 그 버전이 그대로 쓰입니다. 지원 범위는 [docs/compatibility.md](docs/compatibility.md)에 있습니다.
+- AAR 메타데이터의 `minCompileSdk`를 37에서 36으로 낮췄습니다. 이에 맞춰 `androidx.core`는 1.18.0, `androidx.lifecycle`은 2.10.0을 최소 버전으로 적습니다(core 1.19와 lifecycle 2.11은 compileSdk 37을 요구합니다).
+- `kinetica-serialization`이 `kotlinx-serialization-json`을 컴파일 의존(api)으로 내보냅니다. `SceneMigration.migrate(JsonObject)`처럼 공개 API가 JSON 트리 타입을 주고받기 때문입니다. 시그니처는 그대로입니다.
+- `kinetica-board-compose`가 `BoardStates.obtain(ViewModelStoreOwner, …)`에 쓰는 `lifecycle-viewmodel-compose`를, `kinetica-render-compose`와 `kinetica-export-android`가 공개 생성자에 쓰는 `kotlinx-coroutines-core`를 컴파일 의존으로 내보냅니다.
+- `kinetica-core` 배포물에 이 저장소 테스트용 test-fixtures jar와 junit 선택 의존이 더는 실리지 않습니다.
 
 ### 고친 것
+
+아래는 모두 1.0.0-alpha06 이하에 이미 있던 기능의 결함입니다. 서버 화면과 저장, 편집 기록이 먼저이고 UI 컴포넌트가 뒤입니다.
 
 - 서버 문서로 앱 메모리를 다 쓰게 하던 경로를 막았습니다. 컴포넌트가 서로의 인스턴스를 품거나 인스턴스가 곱으로 펼쳐지면(수백만 노드) 이제 펼치기 전에, 또는 노드 수 한도에서 멈추고 `TooManyNodes`로 실패합니다(`Components.sync(document, maxNodes)`). 10 MB 안의 `[0,0,…]`처럼 원소만 많은 JSON은 파서가 트리를 만들기 전에 값 개수로 거절합니다(`SceneCodec.maxJsonTokens`, 기본 100만). 번들은 장면을 다시 문자열로 만들지 않고 읽습니다.
 - 서버 화면 로더의 기본 코덱이 `SceneCodec.remote()`(2 MiB, 값 25만 개)로 바뀌었습니다. 영향: 서버 문서가 `content://media/...` 같은 기기 사진이나 `file://`을 이미지로 띄울 수 없습니다. 앱 자신의 ContentProvider는 `contentAuthorities`로 허용합니다. 로컬 `SceneCodec()`의 동작은 같습니다. 이미지 URI의 `%252e%252e`처럼 여러 번 인코딩한 상위 경로도 거부합니다.
@@ -45,11 +49,19 @@
 - `SceneViewFactory.accepts`와 `SceneViewFactory.only`: XML 재생기가 서버 문서의 모르는 호스트 뷰 키를 거절할 수 있습니다.
 - 보드: 손상된 저장본의 묶음 위젯 id가 앱 시작을 죽이지 않고, 묶음 풀기 도중 예외가 나도 트랜잭션이 열린 채 남지 않습니다. 화면이 가려질 때의 자동 저장은 문서가 저장 한도를 넘거나 저장소가 예외를 던져도 저장만 건너뜁니다.
 - 실행 취소 기록 예산이 timeline과 문서 머리 변경 크기도 셉니다. Java `Kinetica.moveBy`는 NaN이나 무한대 이동을 `false`로 돌려줍니다. `SceneAction.parse`가 푼 파라미터 값은 호스트가 검증해야 한다고 문서에 적었습니다.
-
-### 바뀐 것
-
-- 배포 메타데이터가 Compose BOM을 내보내지 않습니다. 전에는 Kinetica를 넣으면 앱의 Compose가 Kinetica를 빌드한 BOM(2026.09.00, Compose 1.12) 버전으로 올라갔습니다. 이제 Compose는 1.10.0, Material 3는 1.4.0을 최소 버전으로 적고, 앱이 더 높은 버전을 쓰면 그 버전이 그대로 쓰입니다. 지원 범위는 [docs/compatibility.md](docs/compatibility.md)에 있습니다.
-- AAR 메타데이터의 `minCompileSdk`를 37에서 36으로 낮췄습니다. 이에 맞춰 `androidx.core`는 1.18.0, `androidx.lifecycle`은 2.10.0을 최소 버전으로 적습니다(core 1.19와 lifecycle 2.11은 compileSdk 37을 요구합니다).
+- 실행 취소 라벨: R8로 줄인 앱에서 `command::class.simpleName`이 `a` 같은 이름이 되던 것을 고쳤습니다. 명령 종류마다 고정 이름을 두고, `HistoryState`의 라벨은 현지화 키로 쓰도록 문서에 적었습니다.
+- `KIndexBar`: 범위 밖 `selected`나 줄어든 `labels`에서 예외가 나던 것, 누르는 중에 글자 수가 바뀌면 말풍선이 남던 것을 고쳤습니다.
+- `KImageViewer`: `open(pageCount)`나 마지막 사진 삭제 뒤 `aspectRatio`에 범위 밖 번호를 넘겨 호스트 목록에서 예외가 나던 것을 고쳤습니다.
+- `KDataTable`, `KBarChart`, `KGauge`, `KDonutChart`, `KHeatmap`, `KTagInput`: `mutableStateListOf`로 넘긴 목록의 내용만 바뀌면 정렬, 선택, 그림, 추천이 그대로이던 것을 고쳤습니다. `KDataTable`은 복원 직후 행이 잠깐 비어 있어도 선택을 지우지 않습니다.
+- `KSignaturePad`는 그리는 중에 `strokeWidth`가 바뀌어도 그리던 획을 남기고, 색 선택기 투명도 슬라이더는 터치가 취소돼도 끝을 알립니다. `KRangeSlider`와 `KCircularSlider`도 끌기가 취소될 때 끝을 알리게 정리했습니다.
+- `KSheet`: 안쪽 목록으로 던져 닫을 때 처음 받은 `onDismissRequest`를 부르던 것을 고쳤습니다.
+- `KCodeInput`: 아랍-인도 숫자나 전각 숫자를 ASCII 숫자로 바꿔 넘기고, 입력란 이름을 TalkBack이 한 번만 읽습니다.
+- `isReducedMotion`과 키트 컴포넌트가 앱을 쓰는 중에 바꾼 '애니메이션 삭제' 설정을 바로 따릅니다.
+- `KCalendar`: 범위를 `LocalDate.now()`로 만드는 화면에서 복원하거나 범위가 바뀌면 다른 달이 보이던 것을 고쳤습니다.
+- `KTagInput`: 칩으로 만들기 전 입력 중인 글자가 회전이나 접기 뒤에 사라지던 것을 고쳤습니다.
+- `KCopyButton`: '복사됨'을 알릴 때 TalkBack이 '버튼'부터 읽던 것, 복사된 동안 다시 누르면 표시 시간이 늘지 않던 것을 고쳤습니다.
+- `KSegmentedControl`, `KTabBar`, `KFloatingTabBar`: 고른 번호가 범위 밖이면 인디케이터가 이전 칸이나 막대 밖에 남던 것을 고쳤습니다.
+- `KDatePicker`: 아랍어처럼 고유 숫자를 쓰는 언어에서 날짜 휠은 ASCII, 시간 휠은 그 언어 숫자로 달리 보이던 것을 언어 숫자로 맞췄습니다.
 
 ### 업그레이드할 때 할 일
 
@@ -67,23 +79,12 @@
 - Dokka 2로 만드는 API 레퍼런스: `./gradlew :dokkaGenerate`가 16개 모듈을 한 사이트(`build/dokka/html`)로 모읍니다. KDoc이 한국어라 레퍼런스도 한국어입니다([docs/publishing.md](docs/publishing.md#api-레퍼런스)).
 - Maven Central의 `-javadoc.jar`에 안내 파일 대신 그 모듈의 Dokka HTML 레퍼런스를 담습니다. 묶음 파일 수는 같습니다.
 - GitHub Pages 배포 워크플로 `.github/workflows/docs.yml`(Pages 설정은 저장소 관리자가 켭니다).
-
-### 고친 것
-
-1.0.0-alpha06 이하에 이미 있던 컴포넌트의 결함입니다.
-
-- `KIndexBar`: 범위 밖 `selected`나 줄어든 `labels`에서 예외가 나던 것, 누르는 중에 글자 수가 바뀌면 말풍선이 남던 것을 고쳤습니다.
-- `KImageViewer`: `open(pageCount)`나 마지막 사진 삭제 뒤 `aspectRatio`에 범위 밖 번호를 넘겨 호스트 목록에서 예외가 나던 것을 고쳤습니다.
-- `KDataTable`, `KBarChart`, `KGauge`, `KDonutChart`, `KHeatmap`, `KTagInput`: `mutableStateListOf`로 넘긴 목록의 내용만 바뀌면 정렬, 선택, 그림, 추천이 그대로이던 것을 고쳤습니다. `KDataTable`은 복원 직후 행이 잠깐 비어 있어도 선택을 지우지 않습니다.
-- `KSignaturePad`는 그리는 중에 `strokeWidth`가 바뀌어도 그리던 획을 남기고, 색 선택기 투명도 슬라이더는 터치가 취소돼도 끝을 알립니다. `KRangeSlider`와 `KCircularSlider`도 끌기가 취소될 때 끝을 알리게 정리했습니다.
-- `KSheet`: 안쪽 목록으로 던져 닫을 때 처음 받은 `onDismissRequest`를 부르던 것을 고쳤습니다.
-- `KCodeInput`: 아랍-인도 숫자나 전각 숫자를 ASCII 숫자로 바꿔 넘기고, 입력란 이름을 TalkBack이 한 번만 읽습니다.
-- `isReducedMotion`과 키트 컴포넌트가 앱을 쓰는 중에 바꾼 '애니메이션 삭제' 설정을 바로 따릅니다.
-- `KCalendar`: 범위를 `LocalDate.now()`로 만드는 화면에서 복원하거나 범위가 바뀌면 다른 달이 보이던 것을 고쳤습니다.
-- `KTagInput`: 칩으로 만들기 전 입력 중인 글자가 회전이나 접기 뒤에 사라지던 것을 고쳤습니다.
-- `KCopyButton`: '복사됨'을 알릴 때 TalkBack이 '버튼'부터 읽던 것, 복사된 동안 다시 누르면 표시 시간이 늘지 않던 것을 고쳤습니다.
-- `KSegmentedControl`, `KTabBar`, `KFloatingTabBar`: 고른 번호가 범위 밖이면 인디케이터가 이전 칸이나 막대 밖에 남던 것을 고쳤습니다.
-- `KDatePicker`: 아랍어처럼 고유 숫자를 쓰는 언어에서 날짜 휠은 ASCII, 시간 휠은 그 언어 숫자로 달리 보이던 것을 언어 숫자로 맞췄습니다.
+- [플랫폼 버전별 동작](docs/platform-behavior.md): API 26–30, 31–32, 33–35, 36 이상과 창 블러가 꺼진 기기, '애니메이션 삭제' 설정에서 글래스, 효과, 화면 전환, 햅틱, 알림이 어떻게 달라지는지 한 표로 모았습니다.
+- [접근성](docs/accessibility.md): WCAG 2.2 항목별 상태, TalkBack 확인 범위와 방법, 알려진 예외를 정리했습니다. 누를 수 있는 요소의 기본 크기는 44dp로 두고, Compose가 터치 영역을 48dp까지 넓혀 주므로 크기 옵션은 넣지 않았습니다.
+- 매일 밤과 수동 실행으로 소비자 앱 계측 테스트를 API 26과 API 36 에뮬레이터에서 돌리는 CI 워크플로(`.github/workflows/instrumented.yml`).
+- 쇼케이스: 데모 카드마다 GitHub 소스 파일을 여는 '코드 보기' 버튼, 파일 하나만 복사하면 되는 시작 화면 네 가지(로그인, 설정, 목록과 상세, 결제 확인, 앱 화면 예 → 복사해서 시작하기). `ComponentsBatch*.kt` 파일은 담긴 데모에 맞는 이름으로 바꿨습니다.
+- 배포 전 검사 `verifyRelease`: 문서의 설치 버전, "미공개" 표시, CHANGELOG 제목, README와 POM 설명의 컴포넌트 수를 확인하고, Central 묶음은 이번 버전 경로만 담으며 예상하지 않은 classifier가 있으면 멈춥니다([docs/publishing.md](docs/publishing.md#배포-체크리스트)).
+- javadoc jar의 Dokka 레퍼런스는 Central 묶음에서만 만들고, `publishToMavenLocal`과 `publishDev`는 레퍼런스 주소를 적은 안내 파일을 담아 빨라졌습니다.
 
 ## 1.0.0-alpha07
 
