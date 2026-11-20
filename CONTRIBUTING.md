@@ -15,6 +15,12 @@ PR을 올리기 전에 이 명령이 통과해야 합니다. CI(`.github/workflo
 ./gradlew publishToMavenLocal && ./gradlew -p consumer-check :app:assembleRelease
 ```
 
+소비자 앱의 계측 테스트는 에뮬레이터가 필요해 PR마다 돌리지 않습니다. `.github/workflows/instrumented.yml`이 매일 밤과 수동 실행(Actions 탭의 Run workflow)으로 API 26과 API 36 에뮬레이터에서 돌립니다. 로컬에서는 에뮬레이터를 하나 띄우고 다음을 실행합니다.
+
+```bash
+./gradlew publishToMavenLocal && ANDROID_SERIAL=emulator-5554 ./gradlew -p consumer-check :app:connectedDebugAndroidTest
+```
+
 코드 형식은 `./gradlew ktlintFormat`으로 맞춥니다.
 
 - 모든 SDK 모듈(JVM과 Android)의 공개 ABI는 `<모듈>/api/<모듈>.api`에 고정되어 있고 `check`가 비교합니다. 의도해서 바꾼 것이라면 `./gradlew updateKotlinAbi`로 파일을 갱신해 함께 커밋하고 CHANGELOG에도 적습니다.
