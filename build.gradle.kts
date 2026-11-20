@@ -22,10 +22,14 @@ val sdkModules = mapOf(
     "kinetica-player-compose" to "장면 재생기, 서버 주도 화면 RemoteKineticaPlayer, 장면 전환",
     "kinetica-board-compose" to "사용자가 위젯을 옮기고 크기를 바꾸는 홈 화면 보드",
     "kinetica-export-android" to "장면을 PNG로 내보내기",
-    "kinetica-ui" to "Compose UI와 모션 키트: 글래스, 단색, 톤 표면의 컴포넌트 200여 개와 효과",
+    "kinetica-ui" to "Compose UI와 모션 키트: 글래스, 단색, 톤 표면의 컴포넌트 240여 개와 효과",
     "kinetica-ui-testing" to "kinetica-ui 컴포넌트를 호스트 앱의 Compose 테스트에서 찾고 조작하는 도우미",
     "kinetica-ui-notifications" to "kinetica-ui 라이브 활동을 시스템 알림(Android 16 Live Update 포함)으로 내보내기",
 )
+
+// 모든 모듈의 버전을 맞추는 BOM. 코드가 없어 Dokka, sources, javadoc 없이 POM과 Gradle 모듈 메타데이터만 배포한다.
+val bomModule = "kinetica-bom"
+val bomSummary = "Kinetica 모듈 전체의 버전을 맞추는 BOM"
 
 val projectUrl = "https://github.com/Naury74/Kinetica-Kit-SDK"
 
@@ -36,15 +40,94 @@ val centralStaging = layout.buildDirectory.dir("central-staging")
 val devRepo = providers.gradleProperty("naurylabDevRepo").orNull
     ?: "${System.getProperty("user.home")}/.naurylab/dev-repo"
 
+fun requested(task: String) = gradle.startParameter.taskNames.any { it == task || it.endsWith(":$task") }
+
 // publishDev를 실행할 때만 개발 판 버전으로 바꾸고 서명하지 않는다.
-val publishingDev = gradle.startParameter.taskNames.any { it == "publishDev" || it.endsWith(":publishDev") }
+val publishingDev = requested("publishDev")
+
+// Dokka는 kinetica-ui 하나에 몇 분 걸리므로 Central 묶음을 만들 때만 javadoc jar에 담는다.
+// publishToMavenLocal, publishDev는 레퍼런스 주소만 적은 안내 파일을 담는다. -PkineticaDokkaJavadoc=true면 늘 Dokka를 쓴다.
+val dokkaJavadoc = requested("centralBundle") || requested("publishToCentral") ||
+    providers.gradleProperty("kineticaDokkaJavadoc").orNull == "true"
+
+/** POM 공통 내용. 모듈 설명만 다르다. */
+fun MavenPom.kinetica(moduleName: String, summary: String) {
+    name.set(moduleName)
+    description.set(summary)
+    url.set(projectUrl)
+    licenses {
+        license {
+            name.set("The Apache License, Version 2.0")
+            url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+            distribution.set("repo")
+        }
+    }
+    developers {
+        developer {
+            id.set("Naury74")
+            name.set("Naury74")
+        }
+    }
+    scm {
+        url.set(projectUrl)
+        connection.set("scm:git:$projectUrl.git")
+        developerConnection.set("scm:git:ssh://git@github.com/Naury74/Kinetica-Kit-SDK.git")
+    }
+    issueManagement {
+        system.set("GitHub")
+        url.set("$projectUrl/issues")
+    }
+}
+
+/** Central 임시 저장소와 개발 판 저장소를 더한다. */
+fun PublishingExtension.kineticaRepositories() {
+    repositories {
+        maven {
+            name = "CentralStaging"
+            url = uri(centralStaging)
+        }
+        maven {
+            name = "NaurylabDev"
+            url = uri(devRepo)
+        }
+    }
+}
 
 subprojects {
-    val summary = sdkModules[name] ?: return@subprojects
+    val summary = sdkModules[name] ?: (if (name == bomModule) bomSummary else null) ?: return@subprojects
     apply(plugin = "maven-publish")
     apply(plugin = "signing")
     group = providers.gradleProperty("KINETICA_GROUP").get()
     version = providers.gradleProperty(if (publishingDev) "KINETICA_DEV_VERSION" else "KINETICA_VERSION").get()
+    // 묶음은 이번 판만 담으므로, 임시 저장소를 비우는 일이 있으면 그 뒤에 올린다.
+    tasks.matching { it.name == "publishReleasePublicationToCentralStagingRepository" }.configureEach {
+        mustRunAfter(":cleanCentralStaging")
+    }
+
+    if (name == bomModule) {
+        pluginManager.withPlugin("java-platform") {
+            dependencies {
+                constraints { sdkModules.keys.forEach { "api"(project(":$it")) } }
+            }
+            extensions.configure<PublishingExtension> {
+                publications {
+                    create<MavenPublication>("release") {
+                        from(components["javaPlatform"])
+                        artifactId = project.name
+                        pom { kinetica(project.name, summary) }
+                    }
+                }
+                kineticaRepositories()
+            }
+            configureSigning()
+        }
+        return@subprojects
+    }
+
+    // 모듈마다 BOM을 품어, 앱이 Kinetica 모듈을 서로 다른 버전으로 적어도 Gradle이 한 버전으로 맞춘다.
+    // BOM은 제약만 있고 의존이 아니라서 순환이 생기지 않는다(Gradle의 "Aligning versions natively" 방식).
+    plugins.withId("com.android.library") { dependencies { "api"(platform(project(":$bomModule"))) } }
+    plugins.withId("org.jetbrains.kotlin.jvm") { dependencies { "api"(platform(project(":$bomModule"))) } }
 
     plugins.withId("com.android.library") {
         extensions.configure<com.android.build.api.dsl.LibraryExtension> {
@@ -95,10 +178,23 @@ subprojects {
         }
     }
 
-    // Maven Central은 javadoc jar를 요구한다. 모듈마다 Dokka HTML 레퍼런스를 담는다.
+    // Maven Central은 javadoc jar를 요구한다. Central 묶음에는 모듈의 Dokka HTML 레퍼런스를,
+    // mavenLocal과 개발 판에는 온라인 레퍼런스 주소만 적은 안내 파일을 담는다.
+    val javadocNote = tasks.register("javadocNote") {
+        val out = layout.buildDirectory.file("javadoc-note/README.txt")
+        val text = "${project.name} API 레퍼런스: https://naury74.github.io/Kinetica-Kit-SDK/\n" +
+            "Maven Central 판의 javadoc jar에는 Dokka HTML 레퍼런스가 들어 있습니다.\n"
+        inputs.property("text", text)
+        outputs.file(out)
+        doLast { out.get().asFile.writeText(text) }
+    }
     val javadocJar = tasks.register<Jar>("centralJavadocJar") {
         archiveClassifier.set("javadoc")
-        from(tasks.named<org.jetbrains.dokka.gradle.tasks.DokkaGenerateTask>("dokkaGeneratePublicationHtml").flatMap { it.outputDirectory })
+        if (dokkaJavadoc) {
+            from(tasks.named<org.jetbrains.dokka.gradle.tasks.DokkaGenerateTask>("dokkaGeneratePublicationHtml").flatMap { it.outputDirectory })
+        } else {
+            from(javadocNote)
+        }
     }
 
     // AGP는 평가가 끝난 뒤에 컴포넌트를 만들므로, 컴포넌트가 생길 때 publication을 만든다.
@@ -112,45 +208,10 @@ subprojects {
                     from(component)
                     artifact(javadocJar)
                     artifactId = project.name
-                    pom {
-                        name.set(project.name)
-                        description.set(summary)
-                        url.set(projectUrl)
-                        licenses {
-                            license {
-                                name.set("The Apache License, Version 2.0")
-                                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
-                                distribution.set("repo")
-                            }
-                        }
-                        developers {
-                            developer {
-                                id.set("Naury74")
-                                name.set("Naury74")
-                            }
-                        }
-                        scm {
-                            url.set(projectUrl)
-                            connection.set("scm:git:$projectUrl.git")
-                            developerConnection.set("scm:git:ssh://git@github.com/Naury74/Kinetica-Kit-SDK.git")
-                        }
-                        issueManagement {
-                            system.set("GitHub")
-                            url.set("$projectUrl/issues")
-                        }
-                    }
+                    pom { kinetica(project.name, summary) }
                 }
             }
-            repositories {
-                maven {
-                    name = "CentralStaging"
-                    url = uri(centralStaging)
-                }
-                maven {
-                    name = "NaurylabDev"
-                    url = uri(devRepo)
-                }
-            }
+            kineticaRepositories()
         }
         configureSigning()
     }
@@ -180,6 +241,8 @@ fun Project.configureSigning() {
 }
 
 val sdkProjects = subprojects.filter { it.name in sdkModules }
+// 배포하는 프로젝트 전체: SDK 모듈과 BOM.
+val publishedProjects = sdkProjects + project(":$bomModule")
 
 // 배포 모듈 전체의 API 레퍼런스를 한 사이트로 모은다: ./gradlew dokkaGenerate → build/dokka/html/index.html
 val dokkaIndexDoc = tasks.register("dokkaIndexDoc") {
@@ -208,32 +271,115 @@ dependencies {
     sdkProjects.forEach { dokka(project(it.path)) }
 }
 
-/** 모든 SDK 모듈을 서명해 임시 저장소에 모으고 Central Portal 업로드용 zip을 만든다. */
+val releaseVersion = providers.gradleProperty("KINETICA_VERSION")
+
+/**
+ * 배포 전 문서와 CHANGELOG를 검사한다. centralBundle과 publishToCentral이 먼저 돌린다.
+ *
+ * - README, README.en, docs/35·36·37과 영어판의 설치 버전(`com.naurylab:kinetica-…:<버전>`)이 모두 `KINETICA_VERSION`인가
+ * - "미공개", "unreleased" 같은 공개 전 표시가 남지 않았는가
+ * - CHANGELOG 맨 위 버전 제목이 `## <KINETICA_VERSION>` 그대로인가("(개발 중)"이 붙으면 Release 본문을 못 뽑는다)
+ * - POM 설명(sdkModules)의 컴포넌트 수가 README 두 판과 같은가
+ *
+ * SNAPSHOT 버전에서는 건너뛴다. `-PskipVerifyRelease=true`면 centralBundle이 이 검사 없이 돈다(묶음 내용만 볼 때).
+ * `-PverifyReleaseRoot=<폴더>`를 주면 그 폴더의 같은 경로 파일을 검사한다(검사 자체를 시험할 때).
+ */
+val verifyRelease = tasks.register("verifyRelease") {
+    group = "publishing"
+    description = "배포 전에 문서의 설치 버전, 미공개 표시, CHANGELOG 제목, 컴포넌트 수를 검사한다."
+    val root = providers.gradleProperty("verifyReleaseRoot").map { java.io.File(it) }.orElse(layout.projectDirectory.asFile)
+    val version = releaseVersion
+    val uiSummary = sdkModules.getValue("kinetica-ui")
+    val docs = listOf(
+        "README.md", "README.en.md",
+        "docs/35-ui-kit.md", "docs/36-quick-start.md", "docs/37-ui-testing.md",
+        "docs/en/35-ui-kit.md", "docs/en/36-quick-start.md", "docs/en/37-ui-testing.md",
+    )
+    inputs.property("version", version)
+    inputs.property("uiSummary", uiSummary)
+    onlyIf("SNAPSHOT은 배포 전 검사를 하지 않는다") { !version.get().endsWith("SNAPSHOT") }
+    doLast {
+        val base = root.get()
+        val v = version.get()
+        val problems = mutableListOf<String>()
+        val install = Regex("""com\.naurylab:(kinetica-[a-z-]+):(\d[0-9A-Za-z.\-]*)""")
+        val unreleased = Regex("""미공개|공개되지 않았|unreleased|not on Maven Central yet""", RegexOption.IGNORE_CASE)
+        docs.forEach { path ->
+            val f = base.resolve(path)
+            if (!f.isFile) {
+                problems += "$path: 파일이 없습니다"
+                return@forEach
+            }
+            f.readLines().forEachIndexed { i, line ->
+                install.findAll(line).filter { it.groupValues[2] != v }.forEach {
+                    problems += "$path:${i + 1}: 설치 버전 ${it.groupValues[1]}:${it.groupValues[2]} (기대 $v)"
+                }
+                unreleased.find(line)?.let { problems += "$path:${i + 1}: 공개 전 표시 '${it.value}'가 남았습니다" }
+            }
+        }
+        val heading = base.resolve("CHANGELOG.md").readLines().firstOrNull { it.startsWith("## ") }
+        if (heading != "## $v") problems += "CHANGELOG.md: 맨 위 제목이 '$heading'입니다(기대 '## $v')"
+
+        val count = Regex("""(\d+)여 개""").find(uiSummary)?.groupValues?.get(1)
+        if (count == null) {
+            problems += "sdkModules의 kinetica-ui 설명에 'N여 개' 컴포넌트 수가 없습니다"
+        } else {
+            val ko = base.resolve("README.md").readText()
+            val en = base.resolve("README.en.md").readText()
+            if ("${count}여 개" !in ko || "${count}개가 넘는" !in ko) problems += "README.md: 컴포넌트 수가 POM 설명(${count}여 개)과 다릅니다"
+            if ("$count+" !in en || "more than $count" !in en) problems += "README.en.md: 컴포넌트 수가 POM 설명($count+)과 다릅니다"
+        }
+        if (problems.isNotEmpty()) {
+            throw GradleException("배포 전 검사 실패 ${problems.size}건(docs/publishing.md 배포 체크리스트):\n" + problems.joinToString("\n") { "- $it" })
+        }
+        logger.lifecycle("배포 전 검사 통과: $v")
+    }
+}
+
+val cleanCentralStaging = tasks.register("cleanCentralStaging") {
+    group = "publishing"
+    description = "이전 버전이 섞이지 않도록 Central 임시 저장소를 비운다."
+    val dir = centralStaging
+    doLast { dir.get().asFile.deleteRecursively() }
+}
+
+/** 모든 배포 모듈을 서명해 임시 저장소에 모으고 Central Portal 업로드용 zip을 만든다. 이번 KINETICA_VERSION만 담는다. */
 val centralBundle = tasks.register<Zip>("centralBundle") {
     group = "publishing"
     description = "Maven Central 업로드 묶음(build/central-bundle.zip)을 만든다."
-    dependsOn(sdkProjects.map { "${it.path}:publishReleasePublicationToCentralStagingRepository" })
+    dependsOn(cleanCentralStaging)
+    dependsOn(publishedProjects.map { "${it.path}:publishReleasePublicationToCentralStagingRepository" })
+    if (providers.gradleProperty("skipVerifyRelease").orNull != "true") dependsOn(verifyRelease)
+    val version = releaseVersion.get()
+    val group = providers.gradleProperty("KINETICA_GROUP").get()
+    val artifacts = publishedProjects.map { it.name }
     doFirst {
         val root = centralStaging.get().asFile
-        val unsigned = root.walkTopDown().filter { it.isFile && it.extension in setOf("aar", "jar", "pom", "module") }
-            .filter { !java.io.File(it.path + ".asc").exists() }.toList()
+        val files = root.walkTopDown().filter { it.isFile && "/$version/" in it.invariantSeparatorsPath }.toList()
+        val unsigned = files.filter { it.extension in setOf("aar", "jar", "pom", "module") }
+            .filter { !java.io.File(it.path + ".asc").exists() }
         check(unsigned.isEmpty()) { "서명되지 않은 파일이 있습니다. 서명 키 설정(~/.gradle/gradle.properties)을 확인하세요: ${unsigned.take(3)}" }
+        // test-fixtures처럼 의도하지 않은 classifier가 끼면 Central에 그대로 공개되므로 막는다.
+        val v = Regex.escape(version)
+        val names = artifacts.joinToString("|") { Regex.escape(it) }
+        val allowed = Regex("""($names)-$v(-sources|-javadoc)?\.(aar|jar|pom|module)(\.asc)?(\.md5|\.sha1|\.sha256|\.sha512)?""")
+        val unexpected = files.map { it.name }.filter { !it.startsWith("maven-metadata") && !allowed.matches(it) }
+        check(unexpected.isEmpty()) { "묶음에 예상하지 않은 파일이 있습니다: ${unexpected.take(5)}" }
+        val missing = artifacts.filter { a -> files.none { it.name == "$a-$version.pom" } }
+        check(missing.isEmpty()) { "묶음에 빠진 모듈이 있습니다: $missing" }
     }
-    // Central은 md5와 sha1만 요구하고 서명(.asc)에는 체크섬을 요구하지 않는다.
-    // 조직 월 파일 수 한도가 있어 요구하지 않는 파일은 묶음에서 뺀다.
-    from(centralStaging) { exclude("**/maven-metadata*", "**/*.sha256", "**/*.sha512", "**/*.asc.md5", "**/*.asc.sha1") }
+    // 이번 판의 경로만 담는다. 임시 저장소에 다른 버전이 남아 있어도 섞이지 않는다.
+    from(centralStaging) {
+        include("${group.replace('.', '/')}/*/$version/**")
+        // Central은 md5와 sha1만 요구하고 서명(.asc)에는 체크섬을 요구하지 않는다.
+        // 조직 월 파일 수 한도가 있어 요구하지 않는 파일은 묶음에서 뺀다.
+        exclude("**/maven-metadata*", "**/*.sha256", "**/*.sha512", "**/*.asc.md5", "**/*.asc.sha1")
+    }
     archiveFileName.set("central-bundle.zip")
     val bundleFile = layout.buildDirectory.file("central-bundle.zip")
     doLast { logger.lifecycle("묶음 파일 수: ${java.util.zip.ZipFile(bundleFile.get().asFile).use { zip -> zip.entries().asSequence().count { !it.isDirectory } }}") }
     destinationDirectory.set(layout.buildDirectory)
     notCompatibleWithConfigurationCache("임시 저장소 내용을 실행 시점에 검사한다")
-}
-
-tasks.register("cleanCentralStaging") {
-    group = "publishing"
-    description = "이전 버전이 섞이지 않도록 Central 임시 저장소를 비운다."
-    val dir = centralStaging
-    doLast { dir.get().asFile.deleteRecursively() }
 }
 
 /**
@@ -244,7 +390,7 @@ tasks.register("cleanCentralStaging") {
 tasks.register("publishToCentral") {
     group = "publishing"
     description = "build/central-bundle.zip을 Maven Central(Central Portal)에 업로드한다."
-    dependsOn(centralBundle)
+    dependsOn(verifyRelease, centralBundle)
     notCompatibleWithConfigurationCache("업로드는 네트워크 작업이다")
     doLast {
         // 복사해 붙여 넣으며 생긴 앞뒤 공백이 토큰에 섞이면 인증이 실패하므로 잘라 낸다.
@@ -282,7 +428,7 @@ tasks.register("publishToCentral") {
 tasks.register("publishDev") {
     group = "publishing"
     description = "개발 판(KINETICA_DEV_VERSION)을 개발 판 저장소에 올린다."
-    dependsOn(sdkProjects.map { "${it.path}:publishReleasePublicationToNaurylabDevRepository" })
+    dependsOn(publishedProjects.map { "${it.path}:publishReleasePublicationToNaurylabDevRepository" })
     val repo = devRepo
     val devVersion = providers.gradleProperty("KINETICA_DEV_VERSION")
     val allowDirty = providers.gradleProperty("allowDirty").orNull == "true"
