@@ -3,6 +3,7 @@
 
 package com.naury.kinetica.baselineprofile
 
+import android.graphics.Point
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.StaleObjectException
@@ -57,6 +58,14 @@ internal fun MacrobenchmarkScope.findText(text: String, maxScrolls: Int = 8): Ui
     return null
 }
 
+/** [text]를 찾아 화면 아래쪽에 있으면 가운데 가까이 올린 뒤 그 중심 좌표를 준다. */
+internal fun MacrobenchmarkScope.findInMiddle(text: String): Point {
+    val found = findText(text) ?: error("\"$text\"를 찾지 못했습니다.")
+    if (found.visibleCenter.y < device.displayHeight * 0.6f) return found.visibleCenter
+    drag(up = true, fraction = 0.3f)
+    return (device.findObject(By.text(text)) ?: error("\"$text\"를 찾지 못했습니다.")).visibleCenter
+}
+
 /** [text]가 나타나기를 기다린다. 나타났으면 true. */
 internal fun MacrobenchmarkScope.waitText(text: String): Boolean = device.wait(Until.hasObject(By.text(text)), FIND_TIMEOUT_MS)
 
@@ -72,7 +81,9 @@ internal fun MacrobenchmarkScope.fling(times: Int, down: Boolean = true) {
 
 /** 손가락을 천천히 움직여 화면 높이의 [fraction]만큼 끈다(던지지 않는다). */
 private fun MacrobenchmarkScope.drag(up: Boolean, fraction: Float) {
-    val x = device.displayWidth / 2
+    // 카드 안에 따로 스크롤되는 목록이 있으면 가운데를 끌 때 그 목록만 움직인다. 바깥 목록의 가장자리 여백을 끈다.
+    // 화면 끝 몇 픽셀은 뒤로 가기 제스처 영역이라 피한다.
+    val x = (device.displayWidth * 0.06f).toInt()
     val start = (device.displayHeight * 0.7f).toInt()
     val end = start - (device.displayHeight * fraction).toInt()
     if (up) device.swipe(x, start, x, end, 40) else device.swipe(x, end, x, start, 40)
