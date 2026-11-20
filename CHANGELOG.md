@@ -9,7 +9,7 @@
 - 새 모듈 `kinetica-ui-testing`: 앱의 Compose 테스트에서 시트, 다이얼로그, 토스트, 스낵바, 아일랜드를 찾고 닫으며, 슬라이더 값과 스위치, 세그먼트를 바꾸고, 테스트 테마(단색 표면, 애니메이션 줄이기)와 멈춘 시계, TalkBack 읽기 문구를 확인하는 도우미. 배포 모듈은 15개가 됩니다([docs/37](docs/37-ui-testing.md)).
 - `KCircularSlider`의 `trackColors`와 `thumbShowsValueColor`: 트랙을 위치별 색으로 칠하고(색상환이면 `{ Color.hsv(it * 360f, 1f, 1f) }`) 손잡이 안쪽을 지금 위치의 색으로 칠합니다. 주지 않으면 전과 같습니다.
 - `KSlider`의 `lensKeepsThumb`: `lens`일 때 쉬는 손잡이를 캡슐 대신 `thumb` 모양 그대로 둡니다. 잡는 동안에는 그 손잡이가 옅어지며 렌즈가 그 자리를 맡습니다.
-- 새 모듈 `kinetica-ui-notifications`(`com.naury.kinetica.ui.notifications`)의 `KLiveActivityNotificationEffect`와 `KLiveActivityNotifications`: 앱 안 라이브 활동을 시스템 알림으로도 보입니다. Android 16부터는 진행 구간과 지점이 있는 `ProgressStyle` 알림으로 Live Update 승격을 요청하고, 그 아래에서는 일반 진행 알림입니다. 갱신은 초당 한 번으로 묶고, 권한은 호스트가 요청합니다. 회전이나 접기로 화면이 다시 만들어져도 같은 알림을 이어받고, 프로세스가 죽어 남은 진행 중 알림은 다음 시작 때 정리하거나 제한 시간(기본 10분) 뒤 시스템이 지웁니다. `kinetica-ui`와 따로 둔 까닭은 Android lint의 `NotificationPermission` 검사 때문입니다. `kinetica-ui`만 쓰는 앱은 `POST_NOTIFICATIONS`를 선언하지 않아도 되고, 알림 모듈을 넣은 앱은 선언해야 합니다. 배포 모듈은 16개가 됩니다([docs/35](docs/35-ui-kit.md#라이브-활동을-시스템-알림으로도-보이기)).
+- 새 모듈 `kinetica-ui-notifications`(`com.naury.kinetica.ui.notifications`)의 `KLiveActivityNotificationEffect`와 `KLiveActivityNotifications`: 앱 안 라이브 활동을 시스템 알림으로도 보입니다. Android 16부터는 진행 구간과 지점이 있는 `ProgressStyle` 알림으로 Live Update 승격을 요청하고, 그 아래에서는 일반 진행 알림입니다. 갱신은 초당 한 번으로 묶고, 권한 선언은 모듈 매니페스트에서 합쳐지고 실행 중 요청은 호스트가 합니다. 알림 내용 `KLiveActivityNotification`은 빌더(`KLiveActivityNotification.Builder`, Kotlin은 `KLiveActivityNotification(smallIcon, title, text) { … }`)로 만들고 `copy { … }`로 바꿉니다. 회전이나 접기로 화면이 다시 만들어져도 같은 알림을 이어받고, 프로세스가 죽어 남은 진행 중 알림은 다음 시작 때 정리하거나 제한 시간(기본 10분) 뒤 시스템이 지웁니다. `kinetica-ui`와 따로 둔 까닭은 Android lint의 `NotificationPermission` 검사 때문입니다. `kinetica-ui`만 쓰는 앱은 `POST_NOTIFICATIONS`를 선언하지 않아도 되고, 알림 모듈을 넣으면 모듈 매니페스트의 `POST_NOTIFICATIONS`와 `POST_PROMOTED_NOTIFICATIONS`가 앱에 합쳐집니다. 배포 모듈은 16개가 됩니다([docs/35](docs/35-ui-kit.md#라이브-활동을-시스템-알림으로도-보이기)).
 - `KImageCropper`, `KCropControls`, `rememberKCropState`: 손잡이로 틀을 바꾸고 끌어 옮기고 두 손가락으로 확대하는 이미지 자르기. 비율 고정, 90° 회전과 ±45° 미세 회전, 좌우 뒤집기를 하고, 결과는 원본 픽셀 좌표와 정규화 좌표로 받습니다. 비트맵은 `ImageBitmap.cropTo`로 자릅니다.
 - `KScannerOverlay`, `KQuad`: 카메라 미리 보기 위에 찾은 문서의 네 꼭짓점을 그리는 덮개. 미리 보기와 같은 `Fit`, `Fill` 맞춤을 하고, 안정되면 틀이 붙으며 자동 촬영 진행을 채움으로 보여 줍니다. 터치를 받지 않고 TalkBack에서 숨습니다.
 - `KQuadEditor`: 찍은 문서의 꼭짓점을 돋보기를 보며 끌어 맞추는 편집기. 꼭짓점마다 키보드 초점과 TalkBack 옮기기 동작이 있습니다.
@@ -99,9 +99,9 @@ Maven Central 월간 파일 수 한도에 걸려 Central에는 올라가지 않�
 - `KKanbanBoard`: 카드를 길게 눌러 열 안 순서를 바꾸거나 다른 열로 옮기는 칸반 보드. 가장자리 자동 스크롤과 TalkBack, 키보드 이동 동작이 있다.
 - `KDayTimeline`: 겹치는 일정을 나란히 놓는 하루 일정 보기. 1분마다 움직이는 지금 시각 선과 빈 시간 길게 눌러 새 일정 만들기를 지원한다.
 - `KMentionInput`과 `rememberKMentionInputState`: @나 # 같은 트리거로 제안 팝업을 띄우고 고른 멘션을 지우기 한 번에 사라지는 토큰으로 넣는 입력란.
-- `KRadarChart`, `RadarSeries`: 여러 계열을 겹쳐 보는 방사형 차트. 축을 누르면 계열별 값을 보이고, TalkBack은 계열마다 요약을 읽는다.
-- `KTreemap`, `TreemapItem`: 값에 비례한 squarified 트리맵. 들어가는 칸에만 이름을 적고, 키로 선택을 강조한다.
-- `KCandlestickChart`, `Candle`, `KCandlestickState`: 거래량이 있는 캔들 차트. 옮기기, 두 손가락 확대, 길게 눌러 십자선을 지원하고 보이는 기간만 그린다.
+- `KRadarChart`, `KRadarSeries`: 여러 계열을 겹쳐 보는 방사형 차트. 축을 누르면 계열별 값을 보이고, TalkBack은 계열마다 요약을 읽는다.
+- `KTreemap`, `KTreemapItem`: 값에 비례한 squarified 트리맵. 들어가는 칸에만 이름을 적고, 키로 선택을 강조한다.
+- `KCandlestickChart`, `KCandle`, `KCandlestickState`: 거래량이 있는 캔들 차트. 옮기기, 두 손가락 확대, 길게 눌러 십자선을 지원하고 보이는 기간만 그린다.
 - `KReviewSummary`: 평균 별점, 리뷰 수, 점수별 분포 막대를 보이고 막대를 눌러 점수로 거른다.
 - `KStretchyHeader`와 `KStretchyHeaderBar`: 당기면 늘어나 확대되고 올리면 패럴랙스로 사라지며 제목이 상단 바로 넘어가는 대표 이미지 헤더. `LazyListState`와 `ScrollState`를 모두 받는다.
 - `KNotificationStack`: 같은 앱 알림을 겹쳐 쌓고, 눌러 펼치며, 밀어 지우는 잠금 화면식 알림 묶음. 카드 상태는 id에 묶이고 TalkBack 요약과 지우기 동작이 있다.

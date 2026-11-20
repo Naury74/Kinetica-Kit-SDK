@@ -43,6 +43,26 @@ Compose foundation 위에 만들었고 Material 3에는 의존하지 않는다. 
 - 수정자: `k`로 시작한다(`Modifier.kClickable`, `kBadge`, `kSurface`, `kContextMenu`).
 - 블러 효과 자체를 가리키는 `Modifier.glass`, `GlassStyle`, `GlassStyles`, `GlassBackdrop`, `glassBackdrop`만 글래스라는 이름을 쓴다.
 
+규칙의 예외(초기 이름): 아래 이름은 1.0.0-alpha06까지 이미 공개되어 바이너리 호환 때문에 그대로 둔다. 새 공개 이름은 이 목록에 더하지 않고 규칙을 따른다.
+`kinetica-ui` 테스트 `ApiRulesTest`가 `api/kinetica-ui.api`를 읽어 새로 생긴 클래스, 반환값 없는 컴포저블, `remember…` 함수, `Modifier` 확장의 이름을 검사하고,
+예외 목록(`kinetica-ui/src/test/resources/api-rules/`)에 있는 이름만 통과시킨다.
+
+- 클래스: `ActivityRing`, `ChartSeries`, `ChartSlice`, `CoachMarkState`, `CoachStep`, `ConfettiState`, `Detent`, `FlipAxis`, `MeshGradients`, `MeshPalette`, `OnboardingPage`, `ParallaxState`, `ParticleFieldState`, `ParticlePreset`, `PasswordStrength`, `ReorderableListState`, `SignaturePadState`, `SurfaceStyle`, `SurfaceStyles`, `SwipeAction`, `SwipeActionsGroup`, `SwipeActionsState`, `SwipeCardStackState`, `SwipeDirection`
+- 컴포저블: `ActivityRings`, `AuroraBackground`, `AvatarStack`, `BeforeAfterSlider`, `CoachMarkHost`, `ConfettiHost`, `FlipCard`, `FlipClock`, `FlipDigits`, `GradientText`, `LikeButton`, `MenuCloseIcon`, `MeshGradientBackground`, `MorphIcon`, `PaletteBackground`, `ParticleField`, `PlayPauseIcon`, `PlusCloseIcon`, `PushNavigation`, `ReorderableItem`, `RollingText`, `ScrambleText`, `ShimmerText`, `Sparkline`, `StarfieldBackground`, `SwipeActionsRow`, `SwipeCardStack`, `TypewriterText`
+- 수정자: `borderSpinner`, `circularReveal`, `coachMarkTarget`, `commandPaletteShortcut`, `expandSource`, `floatUp`, `flyToSource`, `flyToTarget`, `glowBorder`, `holdToConfirm`, `holographic`, `horizontalFadingEdges`, `imageViewerSource`, `jellyPress`, `liquidMorph`, `magnetic`, `mapPinAnchor`, `motionTilt`, `parallaxScroll`, `reorderable`, `rippleDistortion`, `scrollEdgeBlur`, `scrollTransform`, `shake`, `skeleton`, `sparkle`, `spotlight`, `staggerIn`, `tiltOnPress`, `tooltipOnLongPress`, `verticalFadingEdges`
+- 상태 함수: `rememberCoachMarkState`, `rememberConfettiState`, `rememberCountdown`, `rememberFabExpanded`, `rememberImagePalette`, `rememberParallaxState`, `rememberParticleFieldState`, `rememberReorderableListState`, `rememberSignaturePadState`, `rememberSwipeActionsGroup`, `rememberSwipeActionsState`, `rememberSwipeCardStackState`
+
+### 시간 단위
+
+시간 값은 밀리초 `Long`이고 이름은 `…Millis`로 끝난다(`intervalMillis`, `smoothingMillis`, `KSeekBar`의 `positionMillis`). 새 API에는 `Ms` 접미사와 `Int` 밀리초를 쓰지 않는다.
+`ApiRulesTest`가 컴파일된 클래스의 Kotlin 메타데이터에서 공개 파라미터와 속성을 읽어, 이름이 `…Ms`로 끝나거나 밀리초 이름(`…Millis`, `interval`, `delay`, `duration`, `period`, `timeout`)이 `Int`이면 실패한다.
+위치를 고르는 콜백은 Compose 관례대로 `onValueChange`, `onValueChangeFinished`다.
+
+예외는 두 가지다.
+
+- 초 단위로 화면에 보이는 값은 이름에 `Seconds`를 붙인다. `KThinkingIndicator`의 `elapsedSeconds: Int?`는 '생각 중 12초'처럼 초로 보이므로 초 단위 `Int`다.
+- 1.0.0-alpha06까지 공개된 `…Ms` 이름은 그대로 둔다: `GradientText(periodMs)`, `KAnimatedBeam(periodMs)`, `KBeam(delayMs)`, `KBeam.delayMs`, `KBlurTextReveal(wordDelayMs)`, `KBlurTextReveal(wordDurationMs)`, `KCircularReveal(durationMs)`, `KCopyButton(holdMs)`, `KIslandState.show(durationMs)`, `KLiveWaveform(sampleIntervalMs)`, `KOrbit(periodMs)`, `KOrbit.periodMs`, `KSnackbarState.show(durationMs)`, `KStoryViewer(durationMs)`, `KToastState.show(durationMs)`, `KToasterState.show(durationMs)`, `KToasterState.update(durationMs)`, `KToasts.show(durationMs)`, `ScrambleText(durationMs)`, `ShimmerText(periodMs)`, `TypewriterText(charMs)`, `borderSpinner(periodMs)`, `glowBorder(periodMs)`, `holdToConfirm(durationMs)`, `rippleDistortion(durationMs)`, `shake(durationMs)`, `staggerIn(delayMs)`, `staggerIn(maxDelayMs)`.
+
 알파 초기의 `Glass*` 이름에서 옮기는 방법은 [CHANGELOG의 이름 대응표](../CHANGELOG.md)에 있다.
 
 ### 화면 골격 `KineticaScaffold`
@@ -1045,7 +1065,7 @@ KineticaScaffold { padding ->
 implementation("com.naurylab:kinetica-ui-notifications:<버전>")
 ```
 
-`kinetica-ui`만 쓰는 앱은 `POST_NOTIFICATIONS`를 선언하지 않아도 된다. 이 모듈을 넣은 앱은 선언해야 한다. Android lint의 `NotificationPermission` 검사가 라이브러리 바이트코드에서 알림을 올리는 호출을 찾으면, 그 기능을 실제로 쓰는지와 상관없이 앱 매니페스트에 이 권한이 있는지 보기 때문이다. 알림 코드를 `kinetica-ui`에서 떼어 낸 이유도 이것이다.
+`kinetica-ui`만 쓰는 앱은 `POST_NOTIFICATIONS`를 선언하지 않아도 된다. 이 모듈은 매니페스트에 `POST_NOTIFICATIONS`와 `POST_PROMOTED_NOTIFICATIONS`를 선언하므로, 넣으면 앱 매니페스트에 저절로 합쳐진다. Android lint의 `NotificationPermission` 검사가 라이브러리 바이트코드에서 알림을 올리는 호출을 찾으면, 그 기능을 실제로 쓰는지와 상관없이 앱 매니페스트에 이 권한이 있는지 보기 때문이다. 알림 코드를 `kinetica-ui`에서 떼어 낸 이유도 이것이다.
 
 `KLiveActivityNotificationEffect`를 두면 `KLiveActivityState`의 활동이 상태 표시줄과 잠금 화면 알림으로도 보인다. 활동이 시작되면 알림이 뜨고, 끝나면 내려가거나 `onEnd`가 돌려준 마지막 알림(밀어서 지울 수 있음)으로 바뀐다. 진행 람다가 읽는 값까지 따라가지만 갱신은 `minIntervalMillis`(기본 1초)에 한 번으로 묶는다. 시작과 끝은 기다리지 않는다.
 
@@ -1054,11 +1074,11 @@ implementation("com.naurylab:kinetica-ui-notifications:<버전>")
 KLiveActivityNotifications.createChannel(context, "live", "진행 중인 활동")
 
 KLiveActivityNotificationEffect(live, channelId = "live", enabled = showInStatusBar) { activity ->
-    KLiveActivityNotifications.from(activity, R.drawable.ic_stat_delivery, openAppIntent).copy(
-        shortText = "12분",
-        segments = listOf(KLiveActivityNotification.Segment(1, pickupColor), KLiveActivityNotification.Segment(3, rideColor)),
-        points = listOf(KLiveActivityNotification.Point(0.25f, pickupColor)),
-    )
+    KLiveActivityNotifications.from(activity, R.drawable.ic_stat_delivery, openAppIntent).copy {
+        shortText = "12분"
+        segments = listOf(KLiveActivityNotification.Segment(1, pickupColor), KLiveActivityNotification.Segment(3, rideColor))
+        points = listOf(KLiveActivityNotification.Point(0.25f, pickupColor))
+    }
 }
 ```
 
@@ -1071,10 +1091,10 @@ API 레벨마다 이렇게 보인다.
 
 타이머나 녹음처럼 시간이 흐르는 활동은 매초 알림을 다시 올리지 말고 `chronometerBaseMillis`(그리고 남은 시간이면 `countDown = true`)를 준다. 시스템이 시간을 센다. 동작 버튼은 `actions`로 셋까지 넣는다.
 
-이 모듈은 권한을 요청하지 않고 매니페스트에 권한을 넣지 않는다. 호스트가 할 일은 다음과 같다.
+권한 선언은 이 모듈의 매니페스트에서 합쳐지지만 권한 요청은 하지 않는다. 호스트가 할 일은 다음과 같다.
 
-- `android.permission.POST_NOTIFICATIONS`를 매니페스트에 넣고 Android 13부터는 실행 중에 요청한다. 허용되지 않았으면 알림을 올리지 않을 뿐 오류는 없다. 허용 여부는 `KLiveActivityNotifications.canPost(context, channelId)`로 본다.
-- Live Update 승격을 바라면 `android.permission.POST_PROMOTED_NOTIFICATIONS`도 넣는다. Android 16 QPR2(API 36.1)부터 쓰는 일반 권한이라 실행 중 요청은 없다. 사용자가 앱의 승격을 껐는지는 `canPostPromoted(context)`로 보고, 설정 화면은 `promotionSettingsIntent(context)`로 연다.
+- Android 13부터는 `POST_NOTIFICATIONS`를 실행 중에 요청한다. 허용되지 않았으면 알림을 올리지 않을 뿐 오류는 없다. 허용 여부는 `KLiveActivityNotifications.canPost(context, channelId)`로 본다.
+- `POST_PROMOTED_NOTIFICATIONS`는 Android 16 QPR2(API 36.1)부터 쓰는 일반 권한이라 실행 중 요청이 없다. 승격을 쓰지 않으려면 앱 매니페스트에서 `tools:node="remove"`로 뺀다. 사용자가 앱의 승격을 껐는지는 `canPostPromoted(context)`로 보고, 설정 화면은 `promotionSettingsIntent(context)`로 연다.
 - 승격되려면 채널 중요도가 `IMPORTANCE_MIN`보다 높아야 하고 제목이 비어 있으면 안 된다. 만든 알림이 조건을 갖췄는지는 `isPromotable(notification)`으로 확인한다.
 
 `enabled`가 false가 되거나 효과가 컴포지션에서 빠지면 진행 중인 알림(`ongoing`이 true인 것)을 모두 내린다. 앱 안 상태가 사라진 뒤 지울 수 없는 알림이 남지 않게 하려는 것이다. `ongoing = false`로 준 알림은 사용자가 지울 수 있으므로 남긴다.
@@ -1083,7 +1103,18 @@ API 레벨마다 이렇게 보인다.
 
 앱 프로세스가 갑자기 죽으면 알림을 내릴 기회가 없다. 그래서 효과와 `sync`는 알림을 라이브러리 전용 tag로 올리고, 다음에 시작할 때 그 tag로 남은 진행 중 알림을 내린다. 앱을 다시 열지 않는 경우를 위해 진행 중 알림에는 `orphanTimeoutMillis`(기본 10분)를 시스템 제한 시간으로 붙이고, 살아 있는 동안은 그 절반마다 같은 내용으로 다시 올려 시간을 늘린다. 내용에 `timeoutMillis`를 직접 준 알림은 그 값을 쓰고, `orphanTimeoutMillis = 0`이면 끈다. tag가 다르므로 `KLiveActivityNotifications.notify`로 직접 올린 알림과 id가 같아도 서로 덮지 않는다.
 
-`KLiveActivityNotification`과 그 안의 `Segment`, `Point`, `Action`은 data class가 아니다. 나중 판에서 값이 늘어도 컴파일된 호출자가 깨지지 않게 하려는 것이고, 일부만 바꾼 값은 위 예처럼 `copy`로 만든다. 구조 분해(`val (title, text) = …`)는 쓸 수 없다. 화면이 없어도 이어져야 하는 활동(배달 추적, 녹음)은 포그라운드 서비스에서 `KLiveActivityNotifications.build`나 `notify`, `cancel`을 직접 부른다. Compose 없이 상태를 따라가려면 코루틴에서 `KLiveActivityNotifications.sync(context, state, channelId) { … }`를 부른다.
+`KLiveActivityNotification`은 공개 생성자 대신 `KLiveActivityNotification.Builder`로 만들고 값은 읽기 전용 속성이다. Kotlin에서는 `KLiveActivityNotification(smallIcon, title, text) { shortText = "12분" }`처럼 줄여 쓰고, 일부만 바꾼 값은 위 예처럼 `copy { … }`나 `toBuilder()`로 만든다. 나중 판에서 값이 늘면 빌더에 설정만 더해지므로 이미 컴파일된 호출자는 다시 컴파일하지 않아도 된다. 구조 분해(`val (title, text) = …`)는 쓸 수 없다.
+
+Java에서는 빌더의 `set…` 메서드를 쓰고, 색은 `setColor(@ColorInt int)`와 `Segment(length, argb)`, `Point(position, argb)`로 준다. `build`, `notify`, `cancel`, `canPost`, `createChannel` 같은 `KLiveActivityNotifications`의 정적 메서드도 Java에서 부를 수 있다. `KLiveActivityNotificationEffect`, `sync`, `from`은 Compose 상태(`KLiveActivityState`, `KLiveActivity`)를 받으므로 Kotlin 전용이다.
+
+```java
+KLiveActivityNotification.Builder builder = new KLiveActivityNotification.Builder(R.drawable.ic_stat_delivery, "배달 중", "도착까지 12분");
+builder.setShortText("12분");
+builder.setProgress(0.4f);
+builder.setColor(0xFF30D158);
+KLiveActivityNotifications.notify(context, 7, "live", builder.build());
+```
+ 화면이 없어도 이어져야 하는 활동(배달 추적, 녹음)은 포그라운드 서비스에서 `KLiveActivityNotifications.build`나 `notify`, `cancel`을 직접 부른다. Compose 없이 상태를 따라가려면 코루틴에서 `KLiveActivityNotifications.sync(context, state, channelId) { … }`를 부른다.
 
 TalkBack은 토스트, 스낵바, 배너, 아일랜드가 나타나거나 내용이 바뀌면 읽어 준다. `KStatus.Error`는 읽던 것을 끊고 바로 읽고(assertive), 나머지는 읽던 것이 끝난 뒤 읽는다(polite).
 토스트의 표시 시간은 접근성 설정의 '조치를 취할 시간'이 더 길면 그 값을 따른다. 펼친 토스트는 실제 높이로 늘어놓으므로 글자 2배와 RTL에서도 겹치지 않는다.
@@ -1187,14 +1218,14 @@ RTL에서의 방향은 다음과 같다.
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
-| `KRadarChart` | 축 3~12개 방사형 차트. 계열마다 반투명 채움과 선, 눈금 고리, 축 이름. 축을 누르면 값 말풍선 | `axes`, `series: List<RadarSeries>`, `maxValue`, `minValue`, `rings`, `onSelectAxis` |
-| `KTreemap` | 값에 비례한 squarified 사각형 분할. 들어갈 때만 이름과 값, 누르기와 선택 강조 | `items: List<TreemapItem>`, `selectedKey`, `onItemClick`, `colors`, `valueFormatter` |
-| `KCandlestickChart` | 시가, 고가, 저가, 종가 캔들과 거래량. 가로로 옮기기, 두 손가락 확대, 길게 눌러 십자선 | `candles: List<Candle>`, `state = rememberKCandlestickState()`, `showVolume`, `risingColor`, `fallingColor`, `priceFormatter` |
+| `KRadarChart` | 축 3~12개 방사형 차트. 계열마다 반투명 채움과 선, 눈금 고리, 축 이름. 축을 누르면 값 말풍선 | `axes`, `series: List<KRadarSeries>`, `maxValue`, `minValue`, `rings`, `onSelectAxis` |
+| `KTreemap` | 값에 비례한 squarified 사각형 분할. 들어갈 때만 이름과 값, 누르기와 선택 강조 | `items: List<KTreemapItem>`, `selectedKey`, `onItemClick`, `colors`, `valueFormatter` |
+| `KCandlestickChart` | 시가, 고가, 저가, 종가 캔들과 거래량. 가로로 옮기기, 두 손가락 확대, 길게 눌러 십자선 | `candles: List<KCandle>`, `state = rememberKCandlestickState()`, `showVolume`, `risingColor`, `fallingColor`, `priceFormatter` |
 | `KReviewSummary` | 평균 별점, 리뷰 수, 점수별 분포 막대. 막대를 눌러 점수로 거르기 | `average`, `reviewCount`, `distribution`(높은 점수부터), `selectedStars`, `onFilter` |
 
 - `KRadarChart`: 12시 방향부터 시계 방향으로 축을 놓는다(RTL에서도 같음). `maxValue`를 비우면 데이터 최댓값을 덮는 깔끔한 값으로 정한다.
   처음 보일 때 계열이 차례로 가운데에서 펼쳐지고, 값이 바뀌면 이전 모양에서 부드럽게 바뀐다. TalkBack은 요약 뒤에 계열마다 축별 값과 가장 높은 축을 읽는다.
-- `KTreemap`: 항목은 `TreemapItem(key, label, value, color)`. 선택은 키로 넘긴다(`selectedKey`). 0인 항목은 그리지도 읽지도 않는다.
+- `KTreemap`: 항목은 `KTreemapItem(key, label, value, color)`. 선택은 키로 넘긴다(`selectedKey`). 0인 항목은 그리지도 읽지도 않는다.
   칸에 이름과 값이 다 들어가지 않으면 작은 이름만, 그것도 안 되면 비운다. RTL에서는 큰 항목이 오른쪽 위에 온다. TalkBack은 큰 항목부터 목록으로 '이름: 값, 비율'을 읽는다.
 - `KCandlestickChart`: `KCandlestickState`가 보이는 범위를 기억한다(회전 뒤에도 유지, `scrollToEnd()`, `isAtEnd`). 처음에는 최근 기간이 오른쪽 끝에 붙고 새 기간이 오면 따라간다.
   그리기 비용은 보이는 기간 수에 비례하므로 수천 개도 괜찮다. 가격 눈금은 보이는 범위로 자동으로 고른다.
@@ -1311,19 +1342,19 @@ Box(Modifier.fillMaxSize()) {
 | `KCropControls` | 자르기 도구 모음. 기울기 다이얼(±45°, `KDialSlider`), 왼쪽으로 90° 돌리기, 비율 칩, 좌우 뒤집기, 되돌리기 | `aspects`(기본 `KCropAspect.Defaults`), `showAngle` |
 | `KScannerOverlay` | 카메라 미리 보기 위에 얹는 문서 표시 덮개. 호스트가 넘긴 네 꼭짓점을 반투명 채움, 3dp 테두리, 꼭짓점 점으로 그린다. 그림만 그려 터치는 아래로 지나가고 TalkBack에서도 숨는다 | `quad`(정규화 좌표, null이면 안 그림), `frameAspect`, `scale`(`Fit`, `Fill`), `locked`, `progress`, `smoothingMillis`, `guide` |
 | `KQuadEditor` | 찍은 뒤 문서 꼭짓점을 손으로 맞추는 편집기. 끄는 동안 손가락 위에 돋보기가 뜨고, 꼬이거나 오목해지는 이동은 받지 않는다 | `image`, `quad`, `onQuadChange`, `onQuadChangeFinished`, `magnifier` |
-| `KSeekBar` | 영상·음악 탐색 막대. 재생 위치와 버퍼, 구간 경계 틈, 경과·남은 시간과 지금 구간 이름을 보여 준다. 끄는 동안 막대가 굵어지고 손잡이 위에 미리 보기가 뜬다 | `positionMs`, `durationMs`, `onValueChange`, `onSeekStart`, `onValueChangeFinished`, `bufferedMs`, `chapters`, `thumbnail`, `stateDescription` |
+| `KSeekBar` | 영상·음악 탐색 막대. 재생 위치와 버퍼, 구간 경계 틈, 경과·남은 시간과 지금 구간 이름을 보여 준다. 끄는 동안 막대가 굵어지고 손잡이 위에 미리 보기가 뜬다 | `positionMillis`, `durationMillis`, `onValueChange`, `onSeekStart`, `onValueChangeFinished`, `bufferedMillis`, `chapters`, `thumbnail`, `stateDescription` |
 
 자르기 상태는 화면 크기와 상관없이 원본 픽셀 좌표로 기억하므로 회전, 접기·펴기, 창 크기 변경 뒤에도 같은 영역이 그대로 보이고, `rememberKCropState`는 프로세스가 다시 시작돼도 남는다. 결과 `KCropResult`는 원본 좌표 `rect`, 90° 회전 수 `quarterTurns`, 미세 회전 `angle`, `flipped`로 이뤄지고, 원본 크기로 나눈 `normalizedRect`도 준다. 다른 해상도 원본에는 `KCropResult.fromNormalized`로 옮긴다. 비트맵은 `ImageBitmap.cropTo(result)`로 자르며, 미리 보기는 작은 판으로 하고 저장할 때 원본을 넘기면 배율에 맞춰 자른다. 결과 픽셀 크기는 안쪽으로 내려서 영역이 원본 끝에 붙어도 가장자리가 투명해지지 않는다. `KCropAspect.ratio`는 약분해 두므로 `ratio(2, 2)`와 `ratio(1, 1)`은 같은 비율이다. 직접 자르려면 `result.mapToOutput(point)`와 같은 변환(가운데를 축으로 90° 회전, 뒤집기, 미세 회전 순서)을 쓰면 된다.
 틀 양옆 손잡이 자리는 시스템 제스처에서 빼 두어 화면 가장자리 손잡이를 끌어도 뒤로 가기가 먼저 반응하지 않는다. 키보드는 방향키로 영역을 옮기고 +, - 키로 확대·축소하며, TalkBack은 같은 일과 돌리기, 뒤집기, 초기화를 사용자 정의 동작으로 한다. 자르기 화면은 세로로 끌어도 사진을 옮기므로 세로 목록 안에 두면 그 자리에서는 목록이 스크롤되지 않는다. 목록 안에는 `enabled = false`로 미리 보기만 두고 편집은 `KFullScreenModal`처럼 따로 띄운 화면에서 하는 편이 낫다. 끄는 도중 `enabled`가 꺼지거나 화면이 사라져도 영역은 원본 안으로 맞춰 둔다.
 
 `KScannerOverlay`는 카메라와 인식을 하지 않는다. `quad`는 왼쪽 위, 오른쪽 위, 오른쪽 아래, 왼쪽 아래 순서로, 카메라 프레임을 0..1로 정규화한 좌표다. `frameAspect`와 `scale`을 미리 보기와 같게 주면(CameraX `PreviewView` 기본이면 `Fill`) 덮개가 같은 영역 계산을 해서 문서 위에 겹친다. 호스트가 이미 꼭짓점을 부드럽게 다듬었다면 `smoothingMillis = 0`으로 두 번 늦어지지 않게 한다. 안내 문구, 셔터, 플래시 연출은 호스트가 따로 둔다. '애니메이션 삭제'면 따라가기, 붙기, 색 바뀜이 모두 바로 바뀐다.
 
-`KSeekBar`의 시간은 모두 밀리초 `Long`이다. 끌기 한 번은 `onSeekStart` 한 번, `onValueChange` 여러 번, `onValueChangeFinished` 한 번으로 알리고, 탭과 키보드, TalkBack도 같은 순서로 한 번씩 부르므로 `onSeekStart`에서 재생을 멈추고 끝에서 다시 틀면 된다. 장면 시작 시각 목록은 `KSeekChapter.starts(listOf(0L, 12_000L, 40_000L))`로 바로 구간이 된다. 키보드 좌우 방향키는 `keyStepMs`(기본 5초)씩, Home과 End는 처음과 끝으로 옮긴다. 위아래 방향키는 값을 바꾸지 않고 초점 이동에 넘긴다. 끄는 도중 `enabled`가 꺼지거나 길이가 0이 되어도 `onValueChangeFinished`를 한 번 불러 짝을 맞춘다. 손을 뗀 뒤에는 플레이어가 고른 위치 가까이(1초 안) 넘길 때까지 고른 위치를 그리고, 1.5초 안에 오지 않으면 받은 위치로 돌아간다. 상태 글자는 초가 바뀔 때만 다시 만든다. TalkBack은 "1분 20초 / 3분"처럼 읽고(`stateDescription`으로 바꿀 수 있다) 구간이 있으면 이전·다음 구간 동작이 붙는다. 터치 높이는 48dp이고 막대는 시스템 제스처에서 빠진다.
+`KSeekBar`의 시간은 모두 밀리초 `Long`이다. 끌기 한 번은 `onSeekStart` 한 번, `onValueChange` 여러 번, `onValueChangeFinished` 한 번으로 알리고, 탭과 키보드, TalkBack도 같은 순서로 한 번씩 부르므로 `onSeekStart`에서 재생을 멈추고 끝에서 다시 틀면 된다. 장면 시작 시각 목록은 `KSeekChapter.starts(listOf(0L, 12_000L, 40_000L))`로 바로 구간이 된다. 키보드 좌우 방향키는 `keyStepMillis`(기본 5초)씩, Home과 End는 처음과 끝으로 옮긴다. 위아래 방향키는 값을 바꾸지 않고 초점 이동에 넘긴다. 끄는 도중 `enabled`가 꺼지거나 길이가 0이 되어도 `onValueChangeFinished`를 한 번 불러 짝을 맞춘다. 손을 뗀 뒤에는 플레이어가 고른 위치 가까이(1초 안) 넘길 때까지 고른 위치를 그리고, 1.5초 안에 오지 않으면 받은 위치로 돌아간다. 상태 글자는 초가 바뀔 때만 다시 만든다. TalkBack은 "1분 20초 / 3분"처럼 읽고(`stateDescription`으로 바꿀 수 있다) 구간이 있으면 이전·다음 구간 동작이 붙는다. 터치 높이는 48dp이고 막대는 시스템 제스처에서 빠진다.
 
 ```kotlin
 val crop = rememberKCropState(IntSize(photo.width, photo.height), KCropAspect.ratio(4, 3))
 Column {
-    KImageCropper(crop, photo, Modifier.fillMaxWidth().weight(1f))
+    KImageCropper(crop, photo, "프로필 사진", Modifier.fillMaxWidth().weight(1f))
     KCropControls(crop)
 }
 // 저장할 때: 메인 스레드 밖에서
@@ -1335,10 +1366,10 @@ Box {
 }
 
 KSeekBar(
-    player.positionMs, player.durationMs, { scrub = it },
+    player.positionMillis, player.durationMillis, { scrub = it },
     onSeekStart = player::pause,
     onValueChangeFinished = { player.seekTo(scrub); player.play() },
-    bufferedMs = player.bufferedMs,
+    bufferedMillis = player.bufferedMillis,
     chapters = KSeekChapter.starts(sceneStarts),
     thumbnail = { ms -> Image(frameAt(ms), null, Modifier.size(96.dp, 54.dp)) },
 )
@@ -1390,7 +1421,7 @@ KChatInput(draft, { draft = it }, onSend = { draft = "" }, placeholder = "메시
 | --- | --- | --- |
 | `KChatThread` + `rememberKChatThreadState()` | `KChatBubble`, `KTypingIndicator`, `KChatReplyPreview`를 엮은 메신저 대화 목록. 아래가 가장 새 메시지이고 날이 바뀌면 구분선을 넣는다. 같은 사람이 3분 안에 이어 보낸 메시지는 묶어서 아바타는 묶음 끝에, 이름은 묶음 처음에 둔다 | `messages`(오래된 것부터), `input`, `showSenderNames`, `typing`, `onLoadEarlier`, `loadingEarlier`, `onMessageLongClick`, `onRetry`, `bubbleContent` |
 | `KChatReplyPreview` | 입력줄 위 답장 인용. `KChatThread`는 `input`이 있으면 알아서 그리므로 입력줄을 따로 배치할 때만 쓴다 | `quote`, `onCancel` |
-| `KEmojiPicker` + `rememberKEmojiPickerState()` | 검색창, 분류 탭, 이모지 격자. 격자를 스크롤하면 탭이 따라가고 탭을 누르면 그 분류로 옮긴다. 손과 사람 이모지는 길게 눌러 피부색을 고른다 | `onPick`, `state`, `searchable`, `cellSize` |
+| `KEmojiPicker` + `rememberKEmojiPickerState()` | 검색창, 분류 탭, 이모지 격자. 격자를 스크롤하면 탭이 따라가고 탭을 누르면 그 분류로 옮긴다. 손과 사람 이모지는 길게 눌러 피부색을 고른다 | `onSelect`, `state`, `searchable`, `cellSize` |
 | `KEmojis` | 내장 이모지 표(자주 쓰는 약 600개). 분류별 목록, 이름 검색, 피부색을 입힌 글자로 찾기 | `all`, `inCategory`, `search`, `find` |
 
 메시지는 호스트 데이터를 그대로 넘기지 않고 `KChatMessage`에 화면에 필요한 값만 옮겨 담는다. `key`는 `LazyColumn` 키로 쓰므로 String이나 Long처럼 `Bundle`에 넣을 수 있는 값이어야 한다.
@@ -1432,7 +1463,7 @@ KChatThread(
 val picker = rememberKEmojiPickerState(initialRecent = prefs.recentEmoji)
 LaunchedEffect(picker) { snapshotFlow { picker.recent.toList() }.collect { prefs.recentEmoji = it } }
 KEmojiPicker(
-    onPick = { emoji -> draft.edit { insert(selection.start, emoji) } },
+    onSelect = { emoji -> draft.edit { insert(selection.start, emoji) } },
     modifier = Modifier.fillMaxWidth().height(300.dp),
     state = picker,
 )
@@ -1549,8 +1580,8 @@ Box(Modifier.glowBorder({ level }, RoundedCornerShape(24.dp)))
 | `KStretchyHeader` | 목록 맨 위 대표 이미지 헤더. 당기면 위쪽 고정으로 늘어나며 확대, 올리면 패럴랙스로 사라지고 제목이 바로 넘어감 | `state`, `title`, `subtitle`, `height`, `parallax`, `scrim`, `image` |
 | `KStretchyHeaderBar` | 헤더 위에 겹치는 상단 바. 헤더가 다 접히면 배경이 차오르고 제목이 나타남 | `state`, `title`, `onBack`, `actions(contentColor)`, `overImageColor`, `windowInsets` |
 | `KNotificationStack` | 같은 앱 알림을 겹쳐 쌓은 묶음. 눌러 펼치기, '간단히'로 접기, 밀어 지우기, 모두 지우기 | `appName`, `notifications`, `onDismiss`, `onDismissAll`, `onClick`, `state`, `icon` |
-| `KWordRotate` | 문장 속 한 단어가 주기적으로 바뀌는 머리글. 아래에서 올라오며 흐림이 풀리고 폭이 부드럽게 변함 | `words`, `prefix`, `suffix`, `style`, `wordColor`, `interval`, `description` |
-| `KShineButton` | 빛 띠가 주기적으로 지나가고 테두리가 은은히 빛나는 주 동작 버튼. KButton과 같은 크기와 톤 | `text`, `onClick`, `tone`, `size`, `loading`, `success`, `period`, `shineColor` |
+| `KWordRotate` | 문장 속 한 단어가 주기적으로 바뀌는 머리글. 아래에서 올라오며 흐림이 풀리고 폭이 부드럽게 변함 | `words`, `prefix`, `suffix`, `style`, `wordColor`, `intervalMillis`, `description` |
+| `KShineButton` | 빛 띠가 주기적으로 지나가고 테두리가 은은히 빛나는 주 동작 버튼. KButton과 같은 크기와 톤 | `text`, `onClick`, `tone`, `size`, `loading`, `success`, `periodMillis`, `shineColor` |
 
 **늘어나는 헤더.** `rememberKStretchyHeaderState(listState)`나 `rememberKStretchyHeaderState(scrollState)`로 상태를 만들고, 목록 부모에 `Modifier.nestedScroll(state.connection)`을 붙인다.
 헤더는 `LazyColumn`의 첫 항목이나 `Column(verticalScroll)`의 맨 위에 두고, `KStretchyHeaderBar`는 목록과 같은 `Box`에서 목록 위에 겹친다.
