@@ -42,7 +42,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -103,7 +103,7 @@ public fun KCodeInput(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     require(length in 1..MAX_LENGTH) { "length는 1..12여야 합니다." }
-    val code = value.filter(Char::isDigit).take(length)
+    val code = asciiDigits(value).take(length)
     val latestChange by rememberUpdatedState(onValueChange)
     val latestComplete by rememberUpdatedState(onComplete)
     // 거부한 입력도 매번 새 값으로 넘겨야 BasicTextField가 키보드 쪽 글자를 되돌린다.
@@ -132,7 +132,6 @@ public fun KCodeInput(
                 .loopVisibility(clock)
                 .onFocusChanged { focused = it.isFocused }
                 .semantics {
-                    this.contentDescription = contentDescription
                     stateDescription = progress
                     contentType = ContentType.SmsOtpCode
                     if (error) error(errorText)
@@ -152,6 +151,8 @@ public fun KCodeInput(
                     Box(Modifier.size(1.dp).graphicsLayer { alpha = 0f }) { inner() }
                     val look = CodeLook(surface.forField(), KineticaTheme.colors.accent, KineticaTheme.colors.destructive, mask, still)
                     CodeCells(code, length, focused, error, look, clock)
+                    // 이름은 편집 노드의 contentDescription 대신 합쳐지는 글자로 내보낸다(FieldNameText 설명 참고).
+                    FieldNameText(contentDescription, showing = false, TextStyle(fontSize = CELL_FONT_SIZE))
                 }
             },
         )
@@ -163,9 +164,20 @@ public fun KCodeInput(
  * 새로 들어온 코드 전체로 본다(이미 몇 자리 입력한 뒤에 붙여 넣은 경우).
  */
 internal fun acceptCode(previous: String, incoming: String, length: Int): String {
-    val digits = incoming.filter(Char::isDigit)
+    val digits = asciiDigits(incoming)
     val added = digits.length - previous.length
     return if (added >= length) digits.takeLast(length) else digits.take(length)
+}
+
+/**
+ * 숫자만 남기고 ASCII 숫자로 바꾼다. 아랍-인도 숫자나 전각 숫자 키보드로 넣은 값도 서버가 받는 0-9 코드가 되게 한다.
+ * Char.isDigit만 쓰면 그런 숫자가 그대로 남아 호스트에 넘어갔다.
+ */
+internal fun asciiDigits(text: String): String = buildString(text.length) {
+    for (c in text) {
+        val digit = Character.digit(c, DECIMAL)
+        if (digit >= 0) append('0' + digit)
+    }
 }
 
 /** [error]가 `false`에서 `true`로 바뀔 때마다 1씩 오르는 값. 처음부터 오류 상태로 나타날 때는 흔들지 않는다. */
@@ -184,7 +196,11 @@ internal fun rememberErrorTrigger(error: Boolean): Int {
 private fun CodeCells(code: String, length: Int, focused: Boolean, error: Boolean, look: CodeLook, clock: LoopClock) {
     // 인증번호는 RTL 언어에서도 왼쪽부터 읽는다.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CELL_GAP, Alignment.CenterHorizontally)) {
+        // 입력한 값은 편집 노드가 이미 읽으므로 칸 글자가 합쳐져 숫자를 두 번 읽지 않게 숨긴다.
+        Row(
+            Modifier.fillMaxWidth().clearAndSetSemantics {},
+            horizontalArrangement = Arrangement.spacedBy(CELL_GAP, Alignment.CenterHorizontally),
+        ) {
             repeat(length) { index ->
                 val state = when {
                     index < code.length -> CodeCellState.Filled
@@ -292,6 +308,7 @@ private val CELL_MAX_WIDTH = 52.dp
 private val CELL_HEIGHT = 60.dp
 private val CELL_BORDER = 1.5.dp
 private val CELL_FONT_SIZE = 26.sp
+private const val DECIMAL = 10
 private val MASK_FONT_SIZE = 16.sp
 private val CELL_TEXT_PADDING = 10.dp
 private val CARET_WIDTH = 2.dp

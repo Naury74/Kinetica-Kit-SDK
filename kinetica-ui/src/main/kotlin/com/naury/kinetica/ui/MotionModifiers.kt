@@ -1,6 +1,8 @@
 package com.naury.kinetica.ui
 
+import android.content.ContentResolver
 import android.content.Context
+import android.database.ContentObserver
 import android.graphics.BlurMaskFilter
 import android.graphics.Matrix
 import android.graphics.SweepGradient
@@ -8,6 +10,8 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -16,7 +20,9 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,9 +64,32 @@ public fun isReducedMotion(): Boolean {
     LocalKineticaReducedMotion.current?.let { return it }
     // 미리보기는 프레임을 진행하지 않으므로 반복 애니메이션을 첫 프레임에 세워 둔다.
     if (inPreview()) return true
-    val resolver = LocalContext.current.contentResolver
-    return remember(resolver) { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    return systemReducedMotion().value
 }
+
+/**
+ * 시스템 '애니메이션 삭제' 설정을 상태로 읽는다. 앱을 쓰는 중에 설정을 바꿔도 바로 따라가도록 설정 값의 변경 알림을 받는다.
+ * 처음 그릴 때는 바로 읽은 값을 쓰고, 알림을 등록하기 전 사이에 바뀐 값은 등록하면서 다시 읽어 맞춘다.
+ */
+@Composable
+internal fun systemReducedMotion(): State<Boolean> {
+    val resolver = LocalContext.current.contentResolver
+    val reduced = remember(resolver) { mutableStateOf(readAnimatorOff(resolver)) }
+    DisposableEffect(resolver) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                reduced.value = readAnimatorOff(resolver)
+            }
+        }
+        resolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, observer)
+        reduced.value = readAnimatorOff(resolver)
+        onDispose { resolver.unregisterContentObserver(observer) }
+    }
+    return reduced
+}
+
+private fun readAnimatorOff(resolver: ContentResolver): Boolean =
+    Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
 /**
  * 움직임을 줄일지 직접 정한다. 기본값 null이면 시스템의 '애니메이션 삭제' 설정을 따른다.

@@ -18,6 +18,7 @@ import java.text.DateFormatSymbols
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
 import java.util.Locale
 
 /**
@@ -207,7 +208,7 @@ private class DateWheels(val current: LocalDate, val range: ClosedRange<LocalDat
 }
 
 /** 기기 언어에 맞춘 휠 순서와 항목 글자. */
-private class DateLabels(locale: Locale) {
+internal class DateLabels(locale: Locale) {
     val order: List<DateField> = dateFieldOrder(DateFormat.getBestDateTimePattern(locale, "yMd"))
     private val yearFormat = formatter(locale, "y")
     private val monthFormat = formatter(locale, "LLLL")
@@ -229,7 +230,7 @@ private class DateLabels(locale: Locale) {
     fun day(value: Int): String = dayFormat.format(LocalDate.of(SAMPLE_YEAR, 1, value))
 }
 
-private class TimeLabels(locale: Locale, is24Hour: Boolean) {
+internal class TimeLabels(locale: Locale, is24Hour: Boolean) {
     val hours: List<String> = if (is24Hour) {
         (0 until HOURS_PER_DAY).map { String.format(locale, "%02d", it) }
     } else {
@@ -246,7 +247,10 @@ private fun LocalDate.clampTo(range: ClosedRange<LocalDate>): LocalDate = when {
     else -> this
 }
 
-private fun formatter(locale: Locale, skeleton: String): DateTimeFormatter = bestDateTimeFormatter(locale, skeleton)
+// java.time 형식기는 언어와 상관없이 ASCII 숫자를 쓰고 시간 휠의 String.format은 언어의 숫자를 써서, 아랍어 등에서
+// 날짜 휠과 시간 휠의 숫자 모양이 달랐다. 날짜 휠도 언어의 숫자 체계를 따르게 맞춘다.
+private fun formatter(locale: Locale, skeleton: String): DateTimeFormatter =
+    bestDateTimeFormatter(locale, skeleton).withDecimalStyle(DecimalStyle.of(locale))
 
 /**
  * 휠 묶음을 [WHEELS_MAX_WIDTH] 안에 가운데로 모은다. 펼친 폴더블이나 태블릿에서 휠이 화면 폭만큼 벌어지면

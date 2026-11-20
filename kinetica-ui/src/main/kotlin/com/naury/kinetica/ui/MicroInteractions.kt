@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,6 +45,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
@@ -153,7 +155,9 @@ public fun KCopyButton(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var copied by remember { mutableStateOf(false) }
-    LaunchedEffect(copied) {
+    // 복사된 동안 다시 누르면 표시 시간을 처음부터 센다. copied만 키로 쓰면 이미 true라 다시 시작하지 않는다.
+    var presses by remember { mutableIntStateOf(0) }
+    LaunchedEffect(presses) {
         if (copied) {
             delay(holdMs)
             copied = false
@@ -173,9 +177,11 @@ public fun KCopyButton(
         modifier
             .size(size)
             .kSurface(surface, CircleShape)
-            .kClickable(CircleShape) {
+            // 복사됨을 알리는 동안은 같은 노드가 live region이라 역할을 뺀다. 있으면 TalkBack이 "복사됨" 앞에 "버튼"부터 읽는다.
+            .kClickable(CircleShape, role = if (copied) null else Role.Button) {
                 scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, text))) }
                 copied = true
+                presses++
                 onCopied()
             }
             .semantics {
