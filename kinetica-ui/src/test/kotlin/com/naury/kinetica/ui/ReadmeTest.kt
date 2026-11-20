@@ -65,10 +65,9 @@ class ReadmeTest {
     @Test
     fun `영어 README의 테마와 표면 예에서 버튼을 누르면 바텀 시트가 열린다`() {
         compose.setContent {
-            val dark = isSystemInDarkTheme()
             KineticaTheme(
-                // Solid surface. For glass use SurfaceStyles.Liquid, for tonal SurfaceStyles.tonal(brandColor)
-                surface = if (dark) SurfaceStyles.CleanDark else SurfaceStyles.CleanLight,
+                // Solid surface that follows dark mode. In a Material 3 app use SurfaceStyles.material(colorScheme)
+                surface = AdaptiveSurfaces.Clean,
                 colors = KineticaColors(accent = Color(0xFF3B5BDB)),
                 design = KineticaDesigns.Material,
             ) {

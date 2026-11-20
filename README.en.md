@@ -117,10 +117,9 @@ Wrap the outermost screen in `KineticaTheme` and pick a surface style; every com
 
 ```kotlin
 setContent {
-    val dark = isSystemInDarkTheme()
     KineticaTheme(
-        // Solid surface. For glass use SurfaceStyles.Liquid, for tonal SurfaceStyles.tonal(brandColor)
-        surface = if (dark) SurfaceStyles.CleanDark else SurfaceStyles.CleanLight,
+        // Solid surface that follows dark mode. In a Material 3 app use SurfaceStyles.material(colorScheme)
+        surface = AdaptiveSurfaces.Clean,
         colors = KineticaColors(accent = Color(0xFF3B5BDB)),
         design = KineticaDesigns.Material,
     ) {
