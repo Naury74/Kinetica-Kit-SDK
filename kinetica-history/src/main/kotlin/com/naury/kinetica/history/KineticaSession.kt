@@ -85,7 +85,7 @@ public class KineticaSession private constructor(initial: SceneDocument, config:
             val before = documentState.value
             val result = reducer.apply(before, command)
             if (result is CommandResult.Applied) {
-                if (transaction == null) sceneHistory.record(command::class.simpleName.orEmpty(), before, result.document)
+                if (transaction == null) sceneHistory.record(command.historyLabel(), before, result.document)
                 publish(result.document)
             }
             result
@@ -142,4 +142,29 @@ public sealed interface SessionOpenResult {
     public data class Opened(val session: KineticaSession) : SessionOpenResult
 
     public data class Rejected(val violations: List<SceneViolation>) : SessionOpenResult
+}
+
+/**
+ * 실행 취소 기록에 남길 명령 이름. 클래스 이름을 읽으면 R8 축소 뒤 "a" 같은 이름이 되므로 명령마다 고정 문자열을 둔다.
+ * 호스트가 이 값을 키로 화면 글자를 현지화하므로 바꾸지 않는다.
+ */
+@Suppress("CyclomaticComplexMethod") // 명령 종류마다 이름 하나를 잇는 표일 뿐이다. 새 명령이 생기면 when이 컴파일 오류로 알린다.
+internal fun SceneCommand.historyLabel(): String = when (this) {
+    is SceneCommand.AddNode -> "AddNode"
+    is SceneCommand.RemoveNodes -> "RemoveNodes"
+    is SceneCommand.UpdateProperties -> "UpdateProperties"
+    is SceneCommand.TransformNodes -> "TransformNodes"
+    is SceneCommand.ReorderNode -> "ReorderNode"
+    is SceneCommand.Group -> "Group"
+    is SceneCommand.WrapInFrame -> "WrapInFrame"
+    is SceneCommand.Ungroup -> "Ungroup"
+    is SceneCommand.SetArtboard -> "SetArtboard"
+    is SceneCommand.SetTransition -> "SetTransition"
+    is SceneCommand.SetToken -> "SetToken"
+    is SceneCommand.PutTimeline -> "PutTimeline"
+    is SceneCommand.RemoveTimeline -> "RemoveTimeline"
+    is SceneCommand.SetKeyframe -> "SetKeyframe"
+    is SceneCommand.MoveKeyframe -> "MoveKeyframe"
+    is SceneCommand.DeleteKeyframes -> "DeleteKeyframes"
+    is SceneCommand.SetKeyframeEasing -> "SetKeyframeEasing"
 }

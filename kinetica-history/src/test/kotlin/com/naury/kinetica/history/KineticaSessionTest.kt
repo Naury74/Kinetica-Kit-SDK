@@ -39,6 +39,18 @@ class KineticaSessionTest {
     }
 
     @Test
+    fun `명령 하나의 실행 취소 이름은 클래스 이름을 읽지 않는 고정 이름이다`() {
+        val session = open()
+        session.commands.execute(move(5.0))
+        assertThat(session.history.state.value.undoLabel).isEqualTo("TransformNodes")
+        session.commands.execute(SceneCommand.RemoveNodes(setOf(id("a"))))
+        assertThat(session.history.state.value.undoLabel).isEqualTo("RemoveNodes")
+        session.history.undo()
+        assertThat(session.history.state.value.redoLabel).isEqualTo("RemoveNodes")
+        assertThat(SceneCommand.SetToken("brand", null).historyLabel()).isEqualTo("SetToken")
+    }
+
+    @Test
     fun `제스처 하나는 프레임 수와 상관없이 실행 취소 한 단계다`() {
         val session = open()
         val before = session.document.value

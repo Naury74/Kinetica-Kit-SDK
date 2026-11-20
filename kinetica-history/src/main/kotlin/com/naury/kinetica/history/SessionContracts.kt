@@ -40,7 +40,14 @@ public interface HistoryController {
     public fun redo(): Boolean
 }
 
-/** 화면의 실행 취소, 다시 실행 버튼 상태. */
+/**
+ * 화면의 실행 취소, 다시 실행 버튼 상태.
+ *
+ * @property undoLabel 다음 실행 취소 단계의 이름. 명령 하나면 명령 종류의 고정 이름(`SceneCommand`의 하위 타입 이름과 같은 "AddNode",
+ *   "TransformNodes" 등)이고, 트랜잭션이면 [CommandDispatcher.beginTransaction]에 준 라벨이다. 고정 이름은 앱 축소(R8) 뒤에도 같으므로
+ *   화면에 보일 때는 호스트가 이 값을 키로 현지화한다. 단계가 없으면 null이다.
+ * @property redoLabel 다음 다시 실행 단계의 이름. 규칙은 [undoLabel]과 같다.
+ */
 public data class HistoryState(
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
