@@ -67,7 +67,18 @@ public final class com/naury/kinetica/player/SceneTransitionKt {
 }
 
 public abstract interface class com/naury/kinetica/player/SceneViewFactory {
+	public static final field Companion Lcom/naury/kinetica/player/SceneViewFactory$Companion;
+	public fun accepts (Ljava/lang/String;)Z
 	public abstract fun create (Ljava/lang/String;Landroid/content/Context;)Landroid/view/View;
+	public static fun only (Ljava/util/Set;Lcom/naury/kinetica/player/SceneViewFactory;)Lcom/naury/kinetica/player/SceneViewFactory;
+}
+
+public final class com/naury/kinetica/player/SceneViewFactory$Companion {
+	public final fun only (Ljava/util/Set;Lcom/naury/kinetica/player/SceneViewFactory;)Lcom/naury/kinetica/player/SceneViewFactory;
+}
+
+public final class com/naury/kinetica/player/SceneViewFactory$DefaultImpls {
+	public static fun accepts (Lcom/naury/kinetica/player/SceneViewFactory;Ljava/lang/String;)Z
 }
 
 public final class com/naury/kinetica/player/SharedSceneKt {

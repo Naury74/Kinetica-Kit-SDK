@@ -20,9 +20,32 @@ import com.naury.kinetica.core.scene.SceneDocument
 import com.naury.kinetica.render.SceneSlots
 import com.naury.kinetica.serialization.RemoteSceneLoader
 
-/** XML 화면에서 호스트 뷰 노드의 키마다 넣을 [View]를 만든다. 재생기가 살아 있는 동안 키 하나에 한 번만 호출된다. */
+/**
+ * XML 화면에서 호스트 뷰 노드의 키마다 넣을 [View]를 만든다. 재생기가 살아 있는 동안 키 하나에 한 번만 호출된다.
+ *
+ * 서버 문서는 어떤 키든 넣을 수 있으므로, 모르는 키는 [accepts]에서 `false`를 돌려 거절한다. 거절한 키의 자리는 빈 자리 표시로 그린다.
+ */
 public fun interface SceneViewFactory {
     public fun create(key: String, context: Context): View
+
+    /** [key]의 View를 만들지 여부. 기본값은 모든 키를 받는다. `false`면 [create]를 부르지 않는다. */
+    public fun accepts(key: String): Boolean = true
+
+    public companion object {
+        /**
+         * [keys]에 있는 키만 [factory]로 만들고 나머지는 거절한다.
+         *
+         * ```kotlin
+         * player.setHostViews(SceneViewFactory.only(setOf("chart")) { key, context -> chartView(context) })
+         * ```
+         */
+        @JvmStatic
+        public fun only(keys: Set<String>, factory: SceneViewFactory): SceneViewFactory = object : SceneViewFactory {
+            override fun create(key: String, context: Context): View = factory.create(key, context)
+
+            override fun accepts(key: String): Boolean = key in keys && factory.accepts(key)
+        }
+    }
 }
 
 /** 동작이 있는 노드를 눌렀을 때 호출된다. [action]은 노드의 동작 문자열이며 [com.naury.kinetica.core.scene.SceneAction.parse]로 파싱할 수 있다. */
@@ -167,13 +190,15 @@ public class KineticaPlayerView @JvmOverloads constructor(
     }
 }
 
-/** 요청받은 키의 View를 그때 만드는 슬롯 맵. 문서에 어떤 키가 있는지 미리 알 필요가 없다. */
+/** 요청받은 키의 View를 그때 만드는 슬롯 맵. 문서에 어떤 키가 있는지 미리 알 필요가 없다. 팩토리가 거절한 키는 없는 키로 본다. */
 private class ViewSlots(private val factory: SceneViewFactory) : AbstractMap<String, @Composable () -> Unit>() {
     override val entries: Set<Map.Entry<String, @Composable () -> Unit>> get() = emptySet()
 
-    override fun containsKey(key: String): Boolean = true
+    override fun containsKey(key: String): Boolean = factory.accepts(key)
 
-    override fun get(key: String): @Composable () -> Unit = {
-        AndroidView(factory = { context -> factory.create(key, context) }, modifier = Modifier.fillMaxSize())
+    override fun get(key: String): (@Composable () -> Unit)? = if (factory.accepts(key)) {
+        { AndroidView(factory = { context -> factory.create(key, context) }, modifier = Modifier.fillMaxSize()) }
+    } else {
+        null
     }
 }
