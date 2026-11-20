@@ -13,8 +13,8 @@ dependencies {
 }
 ```
 
-`kinetica-ui`와 같은 버전을 씁니다. 1.0.0-alpha08부터 들어가며, 아직 Maven Central에 공개되지 않았습니다.
-이 모듈은 `kinetica-ui`, `androidx.compose.ui:ui-test`, `androidx.compose.ui:ui-test-junit4`를 함께 가져옵니다. 버전은 `kinetica-ui`가 내보내는 Compose BOM을 따릅니다.
+`kinetica-ui`와 같은 버전을 씁니다. `kinetica-bom`을 쓰면 버전을 적지 않아도 됩니다. 1.0.0-alpha08부터 들어가며, 아직 Maven Central에 공개되지 않았습니다(미공개).
+이 모듈은 `kinetica-ui`, `androidx.compose.ui:ui-test`, `androidx.compose.ui:ui-test-junit4`를 함께 가져옵니다. Compose 테스트 라이브러리 버전은 앱이 정한 Compose BOM을 따르고, Kinetica는 최소 버전만 적습니다.
 
 ## 예
 
