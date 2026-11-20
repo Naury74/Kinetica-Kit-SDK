@@ -71,43 +71,7 @@ internal fun CheckoutStarter(onBack: () -> Unit, onPaid: (total: Int) -> Unit = 
             }
         },
     ) { padding ->
-        LazyColumn(
-            Modifier.fillMaxSize().kReadableWidth(),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 8.dp,
-                bottom = padding.calculateBottomPadding() + 24.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            item {
-                KListSection(header = "주문 상품") {
-                    item {
-                        KListItem(
-                            "무선 이어폰",
-                            supporting = won(UNIT_PRICE),
-                            leading = KListLeading.Icon(KIcons.Bag),
-                            trailing = KListTrailing.Custom { KQuantityStepper(quantity, { quantity = it }, range = 1..9, label = "수량") },
-                        )
-                    }
-                }
-            }
-            item {
-                KListSection(header = "결제 수단") {
-                    METHODS.forEachIndexed { index, name ->
-                        item(key = name) { KListItem(name, trailing = KListTrailing.Radio(method == index) { method = index }) }
-                    }
-                }
-            }
-            item {
-                KListSection(header = "결제 금액") {
-                    item { KListItem("상품 금액", trailing = KListTrailing.Value(won(subtotal))) }
-                    item { KListItem("배송비", trailing = KListTrailing.Value(won(SHIPPING))) }
-                    item { KListItem("합계", trailing = KListTrailing.Value(won(total))) }
-                }
-            }
-        }
+        OrderSummary(padding, quantity, { quantity = it }, method, { method = it })
     }
     KAlertDialog(
         visible = done,
@@ -117,6 +81,55 @@ internal fun CheckoutStarter(onBack: () -> Unit, onPaid: (total: Int) -> Unit = 
         icon = KIcons.Check,
         actions = listOf(KDialogAction("확인", KDialogActionStyle.Preferred, onClick = onBack)),
     )
+}
+
+/** 주문 상품, 결제 수단, 결제 금액 묶음 */
+@Composable
+private fun OrderSummary(
+    padding: PaddingValues,
+    quantity: Int,
+    onQuantityChange: (Int) -> Unit,
+    method: Int,
+    onMethodChange: (Int) -> Unit,
+) {
+    val subtotal = UNIT_PRICE * quantity
+    LazyColumn(
+        Modifier.fillMaxSize().kReadableWidth(),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = padding.calculateTopPadding() + 8.dp,
+            bottom = padding.calculateBottomPadding() + 24.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        item {
+            KListSection(header = "주문 상품") {
+                item {
+                    KListItem(
+                        "무선 이어폰",
+                        supporting = won(UNIT_PRICE),
+                        leading = KListLeading.Icon(KIcons.Bag),
+                        trailing = KListTrailing.Custom { KQuantityStepper(quantity, onQuantityChange, range = 1..9, label = "수량") },
+                    )
+                }
+            }
+        }
+        item {
+            KListSection(header = "결제 수단") {
+                METHODS.forEachIndexed { index, name ->
+                    item(key = name) { KListItem(name, trailing = KListTrailing.Radio(method == index) { onMethodChange(index) }) }
+                }
+            }
+        }
+        item {
+            KListSection(header = "결제 금액") {
+                item { KListItem("상품 금액", trailing = KListTrailing.Value(won(subtotal))) }
+                item { KListItem("배송비", trailing = KListTrailing.Value(won(SHIPPING))) }
+                item { KListItem("합계", trailing = KListTrailing.Value(won(subtotal + SHIPPING))) }
+            }
+        }
+    }
 }
 
 /** 화면 아래에 붙는 합계와 결제 버튼 */

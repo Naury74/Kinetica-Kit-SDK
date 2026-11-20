@@ -90,22 +90,7 @@ internal fun LoginStarter(onBack: () -> Unit, onSignIn: (email: String) -> Unit 
                 BasicText("다시 오셨네요", style = KineticaTheme.typography.titleLarge.copy(color = ink))
                 BasicText("가입한 이메일로 로그인하세요.", style = KineticaTheme.typography.body.copy(color = ink.copy(alpha = 0.7f)))
                 Spacer(Modifier.height(8.dp))
-                KTextField(
-                    email,
-                    { email = it.trim() },
-                    "이메일",
-                    Modifier.fillMaxWidth(),
-                    error = emailError,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                )
-                KPasswordField(
-                    password,
-                    { password = it },
-                    "비밀번호",
-                    Modifier.fillMaxWidth(),
-                    showStrength = false,
-                    error = passwordError,
-                )
+                CredentialFields(email, { email = it.trim() }, emailError, password, { password = it }, passwordError)
                 CheckRow("로그인 상태 유지", keepSignedIn) { keepSignedIn = it }
                 KButton("로그인", submit, loading = loading, fullWidth = true)
                 KButton(
@@ -118,6 +103,27 @@ internal fun LoginStarter(onBack: () -> Unit, onSignIn: (email: String) -> Unit 
             KToastHost(toast)
         }
     }
+}
+
+/** 이메일과 비밀번호 입력란. 이메일에서 다음을 누르면 비밀번호로 넘어간다. */
+@Composable
+private fun CredentialFields(
+    email: String,
+    onEmailChange: (String) -> Unit,
+    emailError: String?,
+    password: String,
+    onPasswordChange: (String) -> Unit,
+    passwordError: String?,
+) {
+    KTextField(
+        email,
+        onEmailChange,
+        "이메일",
+        Modifier.fillMaxWidth(),
+        error = emailError,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+    )
+    KPasswordField(password, onPasswordChange, "비밀번호", Modifier.fillMaxWidth(), showStrength = false, error = passwordError)
 }
 
 /** 글자까지 눌러지는 체크 줄. 줄 전체를 체크박스 하나로 묶어 TalkBack이 이름과 상태를 함께 읽는다. */
