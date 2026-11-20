@@ -33,6 +33,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.naury.kinetica.showcase.starter.CheckoutStarter
+import com.naury.kinetica.showcase.starter.ListDetailStarter
+import com.naury.kinetica.showcase.starter.LoginStarter
+import com.naury.kinetica.showcase.starter.SettingsStarter
 import com.naury.kinetica.ui.GlassStyles
 import com.naury.kinetica.ui.KIcons
 import com.naury.kinetica.ui.KSegmentedControl
@@ -163,6 +167,10 @@ private val APP_SCREENS: Map<String, @Composable (() -> Unit) -> Unit> = mapOf(
     "tasks" to { back -> TasksApp(back) },
     "settings" to { back -> SettingsApp(back) },
     "call" to { back -> CallApp(back) },
+    "starter-login" to { back -> LoginStarter(back) },
+    "starter-settings" to { back -> SettingsStarter(back) },
+    "starter-list" to { back -> ListDetailStarter(back) },
+    "starter-checkout" to { back -> CheckoutStarter(back) },
 )
 private val DARK_SCREENS = setOf(APPS_HOME, "music", "health")
 private val CATEGORIES = listOf(
@@ -187,6 +195,13 @@ private val CATEGORIES = listOf(
         AppInfo("tasks", "할 일", "체크하면 진행 링이 차오르고, 밀어서 지운 일은 되돌릴 수 있습니다.", KIcons.Check, Color(0xFF6750A4)),
         AppInfo("smarthome", "스마트 홈", "장면을 누르면 기기가 한꺼번에 바뀌고, 조명과 냉난방을 조절합니다.", AppIcons.Bulb, Color(0xFFE08A1E)),
         AppInfo("settings", "설정", "스위치, 라디오, 슬라이더와 Wi-Fi 연결 다이얼로그가 있습니다.", KIcons.Settings, Color(0xFF8E8E93)),
+    ),
+    // starter 패키지의 화면은 파일 하나만 복사해도 빌드되도록 쇼케이스 코드를 쓰지 않는다.
+    "복사해서 시작하기" to listOf(
+        AppInfo("starter-login", "로그인", "입력 검사, 로딩 버튼, 로그인 상태 유지 체크가 있는 최소 화면입니다.", KIcons.Lock, Color(0xFF5E5CE6)),
+        AppInfo("starter-settings", "설정 목록", "묶음 목록, 스위치 행, 세그먼트, 로그아웃 확인 다이얼로그입니다.", KIcons.Settings, Color(0xFF636366)),
+        AppInfo("starter-list", "목록과 상세", "폰에서는 밀려 들어오고 넓은 화면에서는 두 칸이 되는 메모 화면입니다.", KIcons.Message, Color(0xFF0A84FF)),
+        AppInfo("starter-checkout", "결제 확인", "수량, 결제 수단, 합계와 아래에 붙은 결제 버튼, 완료 다이얼로그입니다.", KIcons.Card, Color(0xFF30A46C)),
     ),
 )
 
