@@ -20,6 +20,7 @@ import com.naury.kinetica.core.scene.NodeContent
 import com.naury.kinetica.core.scene.SceneDocument
 import java.io.IOException
 import kotlin.math.sqrt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,7 +29,8 @@ import kotlinx.coroutines.withContext
  * 이미지 노드의 URI를 읽는 기본 구현. `content://`와 `android.resource://`만 열고, 웹이나 파일 같은 다른 scheme은 열지 않는다(docs 14).
  *
  * 디코딩 전에 크기를 먼저 읽고 [maxPixels] 안으로 줄여서 디코딩한다. EXIF 회전·뒤집기 정보를 반영한다.
- * 권한이 없거나, 열 수 없거나, 이미지가 아니면 `null`을 돌려준다. 입출력은 [ioDispatcher]에서 실행한다.
+ * 권한이 없거나, 열 수 없거나, 이미지가 아니거나, ContentProvider가 예외를 던지거나, 메모리가 모자라면 `null`을 돌려준다.
+ * 코루틴 취소는 그대로 전한다. 입출력은 [ioDispatcher]에서 실행한다.
  *
  * @param maxPixels 디코딩한 이미지의 최대 픽셀 수(기본 4MP)
  */
@@ -46,15 +48,22 @@ public class ContentImageLoader(
     public suspend fun load(uri: String): ImageBitmap? = withContext(ioDispatcher) {
         val parsed = Uri.parse(uri)
         if (parsed.scheme !in ALLOWED_SCHEMES) return@withContext null
-        try {
-            decode(parsed)?.asImageBitmap()
-        } catch (_: IOException) {
-            null
-        } catch (_: SecurityException) {
-            null
-        } catch (_: IllegalArgumentException) {
-            null
-        }
+        decodeSafely(parsed)
+    }
+
+    // 다른 앱의 ContentProvider는 IllegalStateException, UnsupportedOperationException, NullPointerException 등 무엇이든 던질 수 있다.
+    // 이미지 하나를 못 읽었다고 호스트 앱이 죽으면 안 되므로 취소만 빼고 모두 실패(null)로 본다. 큰 그림의 메모리 부족도 같다.
+    @Suppress("TooGenericExceptionCaught")
+    private fun decodeSafely(uri: Uri): ImageBitmap? = try {
+        decode(uri)?.asImageBitmap()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: IOException) {
+        null
+    } catch (_: RuntimeException) {
+        null
+    } catch (_: OutOfMemoryError) {
+        null
     }
 
     private fun decode(uri: Uri): Bitmap? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -132,6 +141,9 @@ public class ContentImageLoader(
         private const val QUARTER_TURN = 90f
         private const val HALF_TURN = 180f
         public const val DEFAULT_MAX_PIXELS: Int = 4_000_000
+
+        /** [rememberSceneImages]가 한 문서의 이미지를 담아 두는 총 바이트의 기본값. 64 MiB다. */
+        public const val DEFAULT_MAX_TOTAL_BYTES: Long = 67_108_864L
         private val ALLOWED_SCHEMES = setOf(ContentResolver.SCHEME_CONTENT, ContentResolver.SCHEME_ANDROID_RESOURCE)
     }
 }
@@ -139,19 +151,54 @@ public class ContentImageLoader(
 /**
  * [document]의 이미지 노드 URI를 [loader]로 읽어 그리기에 쓸 [SceneImageProvider]를 돌려준다. 백그라운드에서 읽고,
  * 읽기가 끝난 이미지부터 다시 그린다. 읽지 못한 이미지는 플레이스홀더로 남는다. 한 번 읽은 이미지는 이 컴포지션에 있는 동안 다시 읽지 않는다.
+ * 담아 두는 이미지는 모두 합해 [ContentImageLoader.DEFAULT_MAX_TOTAL_BYTES]를 넘지 않는다.
  */
 @Composable
-public fun rememberSceneImages(document: SceneDocument, loader: ContentImageLoader? = null): SceneImageProvider {
+public fun rememberSceneImages(document: SceneDocument, loader: ContentImageLoader? = null): SceneImageProvider =
+    rememberSceneImages(document, loader, ContentImageLoader.DEFAULT_MAX_TOTAL_BYTES)
+
+/**
+ * [rememberSceneImages]와 같지만 담아 두는 이미지의 총 바이트를 [maxTotalBytes]로 정한다.
+ *
+ * - 쿼리(`?`)와 프래그먼트(`#`)만 다른 URI는 같은 이미지로 보고 한 번만 읽는다.
+ * - 문서가 바뀌면 새 문서에 없는 이미지는 버린다.
+ * - 새 이미지를 더하면 [maxTotalBytes]를 넘을 때 그 이미지는 읽지 않고 플레이스홀더로 둔다.
+ *
+ * @param maxTotalBytes 담아 둘 이미지의 총 바이트(ARGB 4바이트 기준). 0보다 커야 한다.
+ * @throws IllegalArgumentException [maxTotalBytes]가 0 이하인 경우
+ */
+@Composable
+public fun rememberSceneImages(document: SceneDocument, loader: ContentImageLoader?, maxTotalBytes: Long): SceneImageProvider {
+    require(maxTotalBytes > 0) { "maxTotalBytes는 0보다 커야 합니다: $maxTotalBytes" }
     val context = LocalContext.current
     val actualLoader = remember(loader, context) { loader ?: ContentImageLoader(context) }
     val images = remember(actualLoader) { mutableStateMapOf<String, ImageBitmap>() }
-    val failed = remember(actualLoader) { HashSet<String>() }
-    val uris = remember(document) { document.nodes.values.mapNotNull { (it.content as? NodeContent.Image)?.uri }.toSet() }
-    LaunchedEffect(uris, actualLoader) {
-        uris.filter { it !in images && it !in failed }.forEach { uri ->
+    val skipped = remember(actualLoader) { HashSet<String>() }
+    val wanted = remember(document) {
+        document.nodes.values.mapNotNull { (it.content as? NodeContent.Image)?.uri }.associateBy(::imageKey)
+    }
+    LaunchedEffect(wanted, actualLoader, maxTotalBytes) {
+        (images.keys - wanted.keys).forEach(images::remove)
+        skipped.retainAll(wanted.keys)
+        var total = images.values.sumOf(::imageBytes)
+        wanted.forEach { (key, uri) ->
+            if (key in images || key in skipped) return@forEach
             val image = actualLoader.load(uri)
-            if (image != null) images[uri] = image else failed += uri
+            val bytes = image?.let(::imageBytes)
+            if (image == null || bytes == null || total + bytes > maxTotalBytes) {
+                skipped += key
+            } else {
+                images[key] = image
+                total += bytes
+            }
         }
     }
-    return remember(images) { SceneImageProvider { uri -> images[uri] } }
+    return remember(images) { SceneImageProvider { uri -> images[imageKey(uri)] } }
 }
+
+/** 같은 그림을 가리키는 URI를 하나로 묶는 키. 쿼리와 프래그먼트를 뗀다. */
+internal fun imageKey(uri: String): String = uri.substringBefore('#').substringBefore('?')
+
+internal fun imageBytes(image: ImageBitmap): Long = image.width.toLong() * image.height * BYTES_PER_PIXEL
+
+private const val BYTES_PER_PIXEL = 4L

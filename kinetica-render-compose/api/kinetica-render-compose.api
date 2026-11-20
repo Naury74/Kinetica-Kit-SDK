@@ -2,6 +2,7 @@ public final class com/naury/kinetica/render/ContentImageLoader {
 	public static final field $stable I
 	public static final field Companion Lcom/naury/kinetica/render/ContentImageLoader$Companion;
 	public static final field DEFAULT_MAX_PIXELS I
+	public static final field DEFAULT_MAX_TOTAL_BYTES J
 	public fun <init> (Landroid/content/Context;ILkotlinx/coroutines/CoroutineDispatcher;)V
 	public synthetic fun <init> (Landroid/content/Context;ILkotlinx/coroutines/CoroutineDispatcher;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun load (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -11,6 +12,7 @@ public final class com/naury/kinetica/render/ContentImageLoader$Companion {
 }
 
 public final class com/naury/kinetica/render/ContentImageLoaderKt {
+	public static final fun rememberSceneImages (Lcom/naury/kinetica/core/scene/SceneDocument;Lcom/naury/kinetica/render/ContentImageLoader;JLandroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/render/SceneImageProvider;
 	public static final fun rememberSceneImages (Lcom/naury/kinetica/core/scene/SceneDocument;Lcom/naury/kinetica/render/ContentImageLoader;Landroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/render/SceneImageProvider;
 }
 
