@@ -14,6 +14,8 @@ dependencies {
     api(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.kotlinx.coroutines.android)
+    // 공개 생성자가 CoroutineDispatcher를 받는다. Compose 런타임을 거쳐서도 오지만 직접 적어 둔다.
+    api(libs.kotlinx.coroutines.core)
     // API 26·27에서 사진의 EXIF 회전을 읽는다(28부터는 ImageDecoder가 반영한다).
     implementation(libs.androidx.exifinterface)
 
