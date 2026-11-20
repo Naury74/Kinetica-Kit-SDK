@@ -18,15 +18,18 @@ kinetica-export-android ── kinetica-render-compose, kinetica-motion
 kinetica-java ── kinetica-core, kinetica-history, kinetica-serialization
 kinetica-ui-testing ── kinetica-ui, Compose ui-test, ui-test-junit4 (앱의 테스트 의존성으로만)
 kinetica-ui-notifications ── kinetica-ui(api), androidx.core (시스템 알림)
+kinetica-bom ── 위 라이브러리 16개의 버전 제약만 (각 모듈이 api platform으로 품는다)
 ```
 
-- `kinetica-core`는 Kotlin 표준 라이브러리만 씁니다. history와 motion은 `StateFlow` 때문에, serialization은 `StateFlow`와 파일 IO dispatcher 때문에 `kotlinx-coroutines-core`를 씁니다. serialization은 JSON을 읽고 쓰려고 `kotlinx-serialization-json`도 씁니다.
+- `kinetica-core`는 Kotlin 표준 라이브러리만 씁니다. history와 motion은 `StateFlow` 때문에, serialization은 `StateFlow`와 파일 IO dispatcher 때문에 `kotlinx-coroutines-core`를 씁니다. serialization은 JSON을 읽고 쓰려고 `kotlinx-serialization-json`도 쓰고, `SceneMigration.migrate(JsonObject)`처럼 공개 API가 JSON 트리 타입을 주고받으므로 `api`로 내보냅니다.
 - `kinetica-gestures`는 history와 guides에 의존하지 않습니다. 문서 수정은 `GestureHost`로, 스냅은 `DragSnap`으로만 주고받습니다.
 - `kinetica-render-compose`는 편집 도구나 실행 취소에 의존하지 않습니다. 렌더러는 문서와 viewport만 받습니다.
 - `kinetica-player-compose`는 서버 화면을 읽으려고 serialization을 `api`로 가져옵니다. 재생기의 release 런타임에는 core, motion, render, serialization만 들어가야 하며, `verifyReleaseClasspath`가 `check`에서 이를 확인합니다.
 - `kinetica-ui`는 다른 Kinetica 모듈에 의존하지 않습니다. UI 키트만 쓰는 앱에는 장면 엔진이 들어가지 않습니다.
 - `kinetica-ui-testing`은 `kinetica-ui`가 semantics에 남긴 내부 표식을 이름으로 읽습니다. 그래서 두 모듈은 같은 버전으로 씁니다.
 - 시스템 알림을 올리는 코드는 `kinetica-ui-notifications`에만 둡니다. lint의 `NotificationPermission`은 라이브러리 바이트코드에 알림 호출이 있으면 그 기능을 쓰지 않는 앱에도 `POST_NOTIFICATIONS` 선언을 요구하기 때문입니다. `kinetica-ui`의 `check`에 포함된 `verifyNoNotificationPosting`이 `kinetica-ui` 클래스에 `NotificationManager`나 `NotificationManagerCompat` 참조가 없는지 확인합니다.
+- 배포 모듈은 위 라이브러리 16개와 `kinetica-bom`입니다. BOM은 코드 없이 16개 모듈의 버전 제약만 담고, 모듈마다 `api(platform(project(":kinetica-bom")))`로 품습니다. 제약은 의존이 아니라서 순환이 생기지 않고, 호스트 그래프에서 Kinetica 모듈 버전이 섞이면 Gradle이 높은 쪽으로 맞춥니다. 제약 목록은 루트 `build.gradle.kts`의 `sdkModules`에서 만듭니다.
+- 공개 API에 다른 라이브러리 타입이 보이면 그 라이브러리를 `api`로 둡니다(`api/*.api`에서 `Lkotlinx/`, `Landroidx/`로 찾습니다). 예외는 `kinetica-ui`의 Material 3 연결 함수로, Material 3를 쓰는 앱만 부르므로 `compileOnly`로 둡니다.
 - 모듈 사이에 의존을 새로 더할 때는 [ADR](adr)을 남깁니다.
 
 ## 데이터 흐름

@@ -160,21 +160,29 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 | 필요한 것만 쓰기 | `./gradlew :kinetica-player-compose:verifyReleaseClasspath` | `kinetica-ui`는 다른 Kinetica 모듈 없이 들어갑니다. 재생만 쓰면 core, motion, render, serialization, player 5개 모듈만 들어갑니다 |
 | 앱 크기 | `size-check/measure.sh` | 빈 Compose 앱에 `kinetica-ui`와 대표 컴포넌트 10개를 넣으면 R8 release APK가 약 740 KB(내려받기 약 530 KB) 늘어납니다. 모듈별 크기는 [아래 표](#앱-크기) |
 | R8, 난독화 | `./gradlew -p consumer-check :app:assembleRelease` | 리플렉션을 쓰지 않아 추가 keep 규칙 없이 빌드됩니다 |
-| 알림 권한 없이 lint 통과 | 아래 명령 | `consumer-check` 앱은 매니페스트에 `POST_NOTIFICATIONS`가 없고 `kinetica-ui`만 씁니다. lint `NotificationPermission`을 fatal로 두었으므로 `kinetica-ui`에 알림 호출이 다시 들어가면 `lintDebug`와 release 빌드의 `lintVitalRelease`가 실패합니다. 저장소 안에서는 `:kinetica-ui:verifyNoNotificationPosting`이 같은 것을 먼저 막습니다 |
+| 알림 권한 없이 lint 통과 | 아래 명령 | `consumer-check` 앱은 매니페스트에 `POST_NOTIFICATIONS`가 없고 `kinetica-ui`만 씁니다. lint `NotificationPermission`을 fatal로 두었으므로 `kinetica-ui`에 알림 호출이 다시 들어가면 `lintDebug`와 release 빌드의 `lintVitalRelease`가 실패하고, release 빌드는 병합한 매니페스트에 권한이 끼어들지 않았는지도 봅니다. 알림 모듈만 더한 `:notifications` 앱은 반대로 병합 결과에 `POST_NOTIFICATIONS`와 `POST_PROMOTED_NOTIFICATIONS`가 있는지 봅니다. 저장소 안에서는 `:kinetica-ui:verifyNoNotificationPosting`이 같은 것을 먼저 막습니다 |
+| Material 3 없는 앱 | 아래 명령 | `:nomaterial` 앱은 Material 3 없이 `kinetica-ui`를 R8 release로 빌드하고, 런타임 클래스패스에 Material 3가 없는지 봅니다. `kinetica-presets`를 일부러 옛 판(1.0.0-alpha06)으로 적어 두어 `kinetica-bom`이 모든 Kinetica 모듈을 한 버전으로 맞추는지도 확인합니다 |
 | 설계 문서 | [architecture.md](architecture.md), [integration.md](integration.md), [adr/](adr) | 모듈 경계, 좌표계, 데이터 흐름, 설계 결정 이유 |
-| 공개 API 관리 | `<모듈>/api/*.api` | JVM 모듈 7개와 Android 모듈 9개 모두 `check`가 dump와 비교합니다([ADR-0005](adr/0005-abi-dumps.md)) |
+| 공개 API 관리 | `<모듈>/api/*.api` | 배포 라이브러리 16개(JVM 7개, Android 9개) 모두 `check`가 dump와 비교합니다. 코드가 없는 `kinetica-bom`은 dump가 없습니다([ADR-0005](adr/0005-abi-dumps.md)) |
 | 안정성 | `./gradlew check` | 단위 테스트, Robolectric 화면 테스트, 적대적 입력 fuzz 테스트를 합쳐 1,600여 개 |
 | 안전 | [SECURITY.md](../SECURITY.md) | SDK는 네트워크를 직접 쓰지 않고, 서버 화면도 호스트가 받아 옵니다. 외부 문서는 크기 상한과 검증을 거치고, 웹 URL과 파일 URI 이미지는 열지 않습니다 |
 | 성능 | [performance.md](performance.md), [docs 35 성능](35-ui-kit.md#성능) | 실기기 쇼케이스 스크롤 끊김 0.5% 미만, 보드 스크롤 p50 5 ms, JVM에서 노드 2,000개 장면의 명령 처리 p95 약 0.4 ms |
 | Java | [integration.md#java](integration.md#java) | `kinetica-java`의 정적 진입점과 Java 테스트가 있습니다 |
 
-호스트 앱 lint는 배포 artifact로 확인합니다. 기존 판을 덮지 않도록 따로 버전을 줍니다.
+호스트 앱 빌드와 lint는 배포 artifact로 확인합니다. 기존 판을 덮지 않도록 따로 버전을 줍니다. consumer-check는 저장소 밖 빌드라 `ANDROID_HOME`이 필요합니다.
 
 ```bash
 export ANDROID_HOME=~/Library/Android/sdk
-./gradlew publishToMavenLocal -PKINETICA_VERSION=1.0.0-alpha08-lintcheck --max-workers=1
-./gradlew -p consumer-check :app:lintDebug -PKINETICA_VERSION=1.0.0-alpha08-lintcheck
+V=1.0.0-alpha08-hygiene
+./gradlew publishToMavenLocal -PKINETICA_VERSION=$V --max-workers=2
+./gradlew -p consumer-check :app:assembleRelease :app:lintDebug :app:assembleDebugAndroidTest \
+  :notifications:assembleRelease :nomaterial:assembleRelease -PKINETICA_VERSION=$V
+./gradlew -p consumer-check :floor:assembleRelease -Pkinetica.floor=true -PKINETICA_VERSION=$V
 ```
+
+- `:app:assembleDebugAndroidTest`는 계측 테스트를 컴파일만 합니다. 기기에서 돌리려면 에뮬레이터를 띄우고 `ANDROID_SERIAL=<기기> ./gradlew -p consumer-check :app:connectedDebugAndroidTest -PKINETICA_VERSION=$V`를 씁니다. 클래스 하나만 돌릴 때는 `-Pandroid.testInstrumentationRunnerArguments.class=com.example.consumer.NewKit3FormTest`처럼 클래스마다 따로 줍니다(쉼표로 여러 개를 주면 첫 클래스만 돕니다).
+- 1.0.0-alpha08 API를 쓰는 호스트 시나리오는 `NewKit3Host.kt`와 `NewKit3HostTest.kt`입니다. Material 3 가입 화면(`rememberKFormState`와 `kFormField`의 첫 오류 포커스, `KPhoneInput`, `LazyColumn`과 `kLoadMoreFooter`, `KineticaColors.from`과 `SurfaceStyles.material`), 대화 목록과 Compose `Dialog`, `Popup` 창 안의 `KEmojiPicker`, 자르기와 스캐너 덮개, 꼭짓점 편집, 탐색 막대를 쓰고 테스트는 `kinetica-ui-testing`의 `onKDetentSheet`, `dismissKDialog`, `kTalkBackStops`, `kSpokenText`를 씁니다.
+- mavenLocal에 남은 시험 판(`~/.m2/repository/com/naurylab/*/1.0.0-alpha08-*`)은 확인이 끝나면 지워도 됩니다.
 
 ### 앱 크기
 

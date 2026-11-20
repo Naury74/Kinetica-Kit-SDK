@@ -23,6 +23,7 @@ PR을 올리기 전에 이 명령이 통과해야 합니다. CI(`.github/workflo
 
 코드 형식은 `./gradlew ktlintFormat`으로 맞춥니다.
 
+- 배포 모듈은 라이브러리 16개(JVM 7개, Android 9개)와 BOM(`kinetica-bom`)입니다. 새 SDK 모듈은 루트 `build.gradle.kts`의 `sdkModules`에 넣어야 배포, BOM 제약, Central 묶음 검사에 함께 들어갑니다.
 - 모든 SDK 모듈(JVM과 Android)의 공개 ABI는 `<모듈>/api/<모듈>.api`에 고정되어 있고 `check`가 비교합니다. 의도해서 바꾼 것이라면 `./gradlew updateKotlinAbi`로 파일을 갱신해 함께 커밋하고 CHANGELOG에도 적습니다.
 - 재생기(`kinetica-player-compose`)의 release 런타임 클래스패스에는 재생에 필요한 render, motion, serialization, core 모듈만 들어가야 합니다. `check`에 포함된 `verifyReleaseClasspath`가 이를 검사합니다.
 
@@ -43,7 +44,7 @@ build: Kotlin 2.4.21로 올림
 | `core`, `history`, `motion`, `guides`, `presets`, `serialization`, `java` | `kinetica-*` JVM 모듈 |
 | `ui`, `ui-testing`, `ui-notifications`, `board`, `render`, `gestures`, `editor`, `player`, `export` | Android 모듈 |
 | `sample` | sample-showcase |
-| `build`, `ci` | 빌드 설정, CI |
+| `build`, `ci` | 빌드 설정, CI, BOM(`kinetica-bom`) |
 
 ## 규칙
 
