@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- POST_NOTIFICATIONS를 넣지 않는다. kinetica-ui만 쓰는 앱이 그 권한 없이 lint(NotificationPermission)를 통과하는지 본다. -->
     <application android:label="Consumer" android:allowBackup="false" android:theme="@style/Theme.Consumer">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

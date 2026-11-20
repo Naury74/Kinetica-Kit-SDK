@@ -28,6 +28,11 @@ android {
     }
     buildFeatures { compose = true }
     testOptions { animationsDisabled = false }
+    lint {
+        // 매니페스트에 POST_NOTIFICATIONS가 없으니, kinetica-ui가 알림을 올리는 코드를 다시 품으면 여기서 걸린다.
+        // fatal이라 assembleRelease의 lintVitalRelease에서도 멈춘다.
+        fatal += "NotificationPermission"
+    }
 }
 
 // 루트에서 배포한 버전과 어긋나지 않도록 루트 gradle.properties의 버전을 읽는다. -PKINETICA_VERSION으로 덮어쓸 수 있다.
