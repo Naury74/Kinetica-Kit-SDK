@@ -14,9 +14,20 @@ dependencies {
 
 `kinetica-ui`는 Compose foundation 위에 만들었고 Material 3에 의존하지 않습니다. Material 3을 쓰는 앱에 함께 넣어도 됩니다.
 
+모듈을 여러 개 쓰면 BOM으로 버전을 한 곳에만 적습니다(1.0.0-alpha08부터, 미공개). 각 모듈도 같은 BOM을 품고 있어서, 의존성 그래프에 Kinetica 모듈 버전이 섞이면 Gradle이 모두 높은 쪽 버전으로 맞춥니다.
+
+```kotlin
+dependencies {
+    implementation(platform("com.naurylab:kinetica-bom:1.0.0-alpha08"))
+    implementation("com.naurylab:kinetica-ui")
+    implementation("com.naurylab:kinetica-board-compose")
+    androidTestImplementation("com.naurylab:kinetica-ui-testing")
+}
+```
+
 앱은 compileSdk 36, Kotlin 2.2, Android Gradle Plugin 9.0, Compose 1.10(BOM `2025.12.00`) 이상이면 됩니다. Kinetica는 앱의 Compose 버전을 끌어올리지 않습니다. 자세한 범위는 [버전과 호환](compatibility.md)에 있습니다.
 
-1.0.0-alpha07에 새로 넣은 컴포넌트(AI 채팅, 업무 도구, 차트 더 보기 등)는 아직 Maven Central에 공개되지 않았습니다. 무엇이 들어가는지는 [CHANGELOG](../CHANGELOG.md)에 있습니다.
+1.0.0-alpha07 이후에 넣은 기능(AI 채팅, 업무 도구, 폼 검증, 채팅 스레드, 알림 모듈, Material 연결 등)은 1.0.0-alpha08이 공개되기 전까지 개발 판에만 있습니다(미공개). 무엇이 들어가는지는 [CHANGELOG](../CHANGELOG.md)에 있습니다.
 
 ## 2. 테마와 표면 스타일
 
@@ -34,6 +45,7 @@ MaterialTheme(colorScheme = scheme, typography = typography) {
 
 동적 색(Android 12+)도 `scheme`에 `dynamicLightColorScheme(context)`나 `dynamicDarkColorScheme(context)`를 넣으면 그대로 따릅니다. 예는 [35 UI 키트의 Material 테마와 함께 쓰기](35-ui-kit.md#material-테마와-함께-쓰기)에 있습니다.
 Material 3를 쓰지 않으면 `colors = KineticaColors(accent = brandColor)`처럼 직접 줍니다.
+`SurfaceStyles.material`, `KineticaColors.from`, `KAdaptiveSurfaces`, `textScale`은 1.0.0-alpha08부터 있습니다(미공개). 1.0.0-alpha06에서는 `KineticaColors(accent = …)`를 주고, 표면은 `isSystemInDarkTheme()`로 `SurfaceStyles.CleanLight`와 `CleanDark` 중에서 고릅니다.
 
 `surface`를 주지 않으면 다크 모드 여부에 따라 `SurfaceStyles.Liquid`나 `LiquidDark` 글래스 표면을 씁니다. 다른 모양을 쓰려면 아래 값을 넘깁니다. `KAdaptiveSurfaces`의 값은 다크 모드에 따라 밝은 판과 어두운 판을 알아서 고릅니다.
 

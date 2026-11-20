@@ -34,7 +34,7 @@ implementation("com.naurylab:kinetica-ui:1.0.0-alpha06")
 
 Compose foundation 위에 만들었고 Material 3에는 의존하지 않는다. Material 3 앱에 함께 넣어도 된다. 폴더블 정보를 읽으려고 `androidx.window`를 함께 가져온다.
 
-1.0.0-alpha07에 새로 넣은 컴포넌트(AI 채팅, 업무 도구, 차트 더 보기 등)는 아직 Maven Central에 공개되지 않았다. 무엇이 들어가는지는 [CHANGELOG](../CHANGELOG.md)에 있다.
+1.0.0-alpha07 이후에 넣은 기능은 1.0.0-alpha08이 공개되기 전까지 개발 판에만 있다(미공개). 이 문서에서는 그런 절 머리에 "1.0.0-alpha08부터 들어간다(미공개)"를 적었고, 전체 목록은 [CHANGELOG](../CHANGELOG.md)에 있다.
 
 이름은 다음 규칙을 따른다.
 
@@ -112,7 +112,7 @@ KineticaScaffold(
 MaterialTheme(colorScheme = scheme) {
     KineticaTheme(
         darkTheme = dark,
-        surface = KAdaptiveSurfaces.Clean, // 밝으면 CleanLight, 어두우면 CleanDark
+        surface = KAdaptiveSurfaces.Clean, // 밝으면 CleanLight, 어두우면 CleanDark (1.0.0-alpha08, 미공개)
         colors = KineticaColors.from(MaterialTheme.colorScheme),
         textStyle = MaterialTheme.typography.bodyLarge,
     ) { App() }
@@ -124,10 +124,10 @@ MaterialTheme(colorScheme = scheme) {
 | 파라미터 | 뜻 |
 | --- | --- |
 | `darkTheme` | 기본값은 시스템 다크 모드. 앱이 다크 모드를 직접 정하면 그 값을 넘긴다. 안에서는 `KineticaTheme.isDarkTheme`으로 읽는다 |
-| `surface` | 기본 표면 스타일. 주지 않으면 `darkTheme`에 따라 `SurfaceStyles.Liquid`나 `LiquidDark`를 쓴다. `KAdaptiveSurfaces.Clean`처럼 밝기 짝을 넘기면 `darkTheme`에 맞는 쪽을 쓴다 |
+| `surface` | 기본 표면 스타일. 주지 않으면 `darkTheme`에 따라 `SurfaceStyles.Liquid`나 `LiquidDark`를 쓴다. `KAdaptiveSurfaces.Clean`처럼 밝기 짝을 넘기면 `darkTheme`에 맞는 쪽을 쓴다(밝기 짝은 1.0.0-alpha08, 미공개) |
 | `colors` | `KineticaColors(accent, onAccent, positive, destructive, onPositive, onDestructive)` |
 | `textStyle` | 글꼴 관련 값(fontFamily 등)만 가져오고, 크기와 굵기, 줄 높이는 컴포넌트가 정한다 |
-| `textScale` | 키트 글자 크기에 곱하는 배율. 기본값 1. 시스템 글꼴 크기 설정 위에 한 번 더 곱한다 |
+| `textScale` | 키트 글자 크기에 곱하는 배율. 기본값 1. 시스템 글꼴 크기 설정 위에 한 번 더 곱한다(1.0.0-alpha08, 미공개) |
 | `indication` | 안쪽 `LocalIndication`. 기본값은 `KIndication()`이고, `null`이면 호스트 값을 그대로 둔다 |
 | `design` | 컴포넌트 형태를 정하는 디자인 언어. [디자인 언어와 형태](#디자인-언어와-형태)에서 설명한다 |
 
@@ -172,6 +172,8 @@ BasicText("내 프로젝트", style = KineticaTheme.typography.title.copy(color 
 
 ### Material 테마와 함께 쓰기
 
+> 1.0.0-alpha08부터 들어간다(미공개).
+
 Material 3 앱이면 색 체계(`ColorScheme`) 하나로 키트 색과 단색 표면을 만든다. 두 함수는 Material 3 타입을 받으므로 앱이 `androidx.compose.material3:material3`에 의존해야 하고, 키트 자체는 Material 3를 끌어오지 않는다.
 
 | 함수 | 만드는 것 |
@@ -211,7 +213,7 @@ MaterialTheme(colorScheme = scheme) {
 | `SurfaceStyle.Solid(color, contentColor, background, border, borderWidth, elevation, contentMuted, raised, sheen, borderEnd, shadowColor)` | 단색 표면. 테두리(`borderEnd`를 주면 위아래 두 색 그라디언트), 그림자(`shadowColor`로 색과 진하기), 위쪽 광택(`sheen`)을 줄 수 있다 | `SurfaceStyles.CleanLight`, `CleanDark`, `OneUi`, `OneUiDark`, `Material`, `MaterialDark`, `LiteGlass`, `LiteGlassDark` |
 | `SurfaceStyle.Tonal(accent, dark, elevation)` | 강조색을 옅게 섞은 표면. 톤 표면끼리 겹쳐도 경계가 보이도록 옅은 강조색 테두리를 두른다 | `SurfaceStyles.Tonal`, `TonalDark`, `SurfaceStyles.tonal(색, dark)` |
 
-단색과 톤 표면은 스스로 다크 모드를 따라가지 않는다. 다크 모드를 지원하는 앱은 밝은 판과 어두운 판을 짝지은 `KAdaptiveSurface`를 넘긴다.
+단색과 톤 표면은 스스로 다크 모드를 따라가지 않는다. 다크 모드를 지원하는 앱은 밝은 판과 어두운 판을 짝지은 `KAdaptiveSurface`를 넘긴다(1.0.0-alpha08, 미공개).
 `KineticaTheme(surface = KAdaptiveSurfaces.Clean)`이면 `darkTheme`에 따라 `CleanLight`나 `CleanDark`를 쓴다.
 프리셋은 `Clean`, `OneUi`, `Material`, `LiteGlass`, `Tonal`, `Liquid`, `Acrylic`, `OneUiGlass`, `Mica`, `MaterialGlass`, `BarGlass`와 `KAdaptiveSurfaces.tonal(색)`이고,
 직접 짝지을 때는 `KAdaptiveSurface(light, dark)`를 쓴다. 컴포넌트 하나나 `KineticaScaffold`에 줄 때는 `KAdaptiveSurfaces.Clean.current`처럼 지금 테마 밝기로 고른 값을 넘긴다.
@@ -246,6 +248,8 @@ val pill = (SurfaceStyles.LiteGlass as SurfaceStyle.Solid).copy(shadowColor = Co
 - `SurfaceStyle.Solid`에 `contentMuted`(부제와 안내 글 같은 보조 글자색)와 `raised`(빈 트랙, 선택된 세그먼트, 작은 버튼 바탕처럼 한 단계 올라온 면의 색)를 주면 컴포넌트가 그 색을 그대로 쓴다. 주지 않으면 `contentColor`를 자리마다 알맞게 옅게 쓴다. 호스트 팔레트를 옮길 때 쓴다.
 
 ### 미리보기에서의 모습
+
+> 1.0.0-alpha08부터 들어간다(미공개).
 
 Android Studio 미리보기(`@Preview`, `LocalInspectionMode`가 true)는 배경 기록, RenderEffect 블러, AGSL 셰이더, 센서, 접힘 정보를 흉내 내지 못한다. 그래서 키트는 미리보기에서 다르게 그린다.
 
@@ -546,6 +550,8 @@ KChatInput(draft, onSend = { send(draft.text.toString()); draft.clearText() }, m
 
 ### 폼 검증
 
+> 1.0.0-alpha08부터 들어간다(미공개).
+
 `rememberKFormState`는 필드를 이름으로 등록하고 규칙을 붙이는 입력 검증 상태다. 값과 오류는 기존 입력란의 `value`, `onValueChange`, `error`에 그대로 넘기고,
 `Modifier.kFormField(form, name)`을 붙여 포커스를 따라가게 한다. 입력 컴포넌트의 시그니처는 바뀌지 않는다.
 
@@ -582,6 +588,8 @@ KButton("가입", onClick = { form.submit { values -> signUp(values) } }, loadin
 - `KPasswordField`, `KTagInput`처럼 `fieldModifier`가 따로 있는 컴포넌트는 `kFormField`를 바깥 묶음인 `modifier`에 붙여야 오류 문구까지 보이게 스크롤한다. `KCodeInput`은 `error`가 Boolean이라 `error = form.errorOf("code") != null`로 넘기고, 키패드로 받는 `KAmountInput`처럼 포커스가 없는 입력은 값을 고른 뒤 `form.markTouched(name)`을 부른다.
 
 ### 전화번호 입력
+
+> 1.0.0-alpha08부터 들어간다(미공개).
 
 `KPhoneInput`은 국가 선택이 붙은 전화번호 입력란이다. 앞쪽의 국기와 국가 번호를 누르면 국가 이름, 영어 이름, 지역 코드, 국가 번호로 검색하는 시트가 열린다.
 값은 `KPhoneNumber`(국가와 국내 번호 숫자)이고, `e164`로 `+821012345678` 같은 값을 얻는다. 처음 국가는 `KPhoneNumber.empty()`가 기기 지역으로 정한다.
@@ -707,6 +715,8 @@ KStatusBadge("배송 중", KStatus.Info)
 ```
 
 ### 목록 끝 자동 불러오기
+
+> 1.0.0-alpha08부터 들어간다(미공개).
 
 `rememberKLoadMoreState`는 `LazyColumn`, `LazyVerticalGrid`, `LazyVerticalStaggeredGrid`의 끝에서 `threshold`개 이하가 남으면 다음 쪽을 부른다. 목록 끝에는 `kLoadMoreFooter(state)`를 둔다.
 
@@ -1059,6 +1069,8 @@ KineticaScaffold { padding ->
 
 #### 라이브 활동을 시스템 알림으로도 보이기
 
+> 1.0.0-alpha08부터 들어간다(미공개).
+
 시스템 알림은 별도 모듈 `kinetica-ui-notifications`에 있다. 패키지는 `com.naury.kinetica.ui.notifications`다.
 
 ```kotlin
@@ -1216,6 +1228,8 @@ RTL에서의 방향은 다음과 같다.
 
 ### 차트 더 보기
 
+> 1.0.0-alpha08부터 들어간다(미공개).
+
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
 | `KRadarChart` | 축 3~12개 방사형 차트. 계열마다 반투명 채움과 선, 눈금 고리, 축 이름. 축을 누르면 값 말풍선 | `axes`, `series: List<KRadarSeries>`, `maxValue`, `minValue`, `rings`, `onSelectAxis` |
@@ -1266,6 +1280,8 @@ KPricingCard("프로", "₩9,900", selected = plan == "pro", onSelect = { plan =
 | `KDataTable` | 열 머리를 눌러 정렬하고, 첫 열을 고정한 채 나머지를 머리와 함께 가로로 밀며, 체크박스로 행을 고르는 데이터 표. 행은 지연 구성하므로 높이가 정해진 곳에 둔다. TalkBack은 표로 읽고 정렬 상태도 읽는다 | `rows`, `columns: List<KTableColumn<T>>`(`KTableColumn.text(...)`, `width`, `weight`, `numeric`, `comparator`, `cell`), `key`, `state = rememberKDataTableState()`, `selectable`, `frozenFirstColumn`, `onRowClick` |
 
 ### 업무 도구
+
+> 1.0.0-alpha08부터 들어간다(미공개).
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -1335,6 +1351,8 @@ Box(Modifier.fillMaxSize()) {
 ```
 
 ### 사진 편집, 문서 스캐너, 탐색 막대
+
+> 1.0.0-alpha08부터 들어간다(미공개).
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -1417,6 +1435,8 @@ KChatInput(draft, { draft = it }, onSend = { draft = "" }, placeholder = "메시
 
 ### 대화 목록과 이모지
 
+> 1.0.0-alpha08부터 들어간다(미공개).
+
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
 | `KChatThread` + `rememberKChatThreadState()` | `KChatBubble`, `KTypingIndicator`, `KChatReplyPreview`를 엮은 메신저 대화 목록. 아래가 가장 새 메시지이고 날이 바뀌면 구분선을 넣는다. 같은 사람이 3분 안에 이어 보낸 메시지는 묶어서 아바타는 묶음 끝에, 이름은 묶음 처음에 둔다 | `messages`(오래된 것부터), `input`, `showSenderNames`, `typing`, `onLoadEarlier`, `loadingEarlier`, `onMessageLongClick`, `onRetry`, `bubbleContent` |
@@ -1475,6 +1495,8 @@ KEmojiPicker(
 - 내장 표는 리소스 크기를 줄이려고 유니코드 15 전체가 아니라 자주 쓰는 대표 세트만 담았다. 더 많은 이모지가 필요하면 `KReactionPicker`처럼 직접 고른 목록을 쓰거나 표에 없는 글자를 입력란에 그대로 넣는다.
 
 ### AI 채팅
+
+> 1.0.0-alpha08부터 들어간다(미공개).
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -1574,6 +1596,8 @@ Box(Modifier.glowBorder({ level }, RoundedCornerShape(24.dp)))
 | `KOrbitingIcons` | 가운데 요소 둘레를 여러 궤도의 아이콘이 돈다. 장식이라 TalkBack은 가운데 요소만 읽는다 | `orbits`(`KOrbit(radius, periodMs, reverse, showPath, icons)`), `pathColor`, `center` |
 
 ### 화면 연출
+
+> 1.0.0-alpha08부터 들어간다(미공개).
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |

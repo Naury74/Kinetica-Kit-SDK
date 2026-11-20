@@ -93,12 +93,13 @@ dependencies {
 }
 ```
 
-UI 키트는 `kinetica-ui` 하나면 됩니다. 다른 기능은 필요한 모듈만 더합니다.
+UI 키트는 `kinetica-ui` 하나면 됩니다. 다른 기능은 필요한 모듈만 더합니다. 여러 모듈을 쓰면 BOM으로 버전을 한 번만 적습니다(1.0.0-alpha08부터, 아직 미공개): `implementation(platform("com.naurylab:kinetica-bom:1.0.0-alpha08"))` 뒤 버전 없이 `implementation("com.naurylab:kinetica-ui")`. 자세한 내용은 [빠른 시작](docs/36-quick-start.md#1-의존성)에 있습니다.
 
 | 모듈 | 용도 |
 | --- | --- |
 | `kinetica-ui` | 컴포넌트, 표면 스타일, 디자인 언어, 모션 |
-| `kinetica-ui-notifications` | 라이브 활동을 시스템 알림으로도 보이기. 알림 권한 선언이 앱 매니페스트에 함께 합쳐집니다 |
+| `kinetica-ui-notifications` | 라이브 활동을 시스템 알림으로도 보이기. 알림 권한 선언이 앱 매니페스트에 함께 합쳐집니다. 1.0.0-alpha08부터, 아직 미공개 |
+| `kinetica-ui-testing` | 앱의 Compose 테스트에서 키트 컴포넌트를 찾고 조작하는 도우미. `testImplementation`이나 `androidTestImplementation`으로만 넣습니다. 1.0.0-alpha08부터, 아직 미공개 |
 | `kinetica-render-compose`, `kinetica-presets` | 효과 수정자 `Modifier.kineticaEffects`와 프리셋 |
 | `kinetica-board-compose` | 위젯 보드 |
 | `kinetica-player-compose`, `kinetica-serialization` | 애니메이션 플레이어, 서버 드리븐 UI |
