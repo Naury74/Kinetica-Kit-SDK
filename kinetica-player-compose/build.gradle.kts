@@ -54,7 +54,8 @@ tasks.register("verifyReleaseClasspath") {
     description = "재생기의 release 런타임에 재생에 필요한 모듈만 있는지(편집기·세션이 따라오지 않는지) 확인한다."
     val projects = configurations.named("releaseRuntimeClasspath").flatMap { it.projectDependencyNames() }
     // 서버 주도 재생이 JSON을 읽으므로 serialization은 재생기에 포함된다.
-    val allowed = setOf("kinetica-render-compose", "kinetica-motion", "kinetica-serialization", "kinetica-core")
+    // kinetica-bom은 버전 제약만 있고 클래스가 없다.
+    val allowed = setOf("kinetica-render-compose", "kinetica-motion", "kinetica-serialization", "kinetica-core", "kinetica-bom")
     doLast {
         val names = projects.get()
         val extra = names - allowed
