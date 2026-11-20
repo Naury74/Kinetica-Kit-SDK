@@ -74,7 +74,7 @@ public fun KVoiceRecordingBar(
         Row(Modifier.clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
             BlinkDot(KineticaTheme.colors.destructive)
             Box(Modifier.padding(start = 8.dp)) {
-                RollingText(elapsedText(elapsed), style = themed(TextStyle(color = ink, fontSize = 15.sp, fontFeatureSettings = "tnum")))
+                RollingText(elapsedText(elapsed), style = TextStyle(color = ink, fontSize = 15.sp, fontFeatureSettings = "tnum"))
             }
         }
         KLiveWaveform(

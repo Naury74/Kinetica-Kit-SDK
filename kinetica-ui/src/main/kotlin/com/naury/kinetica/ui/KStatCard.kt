@@ -74,7 +74,7 @@ public fun KStatCard(
         val ink = LocalKineticaContentColor.current
         Column(Modifier.clearAndSetSemantics { contentDescription = description }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             StatHeader(title, icon, ink)
-            RollingText(value, style = themed(TextStyle(color = ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)))
+            RollingText(value, style = TextStyle(color = ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold))
             if (changeText != null || caption != null) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (change != null && changeText != null) ChangePill(change, changeText, toneColor, surface)

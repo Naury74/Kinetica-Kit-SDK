@@ -79,7 +79,7 @@ public fun KCallTimer(
 ) {
     val ink = LocalKineticaContentColor.current
     val text = rememberKCallElapsed(startedAtMillis, now)
-    RollingText(text, modifier, themed(style.copy(color = if (style.color == Color.Unspecified) ink else style.color)))
+    RollingText(text, modifier, style.copy(color = if (style.color == Color.Unspecified) ink else style.color))
 }
 
 /**

@@ -182,13 +182,11 @@ private fun AmountDisplay(text: AmountText, surface: SurfaceStyle) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             RollingText(
                 shown,
-                style = themed(
-                    TextStyle(
-                        color = if (text.empty) surface.muted(PLACEHOLDER) else ink,
-                        fontSize = 40.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center,
-                    ),
+                style = TextStyle(
+                    color = if (text.empty) surface.muted(PLACEHOLDER) else ink,
+                    fontSize = 40.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
                 ),
             )
             AmountCaret(KineticaTheme.colors.accent)

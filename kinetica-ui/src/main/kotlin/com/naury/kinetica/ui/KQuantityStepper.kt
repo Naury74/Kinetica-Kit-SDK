@@ -138,7 +138,7 @@ private fun OutlinedQuantity(
         QuantityButton(KDataGlyphs.Minus, enabled && value > range.first, ink, inner) { change(value - 1) }
         Divider(ink)
         Box(Modifier.widthIn(min = VALUE_MIN).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-            RollingText(value.toString(), style = themed(TextStyle(color = ink, fontSize = 16.sp, fontWeight = weight)))
+            RollingText(value.toString(), style = TextStyle(color = ink, fontSize = 16.sp, fontWeight = weight))
         }
         Divider(ink)
         QuantityButton(KDataGlyphs.Plus, enabled && value < range.last, ink, inner) { change(value + 1) }
@@ -188,7 +188,7 @@ private fun CollapsibleQuantity(
                 Box(Modifier.widthIn(min = VALUE_MIN_SMALL).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
                     RollingText(
                         value.coerceAtLeast(range.first + 1).toString(),
-                        style = themed(TextStyle(color = surface.contentColor, fontSize = 16.sp, fontWeight = weight)),
+                        style = TextStyle(color = surface.contentColor, fontSize = 16.sp, fontWeight = weight),
                     )
                 }
             }

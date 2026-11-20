@@ -115,6 +115,8 @@ internal fun Modifier.lens(progress: () -> Float, center: (Size) -> Offset, lens
     val sample = rememberGraphicsLayer()
     val lens = rememberGraphicsLayer()
     val renderer = remember(content, sample, lens) { LensRenderer(content, sample, lens) }
+    // 미리보기에서는 셰이더를 쓰지 않고 확대 없는 대체 모양으로 그린다.
+    if (inPreview()) renderer.disable()
     return drawWithContent {
         val p = progress().coerceIn(0f, 1f)
         val full = lensSize(size)
@@ -137,6 +139,11 @@ internal typealias DpLens = DrawScope.(Size) -> Size
 internal class LensRenderer(private val content: GraphicsLayer, private val sample: GraphicsLayer, private val lens: GraphicsLayer) {
     private var shader: RuntimeShader? = null
     private var broken = false
+
+    /** 셰이더 확대를 끄고 대체 모양으로만 그린다. */
+    fun disable() {
+        broken = true
+    }
     private var keySize = IntSize.Zero
     private var keyZoom = Float.NaN
     private var keyRefraction = Float.NaN

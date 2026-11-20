@@ -100,7 +100,8 @@ public fun KineticaScaffold(
     // 배경 기록은 세 겹이다(배경 ⊂ 배경과 콘텐츠 ⊂ 바까지 포함한 화면 전체). 글래스는 자기를 포함하지 않는 겹을 비춰야
     // 자기 자신을 다시 그리지 않는다. 그래서 콘텐츠 안 글래스는 배경을, 바는 배경과 콘텐츠를, 오버레이는 화면 전체를 비춘다.
     // 단색과 톤 표면은 비출 것이 없으므로 기록용 레이어를 만들지 않는다.
-    val layers = if (surface is SurfaceStyle.Glass) rememberScaffoldBackdrops() else null
+    // 미리보기는 배경 기록을 흉내 내지 못하므로 기록하지 않는다. 글래스는 반투명 대체 색으로 칠해진다.
+    val layers = if (surface is SurfaceStyle.Glass && !inPreview()) rememberScaffoldBackdrops() else null
     // 콘텐츠 안 카드와 버튼은 모두 같은 배경을 비추므로 블러를 한 번만 하고 함께 쓴다.
     layers?.let { ShareBlurs(it.background) }
     val host = remember { KOverlayHost() }

@@ -7,6 +7,9 @@ plugins {
 
 android {
     namespace = "com.naury.kinetica.ui"
+    defaultConfig {
+        consumerProguardFiles("consumer-rules.pro")
+    }
 }
 
 dependencies {
@@ -18,6 +21,12 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     // 폴더블 힌지 위치를 읽어 목록-상세 두 칸 경계를 맞춘다.
     implementation(libs.androidx.window)
+    // KineticaColors.from(colorScheme)와 SurfaceStyles.material(colorScheme)만 Material 3 타입을 받는다.
+    // 키트가 Material 3를 끌어오지 않도록 컴파일할 때만 보고, 부르는 호스트가 직접 의존한다.
+    compileOnly(libs.androidx.compose.material3)
+    // Android Studio 미리보기(src/debug). 배포하는 release AAR에는 들어가지 않는다.
+    debugImplementation(libs.androidx.compose.ui.tooling.preview)
+    debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

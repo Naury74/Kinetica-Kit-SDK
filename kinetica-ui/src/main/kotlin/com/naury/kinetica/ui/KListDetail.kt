@@ -301,6 +301,7 @@ private fun Modifier.paneDivider(line: Color, rtl: Boolean, split: Density.(Floa
  */
 @Composable
 internal fun rememberVerticalFold(): Rect? {
+    if (inPreview()) return null
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
     val fold by produceState<Rect?>(null, activity) {

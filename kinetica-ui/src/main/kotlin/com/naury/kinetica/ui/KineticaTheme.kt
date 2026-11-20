@@ -16,11 +16,14 @@ import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 
 /**
  * kinetica-ui 컴포넌트가 기본값으로 쓰는 색. [KineticaTheme]로 한 번에 바꾼다.
  *
- * Material 3 앱이라면 `KineticaColors(accent = colorScheme.primary, onAccent = colorScheme.onPrimary, destructive = colorScheme.error,
+ * Material 3 앱이라면 `KineticaColors.from(MaterialTheme.colorScheme)`로 강조색과 글자 색을 짝지어 만든다. 손으로 만들 때는
+ * `KineticaColors(accent = colorScheme.primary, onAccent = colorScheme.onPrimary, destructive = colorScheme.error,
  * onDestructive = colorScheme.onError)`처럼 호스트 색을 짝으로 넘긴다. 다크 테마의 `error`는 어두운 글자와 짝을 이루는 옅은 색이라,
  * 짝인 `onError` 없이 넘기면 채운 버튼이 흰 글자 대비를 맞추려고 색을 진하게 바꿔 탁해진다.
  *
@@ -39,7 +42,10 @@ public data class KineticaColors(
     val destructive: Color = Color(DEFAULT_DESTRUCTIVE),
     val onPositive: Color = Color.White,
     val onDestructive: Color = Color.White,
-)
+) {
+    /** Material 3 색 체계에서 만드는 `KineticaColors.from(colorScheme)`이 붙는 자리 */
+    public companion object
+}
 
 /** 지금 적용된 [KineticaColors]. [KineticaTheme] 밖에서는 [KineticaColors]의 기본값이다. */
 public val LocalKineticaColors: ProvidableCompositionLocal<KineticaColors> = staticCompositionLocalOf { KineticaColors() }
@@ -51,6 +57,12 @@ public val LocalKineticaColors: ProvidableCompositionLocal<KineticaColors> = sta
  */
 public val LocalKineticaTextStyle: ProvidableCompositionLocal<TextStyle> = staticCompositionLocalOf { TextStyle.Default }
 
+// KineticaTheme이 정한 다크 테마 여부. 테마 밖이면 null이고 그때는 시스템 설정을 따른다.
+internal val LocalKineticaDarkTheme = staticCompositionLocalOf<Boolean?> { null }
+
+// 키트 글자에 곱하는 크기 배율. ThemedText와 themed()가 입힌다.
+internal val LocalKineticaTextScale = staticCompositionLocalOf { 1f }
+
 /**
  * 표면 스타일, 강조색, 글꼴, 눌림 표시를 한 번에 지정한다. 화면 루트(보통 `MaterialTheme` 바로 안쪽)에 한 번 감싸면
  * 그 안의 모든 kinetica-ui 컴포넌트와 [KineticaScaffold]가 이 값을 기본값으로 쓴다. 컴포넌트에 직접 넘긴 값이 있으면 그 값이 우선한다.
@@ -60,7 +72,8 @@ public val LocalKineticaTextStyle: ProvidableCompositionLocal<TextStyle> = stati
  * ```kotlin
  * MaterialTheme(colorScheme = scheme, typography = typography) {
  *     KineticaTheme(
- *         colors = KineticaColors(accent = MaterialTheme.colorScheme.primary, onAccent = MaterialTheme.colorScheme.onPrimary),
+ *         surface = SurfaceStyles.material(MaterialTheme.colorScheme),
+ *         colors = KineticaColors.from(MaterialTheme.colorScheme),
  *         textStyle = MaterialTheme.typography.bodyLarge,
  *     ) { App() }
  * }
@@ -80,6 +93,8 @@ public val LocalKineticaTextStyle: ProvidableCompositionLocal<TextStyle> = stati
  * null이면 바깥(호스트) 값을 그대로 둔다.
  * @param design 컴포넌트의 형태(모서리, 깊이, 밀도, 인디케이터, 컨트롤 모양, 모션). 기본값은 바깥 값이고, 가장 바깥이면
  * [KineticaDesigns.Cupertino]다. 표면 스타일과 따로 고른다.
+ * @param textScale 키트 컴포넌트 글자 크기에 곱하는 배율. 시스템 글꼴 크기 설정 위에 한 번 더 곱한다. 기본값은 바깥 값이고,
+ * 가장 바깥이면 1이다. 0 이하면 [IllegalArgumentException]을 던진다. 크기를 직접 그리는 일부 차트 눈금과 배지 숫자는 따르지 않는다.
  */
 @Composable
 public fun KineticaTheme(
@@ -89,9 +104,13 @@ public fun KineticaTheme(
     textStyle: TextStyle = LocalKineticaTextStyle.current,
     indication: Indication? = KIndication(),
     design: KineticaDesign = LocalKineticaDesign.current,
+    textScale: Float = LocalKineticaTextScale.current,
     content: @Composable () -> Unit,
 ) {
+    require(textScale > 0f) { "textScale은 0보다 커야 합니다: $textScale" }
     CompositionLocalProvider(
+        LocalKineticaDarkTheme provides darkTheme,
+        LocalKineticaTextScale provides textScale,
         LocalKineticaDesign provides design,
         LocalKineticaSurface provides surface,
         LocalGlassStyle provides surface.glassStyle(),
@@ -102,6 +121,43 @@ public fun KineticaTheme(
         LocalKineticaIndication provides indication,
         content = content,
     )
+}
+
+/**
+ * 밝기에 따라 표면을 고르는 [KineticaTheme]. [surface]의 [AdaptiveSurface.light]와 [AdaptiveSurface.dark] 가운데 [darkTheme]에 맞는 쪽을
+ * 쓴다. 나머지 파라미터는 위 [KineticaTheme]과 같다.
+ *
+ * ```kotlin
+ * KineticaTheme(surface = AdaptiveSurfaces.Clean) { App() } // 시스템 다크 모드면 CleanDark, 아니면 CleanLight
+ * ```
+ */
+@Composable
+public fun KineticaTheme(
+    surface: AdaptiveSurface,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    colors: KineticaColors = LocalKineticaColors.current,
+    textStyle: TextStyle = LocalKineticaTextStyle.current,
+    indication: Indication? = KIndication(),
+    design: KineticaDesign = LocalKineticaDesign.current,
+    textScale: Float = LocalKineticaTextScale.current,
+    content: @Composable () -> Unit,
+) {
+    KineticaTheme(darkTheme, surface.pick(darkTheme), colors, textStyle, indication, design, textScale, content)
+}
+
+/** 1.0.0-alpha07까지의 [KineticaTheme]. 컴파일된 호출자를 위해 남긴다. */
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun KineticaTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    surface: SurfaceStyle = if (darkTheme) SurfaceStyles.LiquidDark else SurfaceStyles.Liquid,
+    colors: KineticaColors = LocalKineticaColors.current,
+    textStyle: TextStyle = LocalKineticaTextStyle.current,
+    indication: Indication? = KIndication(),
+    design: KineticaDesign = LocalKineticaDesign.current,
+    content: @Composable () -> Unit,
+) {
+    KineticaTheme(darkTheme, surface, colors, textStyle, indication, design, LocalKineticaTextScale.current, content)
 }
 
 /** [KineticaTheme]가 지금 제공하는 값. 직접 만든 컴포넌트를 kinetica-ui와 같은 색과 글꼴로 맞출 때 읽는다. */
@@ -142,9 +198,30 @@ public object KineticaTheme {
         @ReadOnlyComposable
         get() = LocalKineticaTextStyle.current
 
+    /** 다크 테마인지. [KineticaTheme]의 `darkTheme` 값이고, 테마 밖이면 시스템 다크 모드 설정이다. */
+    public val isDarkTheme: Boolean
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalKineticaDarkTheme.current ?: isSystemInDarkTheme()
+
+    /** 키트 글자 크기에 곱하는 배율. [KineticaTheme]의 `textScale` 값이고, 테마 밖이면 1이다. */
+    public val textScale: Float
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalKineticaTextScale.current
+
+    /**
+     * [style]에 테마 글꼴([textStyle])과 글자 배율([textScale])을 입힌 값. `BasicText`로 직접 그리는 글자를 키트 컴포넌트와 같게 맞출 때 쓴다.
+     * 키트 컴포넌트(`RollingText` 등)에 넘기는 스타일에는 쓰지 않는다. 컴포넌트가 다시 입혀 배율이 두 번 곱해진다.
+     */
+    @Composable
+    @ReadOnlyComposable
+    public fun resolve(style: TextStyle): TextStyle = themed(style)
+
     /**
      * 키트 컴포넌트가 쓰는 글자 단계. [textStyle]의 글꼴과 [design]의 굵기를 입힌 값이다.
      * 직접 만든 글자를 컴포넌트와 같은 크기로 맞출 때 `KineticaTheme.typography.body.copy(color = ...)`처럼 읽는다.
+     * 크기는 [textScale]을 곱하기 전 값이다. 배율까지 맞추려면 [resolve]에 넣어 그린다.
      */
     public val typography: KineticaTypography
         @Composable
@@ -172,12 +249,24 @@ internal fun ThemedText(
 }
 
 /**
- * [style]에 [LocalKineticaTextStyle]의 글꼴을 입힌다. [style]이 글꼴을 직접 정했으면 그 값이 우선한다. 입력란이나 직접 측정하는 글자에 쓴다.
+ * [style]에 [LocalKineticaTextStyle]의 글꼴과 [LocalKineticaTextScale]의 배율을 입힌다. [style]이 글꼴을 직접 정했으면 그 값이 우선한다. 입력란이나 직접 측정하는 글자에 쓴다.
  * 문단 방향은 [withContentDirection]으로 내용에 맞춘다.
  */
 @Composable
 @ReadOnlyComposable
-internal fun themed(style: TextStyle): TextStyle = fontOf(LocalKineticaTextStyle.current).merge(style).withContentDirection()
+internal fun themed(style: TextStyle): TextStyle =
+    fontOf(LocalKineticaTextStyle.current).merge(style).scaled(LocalKineticaTextScale.current).withContentDirection()
+
+/** 글자 크기, 줄 높이, 자간(sp 단위일 때)에 [scale]을 곱한다. 크기를 정하지 않았으면 Compose 기본 14sp를 기준으로 한다. */
+internal fun TextStyle.scaled(scale: Float): TextStyle {
+    if (scale == 1f) return this
+    val size = if (fontSize.isSpecified) fontSize else DEFAULT_FONT_SIZE
+    return copy(
+        fontSize = if (size.isSp) size * scale else size,
+        lineHeight = if (lineHeight.isSp) lineHeight * scale else lineHeight,
+        letterSpacing = if (letterSpacing.isSp) letterSpacing * scale else letterSpacing,
+    )
+}
 
 /**
  * 방향을 정하지 않은 글자는 첫 강한 문자로 문단 방향을 정한다. Compose는 Unspecified를 레이아웃 방향 그대로 풀기 때문에
@@ -198,6 +287,7 @@ internal fun fontOf(base: TextStyle): TextStyle = if (base == TextStyle.Default)
     )
 }
 
-private const val DEFAULT_ACCENT = 0xFF0A84FF
-private const val DEFAULT_POSITIVE = 0xFF34C759
+private val DEFAULT_FONT_SIZE = 14.sp
+internal const val DEFAULT_ACCENT = 0xFF0A84FF
+internal const val DEFAULT_POSITIVE = 0xFF34C759
 private const val DEFAULT_DESTRUCTIVE = 0xFFFF3B30

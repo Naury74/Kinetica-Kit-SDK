@@ -66,6 +66,7 @@ public fun Modifier.scrollEdgeBlur(
     val content = rememberGraphicsLayer()
     val topBand = rememberEdgeBand(atTop = true)
     val bottomBand = rememberEdgeBand(atTop = false)
+    val preview = inPreview()
     return drawWithContent {
         val topShown = topAmount.value
         val bottomShown = bottomAmount.value
@@ -80,7 +81,8 @@ public fun Modifier.scrollEdgeBlur(
         val clipTop = if (topShown >= 1f) topPx else 0f
         val clipBottom = if (bottomShown >= 1f) bottomPx else 0f
         clipRect(top = clipTop, bottom = size.height - clipBottom) { drawLayer(content) }
-        val blurPx = blur.toPx()
+        // 미리보기에서는 블러 없이 투명도로만 사라지게 한다.
+        val blurPx = if (preview) 0f else blur.toPx()
         if (topPx > 0f) topBand.draw(this, content, topPx, blurPx, topShown)
         if (bottomPx > 0f) bottomBand.draw(this, content, bottomPx, blurPx, bottomShown)
     }

@@ -187,7 +187,7 @@ private fun PeopleCount(count: Int, meta: androidx.compose.ui.graphics.Color) {
             Modifier.size(META_ICON),
             colorFilter = ColorFilter.tint(meta),
         )
-        RollingText("$count", style = themed(TextStyle(color = meta, fontSize = META_SIZE)))
+        RollingText("$count", style = TextStyle(color = meta, fontSize = META_SIZE))
     }
 }
 

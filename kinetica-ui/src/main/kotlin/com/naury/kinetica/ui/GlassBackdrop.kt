@@ -133,7 +133,7 @@ public fun Modifier.glassBackdrop(backdrop: GlassBackdrop): Modifier = this
 /**
  * 글래스 표면을 그린다. [shape] 안에 [backdrop]의 같은 위치를 [style]에 따라 블러 처리하고 색을 덮은 뒤,
  * 글로우 테두리와 그림자, 노이즈 질감을 더한다. 콘텐츠는 그 위에 평소처럼 그린다.
- * [backdrop]이 `null`이거나 API 31 미만이면 [GlassStyle.fallback] 색을 칠한다.
+ * [backdrop]이 `null`이거나 API 31 미만이면 [GlassStyle.fallback] 색을 칠한다. Android Studio 미리보기에서도 블러 대신 이 색을 칠한다.
  *
  * 그림자와 모양은 이 수정자가 그리지만 콘텐츠를 자르지는 않는다. 누름 리플까지 모양 안에 가두려면 `clip(shape)`을 이어 붙인다.
  * Material `Card`나 `Surface`처럼 자기 배경색을 칠하는 컴포넌트에 붙이면 그 배경이 글래스를 덮으므로, 배경색을 투명하게 하거나 `Box`에 붙인다.
@@ -168,6 +168,7 @@ internal fun Modifier.glassOf(style: GlassStyle, shape: Shape, backdrop: GlassBa
     val layered = LocalGlassLayered.current && backdrop === LocalGlassBackdrop.current
     // 별도 창의 모달이면 창 뒤가 이미 시스템 블러로 흐려져 있으므로, 배경이 없어도 불투명 fallback 대신 옅은 색만 덮는다.
     val windowBlurred = LocalWindowBlur.current?.enabled == true
+    val canBlur = canBlurBackdrop(inPreview())
     val position = remember { PositionHolder() }
     val effects = remember { EffectCache() }
     DisposableEffect(position) { onDispose { position.region.release() } }
@@ -187,7 +188,6 @@ internal fun Modifier.glassOf(style: GlassStyle, shape: Shape, backdrop: GlassBa
             val outline = shape.createOutline(size, layoutDirection, this)
             val level = intensity().coerceIn(0f, 1f)
             drawOuterShadow(outline, style, level, effects)
-            val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             clipOutline(outline) {
                 if (layered) {
                     drawRect(style.tint.copy(alpha = style.tint.alpha * level))

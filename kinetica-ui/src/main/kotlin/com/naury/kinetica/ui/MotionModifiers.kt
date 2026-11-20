@@ -51,10 +51,13 @@ import kotlinx.coroutines.launch
  * 움직임을 줄여야 하는지. 이 키트의 컴포넌트가 반복 애니메이션, 관성, 기울기 효과를 멈출 때 쓰는 기준과 같다.
  * [LocalKineticaReducedMotion]에 값이 있으면 그 값을, 없으면 시스템의 '애니메이션 삭제' 접근성 설정을 따른다.
  * 호스트가 직접 만든 애니메이션도 이 값을 따르면 키트와 같이 멈춘다.
+ * Android Studio 미리보기(`LocalInspectionMode`)에서는 [LocalKineticaReducedMotion]을 따로 주지 않으면 true다.
  */
 @Composable
 public fun isReducedMotion(): Boolean {
     LocalKineticaReducedMotion.current?.let { return it }
+    // 미리보기는 프레임을 진행하지 않으므로 반복 애니메이션을 첫 프레임에 세워 둔다.
+    if (inPreview()) return true
     val resolver = LocalContext.current.contentResolver
     return remember(resolver) { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
 }

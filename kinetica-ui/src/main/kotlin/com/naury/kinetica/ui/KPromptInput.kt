@@ -208,7 +208,8 @@ private fun PromptAttachments(parts: PromptParts, enabled: Boolean, surface: Sur
 
 @Composable
 private fun PromptField(source: FieldSource, action: PromptAction, text: PromptText, surface: SurfaceStyle) {
-    val style = themed(TextStyle(color = surface.contentColor, fontSize = 16.sp, lineHeight = 22.sp))
+    val raw = TextStyle(color = surface.contentColor, fontSize = 16.sp, lineHeight = 22.sp)
+    val style = themed(raw)
     val placeholder = text.placeholder ?: stringResource(R.string.kinetica_ui_ai_prompt_hint)
     val name = text.label ?: placeholder
     val basics = FieldBasics(
@@ -229,7 +230,7 @@ private fun PromptField(source: FieldSource, action: PromptAction, text: PromptT
         }
     SourceTextField(source, fieldModifier, basics) { inner ->
         Box(Modifier.fillMaxWidth().padding(horizontal = FIELD_PADDING_H, vertical = FIELD_PADDING_V)) {
-            val hint = style.copy(color = surface.muted(PLACEHOLDER_ALPHA))
+            val hint = raw.copy(color = surface.muted(PLACEHOLDER_ALPHA))
             if (name != placeholder) {
                 FieldNameText(name, showing = false, hint)
                 if (source.text.isEmpty()) ThemedText(placeholder, style = hint, maxLines = 1)

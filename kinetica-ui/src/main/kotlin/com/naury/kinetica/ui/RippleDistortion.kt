@@ -72,7 +72,7 @@ public fun Modifier.rippleDistortion(
             waves.add(down.position)
         }
     }
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !inPreview()) {
         base.graphicsLayer {
             val now = waves.now
             renderEffect = painter.effect(waves, now, duration, RippleLook(size, strength.toPx(), wavelength.toPx(), highlight))

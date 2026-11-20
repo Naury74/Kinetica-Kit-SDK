@@ -289,6 +289,8 @@ private fun FoldingFeature?.posture(): KPosture = when {
 
 @Composable
 private fun rememberFoldingFeature(): FoldingFeature? {
+    // 미리보기에는 Activity와 접힘 정보가 없으므로 평평한 화면으로 본다.
+    if (inPreview()) return null
     val context = LocalContext.current
     val activity = remember(context) { context.findHostActivity() }
     val feature by produceState<FoldingFeature?>(null, activity) {

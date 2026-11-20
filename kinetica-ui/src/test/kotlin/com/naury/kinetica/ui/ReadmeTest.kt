@@ -1,6 +1,5 @@
 package com.naury.kinetica.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
@@ -33,10 +32,9 @@ class ReadmeTest {
     @Test
     fun `테마와 표면 예에서 버튼을 누르면 바텀 시트가 열린다`() {
         compose.setContent {
-            val dark = isSystemInDarkTheme()
             KineticaTheme(
-                // 단색 표면. 글래스는 SurfaceStyles.Liquid, 톤은 SurfaceStyles.tonal(brandColor)
-                surface = if (dark) SurfaceStyles.CleanDark else SurfaceStyles.CleanLight,
+                // 다크 모드를 따르는 단색 표면. Material 3 앱이면 SurfaceStyles.material(colorScheme)
+                surface = AdaptiveSurfaces.Clean,
                 colors = KineticaColors(accent = Color(0xFF3B5BDB)),
                 design = KineticaDesigns.Material,
             ) {

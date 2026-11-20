@@ -306,7 +306,8 @@ private fun ChatInputRow(
 @Composable
 private fun ChatField(source: FieldSource, options: ChatOptions, surface: SurfaceStyle, modifier: Modifier) {
     val ink = surface.contentColor
-    val style = themed(TextStyle(color = ink, fontSize = 16.sp, lineHeight = 22.sp))
+    val raw = TextStyle(color = ink, fontSize = 16.sp, lineHeight = 22.sp)
+    val style = themed(raw)
     val placeholder = options.placeholder ?: stringResource(R.string.kinetica_ui_chat_hint)
     val typing = options.typing
     val name = options.label ?: placeholder
@@ -332,7 +333,7 @@ private fun ChatField(source: FieldSource, options: ChatOptions, surface: Surfac
             verticalAlignment = Alignment.Bottom,
         ) {
             Box(Modifier.weight(1f).padding(vertical = 11.dp), contentAlignment = Alignment.CenterStart) {
-                val hint = style.copy(color = surface.muted(PLACEHOLDER_ALPHA))
+                val hint = raw.copy(color = surface.muted(PLACEHOLDER_ALPHA))
                 // 라벨이 안내 글과 다르면 라벨은 늘 이름으로 남기고, 안내 글은 비었을 때만 힌트로 읽게 한다.
                 if (name != placeholder) {
                     FieldNameText(name, showing = false, hint)

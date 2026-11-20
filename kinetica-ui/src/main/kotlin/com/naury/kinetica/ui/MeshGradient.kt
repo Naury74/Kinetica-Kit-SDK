@@ -98,7 +98,8 @@ public fun MeshGradientBackground(modifier: Modifier = Modifier, palette: MeshPa
     require(speed >= 0f) { "speed는 0 이상이어야 합니다." }
     val still = reducedMotion() || speed == 0f
     val clock = rememberLoopClock(running = !still && !shouldPauseBackground())
-    val painter = remember(palette) { MeshPainter(palette) }
+    val preview = inPreview()
+    val painter = remember(palette, preview) { MeshPainter(palette, useShader = !preview) }
     val time = remember { MeshTime() }
     Spacer(
         modifier
@@ -125,7 +126,7 @@ private class MeshTime {
 }
 
 /** 색 덩어리 위치를 계산하고 그린다. 프레임마다 객체를 만들지 않도록 셰이더와 배열을 재사용한다. */
-private class MeshPainter(palette: MeshPalette) {
+private class MeshPainter(palette: MeshPalette, useShader: Boolean) {
     private val count = palette.colors.size
     private val base = palette.base
     private val colors = palette.colors
@@ -134,7 +135,7 @@ private class MeshPainter(palette: MeshPalette) {
     private val radiusUniform = FloatArray(1)
     private val timeUniform = FloatArray(1)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val shader: Any? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) createShader() else null
+    private val shader: Any? = if (useShader && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) createShader() else null
     private val blobPaints = Array(count) { Paint(Paint.ANTI_ALIAS_FLAG) }
     private val matrices = Array(count) { Matrix() }
     private var radius = -1f

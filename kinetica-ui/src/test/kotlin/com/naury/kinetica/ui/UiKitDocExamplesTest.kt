@@ -2,6 +2,12 @@
 
 package com.naury.kinetica.ui
 
+import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -85,7 +91,7 @@ class UiKitDocExamplesTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val blocks: List<@Composable () -> Unit> = listOf({ Block01() }, { Block02() }, { Block03() }, { Block04() }, { Block05() }, { Block06() }, { Block07() }, { Block08() }, { Block09() }, { Block10() }, { Block11() }, { Block12() }, { Block13() }, { Block14() }, { Block15() }, { Block15Transitions() }, { Block15NavHost() }, { Block16() }, { Block17() }, { Block18() }, { Block19() }, { Block20() }, { Block21() }, { Block22() }, { Block23() }, { Block24() }, { Block25() }, { Block26() }, { Block27() }, { BlockDesign() }, { BlockCall() }, { BlockCallComposed() }, { BlockForm() }, { BlockLoadMore() }, { Block28() })
+    private val blocks: List<@Composable () -> Unit> = listOf({ Block01() }, { Block02() }, { BlockMaterial() }, { Block03() }, { Block04() }, { Block05() }, { Block06() }, { Block07() }, { Block08() }, { Block09() }, { Block10() }, { Block11() }, { Block12() }, { Block13() }, { Block14() }, { Block15() }, { Block15Transitions() }, { Block15NavHost() }, { Block16() }, { Block17() }, { Block18() }, { Block19() }, { Block20() }, { Block21() }, { Block22() }, { Block23() }, { Block24() }, { Block25() }, { Block26() }, { Block27() }, { BlockDesign() }, { BlockCall() }, { BlockCallComposed() }, { BlockForm() }, { BlockLoadMore() }, { Block28() })
 
     @Test
     fun `UI 키트 문서의 예가 모두 그려진다`() {
@@ -133,12 +139,27 @@ class UiKitDocExamplesTest {
         MaterialTheme(colorScheme = scheme) {
             KineticaTheme(
                 darkTheme = dark,
-                surface = if (dark) SurfaceStyles.CleanDark else SurfaceStyles.CleanLight,
-                colors = KineticaColors(
-                    accent = MaterialTheme.colorScheme.primary,
-                    onAccent = MaterialTheme.colorScheme.onPrimary,
-                    destructive = MaterialTheme.colorScheme.error,
-                ),
+                surface = AdaptiveSurfaces.Clean, // 밝으면 CleanLight, 어두우면 CleanDark
+                colors = KineticaColors.from(MaterialTheme.colorScheme),
+                textStyle = MaterialTheme.typography.bodyLarge,
+            ) { App() }
+        }
+    }
+
+    @Composable
+    private fun BlockMaterial() {
+        val dark = isSystemInDarkTheme()
+        val context = LocalContext.current
+        val scheme = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            dark -> darkColorScheme(primary = Color(0xFF9ECAFF))
+            else -> lightColorScheme(primary = Color(0xFF1565C0))
+        }
+        MaterialTheme(colorScheme = scheme) {
+            KineticaTheme(
+                darkTheme = dark,
+                surface = SurfaceStyles.material(scheme),
+                colors = KineticaColors.from(scheme),
                 textStyle = MaterialTheme.typography.bodyLarge,
             ) { App() }
         }

@@ -73,6 +73,7 @@ public fun KBlobGroup(
 ) {
     Box(modifier) {
         val scope = remember { BlobGroupScope() }
+        val preview = inPreview()
         Spacer(
             Modifier
                 .matchParentSize()
@@ -80,7 +81,7 @@ public fun KBlobGroup(
                 .bleed(merge * 2)
                 .graphicsLayer {
                     val radius = merge.toPx()
-                    if (scope.effectRadius != radius && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (scope.effectRadius != radius && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !preview) {
                         scope.effectRadius = radius
                         scope.effect = gooeyEffect(radius)
                     }

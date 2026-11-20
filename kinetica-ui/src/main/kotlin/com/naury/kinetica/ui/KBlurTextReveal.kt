@@ -118,7 +118,7 @@ public fun KBlurTextReveal(
 /** 블러 층. API 31 미만이면 null이라 블러 없이 그린다. */
 @Composable
 private fun rememberBlurLayers(): BlurLayers? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || inPreview()) return null
     val layers = List(BLUR_LEVELS) { rememberGraphicsLayer() }
     return remember(layers) { BlurLayers(layers) }
 }

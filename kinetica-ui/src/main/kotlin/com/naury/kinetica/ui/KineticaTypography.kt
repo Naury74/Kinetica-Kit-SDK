@@ -13,7 +13,8 @@ import androidx.compose.ui.unit.sp
  * [KineticaDesign.labelWeight]를 따른다. 색은 정하지 않으므로(`Color.Unspecified`) 쓰는 쪽이 `copy(color = ...)`로 넣는다.
  * 크기는 sp라 시스템 글꼴 크기 설정을 따른다.
  *
- * 지금은 읽기 전용이다. 값을 바꿔도 키트 컴포넌트의 글자는 바뀌지 않는다.
+ * 단계 자체는 읽기 전용이다. 키트 글꼴은 [KineticaTheme]의 `textStyle`로, 모든 단계의 크기는 `textScale` 배율로 바꾼다.
+ * 여기 적힌 크기는 배율을 곱하기 전 값이고, 키트 컴포넌트는 그릴 때 배율을 곱한다. 단계마다 크기를 따로 바꾸는 것은 아직 지원하지 않는다.
  *
  * @property largeTitle 34sp. 크게 접히는 제목([KLargeTitle])
  * @property titleLarge 26sp. 큰 상단 바 제목

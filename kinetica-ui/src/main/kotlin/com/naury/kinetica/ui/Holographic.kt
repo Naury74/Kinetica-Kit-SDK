@@ -104,7 +104,7 @@ public fun Modifier.holographic(
     val still = reducedMotion()
     val touch = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
     val pressed = remember { Animatable(0f) }
-    val sensor = rememberHoloSensor(useSensor && !still)
+    val sensor = rememberHoloSensor(useSensor && !still && !inPreview())
     val scope = rememberCoroutineScope()
     val foil = remember { HoloFoil() }
     val angle = {

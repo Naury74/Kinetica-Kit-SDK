@@ -87,7 +87,7 @@ public fun KGlassGroup(
     val scope = remember { GlassGroupScope() }
     scope.style = style
     scope.backdrop = backdrop
-    scope.merged = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !scope.broken
+    scope.merged = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !scope.broken && !inPreview()
     val reach = melt.coerceAtLeast(1.dp)
     val pad = with(LocalDensity.current) { (reach + GROUP_SHADOW).roundToPx() }
     Box(modifier) {
