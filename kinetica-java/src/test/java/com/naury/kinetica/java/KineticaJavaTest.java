@@ -17,6 +17,8 @@ public class KineticaJavaTest {
         assertThat(Kinetica.add(session, Kinetica.rectangle("box", 10.0, 20.0, 100.0, 50.0, 0xFF4466FF))).isTrue();
         assertThat(Kinetica.moveBy(session, "box", 5.0, 0.0)).isTrue();
         assertThat(Kinetica.moveBy(session, "missing", 5.0, 0.0)).isFalse();
+        assertThat(Kinetica.moveBy(session, "box", Double.NaN, 0.0)).isFalse();
+        assertThat(Kinetica.moveBy(session, "box", 0.0, Double.POSITIVE_INFINITY)).isFalse();
         assertThat(session.getHistory().undo()).isTrue();
 
         SceneDocument document = Kinetica.document(session);

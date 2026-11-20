@@ -73,10 +73,10 @@ public object Kinetica {
     public fun add(session: KineticaSession, node: SceneNode): Boolean =
         session.commands.execute(SceneCommand.AddNode(node)) is CommandResult.Applied
 
-    /** 노드를 문서 단위만큼 옮긴다. 실행 취소 한 단계로 기록된다. */
+    /** 노드를 문서 단위만큼 옮긴다. 실행 취소 한 단계로 기록된다. [dx]나 [dy]가 유한하지 않거나 노드가 없으면 `false`다. */
     @JvmStatic
     public fun moveBy(session: KineticaSession, id: String, dx: Double, dy: Double): Boolean {
-        val nodeId = NodeId.parseOrNull(id) ?: return false
+        val nodeId = NodeId.parseOrNull(id)?.takeIf { dx.isFinite() && dy.isFinite() } ?: return false
         val node = session.document.value.node(nodeId) ?: return false
         val moved = node.transform.copy(translationX = node.transform.translationX + dx, translationY = node.transform.translationY + dy)
         return session.commands.execute(SceneCommand.TransformNodes(mapOf(nodeId to moved))) is CommandResult.Applied
