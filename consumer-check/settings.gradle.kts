@@ -34,4 +34,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "kinetica-consumer-check"
-include(if (floor) ":floor" else ":app")
+// :notifications는 알림 모듈만 더해 권한 병합을, :nomaterial은 Material 3 없는 앱의 R8 빌드와 BOM 버전 정렬을 본다.
+if (floor) include(":floor") else include(":app", ":notifications", ":nomaterial")

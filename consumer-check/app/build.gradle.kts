@@ -73,3 +73,25 @@ dependencies {
     // 폴더블 탁자 모드를 시험에서 흉내 낸다.
     androidTestImplementation(libs.androidx.window.testing)
 }
+
+/** kinetica-ui만 쓰는 앱의 병합 매니페스트에 알림 권한이 끼어들지 않았는지 확인한다(알림 모듈을 넣지 않았으므로). */
+abstract class VerifyNoNotificationPermission : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val manifest: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val text = manifest.get().asFile.readText()
+        check("android.permission.POST_NOTIFICATIONS" !in text) { "kinetica-ui만 쓰는데 병합한 매니페스트에 POST_NOTIFICATIONS가 들어왔습니다" }
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val verify = tasks.register<VerifyNoNotificationPermission>("verifyReleaseNoNotificationPermission") {
+            manifest.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST))
+        }
+        tasks.named { it == "assembleRelease" }.configureEach { dependsOn(verify) }
+    }
+}

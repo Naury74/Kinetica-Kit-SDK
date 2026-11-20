@@ -42,5 +42,9 @@
         <activity android:name=".recent.NewKit2ScaffoldActivity" android:exported="false" />
         <activity android:name=".recent.NewKit2HeaderActivity" android:exported="false" />
         <activity android:name=".recent.NewKit2XmlActivity" android:exported="false" />
+        <!-- 1.0.0-alpha08 API: 폼과 전화번호, 목록 끝 불러오기, 대화와 이모지, 자르기와 스캐너, 탐색 막대 -->
+        <activity android:name=".recent.NewKit3FormActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".recent.NewKit3ChatActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".recent.NewKit3MediaActivity" android:exported="false" />
     </application>
 </manifest>
