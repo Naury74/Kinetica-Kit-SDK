@@ -179,7 +179,7 @@ export ANDROID_HOME=~/Library/Android/sdk
 ## 6. 알려진 제한
 
 - 실기기는 Galaxy Z Fold7 한 대에서 확인했습니다(프레임 측정, 키보드 편집, TalkBack 초점 이동). Android 12 미만은 API 26 에뮬레이터에서 확인했고, API 27 실기기와 저사양 실기기는 확인하지 않았습니다.
-- Fold7은 시스템 창 블러가 꺼져 있습니다. 그래서 `KineticaScaffold` 밖에서 연 다이얼로그와 시트는 블러 대신 불투명한 판으로 그립니다.
+- Fold7은 시스템 창 블러가 꺼져 있습니다. 그래서 `KineticaScaffold` 밖에서 연 다이얼로그와 시트는 블러 대신 불투명한 판으로 그립니다. 버전과 기기 설정에 따라 달라지는 모습은 [플랫폼 버전별 동작](platform-behavior.md)에 모았습니다.
 - TalkBack 사용자 정의 동작 메뉴는 adb로 넣은 터치로는 열 수 없어 Robolectric 테스트로만 검증했습니다.
 - 편집기: 그룹 안의 도형은 캔버스에서 따로 고를 수 없고 레이어 패널에서 고릅니다. 그룹은 자식을 잘라 내지 않으므로 잘라 내려면 Frame을 씁니다. 그 밖의 편집기 제한은 [docs 32](32-studio.md#알려진-제한)에 있습니다.
 - 숨긴 노드 안의 호스트 뷰는 상태를 지키려고 컴포지션에 남겨 두고 측정도 계속합니다. 무거운 호스트 뷰를 오래 숨겨 둔다면 `SceneLayout(hiddenSlots = HiddenSlotPolicy.Dispose)`로 뺄 수 있습니다. 이때는 다시 보일 때 상태가 처음부터 시작됩니다.

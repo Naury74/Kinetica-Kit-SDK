@@ -169,7 +169,7 @@ val paper = SurfaceStyle.Solid(
 - `KineticaScaffold`는 단색과 톤 표면일 때 시스템 바 아이콘을 표면 밝기에 맞춘다(`systemBarIcons`). 글래스는 호스트 배경이 비치므로 아이콘을 호스트에 맡긴다.
 - 다이얼로그와 바텀 시트는 `surface.forPopup()`을 쓴다. 글래스는 블러를 더 강하게, 색을 더 진하게 덮고, 단색과 톤은 그림자를 키운다. 어두운 단색은 판을 조금 밝혀 바탕과 구분한다.
 - 다이얼로그나 시트 안에 놓인 표면(입력란, 칩)은 판과 같은 색으로 묻히지 않도록 판 위에 얹힌 옅은 한 겹으로 그린다.
-- `SurfaceStyles.LiteGlass`와 `LiteGlassDark`는 블러 없는 가벼운 유리다. 반투명 채움, 위쪽 광택, 위아래 두 색 테두리, 그림자만으로 그려 배경을 기록하지 않으므로 API 26부터 같은 모양이고 그리기 비용이 단색과 같다. 캔버스나 영상 위에 뜨는 되돌리기 묶음, 알약 버튼, 상단 바 버튼처럼 작은 요소에 쓴다. 밝은 캔버스 위에는 `LiteGlass`, 어두운 캔버스나 영상 위에는 `LiteGlassDark`를 쓴다. 직접 만들 때는 `SurfaceStyle.Solid`에 반투명 `color`와 `sheen`을 준다. `LiteGlass`의 테두리는 위쪽 흰색(알파 0.95)에서 아래쪽 옅은 검정(0.08)으로 바뀌어 흰 바탕 위에서도 아래 경계가 보이고, `LiteGlassDark`는 흰색 0.32에서 0.06으로 옅어진다.
+- `SurfaceStyles.LiteGlass`와 `LiteGlassDark`는 블러 없는 가벼운 유리다. 반투명 채움, 위쪽 광택, 위아래 두 색 테두리, 그림자만으로 그려 배경을 기록하지 않으므로 API 26부터 같은 모양이고 그리기 비용이 단색과 같다([버전별 동작](platform-behavior.md)). 캔버스나 영상 위에 뜨는 되돌리기 묶음, 알약 버튼, 상단 바 버튼처럼 작은 요소에 쓴다. 밝은 캔버스 위에는 `LiteGlass`, 어두운 캔버스나 영상 위에는 `LiteGlassDark`를 쓴다. 직접 만들 때는 `SurfaceStyle.Solid`에 반투명 `color`와 `sheen`을 준다. `LiteGlass`의 테두리는 위쪽 흰색(알파 0.95)에서 아래쪽 옅은 검정(0.08)으로 바뀌어 흰 바탕 위에서도 아래 경계가 보이고, `LiteGlassDark`는 흰색 0.32에서 0.06으로 옅어진다.
 - `SurfaceStyle.Solid`의 `borderEnd`를 주면 위 끝의 `border`에서 아래 끝의 `borderEnd`로 바뀌는 세로 그라디언트 테두리를 그린다. 기본값 `Color.Unspecified`면 전처럼 한 색이다. 디자인 언어의 깊이 표현이 `KDepth.Border`나 `KDepth.Offset`이면 디자인이 정한 한 색 테두리로 바뀐다.
 - `shadowColor`는 그림자 색이고 알파가 진하기다. 기본값 `Color.Unspecified`면 검정을 밝은 표면은 0.10, 어두운 표면은 0.45로 쓴다. 반경은 `elevation`이 정하고, `forPopup()`으로 그림자를 키워도 같은 색과 진하기를 쓴다.
 
@@ -194,19 +194,19 @@ Box(Modifier.fillMaxWidth().height(240.dp)) {
 ```
 
 `GlassStyle`의 값은 `blur`, `saturation`, `brightness`, `tint`, `edgeLight`, `edgeWidth`, `shadow`, `grain`, `refraction`(API 33 이상에서 가장자리 굴절), `fallback`(블러를 쓸 수 없을 때 칠할 색), `onGlass`(글자 색)다.
-`GlassStyles`에는 위 표의 글래스 프리셋과 함께, 색과 테두리 없이 블러만 주는 `Clear`가 있다(다이얼로그 뒤 배경을 흐릴 때 쓴다). 블러는 Android 12(API 31) 이상에서만 그려지고, 그 아래에서는 `fallback` 색을 칠한다.
+`GlassStyles`에는 위 표의 글래스 프리셋과 함께, 색과 테두리 없이 블러만 주는 `Clear`가 있다(다이얼로그 뒤 배경을 흐릴 때 쓴다). 블러는 Android 12(API 31) 이상에서만 그려지고, 그 아래에서는 `fallback` 색을 칠한다. 버전마다 달라지는 모습은 [버전별 동작](platform-behavior.md)에 모아 두었다.
 
 `KineticaScaffold` 콘텐츠 안의 글래스는 배경 블러를 한 번만 하고 함께 쓴다. 굴절도 화면에 있는 글래스 32개까지는 셰이더 하나가 한 번에 걸고, 그보다 많으면 넘친 글래스만 따로 건다. 그래서 움직이는 배경 위에 카드와 버튼이 많아도 배경이 바뀌는 프레임의 GPU 비용은 글래스 수와 거의 상관없다. 상단 바, 탭 바, 사진마다 따로 둔 `GlassBackdrop` 위 글래스는 비추는 대상이 달라 각자 블러를 건다.
 
 ### 글래스 효과
 
-iOS 26의 Liquid Glass처럼 움직이는 유리 효과입니다. 셰이더를 쓰는 효과는 Android 13부터 보이고, 그 아래에서는 같은 자리에 단순한 반투명 판을 그립니다.
+iOS 26의 Liquid Glass처럼 움직이는 유리 효과입니다. 셰이더를 쓰는 효과는 Android 13부터 보이고, 그 아래에서는 같은 자리에 단순한 반투명 판을 그립니다([버전별 동작](platform-behavior.md)).
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
 | `Modifier.glassLens`, `KLensThumb` | 요소 위에 유리 방울 렌즈를 띄워 아래 트랙과 글자를 확대하고 가장자리를 굴절시킨다. 렌즈 크기 영역만 셰이더로 그리고, 진행이 0이면 아무것도 기록하지 않는다. 컨트롤에 붙일 때는 `KSlider`, `KSwitch`, `KSegmentedControl`, `KFloatingTabBar`의 `lens`를 쓴다 | `progress: () -> Float`, `center`, `size`, `zoom`, `refraction`, `tint` |
 | `KGlassGroup`, `Modifier.glassId` | 그룹 안의 가까운 글래스 판끼리 액체처럼 녹아 붙고 멀어지면 갈라진다. 판은 8개(`MAX_GLASS_PLATES`)까지이고, 판이 움직일 때만 셰이더 값을 새로 올린다 | `style`, `melt`, `backdrop`, `glassId(id, cornerRadius)` |
-| `Modifier.scrollEdgeBlur`, `KProgressiveBlur` | 스크롤 영역 끝에서 내용이 점점 흐려지며 사라지는 점진 블러. 띠만 절반 해상도로 3겹 블러하고, 더 스크롤할 수 없는 쪽은 흐리지 않는다. Android 12 아래에서는 투명도로만 사라진다. 바 아래에 쓸 때는 `top`을 위쪽 패딩과 띠 높이의 합으로 준다 | `state`, `top`, `bottom`, `blur` |
+| `Modifier.scrollEdgeBlur`, `KProgressiveBlur` | 스크롤 영역 끝에서 내용이 점점 흐려지며 사라지는 점진 블러. 띠만 절반 해상도로 3겹 블러하고, 더 스크롤할 수 없는 쪽은 흐리지 않는다. Android 12 아래에서는 투명도로만 사라진다([버전별 동작](platform-behavior.md)). 바 아래에 쓸 때는 `top`을 위쪽 패딩과 띠 높이의 합으로 준다 | `state`, `top`, `bottom`, `blur` |
 
 ### 치수 기준
 
@@ -715,7 +715,7 @@ KExpandHost(expand) { key -> Text("$key 상세", Modifier.statusBarsPadding()) }
 호스트가 `onBack`에서 스택을 바꾸지 않으면 화면이 제자리로 돌아온다. RTL 언어에서는 방향이 반대다.
 화면을 빼는 전환이 끝날 때까지 빠지는 화면도 `content`로 계속 그린다. 그래서 그 화면이 읽는 데이터를 스택에서 빼면서 함께 지우면, 빈 화면이 미끄러져 나간다. 화면에 필요한 값은 스택 항목에 담거나(`data class Screen.Detail(val photo: Photo)`), 마지막 값을 따로 기억해 두고 쓴다. 모든 화면이 같은 ViewModelStoreOwner를 쓰므로 화면별 ViewModel은 `viewModel(key = …)`로 나눈다.
 
-예측 뒤로 가기에서 손가락을 따라 움직이는 미리보기는 Android 14부터 동작한다. targetSdk 36 이상인 앱은 기본으로 켜져 있고, 그보다 낮으면 manifest에 `android:enableOnBackInvokedCallback="true"`를 넣는다. 꺼져 있으면 뒤로 가기를 눌렀을 때 닫히는 애니메이션만 나온다.
+예측 뒤로 가기에서 손가락을 따라 움직이는 미리보기는 Android 14부터 동작한다. targetSdk 36 이상인 앱은 기본으로 켜져 있고, 그보다 낮으면 manifest에 `android:enableOnBackInvokedCallback="true"`를 넣는다. 꺼져 있으면 뒤로 가기를 눌렀을 때 닫히는 애니메이션만 나온다([버전별 동작](platform-behavior.md)).
 
 `KExpandHost`의 상세 화면은 상태 표시줄 뒤까지 그린다. 글자나 버튼이 상태 표시줄에 가리지 않게 상세 안의 해당 요소에 `Modifier.statusBarsPadding()`을 붙이고, 상세 배경이 어두우면 `KSystemBarIcons(light = true)`를 둔다.
 상세 화면 위쪽을 카드와 똑같이 꾸미면 카드에서 상세로 끊김 없이 이어진다.
@@ -752,7 +752,7 @@ KExpandHost(expand) { key -> Text("$key 상세", Modifier.statusBarsPadding()) }
 | `CardStack` | 새 화면이 둥근 카드로 옆에서 들어오고 아래 화면은 작아지며 뒤로 물러난다 | 설정 하위 화면, 카드형 앱 |
 | `Cube`, `Flip` | 정육면체의 이웃한 면처럼 돌거나, 카드를 뒤집듯 돌다가 반쯤 지나 새 화면이 나타난다 | 스토리, 게임 메뉴, 앞뒷면 카드 |
 | `CircleReveal`, `reveal(shape, center)` | 원, 마름모, 별(`KRevealShape`) 모양이 퍼지며 새 화면을 드러낸다. `center`에 `Modifier.kOrigin`으로 얻은 위치를 주면 누른 자리에서 퍼진다 | 테마 전환, 검색, 축하 화면 |
-| `BlurDissolve` | 기존 화면이 블러로 흐려지며 사라지고 새 화면이 선명해진다. Android 12 미만은 페이드만 한다 | 미디어 앱, 잠금 해제 |
+| `BlurDissolve` | 기존 화면이 블러로 흐려지며 사라지고 새 화면이 선명해진다. Android 12 미만은 페이드만 한다([버전별 동작](platform-behavior.md)) | 미디어 앱, 잠금 해제 |
 | `Wipe`, `wipe(from)` | 가장자리에서 경계선이 쓸고 지나간다 | 비교 화면, 게임 |
 | `None` | 바로 바꾼다 | |
 
@@ -1440,9 +1440,9 @@ KPromptInput(
 | 반짝이 | `Modifier.sparkle()`. 요소 주위에 작은 별이 반짝였다 사라진다 |
 | 스크롤 시차 | `Modifier.parallaxScroll(scrollState 또는 listState, rate, pullState)`. 헤더가 느리게 움직이고, `rememberParallaxState()`를 넘기면 맨 위에서 당길 때 커진다 |
 | 스포트라이트 | `Modifier.spotlight(shape = …)`. 손가락을 대고 움직이면 그 자리에 빛이 따라다니고 테두리가 빛난다 |
-| 물결 왜곡 | `Modifier.rippleDistortion(strength, wavelength)`. 누른 자리에서 물결이 퍼지며 내용이 굴절된다. Android 13 이상은 AGSL 셰이더로, 그 아래에서는 밝은 고리로 대신한다. 물결은 최대 4개까지 겹친다 |
+| 물결 왜곡 | `Modifier.rippleDistortion(strength, wavelength)`. 누른 자리에서 물결이 퍼지며 내용이 굴절된다. Android 13 이상은 AGSL 셰이더로, 그 아래에서는 밝은 고리로 대신한다([버전별 동작](platform-behavior.md)). 물결은 최대 4개까지 겹친다 |
 | 액체 모양 | `Modifier.liquidMorph(color)`. 누른 자리가 오목하게 들어갔다가 출렁이며 돌아온다. 버튼으로는 `KBlobButton` |
-| 방울 묶음 | `KBlobGroup { Box(Modifier.blob()) }`. 가까운 방울끼리 메타볼처럼 녹아 붙는다. Android 12 이상에서 이어지고, 그 아래에서는 따로 그린다. 방울은 `Modifier.offset { }`처럼 배치를 바꾸는 방법으로 움직여야 한다 |
+| 방울 묶음 | `KBlobGroup { Box(Modifier.blob()) }`. 가까운 방울끼리 메타볼처럼 녹아 붙는다. Android 12 이상에서 이어지고, 그 아래에서는 따로 그린다([버전별 동작](platform-behavior.md)). 방울은 `Modifier.offset { }`처럼 배치를 바꾸는 방법으로 움직여야 한다 |
 | 길게 눌러 확인 | `Modifier.holdToConfirm(onConfirm)`. 누르고 있는 동안 테두리를 따라 선이 그려지고 다 차야 실행한다. TalkBack에서는 두 번 탭으로 바로 실행한다 |
 | +1 떠오르기 | `Modifier.floatUp(state)` + `rememberKFloatUpState().emit("+1")`. 요소 위로 글자가 톡 튀어나와 떠오른다 |
 
@@ -1462,7 +1462,7 @@ Box(Modifier.glowBorder({ level }, RoundedCornerShape(24.dp)))
 | 글자 효과 | `ShimmerText`(빛이 흐르는 글자), `GradientText`(색이 흐르는 글자), `ScrambleText`(뒤섞였다 맞춰지는 글자) |
 | 컨페티 | `ConfettiHost(state)` + `rememberConfettiState().burst(origin)` |
 | 파티클 | `ParticleField(ParticlePreset.Snow)`. 프리셋은 `Snow`, `Fireworks`, `Bubbles`, `Sparks`. `rememberParticleFieldState()`의 `launch(at)`으로 원하는 자리에서 터뜨린다 |
-| 메시 그라디언트 배경 | `MeshGradientBackground(palette = MeshGradients.Sunset)`. 색 덩어리가 천천히 떠다니며 섞인다(API 33 이상은 AGSL 셰이더). 프리셋은 `Sunset`, `Ocean`, `Aurora`, `Candy`, `Midnight`이고 `MeshPalette`로 직접 만들 수 있다 |
+| 메시 그라디언트 배경 | `MeshGradientBackground(palette = MeshGradients.Sunset)`. 색 덩어리가 천천히 떠다니며 섞인다(API 33 이상은 AGSL 셰이더, [버전별 동작](platform-behavior.md)). 프리셋은 `Sunset`, `Ocean`, `Aurora`, `Candy`, `Midnight`이고 `MeshPalette`로 직접 만들 수 있다 |
 | 하늘 배경 | `AuroraBackground`(오로라 띠), `StarfieldBackground`(반짝이는 별과 가끔 별똥별) |
 | 이미지 대표색 | `rememberImagePalette(image)`, `imagePaletteOf(image)`로 `dominant`, `vibrant`, `muted`, `dark` 색을 뽑고, `PaletteBackground(palette)`로 그 색에 물든 배경을 그린다 |
 | 뒤집는 카드 | `FlipCard(flipped, onFlippedChange, front = { … }, back = { … })`. 끌면 손을 따라 돌고, 놓으면 속도와 각도를 보고 가까운 면에 멈춘다. `axis`로 가로축, 세로축을 고른다. 기본으로는 보이지 않는 면을 컴포지션에서 빼므로 그 면의 상태가 뒤집을 때 처음으로 돌아간다. `keepBothFaces = true`면 두 면을 모두 남겨 상태를 유지하고, 보이지 않는 면은 그리지도 터치나 TalkBack에 드러내지도 않는다 |
@@ -1475,7 +1475,7 @@ Box(Modifier.glowBorder({ level }, RoundedCornerShape(24.dp)))
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
-| `KBlurTextReveal` | 단어마다 블러가 풀리며 떠오르듯 나타나는 글. 글이 늘어나면 새 단어만 이어서 나타나 스트리밍 답변에 쓴다. Android 12 아래에서는 투명도와 이동만 쓴다 | `text`, `wordDelayMs`, `wordDurationMs`, `blur`, `rise` |
+| `KBlurTextReveal` | 단어마다 블러가 풀리며 떠오르듯 나타나는 글. 글이 늘어나면 새 단어만 이어서 나타나 스트리밍 답변에 쓴다. Android 12 아래에서는 투명도와 이동만 쓴다([버전별 동작](platform-behavior.md)) | `text`, `wordDelayMs`, `wordDurationMs`, `blur`, `rise` |
 | `KBubblePicker` | 떠 있는 둥근 거품을 눌러 여러 개 고르는 선택기. 고른 거품이 커지며 둘레를 밀어내고, 다 자리를 잡으면 계산을 멈춘다. TalkBack은 체크박스로 읽는다 | `items`, `selected`, `onSelectedChange`, `bubbleSize`, `selectedScale`, `colors` |
 | `KMarquee` | 아무 내용이나 끝없이 흘려 보내는 띠. 반복해 그린 부분은 누를 수 없다 | `direction`(`KMarqueeDirection.Start`, `End`), `speed`(dp/s), `gap`, `edgeFade`, `pauseOnTouch`, `paused` |
 | `KAnimatedBeam` | `Modifier.beamAnchor(id)`로 등록한 두 요소 사이 곡선을 따라 빛이 흐른다 | `beams`(`KBeam(from, to, curvature, reverse, delayMs)`), `color`, `tailColor`, `periodMs`, `tail` |
@@ -1644,7 +1644,7 @@ android {
 토스트, 스낵바, 아일랜드는 뒤 화면 터치를 막지 않는 Popup 창으로 뜨므로 부른 자리의 배치를 깨뜨리지 않는다.
 
 별도 창으로 뜬 다이얼로그와 시트는 호스트 화면을 기록할 수 없으므로 Android 12 이상에서 시스템 창 블러(`blurBehindRadius`)로 뒤를 흐린다.
-기기 설정이나 절전 모드로 창 블러가 꺼져 있으면(일부 기기는 기본으로 꺼져 있다) 블러 없이 어둡게만 하고, 판은 뒤 아이콘이 비치지 않는 불투명한 색으로 칠한다.
+기기 설정이나 절전 모드로 창 블러가 꺼져 있으면(일부 기기는 기본으로 꺼져 있다) 블러 없이 어둡게만 하고, 판은 뒤 아이콘이 비치지 않는 불투명한 색으로 칠한다([버전별 동작](platform-behavior.md)).
 뒤 화면까지 같은 글래스 느낌을 내려면 화면을 `KineticaScaffold`로 감싼다.
 
 ### 직접 만든 글래스 판 안에 글래스 놓기
@@ -1699,7 +1699,7 @@ sheet.setOnDismissListener(() -> refresh());
 
 - 액티비티는 `ComponentActivity`(AppCompatActivity, FragmentActivity 포함)여야 한다. Fragment에서는 `requireActivity()`와 `KPopupOptions(lifecycleOwner = viewLifecycleOwner)`를 넘긴다.
 - `KPopupOptions`로 표면(`surface`), TalkBack 창 이름(`title`), 뒤로 가기로 닫을지(`cancelable`), lifecycle 소유자를 정한다.
-- 시트와 다이얼로그는 액티비티 화면 위에 겹친 레이어에 그려지고 그 아래 View를 블러로 비춘다(API 31 이상). 키보드가 올라오면 함께 올라오고, 뒤로 가기로 닫힌다(`cancelable = false`면 닫히지 않음).
+- 시트와 다이얼로그는 액티비티 화면 위에 겹친 레이어에 그려지고 그 아래 View를 블러로 비춘다(API 31 이상, [버전별 동작](platform-behavior.md)). 키보드가 올라오면 함께 올라오고, 뒤로 가기로 닫힌다(`cancelable = false`면 닫히지 않음).
 - 화면 회전 등으로 액티비티가 다시 만들어지면 열린 창은 애니메이션 없이 정리된다. 회전 뒤에도 열어 두려면 `onSaveInstanceState`에 열림 여부를 저장했다가 다시 띄운다.
 - 메인 스레드에서만 부른다.
 - `KSurfaceView`의 `app:kinetica_surfaceStyle`은 글래스 값(`liquid`, `acrylic` 등)과 함께 `cleanLight`, `cleanDark`, `solidOneUi`, `solidOneUiDark`, `solidMaterial`, `solidMaterialDark`, `tonal`, `tonalDark`를 받는다.
