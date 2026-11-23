@@ -78,7 +78,8 @@ private fun CropButtons(state: KCropState, aspects: List<KCropAspect>, enabled: 
                 { picked -> picked.firstOrNull()?.let { state.setAspect(aspects[it]) } },
                 Modifier.weight(1f),
                 enabled = enabled,
-                surface = surface,
+                // 판 위에서는 칩 그림자를 줄여 스크롤 영역 경계에서 네모로 잘려 보이지 않게 한다.
+                surface = surface.forField(),
                 wrap = false,
                 fadeEdges = true,
             )
