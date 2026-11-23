@@ -174,7 +174,8 @@ public fun KSeekBar(
         .onKeyEvent { active && it.type == KeyEventType.KeyDown && model.key(it.key, rtl) }
         .then(if (active) Modifier.pointerInput(model, rtl) { seekGesture(model, rtl, scope) } else Modifier)
         .drawBehind { drawSeekBar(model, bufferedMillis, rtl, paint) }
-    Column(modifier.fillMaxWidth()) {
+    // 호스트 수정자(testTag 등)가 조절 동작이 있는 노드를 가리키도록, 막대 노드를 바깥 틀에 합친다. 시간 줄은 TalkBack에서 숨겨 합쳐지지 않는다.
+    Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
         SeekTrack(model, bar, thumbnail, surface)
         if (showTime) SeekTimes(model, chapters, surface)
     }

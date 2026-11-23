@@ -13,7 +13,7 @@
 - `KImageCropper`, `KCropControls`, `rememberKCropState`: 손잡이로 틀을 바꾸고 끌어 옮기고 두 손가락으로 확대하는 이미지 자르기. 비율 고정, 90° 회전과 ±45° 미세 회전, 좌우 뒤집기를 하고, 결과는 원본 픽셀 좌표와 정규화 좌표로 받습니다. 비트맵은 `ImageBitmap.cropTo`로 자릅니다.
 - `KScannerOverlay`, `KQuad`: 카메라 미리 보기 위에 찾은 문서의 네 꼭짓점을 그리는 덮개. 미리 보기와 같은 `Fit`, `Fill` 맞춤을 하고, 안정되면 틀이 붙으며 자동 촬영 진행을 채움으로 보여 줍니다. 터치를 받지 않고 TalkBack에서 숨습니다.
 - `KQuadEditor`: 찍은 문서의 꼭짓점을 돋보기를 보며 끌어 맞추는 편집기. 꼭짓점마다 키보드 초점과 TalkBack 옮기기 동작이 있습니다.
-- `KSeekBar`, `KSeekChapter`: 버퍼, 구간 경계, 끄는 동안 뜨는 미리 보기, 경과·남은 시간이 있는 탐색 막대. 시간은 밀리초 `Long`이고 키보드 5초 이동, TalkBack 시간 읽기와 구간 이동 동작을 지원합니다.
+- `KSeekBar`, `KSeekChapter`: 버퍼, 구간 경계, 끄는 동안 뜨는 미리 보기, 경과·남은 시간이 있는 탐색 막대. 시간은 밀리초 `Long`이고 키보드 5초 이동, TalkBack 시간 읽기와 구간 이동 동작을 지원합니다. 호스트가 넘긴 `modifier`(`testTag` 등)는 조절 동작이 있는 노드에 붙습니다.
 - `KChatThread`와 `rememberKChatThreadState`: 메신저 대화 목록. 날짜 구분선, 같은 사람 메시지 묶기, 밀어서 답장과 입력줄 위 인용, 위로 올린 동안 온 '새 메시지 N개' 버튼, 위 끝에서 이전 메시지 불러오기, 실패한 메시지 다시 보내기를 지원하고 TalkBack은 메시지 하나를 한 번에 읽습니다.
 - `KEmojiPicker`와 `rememberKEmojiPickerState`: 분류 탭과 격자가 함께 움직이는 이모지 선택판. 영어와 한국어 이름 검색, 호스트가 저장할 수 있는 최근 목록, 길게 눌러 고르는 피부색을 지원합니다. 이모지 표(`KEmojis`)는 자주 쓰는 약 600개를 코드에 담았습니다.
 - `rememberKFormState`, `KFormRules`, `Modifier.kFormField`, `KFormErrorSummary`: 필드를 이름으로 등록하고 필수, 길이, 정규식, 이메일, 숫자 범위, 같은 값, 전화번호, 직접 만든 규칙, 비동기 규칙을 붙이는 입력 검증입니다. 처음 떠난 뒤부터 오류를 보이고, 제출이 실패하면 첫 오류 칸으로 스크롤해 포커스를 옮기며, 값은 회전 뒤에도 되살립니다.

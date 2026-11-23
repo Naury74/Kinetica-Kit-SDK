@@ -331,6 +331,7 @@ public fun KToastHost(state: KToastState, modifier: Modifier = Modifier, surface
                 }
                 .kSurface(surface, shapeFor { toast })
                 .semantics(mergeDescendants = true) {
+                    kPart = KParts.TOAST
                     liveRegion = if (status == KStatus.Error) LiveRegionMode.Assertive else LiveRegionMode.Polite
                 }
                 .padding(horizontal = 22.dp, vertical = 12.dp),

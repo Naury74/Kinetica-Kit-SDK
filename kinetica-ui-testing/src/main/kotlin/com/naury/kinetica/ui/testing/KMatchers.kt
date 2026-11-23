@@ -32,7 +32,7 @@ public fun isKDetentSheet(): SemanticsMatcher = isKPart(PART_DETENT_SHEET, "Kine
 /** 다이얼로그 패널. [com.naury.kinetica.ui.KDialog]와 카드로 뜬 `KAlertDialog`가 해당한다. */
 public fun isKDialog(): SemanticsMatcher = isKPart(PART_DIALOG, "Kinetica 다이얼로그")
 
-/** `KToaster`가 띄운 토스트 한 장. */
+/** `KToaster`가 띄운 토스트 한 장, 또는 `KToastHost`가 띄운 토스트. */
 public fun isKToast(): SemanticsMatcher = isKPart(PART_TOAST, "Kinetica 토스트")
 
 /** `KSnackbarHost`가 띄운 스낵바. */

@@ -28,6 +28,8 @@ import com.naury.kinetica.ui.KIslandHost
 import com.naury.kinetica.ui.KListItem
 import com.naury.kinetica.ui.KSheet
 import com.naury.kinetica.ui.KSnackbarHost
+import com.naury.kinetica.ui.KToastHost
+import com.naury.kinetica.ui.KToastState
 import com.naury.kinetica.ui.KToaster
 import com.naury.kinetica.ui.KineticaScaffold
 import com.naury.kinetica.ui.rememberKDetentSheetState
@@ -111,6 +113,24 @@ class KOverlaysTest {
         compose.waitForIdle()
         compose.assertKToastShown("보냈습니다")
         compose.onAllNodes(isKToast() and hasKText("저장했습니다")).assertCountEqualsZero()
+    }
+
+    @Test
+    fun `KToastHost 토스트도 스캐폴드 안과 밖(팝업 창)에서 찾는다`() = compose.withKPausedClock {
+        var inScaffold by mutableStateOf(true)
+        val state = KToastState()
+        compose.setKContent {
+            LaunchedEffect(inScaffold) { state.show(if (inScaffold) "안에서 저장" else "밖에서 저장", durationMs = 2_000) }
+            if (inScaffold) KineticaScaffold { KToastHost(state) } else Box(Modifier.fillMaxSize()) { KToastHost(state) }
+        }
+        compose.advanceKTime(500)
+        compose.assertKToastShown("안에서 저장")
+        compose.advanceKTime(3_000)
+        compose.assertNoKToast()
+        inScaffold = false
+        compose.advanceKTime(500)
+        compose.assertKToastShown("밖에서 저장")
+        Unit
     }
 
     @Test

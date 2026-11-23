@@ -49,6 +49,7 @@ class HostModifierTest {
                 KShineButton("시작", {}, Modifier.testTag("shine"))
                 KCodeBlock("val x = 1", Modifier.testTag("code"), language = "kotlin")
                 KMentionInput(rememberKMentionInputState(), { _, _ -> emptyList() }, Modifier.testTag("mentionField"))
+                KSeekBar(30_000L, 180_000L, {}, Modifier.testTag("seek"), chapters = KSeekChapter.starts(listOf(0L, 60_000L)))
             }
         }
         compose.waitForIdle()
@@ -63,5 +64,6 @@ class HostModifierTest {
         compose.onNodeWithTag("shine").assert(clickable)
         compose.onNodeWithTag("code").assert(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
         compose.onNodeWithTag("mentionField").assert(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText))
+        compose.onNodeWithTag("seek").assert(adjustable).assert(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
     }
 }
