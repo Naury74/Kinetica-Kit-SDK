@@ -74,7 +74,6 @@ import com.naury.kinetica.ui.countdownText
 import com.naury.kinetica.ui.notifications.KLiveActivityNotification
 import com.naury.kinetica.ui.notifications.KLiveActivityNotificationEffect
 import com.naury.kinetica.ui.notifications.KLiveActivityNotifications
-import com.naury.kinetica.ui.rememberKLiveActivityState
 import com.naury.kinetica.ui.rememberKVoiceRecorderState
 import kotlin.math.abs
 import kotlin.math.sin
@@ -92,18 +91,28 @@ internal fun LazyListScope.liveActivityDemos() {
     item { WaveformCard() }
 }
 
+/**
+ * 켠 활동과 시작 시각. 활동 목록은 회전이나 접기로 화면이 다시 만들어지면 사라지므로 화면보다 오래 사는 곳에 둔다.
+ * 실제 앱이라면 ViewModel에 둔다.
+ */
+private object LiveDemo {
+    val live = KLiveActivityState()
+    val delivery = Animatable(0.15f)
+    var deliveryStarted by mutableLongStateOf(0L)
+    var timerEnds by mutableLongStateOf(0L)
+    var recStarted by mutableLongStateOf(0L)
+}
+
 @Composable
 private fun LiveActivityCard() {
-    val live = rememberKLiveActivityState()
+    val live = LiveDemo.live
     var position by rememberSaveable { mutableIntStateOf(1) }
-    var timerEnds by remember { mutableLongStateOf(0L) }
-    var recStarted by remember { mutableLongStateOf(0L) }
-    val delivery = remember { Animatable(0.15f) }
     val delivering = live.activities.any { it.id == "delivery" }
     LaunchedEffect(delivering) {
         if (!delivering) return@LaunchedEffect
-        delivery.snapTo(0.15f)
-        delivery.animateTo(0.9f, tween(60_000, easing = LinearEasing))
+        val passed = (System.currentTimeMillis() - LiveDemo.deliveryStarted).coerceIn(0L, DELIVERY_MS)
+        LiveDemo.delivery.snapTo(0.15f + 0.75f * passed / DELIVERY_MS)
+        LiveDemo.delivery.animateTo(0.9f, tween((DELIVERY_MS - passed).toInt(), easing = LinearEasing))
     }
     DemoCard(
         DEMO_SOURCE,
@@ -113,18 +122,21 @@ private fun LiveActivityCard() {
     ) {
         KSegmentedControl(listOf("화면 위", "화면 아래"), position, { position = it }, Modifier.fillMaxWidth())
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ToggleActivity(live, "delivery", "배달") { deliveryActivity(live, delivery) }
+            ToggleActivity(live, "delivery", "배달") {
+                LiveDemo.deliveryStarted = System.currentTimeMillis()
+                deliveryActivity(live, LiveDemo.delivery)
+            }
             ToggleActivity(live, "timer", "타이머") {
-                timerEnds = System.currentTimeMillis() + TIMER_MS
-                timerActivity(live, timerEnds)
+                LiveDemo.timerEnds = System.currentTimeMillis() + TIMER_MS
+                timerActivity(live, LiveDemo.timerEnds)
             }
             ToggleActivity(live, "rec", "녹음") {
-                recStarted = System.currentTimeMillis()
-                recordingActivity(live, recStarted)
+                LiveDemo.recStarted = System.currentTimeMillis()
+                recordingActivity(live, LiveDemo.recStarted)
             }
         }
         Label("켠 활동: ${live.activities.size}개", 13, color = LocalKineticaContentColor.current.copy(alpha = 0.7f))
-        SystemNotificationToggle(live, { timerEnds }, { recStarted })
+        SystemNotificationToggle(live, { LiveDemo.timerEnds }, { LiveDemo.recStarted })
         KLiveActivityHost(
             live,
             position = if (position == 0) KLiveActivityPosition.Top else KLiveActivityPosition.Bottom,
@@ -305,6 +317,7 @@ private fun notificationNote(context: Context, denied: Boolean): String = when {
 
 private const val LIVE_CHANNEL = "showcase.live"
 private const val TIMER_MS = 5 * 60_000L
+private const val DELIVERY_MS = 60_000L
 private val DELIVERY_SEGMENTS = listOf(
     KLiveActivityNotification.Segment(1, Color(0xFFFFB340)),
     KLiveActivityNotification.Segment(3, Color(0xFF30D158)),

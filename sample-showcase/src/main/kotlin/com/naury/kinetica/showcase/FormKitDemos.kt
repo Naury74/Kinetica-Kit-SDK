@@ -33,6 +33,7 @@ import com.naury.kinetica.ui.KFormRules
 import com.naury.kinetica.ui.KFormState
 import com.naury.kinetica.ui.KListItem
 import com.naury.kinetica.ui.KListLeading
+import com.naury.kinetica.ui.KLoadMoreStatus
 import com.naury.kinetica.ui.KPasswordField
 import com.naury.kinetica.ui.KPhoneInput
 import com.naury.kinetica.ui.KPhoneNumber
@@ -190,7 +191,13 @@ private fun LoadMoreCard() {
             }
             kLoadMoreFooter(more, loading = { KSkeletonListItem() })
         }
-        Note("불러온 행 ${rows.size}개, ${more.status}")
+        val status = when (more.status) {
+            KLoadMoreStatus.Idle -> "대기"
+            KLoadMoreStatus.Loading -> "불러오는 중"
+            KLoadMoreStatus.Error -> "실패"
+            KLoadMoreStatus.EndReached -> "끝"
+        }
+        Note("불러온 행 ${rows.size}개, $status")
     }
 }
 
