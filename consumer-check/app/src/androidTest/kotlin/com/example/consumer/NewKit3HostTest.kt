@@ -96,7 +96,8 @@ class NewKit3ChatTest {
 
     @Test
     fun threadReadsEachMessageOnce() {
-        rule.onNodeWithText("내일 몇 시에 볼까요?", substring = true).assertIsDisplayed()
+        // 말풍선 행은 TalkBack이 한 번에 읽도록 내용을 행 이름으로 합치므로, 글자는 합치기 전 트리에서 보인다.
+        rule.onNodeWithText("내일 몇 시에 볼까요?", substring = true, useUnmergedTree = true).assertIsDisplayed()
         val stops = rule.kTalkBackStops()
         assertEquals(1, stops.count { "내일 몇 시에 볼까요?" in it })
     }

@@ -79,7 +79,7 @@ class XmlHostTest {
         openDetail(40)
         onView(allOf(isInstance(KineticaBoardView::class.java), isDisplayed())).check(matches(isDisplayed()))
         waitView(withText("위젯 hello"))
-        onView(withId(R.id.pager)).perform(swipeLeft())
+        onView(withId(R.id.pager)).perform(swipeVisibleLeft())
         settle()
         onView(allOf(isInstance(KineticaPlayerView::class.java), isDisplayed())).check(matches(isDisplayed()))
         TestSupport.device.pressBack()
@@ -231,6 +231,20 @@ internal fun swipeFromCenterUp() = androidx.test.espresso.action.GeneralSwipeAct
     androidx.test.espresso.action.GeneralLocation.TOP_CENTER,
     androidx.test.espresso.action.Press.FINGER,
 )
+
+/**
+ * 왼쪽으로 민다. 화면은 CoordinatorLayout의 앱 바 스크롤 동작(appbar_scrolling_view_behavior)이라, 앱 바가 펼쳐져 있으면 내용 칸이
+ * 앱 바 높이만큼 아래로 밀려 아랫부분이 화면 밖에 있다(이 기기에서 ViewPager2가 89.97% 보임). Espresso swipeLeft()는 View가 90% 넘게
+ * 보여야만 움직이므로, 보이는 비율만 절반 이상으로 낮추고 미는 위치(View 세로 가운데)와 동작은 그대로 둔다.
+ */
+internal fun swipeVisibleLeft() = object : androidx.test.espresso.ViewAction {
+    private val swipe = swipeLeft()
+    override fun getConstraints() = androidx.test.espresso.matcher.ViewMatchers.isDisplayingAtLeast(50)
+    override fun getDescription() = swipe.description
+    override fun perform(uiController: androidx.test.espresso.UiController, view: View) {
+        swipe.perform(uiController, view)
+    }
+}
 
 /** 항목 안의 자식 View를 누른다. 항목이 화면 끝에 걸쳐 있어도 performClick으로 누른다. */
 internal fun clickChild(id: Int) = object : androidx.test.espresso.ViewAction {

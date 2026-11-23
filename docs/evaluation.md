@@ -156,7 +156,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 | 관점 | 확인 방법 | 지금 상태 |
 | --- | --- | --- |
-| 연동 난이도 | [README 사용법](../README.md#사용법)의 예를 새 앱에 붙여 보기 | 의존성 1줄과 코드 20줄 안팎. 같은 코드를 `ReadmeTest`가, docs/35의 예를 `UiKitDocExamplesTest`가 컴파일해 그려 봅니다. `consumer-check/`는 배포 artifact만으로 UI 키트, 보드, 재생기, 편집기를 쓰는 호스트 앱을 빌드하고, 기기에서 계측 테스트 120여 개를 돌립니다 |
+| 연동 난이도 | [README 사용법](../README.md#사용법)의 예를 새 앱에 붙여 보기 | 의존성 1줄과 코드 20줄 안팎. 같은 코드를 `ReadmeTest`가, docs/35의 예를 `UiKitDocExamplesTest`가 컴파일해 그려 봅니다. `consumer-check/`는 배포 artifact만으로 UI 키트, 보드, 재생기, 편집기를 쓰는 호스트 앱을 빌드하고, 기기에서 계측 테스트 138개를 돌립니다 |
 | 필요한 것만 쓰기 | `./gradlew :kinetica-player-compose:verifyReleaseClasspath` | `kinetica-ui`는 다른 Kinetica 모듈 없이 들어갑니다. 재생만 쓰면 core, motion, render, serialization, player 5개 모듈만 들어갑니다 |
 | 앱 크기 | `size-check/measure.sh` | 빈 Compose 앱에 `kinetica-ui`와 대표 컴포넌트 10개를 넣으면 R8 release APK가 약 740 KB(내려받기 약 530 KB) 늘어납니다. 모듈별 크기는 [아래 표](#앱-크기) |
 | R8, 난독화 | `./gradlew -p consumer-check :app:assembleRelease` | 리플렉션을 쓰지 않아 추가 keep 규칙 없이 빌드됩니다 |
