@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -99,6 +100,44 @@ class PublishedFixesTest {
         compose.onAllNodesWithText("X").assertCountEquals(0)
         compose.onAllNodesWithText("Y").assertCountEquals(0)
         bar.performTouchInput { up() }
+    }
+
+    @Test
+    fun `입력란이 흔들리는 도중에 오류가 풀리거나 움직임을 줄이면 제자리로 돌아온다`() {
+        var error by mutableStateOf<String?>(null)
+        var trigger by mutableIntStateOf(0)
+        var reduced by mutableStateOf(false)
+        compose.setContent {
+            CompositionLocalProvider(LocalKineticaReducedMotion provides reduced) {
+                Column(Modifier.fillMaxWidth()) {
+                    KTextField("", {}, "기본", error = error)
+                    KTextField("", {}, "윤곽", error = error, variant = KTextFieldVariant.Outlined)
+                    Box(Modifier.shake(trigger)) { Box(Modifier.size(20.dp).testTag("shaken")) }
+                }
+            }
+        }
+        val fields = compose.onAllNodes(hasSetTextAction())
+        fun lefts() = fields.fetchSemanticsNodes().map { it.positionInRoot.x } +
+            compose.onNodeWithTag("shaken").fetchSemanticsNode().positionInRoot.x
+        val rest = lefts()
+        compose.mainClock.autoAdvance = false
+        fun shakeThen(next: () -> Unit) {
+            error = "틀렸습니다"
+            trigger++
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(96)
+            lefts().forEachIndexed { i, left -> assertThat(left).isNotEqualTo(rest[i]) }
+            next()
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(1_000)
+            assertThat(lefts()).isEqualTo(rest)
+        }
+        shakeThen { error = null }
+        shakeThen {
+            reduced = true
+            error = null
+            trigger++
+        }
     }
 
     @Test

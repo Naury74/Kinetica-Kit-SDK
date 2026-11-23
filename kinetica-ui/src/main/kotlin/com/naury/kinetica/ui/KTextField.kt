@@ -414,6 +414,11 @@ internal class FieldMotion(filled: Boolean, initialError: String?) {
                     },
                 )
             }
+        } else if (still) {
+            shake.snapTo(0f)
+        } else {
+            // 흔들리는 도중에 오류가 풀리면 흔들림이 취소된 자리에 남으므로 제자리로 돌린다.
+            launch { shake.animateTo(0f, tween(SHAKE_RETURN_MS)) }
         }
     }
 }
@@ -442,6 +447,7 @@ private const val ICON_ALPHA = 0.6f
 private const val SUPPORT_MS = 160
 private const val DISABLED_ALPHA = 0.5f
 private const val SHAKE_MS = 360
+private const val SHAKE_RETURN_MS = 80
 private const val SHAKE_AT_1 = 60
 private const val SHAKE_AT_2 = 120
 private const val SHAKE_AT_3 = 180

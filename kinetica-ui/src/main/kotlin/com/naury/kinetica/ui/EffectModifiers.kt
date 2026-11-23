@@ -69,8 +69,8 @@ public fun Modifier.shake(trigger: Any?, distance: Dp = 10.dp, durationMs: Int =
             first[0] = false
             return@LaunchedEffect
         }
-        if (still) return@LaunchedEffect
         offset.snapTo(0f)
+        if (still) return@LaunchedEffect
         offset.animateTo(
             0f,
             keyframes {
