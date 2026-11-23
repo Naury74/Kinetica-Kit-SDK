@@ -8,6 +8,7 @@ import android.view.Window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
@@ -19,7 +20,7 @@ import java.util.WeakHashMap
  * 그 값을 덮어쓰지 않고 그대로 둔다.
  *
  * 이 컴포저블이 놓인 창에 적용한다. [KineticaScaffold] 밖에서 오버레이가 별도 창에 뜨면 그 창에, 아니면 호스트 액티비티 창에 적용한다.
- * 같은 창에서 여러 개가 겹치면 가장 나중에 들어온 것이 이긴다. [KExpandHost]처럼 내용 색을 호스트가 정하는 오버레이에서는
+ * 같은 창에서 여러 개가 겹치면 가장 나중에 들어온 것이 이기고, [KFullScreenModal] 안에 둔 것은 모달 밖의 것보다 앞선다. [KExpandHost]처럼 내용 색을 호스트가 정하는 오버레이에서는
  * 상세 화면 안에 이것을 두어 배경에 맞는 아이콘을 고른다.
  *
  * ```kotlin
@@ -39,15 +40,24 @@ public fun KSystemBarIcons(light: Boolean) {
 internal fun SystemBarIcons(light: Boolean?, statusOnly: Boolean = false) {
     val view = LocalView.current
     val window = remember(view) { if (view.isInEditMode) null else view.hostWindow() }
-    DisposableEffect(window, light, statusOnly) {
+    val level = LocalBarLevel.current
+    DisposableEffect(window, light, statusOnly, level) {
         if (window == null || light == null) return@DisposableEffect onDispose { }
-        val request = BarRequest(light, statusOnly)
+        val request = BarRequest(light, statusOnly, level)
         SystemBarRequests.add(window, request)
         onDispose { SystemBarRequests.remove(window, request) }
     }
 }
 
-private class BarRequest(val light: Boolean, val statusOnly: Boolean)
+/**
+ * 아이콘 요청의 층. 높은 층이 이기고, 같은 층에서는 나중 것이 이긴다. 화면을 덮는 모달은 다 덮은 뒤에야 요청하므로,
+ * 순서만으로 정하면 모달 안에서 호스트가 먼저 정한 아이콘을 덮어쓴다.
+ */
+internal val LocalBarLevel = staticCompositionLocalOf { 0 }
+
+private class BarRequest(val light: Boolean, val statusOnly: Boolean, val level: Int)
+
+private fun List<BarRequest>.winner(): BarRequest? = reduceOrNull { best, next -> if (next.level >= best.level) next else best }
 
 /**
  * 창마다 처음 모양을 기억해 두고, 남은 요청 중 가장 나중 것을 적용한다. 요청이 모두 빠지면 처음 모양으로 돌린다.
@@ -100,8 +110,8 @@ private object SystemBarRequests {
 
     private fun apply(window: Window, bars: WindowBars) {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
-        val status = bars.requests.lastOrNull()?.let { !it.light } ?: bars.statusLight
-        val navigation = bars.requests.lastOrNull { !it.statusOnly }?.let { !it.light } ?: bars.navigationLight
+        val status = bars.requests.winner()?.let { !it.light } ?: bars.statusLight
+        val navigation = bars.requests.filterNot { it.statusOnly }.winner()?.let { !it.light } ?: bars.navigationLight
         controller.isAppearanceLightStatusBars = status
         controller.isAppearanceLightNavigationBars = navigation
         bars.appliedStatus = status

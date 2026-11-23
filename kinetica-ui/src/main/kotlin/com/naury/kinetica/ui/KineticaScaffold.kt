@@ -116,6 +116,8 @@ public fun KineticaScaffold(
         LocalKineticaSurface provides surface,
         LocalGlassStyle provides surface.glassStyle(),
         LocalKineticaContentColor provides surface.contentColor,
+        // 글래스 판이나 모달 안에 놓인 스캐폴드도 자기 배경을 따로 기록하므로 판 위 한 겹으로 그리지 않는다.
+        LocalGlassLayered provides false,
         LocalIndication provides (indication ?: LocalIndication.current),
     ) {
         Box(modifier) {

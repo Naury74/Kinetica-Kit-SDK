@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -28,8 +29,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -55,7 +58,8 @@ import kotlinx.coroutines.withContext
  * '애니메이션 삭제' 설정에서는 바로 나타나고 사라진다.
  *
  * 바탕은 표면 스타일의 화면 바탕색이다. 글래스 표면은 바탕이 투명하므로 밝기에 맞춘 흰색이나 짙은 회색을 칠한다.
- * 시스템 바 인셋은 [content]가 직접 넣는다.
+ * 시스템 바 인셋은 [content]가 직접 넣는다. 화면을 다 덮으면 시스템 바 아이콘을 바탕색의 밝기에 맞추고,
+ * [content] 안에 [KSystemBarIcons]를 두면 그 값을 따른다.
  *
  * ```kotlin
  * KFullScreenModal(composing, { composing = false }, title = "새 게시물") { ComposeScreen(onClose = { composing = false }) }
@@ -202,9 +206,27 @@ private fun ModalPanel(
                 },
             ),
     ) {
-        CompositionLocalProvider(LocalKineticaContentColor provides surface.contentColor) { content() }
+        ModalContent(surface, page, { openState.value >= COVER_SHARE && gesture.drag <= 0f && gesture.back.value <= 0f }, content)
         if (dragToDismiss) Grabber(surface, corner.grabber, Modifier.align(Alignment.TopCenter))
     }
+}
+
+/** 모달 내용과 시스템 바 아이콘. [covering]은 모달이 화면을 다 덮었는지이고, 참/거짓이 바뀔 때만 다시 구성한다. */
+@Composable
+private fun ModalContent(surface: SurfaceStyle, page: Color, covering: () -> Boolean, content: @Composable () -> Unit) {
+    val level = LocalBarLevel.current
+    val latest by rememberUpdatedState(covering)
+    val covered by remember { derivedStateOf { latest() } }
+    CompositionLocalProvider(LocalBarLevel provides level + 1) {
+        SystemBarIcons(if (covered) page.luminance() < DARK_PAGE else null)
+    }
+    CompositionLocalProvider(
+        LocalKineticaContentColor provides surface.contentColor,
+        LocalBarLevel provides level + 2,
+        // 모달 바탕은 불투명하므로 안쪽 글래스가 가려진 뒤 화면을 비추지 않고 바탕 위 한 겹으로 그려지게 한다.
+        LocalGlassLayered provides (surface is SurfaceStyle.Glass),
+        content = content,
+    )
 }
 
 @Composable
@@ -253,3 +275,7 @@ private const val DISMISS_SHARE = 0.25f
 private const val SETTLE_DAMPING = 0.85f
 private const val BACK_SHRINK = 0.1f
 private const val DRAG_ROUND = 6f
+
+/** 이만큼 올라오면 상태 표시줄까지 덮은 것으로 본다. */
+private const val COVER_SHARE = 0.97f
+private const val DARK_PAGE = 0.5f

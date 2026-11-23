@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -116,6 +118,73 @@ class KSystemBarsTest {
         compose.runOnIdle { state.close() }
         compose.waitForIdle()
         assertThat(view.lightStatusBars()).isTrue()
+    }
+
+    @Test
+    fun `전체 화면 모달이 화면을 다 덮으면 아이콘이 모달 바탕을 따르고 안에 둔 아이콘 요청이 앞선다`() {
+        lateinit var view: View
+        val open = mutableStateOf(false)
+        val dark = mutableStateOf(false)
+        compose.setContent {
+            view = LocalView.current
+            KineticaScaffold(Modifier.fillMaxSize(), surface = SurfaceStyles.Liquid) {
+                KFullScreenModal(open.value, { open.value = false }) {
+                    if (dark.value) KSystemBarIcons(light = true)
+                    Box(Modifier.fillMaxSize())
+                }
+            }
+        }
+        compose.runOnIdle { view.setLightBars() }
+        open.value = true
+        compose.waitForIdle()
+        assertThat(view.lightStatusBars()).isTrue()
+        open.value = false
+        compose.waitForIdle()
+        assertThat(view.lightStatusBars()).isTrue()
+
+        // 모달보다 먼저 들어온 요청이라도 모달 안의 것이면 자동으로 고른 아이콘을 이긴다.
+        dark.value = true
+        open.value = true
+        compose.waitForIdle()
+        assertThat(view.lightStatusBars()).isFalse()
+        open.value = false
+        compose.waitForIdle()
+        assertThat(view.lightStatusBars()).isTrue()
+    }
+
+    @Test
+    fun `전체 화면 모달 안의 글래스는 가려진 뒤 화면을 비추지 않고 안쪽 스캐폴드는 자기 배경을 비춘다`() {
+        val inner = mutableStateOf(false)
+        compose.setContent {
+            KineticaScaffold(
+                Modifier.fillMaxSize(),
+                surface = SurfaceStyles.Liquid,
+                background = { Box(Modifier.fillMaxSize().background(Color.Red)) },
+            ) {
+                KFullScreenModal(true, {}, dragToDismiss = false) {
+                    val glass = @Composable {
+                        Box(Modifier.fillMaxSize().padding(40.dp).kSurface(SurfaceStyles.Liquid).testTag("glass"))
+                    }
+                    if (inner.value) {
+                        KineticaScaffold(
+                            Modifier.fillMaxSize(),
+                            surface = SurfaceStyles.Liquid,
+                            background = { Box(Modifier.fillMaxSize().background(Color.Blue)) },
+                        ) { glass() }
+                    } else {
+                        glass()
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        fun center() = compose.onNodeWithTag("glass").captureToImage().toPixelMap().let { it[it.width / 2, it.height / 2] }
+        val page = center()
+        assertThat(page.red - page.green).isLessThan(0.1f)
+        inner.value = true
+        compose.waitForIdle()
+        val blue = center()
+        assertThat(blue.blue - blue.red).isGreaterThan(0.1f)
     }
 
     @Test
