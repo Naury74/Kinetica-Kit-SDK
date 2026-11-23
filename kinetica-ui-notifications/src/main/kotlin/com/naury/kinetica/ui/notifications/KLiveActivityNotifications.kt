@@ -341,7 +341,8 @@ private fun postLiveNotification(context: Context, tag: String?, id: Int, channe
  *
  * 화면 회전이나 폴더블 접기처럼 구성이 바뀌어 액티비티가 다시 만들어질 때와 [channelId], [minIntervalMillis], [orphanTimeoutMillis]가 바뀔 때는
  * 알림을 곧바로 내리지 않고 몇 초 기다린다. 그 사이 새 효과가 같은 알림 id를 이어받으면 내리지 않고 같은 알림을 그대로 갱신하므로,
- * 상태 표시줄 칩이 깜빡이거나 헤드업 알림과 소리가 다시 나지 않는다.
+ * 상태 표시줄 칩이 깜빡이거나 헤드업 알림과 소리가 다시 나지 않는다. 이어받으려면 [state]가 다시 만들어진 화면에서도 활동을 갖고 있어야 하므로
+ * ViewModel처럼 화면보다 오래 사는 곳에 둔다.
  *
  * 알림 권한이 없으면 아무것도 올리지 않는다. 권한 요청과 채널 만들기는 호스트가 먼저 한다.
  *

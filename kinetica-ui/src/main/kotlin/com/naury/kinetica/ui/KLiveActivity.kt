@@ -142,6 +142,9 @@ public class KLiveActivityState {
     internal fun find(id: String?): KLiveActivity? = id?.let { key -> items.firstOrNull { it.id == key } }
 }
 
-/** 화면이 다시 구성되어도 같은 [KLiveActivityState]를 돌려준다. 설정 변경(회전 등)에서는 활동 목록을 지키지 않는다. */
+/**
+ * 화면이 다시 구성되어도 같은 [KLiveActivityState]를 돌려준다. 설정 변경(회전, 접기 등)에서는 활동 목록을 지키지 않으므로,
+ * 이어져야 하면 [KLiveActivityState]를 ViewModel처럼 화면보다 오래 사는 곳에 만든다.
+ */
 @Composable
 public fun rememberKLiveActivityState(): KLiveActivityState = remember { KLiveActivityState() }

@@ -1067,6 +1067,17 @@ KineticaScaffold { padding ->
 
 `KineticaScaffold` 안이면 스낵바가 `bottomBar` 위에 저절로 뜬다. 밖에서 Material `NavigationBar`처럼 하단 막대가 있으면 `KSnackbarHost(state, bottomOffset = 80.dp)`로 그 높이를 준다.
 
+TalkBack은 토스트, 스낵바, 배너, 아일랜드가 나타나거나 내용이 바뀌면 읽어 준다. `KStatus.Error`는 읽던 것을 끊고 바로 읽고(assertive), 나머지는 읽던 것이 끝난 뒤 읽는다(polite).
+토스트의 표시 시간은 접근성 설정의 '조치를 취할 시간'이 더 길면 그 값을 따른다. 펼친 토스트는 실제 높이로 늘어놓으므로 글자 2배와 RTL에서도 겹치지 않는다.
+
+`KIslandState.show`에 `key`를 주면 같은 종류의 알림이 대기열에 쌓이지 않고 마지막 내용으로 바뀐다. `replaceShowing = true`면 지금 보이는 알림도 바꾸고 표시 시간을 다시 잰다. 아바타처럼 아이콘이 아닌 내용은 `KIslandContent(leading = { … })`로 넣는다.
+
+같은 `KIslandState`를 앱 전체의 `KIslandHost`와 `KCallScreen(island)`처럼 여러 호스트에 넘겨도 알림은 한 번만 뜬다. 가장 나중에 들어온 호스트 하나만 그리고, 그 호스트가 사라지면 앞의 호스트가 이어서 그린다.
+
+```kotlin
+island.show(KIslandContent("민지", message, compactText = "새 메시지", leading = { KAvatar(minji) }), key = "chat", replaceShowing = true)
+```
+
 #### 라이브 활동을 시스템 알림으로도 보이기
 
 > 1.0.0-alpha08부터 들어간다(미공개).
@@ -1109,7 +1120,9 @@ API 레벨마다 이렇게 보인다.
 - `POST_PROMOTED_NOTIFICATIONS`는 Android 16 QPR2(API 36.1)부터 쓰는 일반 권한이라 실행 중 요청이 없다. 승격을 쓰지 않으려면 앱 매니페스트에서 `tools:node="remove"`로 뺀다. 사용자가 앱의 승격을 껐는지는 `canPostPromoted(context)`로 보고, 설정 화면은 `promotionSettingsIntent(context)`로 연다.
 - 승격되려면 채널 중요도가 `IMPORTANCE_MIN`보다 높아야 하고 제목이 비어 있으면 안 된다. 만든 알림이 조건을 갖췄는지는 `isPromotable(notification)`으로 확인한다.
 
-`enabled`가 false가 되거나 효과가 컴포지션에서 빠지면 진행 중인 알림(`ongoing`이 true인 것)을 모두 내린다. 앱 안 상태가 사라진 뒤 지울 수 없는 알림이 남지 않게 하려는 것이다. `ongoing = false`로 준 알림은 사용자가 지울 수 있으므로 남긴다.
+`enabled`가 false가 되거나 효과가 컴포지션에서 빠지면 진행 중인 알림(`ongoing`이 true인 것)을 모두 내린다. 앱 안 상태가 사라진 뒤 지울 수 없는 알림이 남지 않게 하려는 것이다. `ongoing = false`로 준 알림은 사용자가 지울 수 있으므로 남긴다. 화면이 없어도 이어져야 하는 활동(배달 추적, 녹음)은 포그라운드 서비스에서 `KLiveActivityNotifications.build`나 `notify`, `cancel`을 직접 부른다. Compose 없이 상태를 따라가려면 코루틴에서 `KLiveActivityNotifications.sync(context, state, channelId) { … }`를 부른다.
+
+`rememberKLiveActivityState`는 화면이 다시 만들어지면 활동 목록을 지키지 않는다. 회전이나 접기 뒤에도 활동과 알림이 이어지게 하려면 `KLiveActivityState`를 `ViewModel`처럼 화면보다 오래 사는 곳에 만들어 두고, 시작 시각 같은 값도 함께 둔다.
 
 화면 회전이나 폴더블 접기로 액티비티가 다시 만들어질 때, 그리고 `channelId`, `minIntervalMillis`, `orphanTimeoutMillis`가 바뀔 때는 알림을 곧바로 내리지 않고 몇 초 기다린다. 새 화면의 효과가 같은 알림 id를 이어받으면 같은 알림을 그대로 쓰거나 갱신하므로 상태 표시줄 칩이 깜빡이지 않고, 중요도가 높은 채널이어도 헤드업 알림과 소리가 다시 나지 않는다.
 
@@ -1125,18 +1138,6 @@ builder.setShortText("12분");
 builder.setProgress(0.4f);
 builder.setColor(0xFF30D158);
 KLiveActivityNotifications.notify(context, 7, "live", builder.build());
-```
- 화면이 없어도 이어져야 하는 활동(배달 추적, 녹음)은 포그라운드 서비스에서 `KLiveActivityNotifications.build`나 `notify`, `cancel`을 직접 부른다. Compose 없이 상태를 따라가려면 코루틴에서 `KLiveActivityNotifications.sync(context, state, channelId) { … }`를 부른다.
-
-TalkBack은 토스트, 스낵바, 배너, 아일랜드가 나타나거나 내용이 바뀌면 읽어 준다. `KStatus.Error`는 읽던 것을 끊고 바로 읽고(assertive), 나머지는 읽던 것이 끝난 뒤 읽는다(polite).
-토스트의 표시 시간은 접근성 설정의 '조치를 취할 시간'이 더 길면 그 값을 따른다. 펼친 토스트는 실제 높이로 늘어놓으므로 글자 2배와 RTL에서도 겹치지 않는다.
-
-`KIslandState.show`에 `key`를 주면 같은 종류의 알림이 대기열에 쌓이지 않고 마지막 내용으로 바뀐다. `replaceShowing = true`면 지금 보이는 알림도 바꾸고 표시 시간을 다시 잰다. 아바타처럼 아이콘이 아닌 내용은 `KIslandContent(leading = { … })`로 넣는다.
-
-같은 `KIslandState`를 앱 전체의 `KIslandHost`와 `KCallScreen(island)`처럼 여러 호스트에 넘겨도 알림은 한 번만 뜬다. 가장 나중에 들어온 호스트 하나만 그리고, 그 호스트가 사라지면 앞의 호스트가 이어서 그린다.
-
-```kotlin
-island.show(KIslandContent("민지", message, compactText = "새 메시지", leading = { KAvatar(minji) }), key = "chat", replaceShowing = true)
 ```
 
 ### 로딩과 진행
