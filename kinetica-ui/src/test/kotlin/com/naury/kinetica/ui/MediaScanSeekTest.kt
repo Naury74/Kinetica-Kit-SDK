@@ -1,5 +1,6 @@
 package com.naury.kinetica.ui
 
+import android.icu.text.MeasureFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -448,5 +449,61 @@ class MediaScanSeekTest {
         position = 81_000L
         compose.waitForIdle()
         assertThat(state()).isEqualTo("1 minute, 21 seconds of 3 minutes")
+    }
+
+    @Test
+    fun `짧은 길이도 접근성 조절로 끝까지 움직이고 소수 한 자리까지 읽는다`() {
+        for (duration in listOf(900L, 999L, 6_000L, 19_999L, 20_000L, 180_500L)) {
+            var position = 0L
+            val model = SeekModel().apply {
+                this.duration = duration
+                onChange = { position = it }
+            }
+            repeat(21) {
+                val before = model.spokenMs()
+                model.jump((before.toFloat() + duration / 20f).toLong())
+                model.pending = null
+                model.position = position
+                if (before < duration) assertThat(position).isGreaterThan(before)
+            }
+            assertThat(position).isAtLeast(duration - duration / 10)
+            repeat(22) {
+                model.jump((model.spokenMs().toFloat() - duration / 20f).toLong())
+                model.pending = null
+                model.position = position
+            }
+            assertThat(position).isEqualTo(0L)
+        }
+        assertThat(spokenDuration(300, MeasureFormat.getInstance(Locale.KOREAN, MeasureFormat.FormatWidth.WIDE), true)).isEqualTo("0.3초")
+    }
+
+    @Test
+    fun `짧은 길이는 옮기거나 멈추면 그 위치를 읽고 재생 중에는 초가 바뀔 때만 읽는다`() {
+        var position by mutableLongStateOf(0L)
+        compose.setContent { KSeekBar(position, 6_000, { position = it }, Modifier.fillMaxWidth()) }
+        fun state() = bar().fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        bar().performSemanticsAction(SemanticsActions.SetProgress) { it(300f) }
+        compose.waitForIdle()
+        assertThat(state()).isEqualTo("0.3 seconds of 6 seconds")
+        compose.mainClock.advanceTimeBy(2_000)
+        assertThat(state()).isEqualTo("0.3 seconds of 6 seconds")
+
+        compose.mainClock.autoAdvance = false
+        for (next in 320L..900L step 20L) {
+            position = next
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(16)
+            assertThat(state()).isEqualTo("0.3 seconds of 6 seconds")
+        }
+        position = 1_250L
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(64)
+        assertThat(state()).isEqualTo("1.2 seconds of 6 seconds")
+        position = 1_600L
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(700)
+        compose.waitForIdle()
+        assertThat(state()).isEqualTo("1.5 seconds of 6 seconds")
+        compose.mainClock.autoAdvance = true
     }
 }

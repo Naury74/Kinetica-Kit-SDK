@@ -172,17 +172,21 @@ internal fun formatClock(ms: Long): String {
 internal fun spokenDuration(ms: Long, locale: Locale): String =
     spokenDuration(ms, MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE))
 
-/** [format]으로 만든 [spokenDuration]. 구성할 때마다 [MeasureFormat]을 새로 얻지 않도록 호출하는 쪽이 기억해 둔다. */
+/**
+ * [format]으로 만든 [spokenDuration]. 구성할 때마다 [MeasureFormat]을 새로 얻지 않도록 호출하는 쪽이 기억해 둔다.
+ * [tenths]면 초를 소수 한 자리까지 읽는다.
+ */
 @Suppress("SpreadOperator")
-internal fun spokenDuration(ms: Long, format: MeasureFormat): String {
+internal fun spokenDuration(ms: Long, format: MeasureFormat, tenths: Boolean = false): String {
     val total = ms.coerceAtLeast(0L) / SEEK_SECOND_MS
     val hours = total / SECONDS_PER_HOUR
     val minutes = total % SECONDS_PER_HOUR / SECONDS_PER_MINUTE
     val seconds = total % SECONDS_PER_MINUTE
+    val tenth = if (tenths) ms.coerceAtLeast(0L) % SEEK_SECOND_MS / TENTH_MS else 0L
     val parts = buildList {
         if (hours > 0) add(Measure(hours, MeasureUnit.HOUR))
         if (minutes > 0) add(Measure(minutes, MeasureUnit.MINUTE))
-        if (seconds > 0 || isEmpty()) add(Measure(seconds, MeasureUnit.SECOND))
+        if (seconds > 0 || tenth > 0 || isEmpty()) add(Measure(seconds + tenth / TENTHS, MeasureUnit.SECOND))
     }
     return format.formatMeasures(*parts.toTypedArray())
 }
@@ -201,5 +205,7 @@ private const val TIME_ALPHA = 0.7f
 private const val PREVIEW_DARK = 0xE6202024
 private const val PREVIEW_LIGHT = 0xE62A2A2E
 internal const val SEEK_SECOND_MS = 1_000L
+private const val TENTH_MS = 100L
+private const val TENTHS = 10.0
 private const val SECONDS_PER_MINUTE = 60L
 private const val SECONDS_PER_HOUR = 3_600L

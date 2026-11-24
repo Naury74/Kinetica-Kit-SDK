@@ -106,7 +106,8 @@ public class KSeekChapter(public val startMillis: Long, public val title: String
  * @param thumbnail 끄는 동안 손잡이 위에 띄울 미리 보기. 끄는 위치(밀리초)를 받는다. null이면 띄우지 않는다.
  * @param label TalkBack이 읽는 이름. null이면 기본 이름("재생 위치")이다.
  * @param stateDescription 위치와 길이(밀리초)를 받아 TalkBack이 읽을 상태 글자를 돌려준다. 위치는 초 단위로 내려 주고 초가 바뀔 때만 부른다.
- *   null이면 "1분 20초 / 3분" 꼴이다.
+ *   [durationMillis]가 20초보다 짧으면 길이의 1/20 단위로 내려 주되, 재생 중에는 초가 바뀔 때만, 사용자가 옮기거나 위치가 멈추면 그 위치로 부른다.
+ *   null이면 "1분 20초 / 3분" 꼴이고, 20초보다 짧으면 "0.3초 / 6초"처럼 소수 한 자리까지 읽는다.
  * @param excludeSystemGestures true면 막대를 시스템 제스처에서 빼서 화면 가장자리에서 끌어도 뒤로 가기가 되지 않는다.
  */
 @Composable
@@ -181,7 +182,26 @@ public fun KSeekBar(
     }
 }
 
-/** 막대 접근성 정보. 상태 글자는 초가 바뀔 때만 다시 만들어 끄는 프레임마다 TalkBack에 알리지 않는다. */
+/**
+ * TalkBack에 알릴 위치. 초 단위로 내리되, 짧은 길이에서는 접근성 조절 한 번(길이의 1/20)보다 거칠면 앞으로 조절해도 같은 자리로
+ * 내려가 움직이지 않으므로 [seekStep]으로 촘촘하게 내린다. 재생 중에 잦은 변화를 모두 읽지 않도록, 사용자가 옮기는 중이 아니면
+ * 초가 바뀌거나 [SETTLE_MS] 동안 멈췄을 때만 따라간다.
+ */
+@Composable
+private fun rememberSpokenMs(model: SeekModel): Long {
+    val exact by remember(model) { derivedStateOf { model.spokenMs() } }
+    val moving by remember(model) { derivedStateOf { model.scrub != null || model.pending != null } }
+    val settled = remember(model) { mutableLongStateOf(exact) }
+    val follow = moving || exact / SEEK_SECOND_MS != settled.longValue / SEEK_SECOND_MS
+    LaunchedEffect(exact, moving) {
+        // 구성할 때 정한 값을 쓴다. 호스트가 옮긴 위치를 바로 돌려주면 이 효과가 돌 때는 이미 옮기는 중이 아니다.
+        if (!follow) delay(SETTLE_MS)
+        settled.longValue = exact
+    }
+    return if (follow) exact else settled.longValue
+}
+
+/** 막대 접근성 정보. 상태 글자는 알릴 위치([rememberSpokenMs])가 바뀔 때만 다시 만들어 끄는 프레임마다 TalkBack에 알리지 않는다. */
 @Composable
 private fun rememberSeekA11y(
     model: SeekModel,
@@ -191,13 +211,13 @@ private fun rememberSeekA11y(
 ): SeekA11y {
     val locale = LocalConfiguration.current.locales[0]
     val format = remember(locale) { MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE) }
-    val shownSecond by remember(model) { derivedStateOf { model.shownMs() / SEEK_SECOND_MS } }
-    val shown = shownSecond * SEEK_SECOND_MS
+    val shown = rememberSpokenMs(model)
     val duration = model.duration
+    val tenths = seekStep(duration) < SEEK_SECOND_MS
     val stateText = stateDescription?.invoke(shown, duration) ?: stringResource(
         R.string.kinetica_ui_seek_state,
-        remember(format, shownSecond) { spokenDuration(shown, format) },
-        remember(format, duration / SEEK_SECOND_MS) { spokenDuration(duration, format) },
+        remember(format, shown, tenths) { spokenDuration(shown, format, tenths) },
+        remember(format, duration, tenths) { spokenDuration(duration, format, tenths) },
     )
     return SeekA11y(
         label ?: stringResource(R.string.kinetica_ui_waveform_position),
@@ -232,6 +252,13 @@ internal class SeekModel {
     val grab = Animatable(0f)
 
     fun shownMs(): Long = (scrub ?: pending ?: position).coerceIn(0L, duration)
+
+    /** [shownMs]를 [seekStep] 단위로 내린 값. 끝에 닿으면 끝이다. */
+    fun spokenMs(): Long {
+        val step = seekStep(duration)
+        val shown = shownMs()
+        return if (shown >= duration) duration else shown / step * step
+    }
 
     fun fraction(ms: Long): Float = if (duration <= 0L) 0f else (ms.coerceIn(0L, duration).toFloat() / duration)
 
@@ -294,6 +321,9 @@ internal class SeekModel {
     }
 }
 
+/** TalkBack에 알리는 위치의 단위(밀리초). 접근성 조절 한 번에 움직이는 길이의 1/20을 넘지 않는 1초 이하 값이다. */
+internal fun seekStep(duration: Long): Long = (duration / ACCESSIBILITY_STEPS).coerceIn(1L, SEEK_SECOND_MS)
+
 /** [chapters]에서 막대 안쪽(0과 [duration] 사이) 경계만 골라 정렬한다. */
 internal fun seekMarks(chapters: List<KSeekChapter>, duration: Long): List<Long> =
     chapters.map { it.startMillis }.filter { it in 1 until duration }.distinct().sorted()
@@ -302,7 +332,7 @@ internal fun seekMarks(chapters: List<KSeekChapter>, duration: Long): List<Long>
 internal fun chapterAt(chapters: List<KSeekChapter>, ms: Long): KSeekChapter? =
     chapters.filter { it.startMillis <= ms }.maxByOrNull { it.startMillis }
 
-/** 막대 접근성 정보. [shownMs]는 초 단위로 내린 위치라 끄는 동안 프레임마다 바뀌지 않는다. */
+/** 막대 접근성 정보. [shownMs]는 [seekStep] 단위로 내린 위치라 끄는 동안 프레임마다 바뀌지 않는다. */
 internal class SeekA11y(
     val label: String,
     val state: String,
@@ -367,5 +397,9 @@ private const val DISABLED_ALPHA = 0.3f
 private const val BUFFER_ALPHA = 0.35f
 private const val PENDING_HOLD_MS = 1_500L
 private const val PENDING_NEAR_MS = 1_000L
+private const val SETTLE_MS = 500L
+
+// Compose는 steps를 정하지 않은 진행 범위를 접근성 조절 한 번에 1/20씩 움직인다.
+private const val ACCESSIBILITY_STEPS = 20L
 private const val DEFAULT_KEY_STEP = 5_000L
 private const val CHAPTER_BACK_SLACK_MS = 3_000L
