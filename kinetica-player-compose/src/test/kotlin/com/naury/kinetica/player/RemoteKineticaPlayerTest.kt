@@ -98,7 +98,7 @@ class RemoteKineticaPlayerTest {
                 RemoteKineticaPlayer(bundle, "bottom", Modifier.size(100.dp), slots = mapOf("b" to { Text("slot b") }))
             }
         }
-        compose.waitForIdle()
+        waitLoaded(bundle)
 
         compose.onNodeWithText("slot a").assertIsDisplayed()
         compose.onNodeWithText("slot b").assertIsDisplayed()
@@ -122,7 +122,7 @@ class RemoteKineticaPlayerTest {
                 transition = if (animated.value) wipe else SceneTransitionSpec(SceneTransitionKind.None),
             )
         }
-        compose.waitForIdle()
+        waitLoaded(bundle)
         compose.mainClock.autoAdvance = false
         id.value = "two"
         compose.waitForIdle()
@@ -163,7 +163,7 @@ class RemoteKineticaPlayerTest {
                 transition = SceneTransitionSpec(SceneTransitionKind.Wipe, durationMs = 400),
             )
         }
-        compose.waitForIdle()
+        waitLoaded(bundle)
         compose.mainClock.autoAdvance = false
         val before = composedA
         id.value = "two"
@@ -173,6 +173,12 @@ class RemoteKineticaPlayerTest {
         }
         // 들어오는 화면이 한 프레임이라도 이전 문서로 그려지면 a 자리가 새로 구성된다.
         assertThat(composedA).isEqualTo(before)
+    }
+
+    /** 번들 읽기와 파싱은 다른 스레드에서 하므로 모든 화면을 받을 때까지 기다린다. */
+    private fun waitLoaded(bundle: com.naury.kinetica.serialization.RemoteSceneBundleLoader) {
+        compose.waitUntil(5_000) { bundle.states.value.let { it.size == 2 && it.values.all { state -> state is RemoteSceneState.Ready } } }
+        compose.waitForIdle()
     }
 
     private companion object {
