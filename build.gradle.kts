@@ -181,11 +181,11 @@ subprojects {
     }
 
     // Maven Central은 javadoc jar를 요구한다. Central 묶음에는 모듈의 Dokka HTML 레퍼런스를,
-    // mavenLocal과 개발 판에는 온라인 레퍼런스 주소만 적은 안내 파일을 담는다.
+    // mavenLocal과 개발 판에는 레퍼런스를 보는 방법을 적은 안내 파일을 담는다.
     val javadocNote = tasks.register("javadocNote") {
         val out = layout.buildDirectory.file("javadoc-note/README.txt")
-        val text = "${project.name} API 레퍼런스: https://naury74.github.io/Kinetica-Kit-SDK/\n" +
-            "Maven Central 판의 javadoc jar에는 Dokka HTML 레퍼런스가 들어 있습니다.\n"
+        val text = "${project.name}: Maven Central 판의 javadoc jar에 Dokka HTML API 레퍼런스가 들어 있습니다.\n" +
+            "직접 만들려면 저장소에서 ./gradlew :dokkaGenerate 를 실행하세요: $projectUrl\n"
         inputs.property("text", text)
         outputs.file(out)
         doLast { out.get().asFile.writeText(text) }

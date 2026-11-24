@@ -97,7 +97,7 @@ export ANDROID_HOME=~/Library/Android/sdk   # consumer-check는 저장소 밖 �
 ```
 
 - `centralBundle`은 먼저 `cleanCentralStaging`으로 임시 저장소(`build/central-staging`)를 비우고, 묶음에는 이번 `KINETICA_VERSION` 경로만 담습니다. 예전 버전이 남아 있어도 섞이지 않습니다.
-- javadoc jar에 담는 Dokka HTML 레퍼런스는 `centralBundle`과 `publishToCentral`을 실행할 때만 만듭니다. `publishToMavenLocal`과 `publishDev`의 javadoc jar에는 온라인 레퍼런스 주소를 적은 안내 파일만 들어 있어서 Dokka를 기다리지 않습니다. mavenLocal에도 Dokka 판이 필요하면 `-PkineticaDokkaJavadoc=true`를 붙입니다.
+- javadoc jar에 담는 Dokka HTML 레퍼런스는 `centralBundle`과 `publishToCentral`을 실행할 때만 만듭니다. `publishToMavenLocal`과 `publishDev`의 javadoc jar에는 온라인 레퍼런스를 보는 방법을 적은 안내 파일만 들어 있어서 Dokka를 기다리지 않습니다. mavenLocal에도 Dokka 판이 필요하면 `-PkineticaDokkaJavadoc=true`를 붙입니다.
 
 번들에는 Central이 요구하는 파일만 넣습니다. 체크섬은 md5와 sha1만 넣고, 서명 파일(.asc)에는 체크섬을 붙이지 않습니다. 조직에 월 파일 수 한도가 있어서 이렇게 줄입니다. 번들을 만들면 파일 수가 로그에 나옵니다.
 
@@ -164,9 +164,9 @@ KDoc으로 만든 HTML API 레퍼런스는 [Dokka](https://kotlinlang.org/docs/d
 - 모듈 첫 화면 글은 POM 설명과 같은 `build.gradle.kts`의 `sdkModules` 문구로 만들고, 소스 링크는 GitHub `main` 브랜치를 가리킵니다.
 - KDoc의 `[이름]` 링크가 풀리지 않으면 Dokka가 `Couldn't resolve link` 경고를 냅니다. 빌드는 실패하지 않습니다.
 
-**javadoc jar.** Maven Central은 모듈마다 `-javadoc.jar`를 요구합니다. 각 모듈의 `centralJavadocJar`는 `centralBundle`이나 `publishToCentral`을 실행할 때 그 모듈의 Dokka HTML(`dokkaGeneratePublicationHtml` 결과)을 담고, 그 밖의 배포(`publishToMavenLocal`, `publishDev`)에서는 레퍼런스 주소를 적은 안내 파일을 담습니다. `-PkineticaDokkaJavadoc=true`면 늘 Dokka를 씁니다. BOM에는 javadoc jar가 없습니다.
+**javadoc jar.** Maven Central은 모듈마다 `-javadoc.jar`를 요구합니다. 각 모듈의 `centralJavadocJar`는 `centralBundle`이나 `publishToCentral`을 실행할 때 그 모듈의 Dokka HTML(`dokkaGeneratePublicationHtml` 결과)을 담고, 그 밖의 배포(`publishToMavenLocal`, `publishDev`)에서는 레퍼런스를 보는 방법을 적은 안내 파일을 담습니다. `-PkineticaDokkaJavadoc=true`면 늘 Dokka를 씁니다. BOM에는 javadoc jar가 없습니다.
 
-**GitHub Pages.** `.github/workflows/docs.yml`은 `main`에 push하거나 Actions에서 직접 실행하면 `./gradlew :dokkaGenerate`로 사이트를 만들어 Pages에 올립니다. 쓰려면 저장소 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 바꿉니다. 이 설정 전에는 배포 단계가 실패하고 다른 작업에는 영향이 없습니다. 올라간 주소는 `https://naury74.github.io/Kinetica-Kit-SDK/`입니다.
+**CI에서 만들기.** `.github/workflows/docs.yml`은 Actions에서 직접 실행할 때만 `./gradlew :dokkaGenerate`를 돌립니다. 만든 사이트는 실행 화면의 `api-reference` 파일로 내려받습니다. GitHub Pages에는 올리지 않습니다.
 
 ## 버전 규칙
 

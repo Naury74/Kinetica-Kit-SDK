@@ -81,13 +81,13 @@
 - 영어 문서: [README.en.md](README.en.md)와 [docs/en](docs/en)의 빠른 시작, UI 키트 요약과 컴포넌트 목록, UI 테스트 도우미. 머리말에 번역한 한국어 원문 커밋을 적습니다.
 - Dokka 2로 만드는 API 레퍼런스: `./gradlew :dokkaGenerate`가 16개 모듈을 한 사이트(`build/dokka/html`)로 모읍니다. KDoc이 한국어라 레퍼런스도 한국어입니다([docs/publishing.md](docs/publishing.md#api-레퍼런스)).
 - Maven Central의 `-javadoc.jar`에 안내 파일 대신 그 모듈의 Dokka HTML 레퍼런스를 담습니다. 묶음 파일 수는 같습니다.
-- GitHub Pages 배포 워크플로 `.github/workflows/docs.yml`(Pages 설정은 저장소 관리자가 켭니다).
+- API 레퍼런스를 만드는 수동 실행 워크플로 `.github/workflows/docs.yml`(결과는 실행 화면에서 내려받습니다).
 - [플랫폼 버전별 동작](docs/platform-behavior.md): API 26–30, 31–32, 33–35, 36 이상과 창 블러가 꺼진 기기, '애니메이션 삭제' 설정에서 글래스, 효과, 화면 전환, 햅틱, 알림이 어떻게 달라지는지 한 표로 모았습니다.
 - [접근성](docs/accessibility.md): WCAG 2.2 항목별 상태, TalkBack 확인 범위와 방법, 알려진 예외를 정리했습니다. 누를 수 있는 요소의 기본 크기는 44dp로 두고, Compose가 터치 영역을 48dp까지 넓혀 주므로 크기 옵션은 넣지 않았습니다.
 - 매일 밤과 수동 실행으로 소비자 앱 계측 테스트를 API 26과 API 36 에뮬레이터에서 돌리는 CI 워크플로(`.github/workflows/instrumented.yml`).
 - 쇼케이스: 데모 카드마다 GitHub 소스 파일을 여는 '코드 보기' 버튼, 파일 하나만 복사하면 되는 시작 화면 네 가지(로그인, 설정, 목록과 상세, 결제 확인, 앱 화면 예 → 복사해서 시작하기). `ComponentsBatch*.kt` 파일은 담긴 데모에 맞는 이름으로 바꿨습니다.
 - 배포 전 검사 `verifyRelease`: 문서의 설치 버전, "미공개" 표시, CHANGELOG 제목, README와 POM 설명의 컴포넌트 수를 확인하고, Central 묶음은 이번 버전 경로만 담으며 예상하지 않은 classifier가 있으면 멈춥니다([docs/publishing.md](docs/publishing.md#배포-체크리스트)).
-- javadoc jar의 Dokka 레퍼런스는 Central 묶음에서만 만들고, `publishToMavenLocal`과 `publishDev`는 레퍼런스 주소를 적은 안내 파일을 담아 빨라졌습니다.
+- javadoc jar의 Dokka 레퍼런스는 Central 묶음에서만 만들고, `publishToMavenLocal`과 `publishDev`는 레퍼런스를 보는 방법을 적은 안내 파일을 담아 빨라졌습니다.
 
 ## 1.0.0-alpha07
 
