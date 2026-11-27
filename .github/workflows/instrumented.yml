@@ -73,7 +73,8 @@ jobs:
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -no-audio -no-boot-anim -camera-back none
           # 애니메이션을 끄면 키트가 '애니메이션 삭제' 경로로 그려져 로컬에서 돌린 결과와 달라진다.
           disable-animations: false
-          script: ./gradlew -p consumer-check :app:connectedDebugAndroidTest || { adb logcat -d > consumer-check/app/build/logcat.txt; exit 1; }
+          # 소프트웨어 렌더링(swiftshader)에서는 플랫폼 리플이 화면 캡처에 잡히지 않아 리플 모양 판정만 끈다(IndicationTest).
+          script: ./gradlew -p consumer-check :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.ripplePixels=false || { adb logcat -d > consumer-check/app/build/logcat.txt; exit 1; }
 
       - if: always()
         uses: actions/upload-artifact@v4

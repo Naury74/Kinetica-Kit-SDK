@@ -45,6 +45,7 @@ import com.naury.kinetica.ui.KineticaTheme
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -172,11 +173,15 @@ class IndicationTest {
         var uneven = 0
         send(MotionEvent.ACTION_DOWN)
         try {
+            // 소프트웨어 렌더링 에뮬레이터는 한 번 찍는 데 수십 ms가 걸려 300ms 안에 몇 장 못 찍는다. 적어도 MIN_SHOTS장은 찍는다.
             val end = SystemClock.uptimeMillis() + 300
-            while (SystemClock.uptimeMillis() < end) {
+            val limit = SystemClock.uptimeMillis() + SHOT_LIMIT_MS
+            var shots = 0
+            while ((SystemClock.uptimeMillis() < end || shots < MIN_SHOTS) && SystemClock.uptimeMillis() < limit) {
                 // 시험 규칙의 Compose 시계는 직접 넘겨야 KIndication 애니메이션이 진행된다. 리플은 RenderThread에서 돌아 상관없다.
                 rule.mainClock.advanceTimeBy(16)
                 val shot: Bitmap = automation.takeScreenshot() ?: continue
+                shots++
                 val a = luma(shot, near)
                 val b = luma(shot, far)
                 shot.recycle()
@@ -206,6 +211,7 @@ class IndicationTest {
     @SdkSuppress(minSdkVersion = android.os.Build.VERSION_CODES.P)
     fun withoutThemeHostSeesRipple() {
         // 측정 방법이 리플을 알아보는지 먼저 확인한다(대조군).
+        assumeTrue("이 기기에서는 화면 캡처로 리플 모양을 잴 수 없다", rippleVisible())
         rule.setContent { MaterialTheme(lightColorScheme()) { HostTargets() } }
         rule.waitForIdle()
         assertTrue("KineticaTheme이 없으면 일반 clickable은 리플이어야 한다", pressLook("plain") == Look.Ripple)
@@ -229,17 +235,25 @@ class IndicationTest {
     @Test
     @SdkSuppress(minSdkVersion = android.os.Build.VERSION_CODES.P)
     fun themeWithNullIndicationKeepsRipple() {
+        assumeTrue("이 기기에서는 화면 캡처로 리플 모양을 잴 수 없다", rippleVisible())
         rule.setContent { MaterialTheme(lightColorScheme()) { KineticaTheme(darkTheme = false, indication = null) { HostTargets() } } }
         rule.waitForIdle()
         assertTrue("indication = null이면 호스트 리플이 남아야 한다", pressLook("plain") == Look.Ripple)
     }
 
-    /** Android 9 미만은 플랫폼 리플이 화면 캡처에 잡히지 않아 리플 모양을 잴 수 없다. 테마 값 시험은 그 버전에서도 돈다. */
-    private fun rippleVisible(): Boolean = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P
+    /**
+     * Android 9 미만은 플랫폼 리플이 화면 캡처에 잡히지 않아 리플 모양을 잴 수 없다. 테마 값 시험은 그 버전에서도 돈다.
+     * CI의 소프트웨어 렌더링 에뮬레이터도 RenderThread 리플이 캡처에 잡히지 않아 `ripplePixels=false` 인자로 끈다.
+     */
+    private fun rippleVisible(): Boolean =
+        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P &&
+            InstrumentationRegistry.getArguments().getString("ripplePixels") != "false"
 
     private companion object {
         const val WHITE = 250
         const val SETTLE_LIMIT_MS = 3_000L
         const val SETTLE_STEP_MS = 50L
+        const val MIN_SHOTS = 10
+        const val SHOT_LIMIT_MS = 3_000L
     }
 }
