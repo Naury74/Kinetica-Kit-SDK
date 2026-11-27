@@ -77,6 +77,9 @@ class AuthFormTest {
         // 이 시험은 손가락 사용을 전제한다. 키 입력을 받은 기기(CI 에뮬레이터는 부팅 뒤 메뉴 키로 잠금을 푼다)는 터치 모드가 꺼져
         // 비밀번호 보기 버튼도 포커스를 받으므로 '다음'이 그 버튼으로 가고, 시트를 닫으면 포커스가 입력란으로 돌아와 키보드가 남는다.
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+        // 앞 시험 화면에서 떠 있던 키보드가 새 화면이 뜬 뒤에 내려가면, 이 시험에서 띄운 키보드까지 함께 내려간다.
+        // 입력란끼리 포커스를 옮길 때는 키보드를 다시 띄우지 않으므로 앞 키보드가 다 내려간 뒤에 시작한다.
+        assertTrue("앞 시험의 키보드가 내려가지 않았다", rule.becomes(5_000) { TestSupport.imeTopOnScreen() == null })
         rule.openExtra(Routes.AUTH)
         rule.waitTag("suEmail")
     }
