@@ -4,12 +4,15 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -24,14 +27,50 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestRule
 import org.junit.runner.RunWith
+import org.junit.runners.model.Statement
 
 /** 시나리오 5: Material3 Scaffold 안 가입 폼에서 KPasswordField, KTagInput, KCodeInput을 쓴다. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 class AuthFormTest {
-    @get:Rule
+    @get:Rule(order = 0)
     val rule = createAndroidComposeRule<M3EdgeActivity>()
+
+    /**
+     * CI의 Android 8 에뮬레이터에서만 포커스 이동과 키보드 내림 시험이 실패하고 로컬에서는 재현되지 않는다.
+     * 실패하면 그때 포커스를 가진 노드, 터치 모드, 화면의 창 목록을 실패 메시지에 붙인다.
+     */
+    @get:Rule(order = 1)
+    val failureState = TestRule { base, _ ->
+        object : Statement() {
+            override fun evaluate() {
+                try {
+                    base.evaluate()
+                } catch (t: Throwable) {
+                    throw AssertionError("${t.message}\n--- 실패 시점 상태 ---\n${focusState()}", t)
+                }
+            }
+        }
+    }
+
+    private fun focusState(): String = runCatching {
+        val focused = rule.onAllNodes(isFocused(), useUnmergedTree = true).fetchSemanticsNodes().joinToString { node ->
+            val tag = node.config.getOrNull(SemanticsProperties.TestTag)
+            val text = node.config.getOrNull(SemanticsProperties.Text)?.joinToString()
+            "#${node.id} tag=$tag text=$text"
+        }
+        var touchMode = false
+        rule.runOnUiThread { touchMode = rule.activity.window.decorView.isInTouchMode }
+        val automation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
+        val imeTop = TestSupport.imeTopOnScreen() // 창 목록을 받을 수 있게 플래그도 켠다.
+        val windows = automation.windows.joinToString("\n") { w ->
+            val bounds = android.graphics.Rect().also(w::getBoundsInScreen)
+            "  창 type=${w.type} layer=${w.layer} focused=${w.isFocused} active=${w.isActive} bounds=$bounds"
+        }
+        "포커스: [$focused]\n터치 모드: $touchMode\n키보드 위쪽: $imeTop\n$windows"
+    }.getOrElse { "상태를 읽지 못했다: $it" }
 
     @Before
     fun open() {

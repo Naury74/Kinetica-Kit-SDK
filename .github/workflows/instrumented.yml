@@ -27,9 +27,8 @@ jobs:
       matrix:
         include:
           # 최소 지원 버전. 창 블러와 RenderEffect가 없는 fallback 경로를 확인한다.
-          # 로컬에서 확인하는 이미지와 같은 google_apis를 쓴다(default 이미지에서는 AuthFormTest 입력 포커스 시험 2개가 늘 실패했고 로컬에서 재현되지 않았다).
           - api: 26
-            target: google_apis
+            target: default
           # 최신 안정 버전.
           - api: 36
             target: google_apis
