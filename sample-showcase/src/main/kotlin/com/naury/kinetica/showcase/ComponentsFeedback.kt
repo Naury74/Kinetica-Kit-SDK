@@ -83,6 +83,7 @@ internal fun FeedbackTab(padding: PaddingValues, connection: NestedScrollConnect
             item { ToastCard(toaster, bottom, { bottom = it }, rich, { rich = it }) }
             item { SnackbarCard(snackbar) }
             liveActivityDemos()
+            captureButtonDemos()
             item { BannerCard() }
             item { LoadingCard() }
             item { ProgressVariantsCard() }
