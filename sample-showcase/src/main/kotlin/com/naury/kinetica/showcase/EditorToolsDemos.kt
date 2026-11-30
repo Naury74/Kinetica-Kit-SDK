@@ -93,6 +93,7 @@ private fun ToolStripCard() {
 private fun PermissionPromptCard() {
     var status by rememberSaveable { mutableStateOf(KPermissionStatus.NotRequested) }
     var picked by rememberSaveable { mutableIntStateOf(0) }
+    var compact by rememberSaveable { mutableStateOf(false) }
     val choices = listOf(
         KPermissionStatus.NotRequested,
         KPermissionStatus.Denied,
@@ -103,12 +104,14 @@ private fun PermissionPromptCard() {
         DEMO_SOURCE,
         "권한 안내",
         "빈 화면 위에 권한 상태에 맞는 문구와 버튼을 얹습니다. 더 묻지 못하는 상태에서는 이 앱의 설정 화면을 엽니다. " +
-            "여기서는 권한을 실제로 요청하지 않고, 요청 버튼을 누르면 다음 상태로 넘어갑니다.",
+            "여기서는 권한을 실제로 요청하지 않고, 요청 버튼을 누르면 다음 상태로 넘어갑니다. " +
+            "작게를 고르면 가로 화면의 낮은 시트에 맞게 그림을 빼고 버튼을 나란히 놓습니다.",
     ) {
         KSegmentedControl(listOf("처음", "거절", "차단", "일부"), picked, {
             picked = it
             status = choices[it]
         }, Modifier.fillMaxWidth())
+        KSegmentedControl(listOf("보통", "작게"), if (compact) 1 else 0, { compact = it == 1 }, Modifier.fillMaxWidth())
         if (status == KPermissionStatus.Granted) {
             Label("사진을 모두 볼 수 있어요", 15, FontWeight.SemiBold, Modifier.align(Alignment.CenterHorizontally))
             KButton(
@@ -133,6 +136,7 @@ private fun PermissionPromptCard() {
             message = photoMessage(status),
             alternativeLabel = "사진 하나만 고르기",
             onAlternative = { status = KPermissionStatus.Partial },
+            compact = compact,
         )
     }
 }
