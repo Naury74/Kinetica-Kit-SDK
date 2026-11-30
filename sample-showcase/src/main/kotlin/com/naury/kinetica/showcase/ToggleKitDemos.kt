@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,10 +33,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.naury.kinetica.ui.KButton
+import com.naury.kinetica.ui.KButtonSize
 import com.naury.kinetica.ui.KIconButton
 import com.naury.kinetica.ui.KIcons
+import com.naury.kinetica.ui.KReorderSource
 import com.naury.kinetica.ui.KSurface
 import com.naury.kinetica.ui.KToggleChip
 import com.naury.kinetica.ui.KTone
@@ -46,6 +51,7 @@ import com.naury.kinetica.ui.MenuCloseIcon
 import com.naury.kinetica.ui.PlayPauseIcon
 import com.naury.kinetica.ui.PlusCloseIcon
 import com.naury.kinetica.ui.ReorderableItem
+import com.naury.kinetica.ui.kReorderableActions
 import com.naury.kinetica.ui.rememberReorderableListState
 
 private const val DEMO_SOURCE = "ToggleKitDemos.kt"
@@ -145,31 +151,72 @@ private fun IconButtonOptionsCard() {
 @Composable
 private fun ReorderRowCard() {
     var order by rememberSaveable { mutableStateOf(TAB_NAMES) }
+    var editing by rememberSaveable { mutableStateOf(true) }
+    var home by rememberSaveable { mutableStateOf(TAB_NAMES.first()) }
+    var history by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var lastMove by rememberSaveable { mutableStateOf("아직 옮기지 않았어요") }
     val listState = rememberLazyListState()
-    val reorder = rememberReorderableListState(listState) { from, to ->
+    val reorder = rememberReorderableListState(
+        listState,
+        onMoveFinished = { key, from, to, source ->
+            // 끌기 한 번이 실행 취소 한 단계가 되도록, 다 옮긴 뒤에만 기록을 남긴다.
+            if (from != to) history = history + "$key ${from + 1}→${to + 1}"
+            lastMove = "$key: ${from + 1}번째에서 ${to + 1}번째로, ${SOURCE_NAMES.getValue(source)}"
+        },
+    ) { from, to ->
         order = order.toMutableList().apply { add(to, removeAt(from)) }
     }
     DemoCard(
         DEMO_SOURCE,
         "가로로 끌어 순서 바꾸기",
         "LazyRow에서도 길게 눌러 끌면 순서가 바뀌고, 좌우 끝에 가까이 끌면 그쪽으로 스크롤합니다. " +
-            "TalkBack에서는 사용자 지정 동작으로, 키보드에서는 Alt와 좌우 방향키로 옮깁니다.",
+            "TalkBack에서는 사용자 지정 동작으로, 키보드에서는 Alt와 좌우 방향키로 옮깁니다. " +
+            "타일을 누르면 첫 화면 탭으로 고르고, TalkBack은 고르기와 옮기기를 한 타일에서 함께 알려 줍니다. " +
+            "순서 편집을 끄면 끌기와 이동 동작이 사라지고, 다 옮긴 뒤에만 불리는 onMoveFinished로 이동 기록을 남깁니다.",
     ) {
+        ReorderControls(editing, { editing = it }, canUndo = history.isNotEmpty()) {
+            val step = history.last()
+            val name = step.substringBefore(" ")
+            val from = step.substringAfter(" ").substringBefore("→").toInt() - 1
+            order = order.toMutableList().apply {
+                remove(name)
+                add(from, name)
+            }
+            history = history.dropLast(1)
+        }
         LazyRow(state = listState, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             items(order, key = { it }) { name ->
-                ReorderableItem(reorder, name, shape = innerShape) { dragging ->
-                    TabTile(name, TAB_ICONS.getValue(name), dragging)
+                ReorderableItem(reorder, name, shape = innerShape, enabled = editing, contentActions = true) { dragging ->
+                    TabTile(
+                        name,
+                        TAB_ICONS.getValue(name),
+                        dragging,
+                        selected = home == name,
+                        modifier = Modifier
+                            .selectable(home == name, role = Role.RadioButton) { home = name }
+                            .kReorderableActions(reorder, name, enabled = editing),
+                    )
                 }
             }
         }
-        Label("탭 막대 순서: ${order.joinToString(", ")}", 13, color = LocalKineticaContentColor.current.copy(alpha = 0.7f))
+        val muted = LocalKineticaContentColor.current.copy(alpha = 0.7f)
+        Label("탭 막대 순서: ${order.joinToString(", ")}, 첫 화면: $home", 13, color = muted)
+        Label("마지막 이동: $lastMove", 13, color = muted)
     }
 }
 
 @Composable
-private fun TabTile(name: String, icon: ImageVector, dragging: Boolean) {
-    val ink = if (dragging) KineticaTheme.colors.accent else LocalKineticaContentColor.current
-    KSurface(Modifier.width(88.dp), shape = innerShape) {
+private fun ReorderControls(editing: Boolean, onEditingChange: (Boolean) -> Unit, canUndo: Boolean, onUndo: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        KToggleChip("순서 편집", editing, onEditingChange)
+        KButton("한 단계 되돌리기", onUndo, variant = KVariant.Text, size = KButtonSize.Small, enabled = canUndo)
+    }
+}
+
+@Composable
+private fun TabTile(name: String, icon: ImageVector, dragging: Boolean, selected: Boolean, modifier: Modifier = Modifier) {
+    val ink = if (dragging || selected) KineticaTheme.colors.accent else LocalKineticaContentColor.current
+    KSurface(Modifier.width(88.dp).clip(innerShape).then(modifier), shape = innerShape) {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Image(rememberVectorPainter(icon), null, Modifier.size(24.dp), colorFilter = ColorFilter.tint(ink))
             Label(name, 13, FontWeight.SemiBold, Modifier.padding(top = 6.dp), color = ink)
@@ -177,6 +224,11 @@ private fun TabTile(name: String, icon: ImageVector, dragging: Boolean) {
     }
 }
 
+private val SOURCE_NAMES = mapOf(
+    KReorderSource.Drag to "끌어서",
+    KReorderSource.Accessibility to "TalkBack 동작으로",
+    KReorderSource.Keyboard to "키보드로",
+)
 private val TAB_NAMES = listOf("홈", "검색", "메일", "일정", "사진", "설정", "알림")
 private val TAB_ICONS = mapOf(
     "홈" to KIcons.Home,

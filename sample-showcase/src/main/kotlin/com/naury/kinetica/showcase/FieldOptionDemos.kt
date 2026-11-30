@@ -19,13 +19,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.naury.kinetica.ui.KButton
 import com.naury.kinetica.ui.KButtonSize
 import com.naury.kinetica.ui.KIcons
 import com.naury.kinetica.ui.KRangeSlider
+import com.naury.kinetica.ui.KSliderBadgePosition
 import com.naury.kinetica.ui.KTextArea
 import com.naury.kinetica.ui.KTextField
+import com.naury.kinetica.ui.KToggleChip
 import com.naury.kinetica.ui.KVariant
 import com.naury.kinetica.ui.KineticaTheme
 import com.naury.kinetica.ui.LocalKineticaContentColor
@@ -34,10 +37,11 @@ import kotlin.math.roundToInt
 
 private const val DEMO_SOURCE = "FieldOptionDemos.kt"
 
-/** 라벨 없는 입력란과 최소 간격이 있는 구간 슬라이더. 입력 탭의 폼 데모 뒤에 놓는다. */
+/** 라벨 없는 입력란, 최소 간격이 있는 구간 슬라이더, 구간 슬라이더 옵션. 입력 탭의 폼 데모 뒤에 놓는다. */
 internal fun LazyListScope.fieldOptionDemos() {
     item { BareFieldCard() }
     item { MinRangeCard() }
+    item { RangeOptionsCard() }
 }
 
 @Composable
@@ -141,6 +145,59 @@ private fun MinRangeCard() {
         )
     }
 }
+
+@Composable
+private fun RangeOptionsCard() {
+    var hours by rememberSaveable { mutableStateOf(listOf(9f, 18f)) }
+    var tone by rememberSaveable { mutableStateOf(listOf(-0.4f, 0.6f)) }
+    var lens by rememberSaveable { mutableStateOf(true) }
+    DemoCard(
+        DEMO_SOURCE,
+        "구간 슬라이더 옵션",
+        "KSlider와 같은 옵션을 구간 슬라이더에도 줍니다. 위는 이름 줄과 늘 보이는 배지, 손잡이마다 다른 TalkBack 이름을 씁니다. " +
+            "아래는 렌즈 손잡이에 기준 구간이 있어 트랙을 두 번 탭하거나 TalkBack의 초기화 동작으로 처음 구간에 돌아갑니다. " +
+            "두 슬라이더 모두 화면 가장자리에서 끌어도 뒤로 가기가 되지 않습니다.",
+    ) {
+        KRangeSlider(
+            hours[0]..hours[1],
+            { hours = listOf(it.start, it.endInclusive) },
+            Modifier.fillMaxWidth(),
+            valueRange = 0f..24f,
+            steps = 23,
+            valueLabel = ::hour,
+            minRange = 1f,
+            startLabel = "근무 시작",
+            endLabel = "근무 끝",
+            label = "근무 시간",
+            valueBadge = { range ->
+                Label("${hour(range.start)}부터 ${hour(range.endInclusive)}까지", 14, FontWeight.SemiBold)
+            },
+            badgePosition = KSliderBadgePosition.Top,
+            excludeSystemGestures = true,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            KToggleChip("렌즈", lens, { lens = it })
+            Label("노출 구간 ${signed(tone[0])}부터 ${signed(tone[1])}까지", 14, modifier = Modifier.weight(1f))
+        }
+        KRangeSlider(
+            tone[0]..tone[1],
+            { tone = listOf(it.start, it.endInclusive) },
+            Modifier.fillMaxWidth(),
+            valueRange = -1f..1f,
+            valueLabel = ::signed,
+            label = "노출",
+            resetValue = -0.4f..0.6f,
+            valueBadge = { range -> Label("${signed(range.start)} ~ ${signed(range.endInclusive)}", 13) },
+            inactiveTrackColor = KineticaTheme.colors.accent.copy(alpha = 0.18f),
+            excludeSystemGestures = true,
+            lens = lens,
+        )
+    }
+}
+
+private fun hour(value: Float): String = "${value.roundToInt()}시"
+
+private fun signed(value: Float): String = String.format(Locale.KOREA, "%+.2f", value)
 
 private fun seconds(value: Float): String = String.format(Locale.KOREA, "%.1f초", value)
 
