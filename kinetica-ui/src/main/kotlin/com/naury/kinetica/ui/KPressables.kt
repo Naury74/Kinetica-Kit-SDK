@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -43,6 +44,8 @@ import androidx.compose.ui.unit.dp
  * @param shape 버튼 모양. 기본값은 [KineticaShapes.button]이고(캡슐 토큰이면 원), 다른 모양을 주면 눌림 표시도 같은 모양으로 잘린다.
  *   크기는 [KIconButtonSizes]에 모아 두었다.
  * @param contentColor 아이콘 색. 지정하지 않으면 [variant]와 [tone]으로 정한다. 회색 보조 동작이라면 `surface.contentMuted`를 넘긴다.
+ * @param checked null이 아니면 켜고 끄는 버튼으로 알린다. TalkBack은 [KIconToggleButton]처럼 '선택됨'과 '선택 안 됨'을 읽고,
+ *   누르면 그대로 [onClick]을 부른다. 모양은 바꾸지 않으므로 켜진 상태는 [contentColor]나 아이콘으로 호스트가 보여 준다.
  */
 @Composable
 public fun KIconButton(
@@ -57,13 +60,32 @@ public fun KIconButton(
     surface: SurfaceStyle = KineticaTheme.surface,
     shape: Shape = shapeFor { button },
     contentColor: Color = Color.Unspecified,
+    checked: Boolean? = null,
 ) {
     KIconButton(
         rememberVectorPainter(
             icon,
         ),
-        contentDescription, onClick, modifier, variant, tone, size, enabled, surface, shape, contentColor,
+        contentDescription, onClick, modifier, variant, tone, size, enabled, surface, shape, contentColor, checked,
     )
+}
+
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun KIconButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    variant: KVariant = KVariant.Glass,
+    tone: KTone = KTone.Accent,
+    size: Dp = KMetrics.IconButton,
+    enabled: Boolean = true,
+    surface: SurfaceStyle = KineticaTheme.surface,
+    shape: Shape = shapeFor { button },
+    contentColor: Color = Color.Unspecified,
+) {
+    KIconButton(icon, contentDescription, onClick, modifier, variant, tone, size, enabled, surface, shape, contentColor, null)
 }
 
 @Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
@@ -103,24 +125,35 @@ public fun KIconButton(
     surface: SurfaceStyle = KineticaTheme.surface,
     shape: Shape = shapeFor { button },
     contentColor: Color = Color.Unspecified,
+    checked: Boolean? = null,
 ) {
-    val diameter = size.coerceAtLeast(MIN_ICON_BUTTON)
-    val colors = tone.colors(surface)
-    val ink = contentColor.takeIf { it.isSpecified } ?: buttonInk(variant, tone, colors, surface, INK_GRAPHIC_CONTRAST)
-    Box(
-        modifier
-            .graphicsLayer { alpha = if (enabled) 1f else DISABLED_ALPHA }
-            .size(diameter)
-            .variantBackground(variant, colors, surface, shape)
-            .clip(shape)
-            .clickable(null, KIndication(shape, ink, PRESS_ALPHA), enabled, role = Role.Button) {
-                onClick()
-            }
-            .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(icon, null, Modifier.size(diameter / 2), colorFilter = ColorFilter.tint(ink))
+    IconButtonFrame(
+        IconButtonLook(variant, tone, size, enabled, surface, shape, contentColor),
+        contentDescription,
+        onClick,
+        modifier,
+        checked,
+    ) { ink, iconSize ->
+        Image(icon, null, Modifier.size(iconSize), colorFilter = ColorFilter.tint(ink))
     }
+}
+
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun KIconButton(
+    icon: Painter,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    variant: KVariant = KVariant.Glass,
+    tone: KTone = KTone.Accent,
+    size: Dp = KMetrics.IconButton,
+    enabled: Boolean = true,
+    surface: SurfaceStyle = KineticaTheme.surface,
+    shape: Shape = shapeFor { button },
+    contentColor: Color = Color.Unspecified,
+) {
+    KIconButton(icon, contentDescription, onClick, modifier, variant, tone, size, enabled, surface, shape, contentColor, null)
 }
 
 @Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
@@ -189,6 +222,55 @@ public fun KSurface(
         CompositionLocalProvider(LocalKineticaContentColor provides ink) { content() }
     }
 }
+
+private class IconButtonLook(
+    val variant: KVariant,
+    val tone: KTone,
+    val size: Dp,
+    val enabled: Boolean,
+    val surface: SurfaceStyle,
+    val shape: Shape,
+    val contentColor: Color,
+)
+
+/** [KIconButton] 겉모양과 누르기 처리. [content]는 (아이콘 색, 권장 아이콘 크기)를 받는다. */
+@Composable
+private fun IconButtonFrame(
+    look: IconButtonLook,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    checked: Boolean?,
+    content: @Composable (Color, Dp) -> Unit,
+) {
+    val diameter = look.size.coerceAtLeast(MIN_ICON_BUTTON)
+    val colors = look.tone.colors(look.surface)
+    val ink = look.contentColor.takeIf { it.isSpecified }
+        ?: buttonInk(look.variant, look.tone, colors, look.surface, INK_GRAPHIC_CONTRAST)
+    Box(
+        modifier
+            .graphicsLayer { alpha = if (look.enabled) 1f else DISABLED_ALPHA }
+            .size(diameter)
+            .variantBackground(look.variant, colors, look.surface, look.shape)
+            .clip(look.shape)
+            .pressOrToggle(checked, KIndication(look.shape, ink, PRESS_ALPHA), look.enabled, onClick)
+            .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        content(ink, diameter / 2)
+    }
+}
+
+/**
+ * [checked]가 null이면 버튼으로, 아니면 [KIconToggleButton]과 같은 체크박스 역할의 토글로 누르기를 받는다.
+ * 토글이어도 다음 상태는 호스트가 정하므로 [onClick]만 부른다.
+ */
+internal fun Modifier.pressOrToggle(checked: Boolean?, indication: KIndication, enabled: Boolean, onClick: () -> Unit): Modifier =
+    if (checked == null) {
+        clickable(null, indication, enabled, role = Role.Button, onClick = onClick)
+    } else {
+        toggleable(checked, null, indication, enabled, Role.Checkbox) { onClick() }
+    }
 
 private val MIN_ICON_BUTTON = 32.dp
 private const val DISABLED_ALPHA = 0.4f

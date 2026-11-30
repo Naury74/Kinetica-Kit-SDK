@@ -1,7 +1,6 @@
 package com.naury.kinetica.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
@@ -20,7 +19,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -42,6 +40,8 @@ import androidx.compose.ui.unit.dp
  * @param enabled `false`면 누를 수 없고 흐리게 그린다.
  * @param iconSize 아이콘 크기. 기본값은 20dp다.
  * @param shape 눌림 표시 모양
+ * @param checked null이 아니면 켜고 끄는 버튼으로 알린다. TalkBack은 '선택됨'과 '선택 안 됨'을 읽고, 누르면 그대로 [onClick]을 부른다.
+ *   모양은 바꾸지 않으므로 켜진 상태는 [tint]나 아이콘으로 호스트가 보여 준다.
  */
 @Composable
 public fun KLabeledIconButton(
@@ -53,8 +53,24 @@ public fun KLabeledIconButton(
     enabled: Boolean = true,
     iconSize: Dp = KMetrics.ButtonIcon,
     shape: Shape = shapeFor { KShapeToken.Medium },
+    checked: Boolean? = null,
 ) {
-    KLabeledIconButton(rememberVectorPainter(icon), label, onClick, modifier, tint, enabled, iconSize, shape)
+    KLabeledIconButton(rememberVectorPainter(icon), label, onClick, modifier, tint, enabled, iconSize, shape, checked)
+}
+
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun KLabeledIconButton(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
+    enabled: Boolean = true,
+    iconSize: Dp = KMetrics.ButtonIcon,
+    shape: Shape = shapeFor { KShapeToken.Medium },
+) {
+    KLabeledIconButton(icon, label, onClick, modifier, tint, enabled, iconSize, shape, null)
 }
 
 /**
@@ -74,6 +90,7 @@ public fun KLabeledIconButton(
     enabled: Boolean = true,
     iconSize: Dp = KMetrics.ButtonIcon,
     shape: Shape = shapeFor { KShapeToken.Medium },
+    checked: Boolean? = null,
 ) {
     val ink = if (tint.isSpecified) tint else LocalKineticaContentColor.current
     val haptic = kHapticFeedback()
@@ -82,7 +99,7 @@ public fun KLabeledIconButton(
             .graphicsLayer { alpha = if (enabled) 1f else DISABLED_ALPHA }
             .defaultMinSize(minWidth = MIN_WIDTH, minHeight = KMetrics.Touch)
             .clip(shape)
-            .clickable(null, KIndication(shape, ink, PRESS_ALPHA), enabled, role = Role.Button) {
+            .pressOrToggle(checked, KIndication(shape, ink, PRESS_ALPHA), enabled) {
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                 onClick()
             }
@@ -98,6 +115,21 @@ public fun KLabeledIconButton(
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun KLabeledIconButton(
+    icon: Painter,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
+    enabled: Boolean = true,
+    iconSize: Dp = KMetrics.ButtonIcon,
+    shape: Shape = shapeFor { KShapeToken.Medium },
+) {
+    KLabeledIconButton(icon, label, onClick, modifier, tint, enabled, iconSize, shape, null)
 }
 
 private val MIN_WIDTH = 56.dp
