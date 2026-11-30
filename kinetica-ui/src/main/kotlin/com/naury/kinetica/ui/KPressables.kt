@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -128,7 +129,13 @@ public fun KIconButton(
     checked: Boolean? = null,
 ) {
     IconButtonFrame(
-        IconButtonLook(variant, tone, size, enabled, surface, shape, contentColor),
+        variant,
+        tone,
+        size,
+        enabled,
+        surface,
+        shape,
+        contentColor,
         contentDescription,
         onClick,
         modifier,
@@ -171,6 +178,55 @@ public fun KIconButton(
     shape: Shape = shapeFor { button },
 ) {
     KIconButton(icon, contentDescription, onClick, modifier, variant, tone, size, enabled, surface, shape, Color.Unspecified)
+}
+
+/**
+ * 아이콘 대신 [content]를 그리는 [KIconButton]. 재생과 일시 정지 사이를 모양이 바뀌며 오가는 아이콘처럼 직접 그리는 아이콘에 쓴다.
+ * 지름, 터치 영역, 눌림 표시, [checked] 규칙은 아이콘을 받는 [KIconButton]과 같다. [content]는 가운데 놓이고,
+ * 아이콘 색은 [LocalKineticaContentColor]로 받는다. 지름의 절반 크기(44dp면 22dp)로 그리면 다른 아이콘 버튼과 크기가 맞는다.
+ *
+ * ```kotlin
+ * KIconButton("재생", onClick = ::toggle, checked = playing) {
+ *     PlayPauseIcon(playing, tint = LocalKineticaContentColor.current, modifier = Modifier.size(22.dp))
+ * }
+ * ```
+ *
+ * @param contentDescription TalkBack이 읽을 이름. [content] 안의 글자나 이름은 읽지 않으므로 여기에 준다.
+ * @param checked null이 아니면 켜고 끄는 버튼으로 알리고, 누르면 그대로 [onClick]을 부른다.
+ */
+@Composable
+public fun KIconButton(
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    variant: KVariant = KVariant.Glass,
+    tone: KTone = KTone.Accent,
+    size: Dp = KMetrics.IconButton,
+    enabled: Boolean = true,
+    surface: SurfaceStyle = KineticaTheme.surface,
+    shape: Shape = shapeFor { button },
+    contentColor: Color = Color.Unspecified,
+    checked: Boolean? = null,
+    content: @Composable () -> Unit,
+) {
+    IconButtonFrame(
+        variant,
+        tone,
+        size,
+        enabled,
+        surface,
+        shape,
+        contentColor,
+        contentDescription,
+        onClick,
+        modifier,
+        checked,
+    ) { ink, _ ->
+        // 버튼 이름은 contentDescription 하나로 정하므로 안쪽 내용은 TalkBack에 따로 내보내지 않는다.
+        Box(Modifier.clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+            CompositionLocalProvider(LocalKineticaContentColor provides ink) { content() }
+        }
+    }
 }
 
 /**
@@ -223,37 +279,32 @@ public fun KSurface(
     }
 }
 
-private class IconButtonLook(
-    val variant: KVariant,
-    val tone: KTone,
-    val size: Dp,
-    val enabled: Boolean,
-    val surface: SurfaceStyle,
-    val shape: Shape,
-    val contentColor: Color,
-)
-
 /** [KIconButton] 겉모양과 누르기 처리. [content]는 (아이콘 색, 권장 아이콘 크기)를 받는다. */
 @Composable
 private fun IconButtonFrame(
-    look: IconButtonLook,
+    variant: KVariant,
+    tone: KTone,
+    size: Dp,
+    enabled: Boolean,
+    surface: SurfaceStyle,
+    shape: Shape,
+    contentColor: Color,
     contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier,
     checked: Boolean?,
     content: @Composable (Color, Dp) -> Unit,
 ) {
-    val diameter = look.size.coerceAtLeast(MIN_ICON_BUTTON)
-    val colors = look.tone.colors(look.surface)
-    val ink = look.contentColor.takeIf { it.isSpecified }
-        ?: buttonInk(look.variant, look.tone, colors, look.surface, INK_GRAPHIC_CONTRAST)
+    val diameter = size.coerceAtLeast(MIN_ICON_BUTTON)
+    val colors = tone.colors(surface)
+    val ink = contentColor.takeIf { it.isSpecified } ?: buttonInk(variant, tone, colors, surface, INK_GRAPHIC_CONTRAST)
     Box(
         modifier
-            .graphicsLayer { alpha = if (look.enabled) 1f else DISABLED_ALPHA }
+            .graphicsLayer { alpha = if (enabled) 1f else DISABLED_ALPHA }
             .size(diameter)
-            .variantBackground(look.variant, colors, look.surface, look.shape)
-            .clip(look.shape)
-            .pressOrToggle(checked, KIndication(look.shape, ink, PRESS_ALPHA), look.enabled, onClick)
+            .variantBackground(variant, colors, surface, shape)
+            .clip(shape)
+            .pressOrToggle(checked, KIndication(shape, ink, PRESS_ALPHA), enabled, onClick)
             .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
         contentAlignment = Alignment.Center,
     ) {
