@@ -17,7 +17,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
-import java.util.Locale
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -62,8 +61,8 @@ class KEmojiPickerTest {
         // 피부색을 입힌 글자도 기본 이모지로 찾는다.
         assertThat(KEmojis.find("☝🏿")?.name).isEqualTo("index pointing up")
         assertThat(KEmojis.find("🧑🏻‍💻")?.name).isEqualTo("technologist")
-        assertThat(thumbs.label(Locale.KOREAN)).isEqualTo("좋아요")
-        assertThat(thumbs.label(Locale.US)).isEqualTo("thumbs up")
+        assertThat(KEmojiNames.Korean[thumbs]).isEqualTo("좋아요")
+        assertThat(KEmojiNames.English[thumbs]).isEqualTo("thumbs up")
     }
 
     @Test

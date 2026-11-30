@@ -1,0 +1,648 @@
+# CLDR 49.0.0 fr 647
+visage rieur
+visage souriant avec de grands yeux
+visage très souriant aux yeux rieurs
+visage souriant aux yeux rieurs
+visage souriant avec yeux plissés
+visage souriant avec une goutte de sueur
+se rouler par terre de rire
+visage riant aux larmes
+visage avec un léger sourire
+tête à l’envers
+visage faisant un clin d’œil
+visage souriant avec yeux rieurs
+visage souriant avec auréole
+visage souriant avec cœurs
+visage souriant avec yeux en forme de cœur
+visage avec des étoiles à la place des yeux
+visage envoyant un bisou
+miam
+visage qui tire la langue
+visage qui tire la langue et fait un clin d’œil
+tête de fou
+visage qui fait un câlin
+visage avec une main sur la bouche
+visage avec un doigt sur la bouche
+visage en pleine réflexion
+visage qui fait un salut militaire
+visage avec bouche fermeture éclair
+visage neutre
+visage sans expression
+visage sans bouche
+visage avec un sourire malin
+visage blasé
+visage roulant des yeux
+visage grimaçant
+visage soulagé
+visage pensif
+visage endormi
+visage somnolent
+visage avec masque
+visage avec thermomètre
+visage nauséeux
+visage rouge et chaud
+visage bleu et froid
+visage éméché
+visage étourdi
+tête qui explose
+visage festif
+visage avec lunettes de soleil
+visage de geek
+visage confus
+visage inquiet
+visage avec bouche ouverte
+visage stupéfait
+visage qui rougit
+visage implorant
+visage retenant ses larmes
+visage qui pleure
+visage qui pleure à chaudes larmes
+visage qui hurle de peur
+visage avec fumée sortant des narines
+visage en colère
+visage boudeur
+visage avec des symboles dans la bouche
+visage souriant avec des cornes
+crâne
+tas de crotte
+visage de clown
+fantôme
+alien
+robot
+chat qui sourit
+singe ne rien voir
+signe de la main
+dos de main levée
+main levée
+salut vulcain
+ok
+bout des doigts joints
+V de la victoire
+doigts croisés
+main avec index et pouce croisés
+signe je t’aime
+cornes avec les doigts
+signe appel téléphonique avec les doigts
+main avec index pointant à gauche
+main avec index pointant à droite
+main avec index pointant vers le haut
+main avec index pointant vers le bas
+index pointant vers le haut
+pouce vers le haut
+pouce vers le bas
+poing levé
+poing de face
+applaudissements
+mains levées
+mains qui forment un cœur
+mains ouvertes
+paume contre paume doigts vers le haut
+poignée de main
+mains en prière
+main qui écrit
+biceps contracté
+yeux
+cerveau
+bébé
+enfant
+adulte
+femme
+homme
+personne âgée
+officier de police
+informaticien (tous genres)
+cuisinier (tous genres)
+étudiant (tous genres)
+personnel enseignant
+professionnel de la santé (tous genres)
+personne qui lève la main
+personne faisant un geste d’acceptation
+personne faisant un geste d’interdiction
+personne qui hausse les épaules
+personne avec la paume sur le visage
+personne qui s’incline
+personne qui court
+danseuse
+tête de chien
+tête de chat
+tête de souris
+hamster
+tête de lapin
+renard
+ours
+panda
+koala
+tête de tigre
+tête de lion
+tête de vache
+tête de cochon
+grenouille
+tête de singe
+poule
+pingouin
+oiseau
+poussin
+canard
+aigle
+chouette
+loup
+sanglier
+tête de cheval
+licorne
+abeille
+chenille
+papillon
+escargot
+coccinelle
+tortue
+serpent
+T-Rex
+pieuvre
+calamar
+crabe
+poisson tropical
+poisson
+dauphin
+baleine soufflant par son évent
+requin
+crocodile
+zèbre
+girafe
+éléphant
+hérisson
+écureuil
+empreintes d’animaux
+cactus
+sapin de Noël
+conifère
+arbre à feuilles caduques
+palmier
+jeune pousse
+feuille
+trèfle à quatre feuilles
+feuille d’érable
+feuille morte
+champignon
+bouquet
+tulipe
+rose
+hibiscus
+fleur de cerisier
+bourgeon
+tournesol
+soleil avec visage
+pleine lune avec visage
+croissant de lune
+étoile
+étoile brillante
+étincelles
+haute tension
+feu
+arc-en-ciel
+soleil
+soleil derrière les nuages
+nuage
+nuage avec pluie
+nuage avec éclair et pluie
+flocon
+bonhomme de neige
+vague
+goutte d’eau
+pomme verte
+pomme rouge
+poire
+mandarine
+citron
+banane
+pastèque
+raisin
+fraise
+myrtilles
+melon
+cerises
+pêche
+mangue
+ananas
+noix de coco
+kiwi
+tomate
+avocat
+aubergine
+pomme de terre
+carotte
+épi de maïs
+piment rouge
+concombre
+légume à feuilles vertes
+brocoli
+ail
+oignon
+croissant
+pain
+baguette
+bretzel
+part de fromage
+œuf
+œuf au plat
+pancakes
+gaufre
+lard
+cuisse de poulet
+viande sur un os
+hot dog
+hamburger
+frites
+pizza
+sandwich
+taco
+burrito
+salade verte
+spaghetti
+bol fumant
+marmite
+riz au curry
+sushi
+boîte déjeuner
+boulette de pâte
+boulette de riz
+bol de riz
+galette de riz
+beignet de crevette
+glace italienne
+doughnut
+cookie
+gâteau d’anniversaire
+gâteau sablé
+cupcake
+barre chocolatée
+bonbon
+sucette
+pot de miel
+pop-corn
+boisson chaude
+tasse
+thé aux perles
+gobelet avec paille
+chope
+chopes de bière
+trinquer
+verre de vin
+verre tumbler
+cocktail
+saké
+baguettes
+fourchette et couteau
+ballon de football
+basket
+football américain
+baseball
+softball
+tennis
+volley-ball
+rugby
+boule de billard
+ping-pong
+badminton
+hockey sur glace
+drapeau de golf
+arc et flèche
+pêche à la ligne
+gant de boxe
+tenue d’arts martiaux
+patin à glace
+ski
+planche à roulettes
+snowboardeur
+haltérophile
+cycliste
+personne nageant
+personne dans la posture du lotus
+trophée
+médaille d’or
+médaille d’argent
+médaille de bronze
+médaille sportive
+médaille militaire
+billet
+billet d’entrée
+chapiteau
+spectacle vivant
+palette de peinture
+clap
+micro
+casque
+partition
+note de musique
+piano
+batterie
+saxophone
+trompette
+guitare
+violon
+dés
+pion d’échec
+dans le mille
+bowling
+jeu vidéo
+pièce de puzzle
+cotillons
+confettis
+ballon gonflable
+cadeau
+ruban
+citrouille
+feu d’artifice
+cierge magique
+pétard
+voiture
+taxi
+véhicule utilitaire sport
+bus
+voiture de course
+voiture de police
+ambulance
+camion de pompier
+camion de livraison
+tracteur
+scooter
+moto
+vélo
+trottinette
+gyrophare
+feu tricolore horizontal
+travaux
+pompe à essence
+arrêt de bus
+train
+métro
+TGV
+tramway
+avion
+avion au décollage
+avion à l’atterrissage
+hélicoptère
+fusée
+soucoupe volante
+voilier
+hors-bord
+paquebot
+ancre
+carte du monde
+boussole
+montagne enneigée
+montagne
+volcan
+camping
+plage avec parasol
+île déserte
+maison
+maison avec jardin
+immeuble de bureaux
+hôpital
+banque
+hôtel
+supérette
+école
+château
+tour de Tokyo
+statue de la Liberté
+église
+mosquée
+fontaine
+grande roue
+montagnes russes
+nuit étoilée
+ville au crépuscule
+soleil levant
+pont de nuit
+globe tourné sur l’Afrique et l’Europe
+globe tourné sur l’Asie et l’Australie
+montre
+téléphone portable
+ordinateur portable
+clavier
+ordinateur de bureau
+imprimante
+souris d’ordinateur
+disquette
+CD
+appareil photo
+appareil photo avec flash
+caméscope
+caméra
+téléviseur
+radio
+réveil
+sablier avec sable qui coule
+pile
+câble avec fiche électrique
+ampoule
+torche
+bougie
+billet avec des ailes
+billet en dollars
+sac plein d’argent
+carte bancaire
+pierre précieuse
+clé à molette
+marteau
+marteau et clé à molette
+roue dentée
+aimant
+clé
+cadenas fermé
+porte
+lit
+canapé et lampe
+ours en peluche
+chariot
+cartable
+lunettes de vue
+T-shirt
+jean
+robe
+chaussure de sport
+chaussure à talon haut
+couronne
+haut de forme
+rouge à lèvres
+bague
+parapluie fermé
+parapluie ouvert
+livres
+livre ouvert
+mémo
+crayon
+stylo
+trombone
+punaise
+calendrier
+graphiques à barres
+graphique en hausse
+graphique en baisse
+dossier
+colis
+boîte aux lettres
+enveloppe
+e-mail
+cloche
+porte-voix
+loupe orientée à gauche
+pilule
+seringue
+tube à essai
+microscope
+télescope
+balai
+rouleau de papier
+savon
+baignoire
+corbeille à papiers
+cœur rouge
+cœur orange
+cœur jaune
+cœur vert
+cœur bleu
+cœur violet
+cœur noir
+cœur blanc
+cœur marron
+cœur rose
+cœur bleu clair
+cœur brisé
+cœur point d’exclamation
+deux cœurs
+cœurs qui tournent
+cœur battant
+cœur grandissant
+cœur étincelant
+cœur et flèche
+cœur avec ruban
+cent points
+symbole de colère
+explosion
+étourdissement
+bulle de parole
+bulle de pensée
+endormi
+bouton coché
+case cochée
+coche
+croix
+bouton croix
+plus
+moins
+signe diviser
+signe multiplier
+point d’interrogation rouge
+point d’interrogation blanc
+point d’exclamation rouge
+double point d’exclamation
+points d’exclamation et d’interrogation
+symbole d’avertissement
+symbole d’interdiction
+sens interdit
+18 ans et plus
+symbole Recyclage
+flèches dans le sens antihoraire
+bouton répétition
+bouton lecture
+bouton pause
+bouton stop
+bouton avance rapide
+flèche haut
+flèche bas
+flèche gauche
+flèche droite
+disque rouge
+disque orange
+disque jaune
+disque vert
+disque bleu
+disque violet
+disque noir
+disque blanc
+carré rouge
+carré vert
+carré bleu
+grand losange orange
+grand losange bleu
+cercle rouge
+bouton OK
+bouton Nouveau
+bouton Cool
+bouton Gratuit
+bouton SOS
+flèche En haut
+symbole copyright
+marque déposée
+marque commerciale déposée
+touches : #
+touches : 1
+touches : 2
+touches : 3
+touches : 10
+symbole de paix
+yin yang
+bélier zodiaque
+taureau
+distributeur de billets
+WC
+symbole Accès handicapés
+bouton P
+drapeau à damier
+drapeau triangulaire
+drapeaux croisés
+drapeau noir
+drapeau blanc
+drapeau arc-en-ciel
+drapeau de pirate
+drapeau : Corée du Sud
+drapeau : États-Unis
+drapeau : Japon
+drapeau : Chine
+drapeau : Taïwan
+drapeau : R.A.S. chinoise de Hong Kong
+drapeau : Royaume-Uni
+drapeau : France
+drapeau : Allemagne
+drapeau : Italie
+drapeau : Espagne
+drapeau : Portugal
+drapeau : Pays-Bas
+drapeau : Belgique
+drapeau : Suisse
+drapeau : Autriche
+drapeau : Suède
+drapeau : Norvège
+drapeau : Danemark
+drapeau : Finlande
+drapeau : Irlande
+drapeau : Pologne
+drapeau : Ukraine
+drapeau : Russie
+drapeau : Turquie
+drapeau : Grèce
+drapeau : Canada
+drapeau : Mexique
+drapeau : Brésil
+drapeau : Argentine
+drapeau : Chili
+drapeau : Australie
+drapeau : Nouvelle-Zélande
+drapeau : Inde
+drapeau : Indonésie
+drapeau : Thaïlande
+drapeau : Viêt Nam
+drapeau : Philippines
+drapeau : Malaisie
+drapeau : Singapour
+drapeau : Arabie saoudite
+drapeau : Émirats arabes unis
+drapeau : Israël
+drapeau : Égypte
+drapeau : Afrique du Sud
+drapeau : Nigeria
+drapeau : Kenya
+drapeau : Nations Unies
+drapeau : Union européenne

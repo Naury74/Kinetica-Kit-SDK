@@ -1,0 +1,648 @@
+# CLDR 49.0.0 vi 647
+mặt cười toe toét
+mặt cười miệng há với mắt to
+mặt cười miệng há mắt cười
+mặt cười nhe răng và mắt cười
+mặt cười miệng há mắt nhắm chặt
+mặt cười toát mồ hôi
+mặt cười lăn cười bò
+mặt cười với nước mắt vui sướng
+mặt cười mỉm
+mặt lộn ngược
+mặt nháy mắt
+mặt cười híp mắt
+mặt cười có hào quang
+mặt cười với 3 trái tim
+mặt cười mắt hình trái tim
+ngưỡng mộ
+mặt đang hôn gió
+mặt thưởng thức món ngon
+mặt lè lưỡi
+mặt lè lưỡi nháy mắt
+mặt làm trò hề
+mặt ôm
+mặt với tay che miệng
+mặt ra dấu suỵt
+mặt suy nghĩ
+mặt chào
+mặt có miệng bị kéo khóa
+mặt trung lập
+mặt vô cảm
+mặt không có miệng
+mặt cười khẩy
+mặt buồn
+mặt có mắt đu đưa
+mặt nhăn nhó
+mặt nhẹ nhõm
+mặt trầm ngâm
+mặt buồn ngủ
+mặt đang ngủ
+mặt đeo khẩu trang y tế
+mặt có miệng ngậm nhiệt kế
+mặt buồn nôn
+mặt nóng
+mặt lạnh
+mặt choáng váng
+mặt chóng mặt
+đầu nổ tung
+mặt tiệc tùng
+mặt cười đeo kính
+mặt mọt sách
+mặt bối rối
+mặt lo lắng
+mặt có miệng há
+mặt kinh ngạc
+mặt đỏ ửng
+mặt cầu xin
+mặt kìm nén nước mắt
+mặt khóc
+mặt khóc to
+mặt la hét kinh hãi
+mặt có mũi đang phì hơi
+mặt giận giữ
+mặt hờn dỗi
+mặt có các ký hiệu trên miệng
+mặt cười có sừng
+đầu lâu
+đống phân
+mặt hề
+ma
+người ngoài hành tinh
+mặt rô-bốt
+mặt mèo cười tươi
+khỉ không nhìn điều xấu
+vẫy tay
+mu bàn tay giơ lên
+bàn tay giơ lên
+tay thần lửa
+bàn tay làm dấu OK
+ngón tay khum lại
+tay chiến thắng
+hai ngón tay bắt chéo
+bàn tay với ngón trỏ và ngón cái bắt chéo
+cử chỉ yêu nhau
+ký hiệu cặp sừng
+bàn tay gọi cho tôi
+ngón trỏ trái chỉ sang trái
+ngón trỏ trái chỉ sang phải
+ngón trỏ trái chỉ lên
+ngón trỏ trái chỉ xuống
+ngón trỏ chỉ lên trên
+dấu ra hiệu đồng ý
+dấu ra hiệu từ chối
+nắm đấm giơ lên
+nắm đấm
+vỗ tay
+hai bàn tay giơ lên
+hai bàn tay tạo hình trái tim
+hai bàn tay đang xòe
+hai bàn tay chạm vào nhau
+bắt tay
+chắp tay
+bàn tay đang viết
+bắp tay gập lại
+đôi mắt
+não
+trẻ con
+trẻ em
+người
+phụ nữ
+đàn ông
+người lớn tuổi
+cảnh sát
+kỹ sư công nghệ
+đầu bếp
+sinh viên
+giáo viên
+nhân viên y tế
+người giơ cao tay
+người ra hiệu đồng ý
+người ra hiệu phản đối
+người nhún vai
+người lấy tay che mặt
+người đang cúi đầu
+người chạy
+người phụ nữ đang khiêu vũ
+mặt cún
+mặt mèo
+mặt chuột
+mặt hamster
+mặt thỏ
+cáo
+gấu
+mặt gấu trúc
+gấu túi
+mặt hổ
+sư tử
+mặt bò
+mặt lợn
+ếch
+mặt khỉ
+gà
+chim cánh cụt
+chim
+gà con
+vịt
+đại bàng
+cú
+chó sói
+lợn rừng
+mặt ngựa
+kỳ lân
+ong mật
+con bọ
+bướm
+ốc sên
+bọ rùa
+rùa
+rắn
+khủng long bạo chúa
+bạch tuộc
+mực ống
+cua
+cá nhiệt đới
+cá
+cá heo
+cá voi đang phun nước
+cá mập
+cá sấu
+ngựa vằn
+hươu cao cổ
+voi
+nhím
+sóc chuột
+dấu chân móng vuốt
+cây xương rồng
+cây thông noel
+cây thường xanh
+cây rụng lá
+cây cọ
+cây non
+thảo mộc
+cỏ bốn lá
+lá phong
+lá rụng
+nấm
+bó hoa
+hoa tulip
+hoa hồng
+hoa dâm bụt
+hoa anh đào
+hoa
+hoa hướng dương
+mặt trời có hình mặt người
+khuôn mặt trăng tròn
+trăng lưỡi liềm
+ngôi sao
+ngôi sao lấp lánh
+ánh lấp lánh
+điện cao thế
+lửa
+cầu vồng
+mặt trời
+mặt trời sau đám mây
+đám mây
+mây và mưa
+đám mây kèm chớp và mưa
+bông tuyết
+người tuyết
+sóng nước
+giọt nước
+táo xanh
+táo đỏ
+lê
+quýt
+chanh tây
+chuối
+dưa hấu
+chùm nho
+dâu tây
+quả việt quất
+dưa
+anh đào
+đào
+xoài
+dứa
+dừa
+quả kiwi
+cà chua
+quả bơ
+cà tím
+khoai tây
+cà rốt
+bắp ngô
+quả ớt
+dưa chuột
+xanh lá
+xúp lơ xanh
+tỏi
+hành
+bánh sừng bò
+bánh mì
+bánh mì que
+bánh quy xoắn
+miếng pho mát
+trứng
+nấu ăn
+bánh kếp
+bánh quế
+thịt xông khói
+đùi gia cầm
+thịt bám xương
+bánh mì xúc xích
+bánh hamburger
+khoai tây chiên
+bánh pizza
+bánh mỳ kẹp
+bánh taco
+bánh burrito
+salad rau xanh
+spaghetti
+bát mì
+nồi thức ăn
+cơm cà ri
+sushi
+hộp cơm bento
+bánh bao
+cơm nắm
+cơm
+bánh gạo
+tôm chiên
+kem mềm
+bánh rán vòng
+bánh quy
+bánh sinh nhật
+bánh ngọt
+bánh nướng nhỏ
+thanh sô cô la
+kẹo
+kẹo mút
+hũ mật ong
+bỏng ngô
+đồ uống nóng
+tách trà không có quai
+trà sữa trân châu
+cốc và ống hút
+cốc bia
+chạm cốc bia
+chạm cốc
+ly rượu vang
+ly đáy phẳng
+ly cocktail
+rượu sake
+đũa
+dĩa và dao
+bóng đá
+bóng rổ
+bóng bầu dục Mỹ
+bóng chày
+bóng mềm
+quần vợt
+bóng chuyền
+bóng bầu dục
+bi-a 8 bóng
+bóng bàn
+cầu lông
+khúc côn cầu trên băng
+cờ trong lỗ
+cung tên
+cần câu cá
+găng tay quyền anh
+đồng phục võ thuật
+giày trượt băng
+ván trượt tuyết
+ván trượt
+người trượt ván tuyết
+người cử tạ
+người đi xe đạp
+người bơi
+người ngồi kiết già
+cúp
+huy chương vàng
+huy chương bạc
+huy chương đồng
+huy chương thể thao
+huân chương quân đội
+vé
+vé vào cửa
+lều rạp xiếc
+nghệ thuật biểu diễn
+bảng màu
+bảng clapper
+micrô
+tai nghe
+khuông nhạc
+nốt nhạc
+phím đàn
+trống
+kèn saxophone
+kèn trumpet
+đàn ghi-ta
+đàn violin
+trò xúc xắc
+quân tốt
+trúng đích
+bowling
+trò chơi điện tử
+ghép hình
+pháo giấy buổi tiệc
+bóng hoa giấy
+bóng bay
+gói quà
+ruy băng
+đèn lồng bí ngô
+pháo hoa
+pháo bông
+pháo
+ô tô
+taxi
+xe thể thao đa dụng
+xe buýt
+xe đua
+xe cảnh sát
+xe cứu thương
+xe cứu hỏa
+xe tải giao hàng
+máy kéo
+xe tay ga
+xe máy
+xe đạp
+xe hẩy
+đèn xe cảnh sát
+đèn giao thông ngang
+công trường
+bơm nhiên liệu
+điểm dừng xe buýt
+tàu hỏa
+tàu điện ngầm
+tàu cao tốc
+xe điện
+máy bay
+máy bay khởi hành
+máy bay đến nơi
+máy bay trực thăng
+tên lửa
+đĩa bay
+thuyền buồm
+xuồng cao tốc
+tàu chở khách
+mỏ neo
+bản đồ thế giới
+la bàn
+đỉnh núi phủ tuyết
+núi
+núi lửa
+cắm trại
+bãi biển với chiếc ô
+đảo hoang
+ngôi nhà
+nhà có vườn
+tòa nhà văn phòng
+bệnh viện
+ngân hàng
+khách sạn
+cửa hàng tiện lợi
+trường học
+lâu đài
+tháp Tokyo
+Tượng Nữ thần Tự do
+nhà thờ
+nhà thờ hồi giáo
+đài phun nước
+vòng đu quay
+tàu lượn siêu tốc
+đêm có sao
+khung cảnh thành phố lúc chạng vạng
+bình minh
+cây cầu về đêm
+địa cầu thể hiện Châu Âu-Châu Phi
+địa cầu thể hiện Châu Á-Châu Úc
+đồng hồ đeo tay
+điện thoại di động
+máy tính xách tay
+bàn phím
+máy tính để bàn
+máy in
+chuột máy tính
+đĩa mềm
+đĩa quang
+máy ảnh
+máy ảnh có đèn flash
+máy quay video
+máy quay phim
+tivi
+radio
+đồng hồ báo thức
+đồng hồ cát đang chảy
+pin
+phích cắm điện
+bóng đèn
+đèn pin
+nến
+tiền có cánh
+tiền giấy đô la
+túi tiền
+thẻ tín dụng
+đá quý
+cờ lê
+búa
+búa và cờ lê
+bánh răng
+nam châm
+chìa khóa
+khóa
+cửa
+giường
+ghế dài và đèn
+gấu bông
+xe mua hàng
+ba lô đi học
+kính mắt
+áo phông
+quần bò
+váy
+giày chạy
+giày cao gót
+vương miện
+mũ chóp cao
+son môi
+nhẫn
+ô đã đóng
+cái ô
+sách
+sách đang mở
+sổ ghi nhớ
+bút chì
+bút
+kẹp giấy
+đinh ghim
+lịch
+biểu đồ thanh
+biểu đồ tăng
+biểu đồ giảm
+thư mục tệp
+gói
+hòm thư
+phong bì
+email
+cái chuông
+loa phóng thanh
+kính phóng đại nghiêng sang trái
+viên thuốc
+ống tiêm
+ống nghiệm
+kính hiển vi
+kính viễn vọng
+cây chổi
+cuộn giấy
+xà phòng
+bồn tắm
+sọt rác
+trái tim màu đỏ
+trái tim màu cam
+trái tim màu vàng
+trái tim màu lục
+trái tim màu lam
+trái tim màu tím
+trái tim màu đen
+trái tim màu trắng
+trái tim màu nâu
+trái tim màu hồng
+trái tim màu xanh dương nhạt
+trái tim tan vỡ
+dấu chấm than hình trái tim đậm
+hai trái tim
+trái tim xoay vòng
+trái tim đang đập
+trái tim lớn dần
+trái tim lấp lánh
+trái tim với mũi tên
+trái tim với ruy băng
+100 điểm
+biểu tượng giận giữ
+va chạm
+choáng váng
+bong bóng lời nói
+bong bóng suy nghĩ
+buồn ngủ
+dấu chọn đậm màu trắng
+hộp kiểm có dấu chọn
+dấu chọn
+dấu gạch chéo
+nút dấu gạch chéo
+cộng
+trừ
+dấu chia
+dấu nhân
+dấu chấm hỏi
+dấu chấm hỏi màu trắng
+dấu chấm than đỏ
+hai dấu chấm than
+dấu chấm than và dấu chấm hỏi
+cảnh báo
+bị cấm
+cấm vào
+cấm người dưới 18 tuổi
+biểu tượng tái chế
+nút mũi tên ngược chiều kim đồng hồ
+nút lặp lại
+nút phát
+nút tạm dừng
+nút dừng
+nút tua đi nhanh
+mũi tên lên
+mũi tên xuống
+mũi tên trái
+mũi tên phải
+hình tròn màu đỏ
+hình tròn màu cam
+hình tròn màu vàng
+hình tròn màu xanh lá cây
+hình tròn màu lam
+hình tròn màu tím
+hình tròn màu đen
+hình tròn màu trắng
+hình vuông màu đỏ
+hình vuông màu xanh lá cây
+hình vuông màu xanh da trời
+hình thoi lớn màu cam
+hình thoi lớn màu lam
+vòng tròn lớn đậm
+nút OK
+nút NEW
+nút COOL
+nút FREE
+nút SOS
+mũi tên TOP
+bản quyền
+đã đăng ký
+nhãn hiệu
+mũ phím: #
+mũ phím: 1
+mũ phím: 2
+mũ phím: 3
+mũ phím: 10
+biểu tượng hòa bình
+âm dương
+cung Bạch Dương
+cung Kim Ngưu
+ký hiệu ATM
+WC
+biểu tượng xe lăn
+nút P
+cờ ô vuông
+cờ tam giác
+cờ bắt chéo
+cờ đen
+cờ trắng
+cờ cầu vồng
+cờ cướp biển
+cờ: Hàn Quốc
+cờ: Hoa Kỳ
+cờ: Nhật Bản
+cờ: Trung Quốc
+cờ: Đài Loan
+cờ: Đặc khu Hành chính Hồng Kông, Trung Quốc
+cờ: Vương quốc Anh
+cờ: Pháp
+cờ: Đức
+cờ: Italy
+cờ: Tây Ban Nha
+cờ: Bồ Đào Nha
+cờ: Hà Lan
+cờ: Bỉ
+cờ: Thụy Sĩ
+cờ: Áo
+cờ: Thụy Điển
+cờ: Na Uy
+cờ: Đan Mạch
+cờ: Phần Lan
+cờ: Ireland
+cờ: Ba Lan
+cờ: Ukraina
+cờ: Nga
+cờ: Thổ Nhĩ Kỳ
+cờ: Hy Lạp
+cờ: Canada
+cờ: Mexico
+cờ: Brazil
+cờ: Argentina
+cờ: Chile
+cờ: Úc
+cờ: New Zealand
+cờ: Ấn Độ
+cờ: Indonesia
+cờ: Thái Lan
+cờ: Việt Nam
+cờ: Philippines
+cờ: Malaysia
+cờ: Singapore
+cờ: Ả Rập Xê-út
+cờ: Các Tiểu Vương quốc Ả Rập Thống nhất
+cờ: Israel
+cờ: Ai Cập
+cờ: Nam Phi
+cờ: Nigeria
+cờ: Kenya
+cờ: Liên hợp quốc
+cờ: Liên Minh Châu Âu

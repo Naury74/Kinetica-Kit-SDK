@@ -1,0 +1,648 @@
+# CLDR 49.0.0 es 647
+cara sonriendo
+cara sonriendo con ojos grandes
+cara sonriendo con ojos sonrientes
+cara radiante con ojos sonrientes
+cara sonriendo con los ojos cerrados
+cara sonriendo con sudor frío
+cara revolviéndose de la risa
+cara llorando de risa
+cara sonriendo ligeramente
+cara al revés
+cara guiñando el ojo
+cara feliz con ojos sonrientes
+cara sonriendo con aureola
+cara sonriendo con corazones
+cara sonriendo con ojos de corazón
+cara sonriendo con estrellas
+cara lanzando un beso
+cara saboreando comida
+cara sacando la lengua
+cara sacando la lengua y guiñando un ojo
+cara de loco
+cara con manos abrazando
+cara con mano sobre la boca
+cara pidiendo silencio
+cara pensativa
+cara saludando
+cara con la boca cerrada con cremallera
+cara neutral
+cara sin expresión
+cara sin boca
+cara sonriendo con superioridad
+cara de desaprobación
+cara con ojos en blanco
+cara haciendo una mueca
+cara de alivio
+cara desanimada
+cara de sueño
+cara durmiendo
+cara con mascarilla médica
+cara con termómetro
+cara de náuseas
+cara con calor
+cara con frío
+cara de grogui
+cara mareada
+cabeza explotando
+cara de fiesta
+cara sonriendo con gafas de sol
+cara de empollón
+cara de confusión
+cara preocupada
+cara con la boca abierta
+cara asombrada
+cara sonrojada
+cara suplicante
+cara aguantándose las lágrimas
+cara llorando
+cara llorando fuerte
+cara gritando de miedo
+cara resoplando
+cara enfadada
+cara cabreada
+cara con símbolos en la boca
+cara sonriendo con cuernos
+calavera
+caca con ojos
+cara de payaso
+fantasma
+alienígena
+robot
+gato sonriendo
+mono con los ojos tapados
+mano saludando
+dorso de la mano
+mano levantada
+saludo vulcano
+señal de aprobación con la mano
+dedos juntos apuntando hacia arriba
+mano con señal de victoria
+dedos cruzados
+mano con dedo índice y pulgar cruzados
+gesto de te quiero
+mano haciendo el signo de cuernos
+mano haciendo el gesto de llamar
+dorso de mano con índice a la izquierda
+dorso de mano con índice a la derecha
+dorso de mano con índice hacia arriba
+dorso de mano con índice hacia abajo
+dedo índice hacia arriba
+pulgar hacia arriba
+pulgar hacia abajo
+puño en alto
+puño cerrado
+manos aplaudiendo
+manos levantadas celebrando
+manos formando un corazón
+manos abiertas
+palmas hacia arriba juntas
+apretón de manos
+manos en oración
+mano escribiendo
+bíceps flexionado
+ojos
+cerebro
+bebé
+infante
+persona adulta
+mujer
+hombre
+persona mayor
+agente de policía
+profesional de la tecnología
+chef
+estudiante
+docente
+profesional sanitario
+persona con la mano levantada
+persona haciendo el gesto de "de acuerdo"
+persona haciendo el gesto de "no"
+persona encogida de hombros
+persona con la mano en la frente
+persona haciendo una reverencia
+persona corriendo
+mujer bailando
+cara de perro
+cara de gato
+cara de ratón
+hámster
+cara de conejo
+zorro
+oso
+panda
+koala
+cara de tigre
+león
+cara de vaca
+cara de cerdo
+rana
+cara de mono
+gallina
+pingüino
+pájaro
+pollito
+pato
+águila
+búho
+lobo
+jabalí
+cara de caballo
+unicornio
+abeja
+bicho
+mariposa
+caracol
+mariquita
+tortuga
+serpiente
+t-rex
+pulpo
+calamar
+cangrejo
+pez tropical
+pez
+delfín
+ballena soltando un chorro
+tiburón
+cocodrilo
+cebra
+jirafa
+elefante
+erizo
+ardilla
+huellas de pezuñas
+cactus
+árbol de Navidad
+árbol de hoja perenne
+árbol de hoja caduca
+palmera
+planta joven
+hierba
+trébol de cuatro hojas
+hoja de arce
+hojas caídas
+champiñón
+ramo de flores
+tulipán
+rosa
+flor de hibisco
+flor de cerezo
+flor
+girasol
+sol con cara
+luna llena con cara
+luna
+estrella
+estrella brillante
+chispas
+alto voltaje
+fuego
+arcoíris
+sol
+sol detrás de una nube
+nube
+nube con lluvia
+nube con rayo y lluvia
+copo de nieve
+muñeco de nieve con nieve
+ola de mar
+gota
+manzana verde
+manzana roja
+pera
+mandarina
+limón
+plátano
+sandía
+uvas
+fresa
+arándanos
+melón
+cerezas
+melocotón
+mango
+piña
+coco
+kiwi
+tomate
+aguacate
+berenjena
+patata
+zanahoria
+espiga de maíz
+chile picante
+pepino
+verdura de hoja verde
+brócoli
+ajo
+cebolla
+cruasán
+pan de molde
+baguete
+bretzel
+cuña de queso
+huevo
+cocinar
+tortitas
+gofre
+beicon
+muslo de pollo
+carne con hueso
+perrito caliente
+hamburguesa
+patatas fritas
+pizza
+sándwich
+taco
+burrito
+ensalada
+espagueti
+tazón de fideos
+olla de comida
+arroz con curry
+sushi
+caja de bento
+dumpling
+bola de arroz
+arroz cocido
+galleta de arroz
+gamba frita
+cucurucho de helado
+dónut
+galleta
+tarta de cumpleaños
+trozo de tarta
+magdalena
+tableta de chocolate
+caramelo
+piruleta
+tarro de miel
+palomitas
+bebida caliente
+tazón de té
+té de burbujas
+vaso con pajita
+jarra de cerveza
+jarras de cerveza brindando
+copas brindando
+copa de vino
+vaso de whisky
+copa de cóctel
+sake
+palillos
+tenedor y cuchillo
+balón de fútbol
+balón de baloncesto
+balón de fútbol americano
+béisbol
+pelota de softball
+pelota de tenis
+pelota de voleibol
+balón de rugby
+bola negra de billar
+tenis de mesa
+bádminton
+hockey sobre hielo
+banderín en hoyo
+arco y flecha
+caña de pescar
+guante de boxeo
+uniforme de artes marciales
+patín de hielo
+esquís
+monopatín
+practicante de snowboard
+persona levantando pesas
+persona en bicicleta
+persona nadando
+persona en posición de loto
+trofeo
+medalla de oro
+medalla de plata
+medalla de bronce
+medalla deportiva
+medalla militar
+tique
+entradas
+carpa de circo
+máscaras de teatro
+paleta de pintor
+claqueta
+micrófono
+auricular
+pentagrama
+nota musical
+teclado musical
+tambor
+saxofón
+trompeta
+guitarra
+violín
+dado
+peón de ajedrez
+diana
+bolos
+mando de videoconsola
+pieza de puzle
+cañón de confeti
+bola de confeti
+globo
+regalo
+lazo
+calabaza de Halloween
+fuegos artificiales
+bengala
+petardo
+coche
+taxi
+vehículo deportivo utilitario
+autobús
+coche de carreras
+coche de policía
+ambulancia
+coche de bomberos
+camión de reparto
+tractor
+scooter
+moto
+bicicleta
+patinete
+luces de policía
+semáforo horizontal
+obras
+surtidor de gasolina
+parada de autobús
+tren
+metro
+tren de alta velocidad
+tranvía
+avión
+avión despegando
+avión aterrizando
+helicóptero
+cohete
+platillo volante
+velero
+lancha motora
+barco de pasajeros
+ancla
+mapa mundial
+brújula
+montaña con nieve
+montaña
+volcán
+camping
+playa y sombrilla
+isla desierta
+casa
+casa con jardín
+edificio de oficinas
+hospital
+banco
+hotel
+tienda 24 horas
+colegio
+castillo europeo
+Torre de Tokio
+Estatua de la Libertad
+iglesia
+mezquita
+fuente
+noria de feria
+montaña rusa
+noche estrellada
+ciudad al atardecer
+amanecer
+puente de noche
+globo terráqueo mostrando Europa y África
+globo terráqueo mostrando Asia y Australia
+reloj
+teléfono móvil
+ordenador portátil
+teclado
+ordenador de sobremesa
+impresora
+ratón de ordenador
+disquete
+disco óptico
+cámara de fotos
+cámara con flash
+videocámara
+cámara de cine
+televisión
+radio
+reloj despertador
+reloj de arena con tiempo
+pila
+enchufe eléctrico
+bombilla
+linterna
+vela
+billete con alas
+billete de dólar
+bolsa de dinero
+tarjeta de crédito
+piedra preciosa
+llave inglesa
+martillo
+martillo y llave inglesa
+engranaje
+imán
+llave
+candado cerrado
+puerta
+cama
+sofá y lámpara
+osito de peluche
+carrito de la compra
+mochila escolar
+gafas
+camiseta
+vaqueros
+vestido
+zapatilla deportiva
+zapato de tacón
+corona
+sombrero de copa
+pintalabios
+anillo
+paraguas cerrado
+paraguas
+libros
+libro abierto
+cuaderno de notas
+lápiz
+bolígrafo
+clip
+chincheta
+calendario
+gráfico de barras
+gráfica de evolución ascendente
+gráfica de evolución descendente
+carpeta de archivos
+paquete
+buzón
+sobre
+correo electrónico
+campana
+megáfono
+lupa orientada hacia la izquierda
+píldora
+jeringuilla
+tubo de ensayo
+microscopio
+telescopio
+escoba
+rollo de papel
+jabón
+bañera
+papelera
+corazón rojo
+corazón naranja
+corazón amarillo
+corazón verde
+corazón azul
+corazón morado
+corazón negro
+corazón blanco
+corazón marrón
+corazón rosa
+corazón azul claro
+corazón roto
+exclamación de corazón
+dos corazones
+corazones giratorios
+corazón latiendo
+corazón creciente
+corazón brillante
+corazón con flecha
+corazón con lazo
+cien puntos
+símbolo de enfado
+colisión
+símbolo de mareo
+bocadillo de diálogo
+bocadillo de pensamiento
+símbolo de sueño
+botón de marca de verificación
+casilla con marca de verificación
+marca de verificación
+marca de cruz
+botón con marca de cruz
+más
+menos
+división
+multiplicación
+interrogación roja
+interrogación blanca
+exclamación roja
+exclamación doble
+exclamación e interrogación
+advertencia
+prohibido
+dirección prohibida
+prohibido para menos de 18 años
+símbolo de reciclaje
+flechas en sentido antihorario
+repetir
+reproducir
+pausa
+detener
+avance rápido
+flecha hacia arriba
+flecha hacia abajo
+flecha hacia la izquierda
+flecha hacia la derecha
+círculo rojo
+círculo naranja
+círculo amarillo
+círculo verde
+círculo azul
+círculo morado
+círculo negro
+círculo blanco
+cuadrado rojo
+cuadrado verde
+cuadrado azul
+rombo naranja grande
+rombo azul grande
+círculo rojo hueco
+botón OK
+botón NEW
+botón COOL
+botón FREE
+símbolo de socorro
+flecha TOP
+copyright
+marca registrada
+símbolo de marca comercial
+Teclas: #
+tecla: 1
+tecla: 2
+tecla: 3
+Teclas: 10
+símbolo de la paz
+yin yang
+Aries
+Tauro
+señal de cajero automático
+aseos
+símbolo de silla de ruedas
+aparcamiento
+bandera de cuadros
+bandera triangular
+banderas cruzadas
+bandera negra
+bandera blanca
+bandera del arcoíris
+bandera pirata
+Bandera: Corea del Sur
+Bandera: Estados Unidos
+Bandera: Japón
+Bandera: China
+Bandera: Taiwán
+Bandera: RAE de Hong Kong (China)
+Bandera: Reino Unido
+Bandera: Francia
+Bandera: Alemania
+Bandera: Italia
+Bandera: España
+Bandera: Portugal
+Bandera: Países Bajos
+Bandera: Bélgica
+Bandera: Suiza
+Bandera: Austria
+Bandera: Suecia
+Bandera: Noruega
+Bandera: Dinamarca
+Bandera: Finlandia
+Bandera: Irlanda
+Bandera: Polonia
+Bandera: Ucrania
+Bandera: Rusia
+Bandera: Turquía
+Bandera: Grecia
+Bandera: Canadá
+Bandera: México
+Bandera: Brasil
+Bandera: Argentina
+Bandera: Chile
+Bandera: Australia
+Bandera: Nueva Zelanda
+Bandera: India
+Bandera: Indonesia
+Bandera: Tailandia
+Bandera: Vietnam
+Bandera: Filipinas
+Bandera: Malasia
+Bandera: Singapur
+Bandera: Arabia Saudí
+Bandera: Emiratos Árabes Unidos
+Bandera: Israel
+Bandera: Egipto
+Bandera: Sudáfrica
+Bandera: Nigeria
+Bandera: Kenia
+Bandera: Naciones Unidas
+Bandera: Unión Europea

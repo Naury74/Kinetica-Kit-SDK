@@ -1,0 +1,648 @@
+# CLDR 49.0.0 pt 647
+rosto risonho
+rosto risonho com olhos bem abertos
+rosto risonho com olhos sorridentes
+rosto contente com olhos sorridentes
+rosto risonho com olhos semicerrados
+rosto risonho com gota de suor
+rolando no chão de rir
+rosto chorando de rir
+rosto levemente sorridente
+rosto de cabeça para baixo
+rosto com olho piscando
+rosto sorridente com olhos sorridentes
+rosto sorridente com auréola
+rosto sorridente com 3 corações
+rosto sorridente com olhos de coração
+rosto com olhar maravilhado
+rosto mandando um beijo
+rosto saboreando comida
+rosto mostrando a língua
+rosto piscando e com língua para fora
+rosto bizarro
+rosto abraçando
+rosto com a mão sobre a boca
+rosto fazendo sinal de silêncio
+rosto pensativo
+rosto saudando
+rosto com boca de zíper
+rosto neutro
+rosto inexpressivo
+rosto sem boca
+rosto com sorriso maroto
+rosto aborrecido
+rosto com olhos revirados
+rosto expressando desagrado
+rosto aliviado
+rosto deprimido
+rosto sonolento
+rosto dormindo
+rosto com máscara médica
+rosto com termômetro
+rosto nauseado
+rosto fervendo de calor
+rosto gelado
+rosto embriagado
+rosto atordoado
+cabeça explodindo
+rosto festivo
+rosto sorridente com óculos escuros
+rosto de nerd
+rosto confuso
+rosto preocupado
+rosto com boca aberta
+rosto espantado
+rosto ruborizado
+rosto implorando
+rosto segurando as lágrimas
+rosto chorando
+rosto chorando aos berros
+rosto gritando de medo
+rosto soltando vapor pelo nariz
+rosto zangado
+rosto furioso
+rosto com símbolos na boca
+rosto sorridente com chifres
+caveira
+cocô
+rosto de palhaço
+fantasma
+alienígena
+rosto de robô
+rosto de gato sorrindo
+macaco que não vê nada
+mão acenando
+dorso da mão levantado
+mão levantada
+saudação vulcana
+sinal de ok
+dedos comprimidos
+mão em V de vitória
+dedos cruzados
+mão com dedo indicador e polegar cruzados
+gesto de "te amo"
+saudação do rock
+sinal "me liga"
+dorso da mão com indicador apontando para a esquerda
+dorso da mão com indicador apontando para a direita
+dorso da mão com indicador apontando para cima
+dorso da mão com indicador apontando para baixo
+indicador apontando para cima
+polegar para cima
+polegar para baixo
+punho levantado
+soco
+mãos aplaudindo
+mãos para cima
+mãos de coração
+mãos abertas
+palmas unidas para cima
+aperto de mãos
+mãos juntas
+escrevendo à mão
+bíceps
+olhos
+cérebro
+bebê
+criança
+pessoa
+mulher
+homem
+idoso
+policial
+programador
+chef de cozinha
+aluno
+professora na escola
+profissional de saúde
+pessoa levantando a mão
+pessoa fazendo gesto de “OK”
+pessoa fazendo gesto de “não”
+pessoa dando de ombros
+pessoa decepcionada
+pessoa fazendo reverência
+pessoa correndo
+mulher dançando
+rosto de cachorro
+rosto de gato
+rosto de camundongo
+rosto de hamster
+rosto de coelho
+rosto de raposa
+rosto de urso
+rosto de panda
+coala
+rosto de tigre
+rosto de leão
+rosto de vaca
+rosto de porco
+sapo
+rosto de macaco
+galinha
+pinguim
+pássaro
+pintinho de perfil
+pato
+águia
+coruja
+rosto de lobo
+javali
+rosto de cavalo
+rosto de unicórnio
+abelha
+inseto
+borboleta
+caracol
+joaninha
+tartaruga
+cobra
+tiranossauro rex
+polvo
+lula
+caranguejo
+peixe tropical
+peixe
+golfinho
+baleia esguichando água
+tubarão
+crocodilo
+zebra
+girafa
+elefante
+porco-espinho
+esquilo
+patas
+cacto
+árvore de natal
+conífera
+árvore caidiça
+palmeira
+muda de planta
+erva
+trevo de quatro folhas
+folha de bordo
+folhas caídas
+cogumelo
+buquê
+tulipa
+rosa
+hibisco
+flor de cerejeira
+flor
+girassol
+rosto do sol
+rosto da lua cheia
+lua crescente
+estrela branca média
+estrela brilhante
+brilhos
+alta tensão
+fogo
+arco-íris
+sol
+sol por trás das nuvens
+nuvem
+nuvem com chuva
+chuva com trovão
+floco de neve
+boneco de neve
+onda
+gota
+maçã verde
+maçã vermelha
+pera
+tangerina
+limão
+banana
+melancia
+uvas
+morango
+mirtilos
+melão
+cereja
+pêssego
+manga
+abacaxi
+coco
+kiwi
+tomate
+abacate
+berinjela
+batata
+cenoura
+milho
+pimenta
+pepino
+verdura
+brócolis
+alho
+cebola
+croissant
+pão
+baguete
+pretzel
+queijo
+ovo
+ovo frito
+panquecas
+waffle
+bacon
+coxa de frango
+carne
+cachorro-quente
+hambúrguer
+batata frita
+pizza
+sanduíche
+taco
+burrito
+salada verde
+espaguete
+lámen
+panela
+arroz com curry
+sushi
+bentô
+bolinho asiático
+arroz japonês
+arroz cozido
+biscoito de arroz
+camarão frito
+sorvete italiano
+donut
+biscoito
+bolo de aniversário
+pão de ló de morango
+cupcake
+chocolate
+bala
+pirulito
+pote de mel
+pipoca
+café
+xícara de chá sem alça
+chá perolado
+copo com canudo
+cerveja
+canecas de cerveja
+taças brindando
+vinho
+copo
+coquetel
+saquê
+hashi
+garfo e faca
+bola de futebol
+bola de basquete
+bola de futebol americano
+bola de beisebol
+softbol
+tênis
+bola de vôlei
+bola de rugby
+bilhar
+pingue-pongue
+badminton
+hóquei no gelo
+bandeira no buraco
+arco e flecha
+pesca
+luva de boxe
+quimono de artes marciais
+patins de gelo
+esqui
+skate
+praticante de snowboard
+pessoa levantando peso
+ciclista
+pessoa nadando
+pessoa na posição de lótus
+troféu
+medalha de ouro
+medalha de prata
+medalha de bronze
+medalha esportiva
+medalha militar
+ingresso
+ingresso de cinema
+circo
+máscara
+paleta de tintas
+claquete
+microfone
+fones de ouvido
+partitura musical
+nota musical
+teclado musical
+tambor
+saxofone
+trompete
+guitarra
+violino
+jogo de dado
+peão de xadrez
+no alvo
+boliche
+videogame
+quebra-cabeça
+cone de festa
+confete
+balão
+presente
+laço de fita
+abóbora de halloween
+fogos de artifício
+vela estrela
+bombinha
+carro
+táxi
+SUV
+ônibus
+carro de corrida
+viatura policial
+ambulância
+carro do corpo de bombeiros
+caminhão de entrega
+trator
+scooter
+motocicleta
+bicicleta
+patinete
+sirene
+semáforo horizontal
+em construção
+posto de gasolina
+ponto de ônibus
+trem
+metrô
+trem de alta velocidade
+bonde elétrico
+avião
+avião decolando
+avião aterrissando
+helicóptero
+foguete
+disco voador
+barco a vela
+lancha
+cruzeiro
+âncora
+mapa-múndi
+bússola
+montanha com neve
+montanha
+vulcão
+acampamento
+praia e guarda-sol
+ilha deserta
+casa
+casa com jardim
+edifício comercial
+hospital
+banco
+hotel
+loja de conveniência
+escola
+castelo
+Torre de Tóquio
+Estátua da Liberdade
+igreja
+mesquita
+fonte
+roda gigante
+montanha russa
+noite estrelada
+cidade ao anoitecer
+aurora sobre água
+ponte à noite
+globo mostrando Europa e África
+globo mostrando Ásia e Oceania
+relógio de pulso
+telefone celular
+laptop
+teclado
+computador de mesa
+impressora
+mouse
+disquete
+cd
+câmera
+câmera com flash
+câmera de vídeo
+câmera de cinema
+televisão
+rádio
+despertador
+ampulheta contando o tempo
+pilha
+tomada elétrica
+lâmpada
+lanterna
+vela
+dinheiro voando
+nota de dólar
+saco de dinheiro
+cartão de crédito
+pedra preciosa
+chave inglesa
+martelo
+martelo e chave-inglesa
+engrenagem
+ímã
+chave
+cadeado
+porta
+cama
+sofá e luminária
+ursinho de pelúcia
+carrinho de compras
+mochila
+óculos
+camiseta
+jeans
+vestido
+tênis de corrida
+sapato de salto alto
+coroa
+cartola
+batom
+anel
+guarda-chuva fechado
+guarda-chuva
+livros
+livro aberto
+memorando
+lápis
+caneta
+clipe de papel
+tacha
+calendário
+gráfico de barras
+gráfico subindo
+gráfico caindo
+pasta de arquivos
+pacote
+caixa de correio
+envelope
+e-mail
+sino
+megafone
+lupa para a esquerda
+comprimido
+seringa
+tubo de ensaio
+microscópio
+telescópio
+vassoura
+rolo de papel
+sabonete
+banheira
+lixeira
+coração vermelho
+coração laranja
+coração amarelo
+coração verde
+coração azul
+coração roxo
+coração preto
+coração branco
+coração marrom
+coração rosa
+coração azul-claro
+coração partido
+exclamação de coração
+dois corações
+corações girando
+coração pulsante
+coração crescendo
+coração brilhante
+coração com flecha
+coração com fita
+cem pontos
+símbolo de raiva
+colisão
+zonzo
+balão de diálogo
+balão de pensamento
+zzz
+marca de seleção branca
+caixa de seleção marcada com tique
+marca de seleção
+xis
+botão de xis
+símbolo de adição
+símbolo de subtração
+símbolo de divisão
+sinal de multiplicação
+ponto de interrogação vermelho
+ponto de interrogação branco
+ponto de exclamação vermelho
+dupla exclamação
+exclamação com interrogação
+aviso
+proibido
+entrada proibida
+proibido para menores de 18 anos
+símbolo de reciclagem
+botão de setas em sentido anti-horário
+botão de repetir
+botão reproduzir
+botão pausar
+botão parar
+botão avançar
+seta para cima
+seta para baixo
+seta para a esquerda
+seta para a direita
+círculo vermelho
+círculo laranja
+círculo amarelo
+círculo verde
+círculo azul
+círculo roxo
+círculo preto
+círculo branco
+quadrado vermelho
+quadrado verde
+quadrado azul
+losango laranja grande
+losango azul grande
+círculo grande oco
+botão OK
+botão "NEW"
+botão "COOL"
+botão "FREE"
+botão SOS
+seta "TOP"
+símbolo de copyright
+símbolo de registrado
+símbolo de marca registrada
+tecla: #
+tecla: 1
+tecla: 2
+tecla: 3
+tecla: 10
+símbolo da paz
+yin yang
+signo de Áries
+signo de Touro
+símbolo de caixa automático
+WC
+símbolo de cadeira de rodas
+botão P
+bandeira quadriculada
+bandeira triangular
+bandeiras cruzadas
+bandeira preta
+bandeira branca
+bandeira do arco-íris
+bandeira de pirata
+bandeira: Coreia do Sul
+bandeira: Estados Unidos
+bandeira: Japão
+bandeira: China
+bandeira: Taiwan
+bandeira: Hong Kong, RAE da China
+bandeira: Reino Unido
+bandeira: França
+bandeira: Alemanha
+bandeira: Itália
+bandeira: Espanha
+bandeira: Portugal
+bandeira: Países Baixos
+bandeira: Bélgica
+bandeira: Suíça
+bandeira: Áustria
+bandeira: Suécia
+bandeira: Noruega
+bandeira: Dinamarca
+bandeira: Finlândia
+bandeira: Irlanda
+bandeira: Polônia
+bandeira: Ucrânia
+bandeira: Rússia
+bandeira: Turquia
+bandeira: Grécia
+bandeira: Canadá
+bandeira: México
+bandeira: Brasil
+bandeira: Argentina
+bandeira: Chile
+bandeira: Austrália
+bandeira: Nova Zelândia
+bandeira: Índia
+bandeira: Indonésia
+bandeira: Tailândia
+bandeira: Vietnã
+bandeira: Filipinas
+bandeira: Malásia
+bandeira: Singapura
+bandeira: Arábia Saudita
+bandeira: Emirados Árabes Unidos
+bandeira: Israel
+bandeira: Egito
+bandeira: África do Sul
+bandeira: Nigéria
+bandeira: Quênia
+bandeira: Nações Unidas
+bandeira: União Europeia

@@ -5,3 +5,17 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 You may obtain a copy of the Apache License at
 http://www.apache.org/licenses/LICENSE-2.0
+
+----------------------------------------------------------------------
+
+kinetica-ui includes emoji short names derived from the Unicode Common
+Locale Data Repository (CLDR) 49.0.0, taken from the cldr-annotations-full
+and cldr-annotations-derived-full packages of unicode-org/cldr-json.
+The generated files are in kinetica-ui/src/main/assets/kinetica_emoji
+and are distributed under the Unicode License v3 (SPDX: Unicode-3.0):
+
+Copyright © 2001–2026 Unicode, Inc.
+
+The full copyright and permission notice is in
+kinetica-ui/src/main/assets/kinetica_emoji/LICENSE-unicode.txt, which is
+also packaged in the kinetica-ui AAR.

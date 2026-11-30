@@ -1,0 +1,648 @@
+# CLDR 49.0.0 id 647
+wajah gembira
+wajah tersenyum lebar
+wajah tersenyum lebar dan mata tertutup
+wajah gembira dengan mata bahagia
+wajah tersenyum lebar dan memejamkan mata
+wajah tersenyum lebar dan berkeringat
+tertawa terbahak-bahak
+wajah gembira berurai air mata
+wajah agak tersenyum
+wajah terbalik
+wajah berkedip
+wajah tersenyum dengan mata bahagia
+wajah malaikat
+wajah tersenyum dengan 3 hati
+wajah tersenyum lebar bermata hati
+wajah dengan mata berbentuk bintang
+wajah memberikan ciuman jauh
+wajah menikmati
+wajah menjulurkan lidah
+wajah menjulurkan lidah dan mengedipkan mata
+wajah konyol
+wajah memeluk
+wajah dengan tangan menutup mulut
+wajah menyuruh diam
+wajah berpikir
+wajah memberi hormat
+wajah dengan mulut tertutup rapat
+wajah netral
+wajah tanpa ekspresi
+wajah tanpa mulut
+wajah tersenyum sombong
+wajah bosan
+wajah dengan mata ke atas
+wajah menyeringai
+wajah lega
+wajah merenung
+wajah mengantuk
+wajah tidur
+wajah bermasker
+wajah bertermometer
+mual
+wajah kepanasan
+wajah kedinginan
+wajah pusing karena mabuk
+wajah pusing
+kepala meledak
+wajah pesta
+wajah berkacamata hitam
+wajah kutu buku
+wajah bingung
+wajah cemas
+wajah dengan mulut terbuka
+wajah terpukau
+wajah tersipu
+wajah memelas
+wajah menahan air mata
+wajah menangis
+wajah menangis keras
+wajah sangat ketakutan
+wajah bersungguh-sungguh
+wajah marah
+wajah sangat marah
+wajah dengan simbol pada mulut
+wajah tersenyum bertanduk
+tengkorak
+kotoran
+badut
+hantu
+alien
+robot
+wajah kucing tersenyum lebar
+tidak melihat
+tangan melambai
+angkat tangan
+telapak tangan terbuka dengan jari rapat
+salam vulcan
+oke
+jari terkuncup
+isyarat kemenangan
+jari menyilang
+tangan dengan jari telunjuk dan ibu jari menyilang
+gerakan sayang kamu
+lambang tanduk
+panggil saya
+menunjuk ke arah kiri
+menunjuk ke arah kanan
+menunjuk ke atas (dibalik)
+menunjuk ke bawah
+menunjuk ke atas
+jempol ke atas
+jempol ke bawah
+tangan terkepal ke atas
+tangan terkepal ke depan
+tepuk tangan
+mengangkat tangan
+tangan membentuk hati
+tangan terbuka
+tangan diangkat dan dirapatkan bersama
+jabat tangan
+melipat tangan
+tangan menulis
+lengan berotot
+dua mata
+otak
+bayi
+anak
+dewasa
+wanita
+pria
+lanjut usia
+polisi
+ahli teknologi
+koki
+murid
+guru
+petugas kesehatan
+orang mengangkat tangan
+orang mengisyaratkan OKE
+orang mengisyaratkan TIDAK
+orang mengangkat bahu
+orang tepuk jidat
+orang membungkuk
+orang berlari
+wanita menari
+wajah anjing
+wajah kucing
+wajah tikus
+hamster
+wajah kelinci
+rubah
+beruang
+panda
+koala
+wajah harimau
+singa
+wajah sapi
+wajah babi
+katak
+wajah monyet
+ayam
+pinguin
+burung
+itik bayi
+bebek
+elang
+burung hantu
+serigala
+babi hutan
+wajah kuda
+unicorn
+lebah madu
+serangga kecil
+kupu-kupu
+siput
+kumbang betina
+kura-kura
+ular
+T-Rex
+gurita
+cumi-cumi
+kepiting
+ikan tropis
+ikan
+lumba-lumba
+ikan paus menyembur
+hiu
+buaya
+zebra
+jerapah
+gajah
+landak
+tupai
+jejak kaki hewan
+kaktus
+pohon Natal
+pohon hijau abadi
+pohon meranggas
+pohon palem
+semai
+herba
+empat daun semanggi
+daun maple
+daun berguguran
+jamur
+karangan bunga
+tulip
+mawar
+kembang sepatu
+sakura
+mekar
+bunga matahari
+wajah matahari
+wajah bulan purnama
+bulan sabit
+bintang medium putih
+bintang bersinar
+berkilau
+tegangan tinggi
+api
+pelangi
+matahari
+matahari di balik awan
+awan
+awan hujan
+awan dengan petir dan hujan
+serpihan salju
+boneka salju dengan hujan salju
+ombak
+tetesan air
+apel hijau
+apel merah
+pir
+buah jeruk
+lemon
+pisang
+semangka
+anggur
+stroberi
+blueberry
+melon
+ceri
+persik
+mangga
+nanas
+kelapa
+buah kiwi
+tomat
+alpukat
+terung
+kentang
+wortel
+bonggol jagung
+cabai pedas
+ketimun
+selada hijau
+brokoli
+bawang putih
+bawang bombay
+croissant
+roti
+roti baguette
+pretzel
+irisan keju
+telur
+memasak
+panekuk
+wafel
+babi asap
+kaki ayam
+daging pada tulang
+hot dog
+hamburger
+kentang goreng
+pizza
+roti lapis
+taco
+burrito
+salad hijau
+spageti
+mangkuk mengepul
+panci makanan
+nasi kari
+sushi
+kotak bento
+dumpling
+nasi kepal
+nasi matang
+kerupuk beras
+udang goreng
+es krim lembut
+donat
+biskuit
+kue ulang tahun
+kue
+kue mangkuk
+sebatang cokelat
+permen
+permen lolipop
+toples madu
+popcorn
+minuman hangat
+cangkir teh tanpa gagang
+teh bubble
+cangkir dengan sedotan
+mug bir
+mug bir berdenting
+mendentingkan gelas
+gelas anggur
+gelas tumbler
+gelas cocktail
+sake
+sumpit
+garpu dan pisau
+bola sepak
+bola basket
+American football
+bisbol
+sofbol
+tenis
+bola voli
+sepak bola rugbi
+biliar 8 bola
+ping pong
+bulu tangkis
+hoki es
+bendera di lubang golf
+busur dan panah
+tongkat pancing
+sarung tinju
+seragam beladiri
+seluncur es
+ski
+papan luncur
+peselancar salju
+orang mengangkat beban
+orang bersepeda
+orang berenang
+orang dalam posisi teratai
+piala
+medali emas
+medali perak
+medali perunggu
+medali olahraga
+medali militer
+tiket
+tiket masuk
+tenda sirkus
+seni drama
+palet pelukis
+papan sutradara
+mikrofon
+headphone
+naskah musik
+not musik
+keyboard musik
+drum
+saksofon
+trompet
+gitar
+biola
+dadu
+pion catur
+dart
+bowling
+video game
+keping puzzle
+party popper
+bola konfeti
+balon
+kado
+pita
+jack-o-lantern
+kembang api
+kembang api batang
+petasan
+mobil
+taksi
+kendaraan rekreasi
+bus
+mobil balap
+mobil polisi
+ambulans
+mobil pemadam kebakaran
+truk pengiriman
+traktor
+motor skuter
+sepeda motor
+sepeda
+otoped
+lampu mobil polisi
+lampu lalu lintas horizontal
+konstruksi
+pompa bahan bakar
+halte bus
+kereta
+kereta bawah tanah
+kereta ekspres
+trem
+pesawat
+pesawat lepas landas
+pesawat mendarat
+helikopter
+roket
+piring terbang
+perahu layar
+perahu cepat
+kapal penumpang
+jangkar
+peta dunia
+kompas
+gunung dengan puncak bersalju
+gunung
+gunung berapi
+berkemah
+pantai dan payung
+pulau terpencil
+rumah
+rumah dengan taman
+gedung perkantoran
+rumah sakit
+bank
+hotel
+minimarket
+sekolah
+kastel
+menara Tokyo
+Patung Liberty
+gereja
+masjid
+air mancur
+kincir ria
+roller coaster
+malam berbintang
+panorama kota di sore hari
+matahari terbit
+jembatan di malam hari
+bola dunia Eropa-Afrika
+bola dunia Asia-Australia
+jam tangan
+ponsel
+komputer laptop
+keyboard
+komputer desktop
+printer
+mouse komputer
+disket
+disk optik
+kamera
+kamera dengan flash
+kamera video
+kamera film
+televisi
+radio
+jam weker
+jam pasir yang bergerak
+baterai
+steker
+bohlam
+lampu senter
+lilin
+uang bersayap
+uang kertas dolar
+kantung uang
+kartu kredit
+batu permata
+kunci inggris
+palu
+palu dan kunci inggris
+roda gigi
+magnet
+kunci
+gembok
+pintu
+tempat tidur
+sofa dan lampu
+boneka beruang
+troli belanja
+tas sekolah
+kacamata
+kaos
+celana jeans
+gaun
+sepatu lari
+sepatu hak tinggi
+mahkota
+topi tinggi
+lipstik
+cincin
+payung tertutup
+payung
+buku
+buku terbuka
+memo
+pensil
+pena
+klip kertas
+paku penanda
+kalender
+diagram batang
+bagan meningkat
+bagan menurun
+folder file
+paket
+kotak pos
+amplop
+email
+lonceng
+megafon
+kaca pembesar arah kiri
+pil
+suntikan
+tabung uji
+mikroskop
+teleskop
+sapu
+gulungan kertas
+sabun
+bathtub
+keranjang sampah
+hati merah
+hati oranye
+hati kuning
+hati hijau
+hati biru
+hati ungu
+hati hitam
+hati putih
+hati cokelat
+hati merah muda
+hati biru muda
+patah hati
+tanda seru berbentuk hati
+dua hati
+hati berputar
+hati berdetak
+hati membesar
+hati bersinar
+hati terpanah
+hati berpita
+nilai seratus
+marah
+tabrakan
+pusing
+balon ucapan
+gelembung pikiran
+zzz
+tanda centang putih tebal
+kotak bercentang
+tanda centang tebal
+tanda silang
+tombol tanda silang
+tambah
+kurang
+bagi
+kali
+tanda tanya merah
+tanda tanya putih
+tanda seru merah
+tanda seru ganda
+tanda seru dan tanya
+peringatan
+dilarang
+dilarang masuk
+di bawah 18 tahun dilarang
+simbol daur ulang
+tanda panah berlawanan arah jarum jam
+tombol ulangi
+tombol putar
+tombol jeda
+tombol berhenti
+tombol maju cepat
+tanda panah atas
+tanda panah bawah
+tanda panah kiri
+tanda panah kanan
+lingkaran merah
+lingkaran oranye
+lingkaran kuning
+lingkaran hijau
+lingkaran biru
+lingkaran ungu
+lingkaran hitam
+lingkaran putih
+persegi merah
+persegi hijau
+persegi biru
+wajik oranye besar
+wajik biru besar
+lingkaran besar tebal
+tombol OK
+tombol NEW
+tombol COOL
+tombol FREE
+tombol SOS
+tanda panah TOP
+hak cipta
+terdaftar
+merek dagang
+
+keycap: 1
+keycap: 2
+keycap: 3
+
+simbol damai
+yin yang
+Aries
+Taurus
+tanda ATM
+kloset air
+simbol kursi roda
+tombol P
+bendera kotak-kotak
+bendera segitiga
+bendera menyilang
+bendera hitam
+bendera putih
+bendera pelangi
+bendera bajak laut
+bendera: Korea Selatan
+bendera: Amerika Serikat
+bendera: Jepang
+bendera: Tiongkok
+bendera: Taiwan
+bendera: Hong Kong DAK Tiongkok
+bendera: Inggris Raya
+bendera: Prancis
+bendera: Jerman
+bendera: Italia
+bendera: Spanyol
+bendera: Portugal
+bendera: Belanda
+bendera: Belgia
+bendera: Swiss
+bendera: Austria
+bendera: Swedia
+bendera: Norwegia
+bendera: Denmark
+bendera: Finlandia
+bendera: Irlandia
+bendera: Polandia
+bendera: Ukraina
+bendera: Rusia
+bendera: Turki
+bendera: Yunani
+bendera: Kanada
+bendera: Meksiko
+bendera: Brasil
+bendera: Argentina
+bendera: Cile
+bendera: Australia
+bendera: Selandia Baru
+bendera: India
+bendera: Indonesia
+bendera: Thailand
+bendera: Vietnam
+bendera: Filipina
+bendera: Malaysia
+bendera: Singapura
+bendera: Arab Saudi
+bendera: Uni Emirat Arab
+bendera: Israel
+bendera: Mesir
+bendera: Afrika Selatan
+bendera: Nigeria
+bendera: Kenya
+bendera: Perserikatan Bangsa-Bangsa
+bendera: Uni Eropa

@@ -15,7 +15,10 @@
 - `KQuadEditor`: 찍은 문서의 꼭짓점을 돋보기를 보며 끌어 맞추는 편집기. 꼭짓점마다 키보드 초점과 TalkBack 옮기기 동작이 있습니다.
 - `KSeekBar`, `KSeekChapter`: 버퍼, 구간 경계, 끄는 동안 뜨는 미리 보기, 경과·남은 시간이 있는 탐색 막대. 시간은 밀리초 `Long`이고 키보드 5초 이동, TalkBack 시간 읽기와 구간 이동 동작을 지원합니다. 호스트가 넘긴 `modifier`(`testTag` 등)는 조절 동작이 있는 노드에 붙습니다. 20초보다 짧은 길이도 접근성 조절로 끝까지 움직이고 소수 한 자리까지 읽습니다.
 - `KChatThread`와 `rememberKChatThreadState`: 메신저 대화 목록. 날짜 구분선, 같은 사람 메시지 묶기, 밀어서 답장과 입력줄 위 인용, 위로 올린 동안 온 '새 메시지 N개' 버튼, 위 끝에서 이전 메시지 불러오기, 실패한 메시지 다시 보내기를 지원하고 TalkBack은 메시지 하나를 한 번에 읽습니다.
-- `KEmojiPicker`와 `rememberKEmojiPickerState`: 분류 탭과 격자가 함께 움직이는 이모지 선택판. 영어와 한국어 이름 검색, 호스트가 저장할 수 있는 최근 목록, 길게 눌러 고르는 피부색을 지원합니다. 이모지 표(`KEmojis`)는 자주 쓰는 약 600개를 코드에 담았습니다.
+- `KEmojiPicker`와 `rememberKEmojiPickerState`: 분류 탭과 격자가 함께 움직이는 이모지 선택판. 이름 검색, 호스트가 저장할 수 있는 최근 목록, 길게 눌러 고르는 피부색을 지원합니다. 이모지 표(`KEmojis`)는 자주 쓰는 약 650개를 코드에 담았습니다.
+- 이모지 이름을 SDK가 지원하는 13개 언어로 읽습니다(`KEmojiNames`, `rememberKEmojiNames`, `KEmojis.names`). 한국어와 영어 밖의 11개 언어는 유니코드 CLDR 49.0.0의 짧은 이름을 assets에 언어마다 한 파일로 두고 처음 쓸 때 읽으며, 지역, 언어, 영어 순으로 물러납니다. 검색은 화면 언어 이름과 영어 이름을 찾습니다. CLDR 자료의 Unicode License v3 고지는 AAR의 `assets/kinetica_emoji/LICENSE-unicode.txt`와 저장소 `NOTICE`에 있습니다.
+- `KEmojiPickerState`를 생성자로 만들어 ViewModel에 둘 수 있습니다. 선택판을 닫았다 열어도 최근 목록과 피부색이 남고, `recentChanges`와 `skinToneChanges`로 바뀐 값을 저장하며, `KEmojiPickerState.Saver`로 직접 저장합니다.
+- `KEmojiPicker`의 `filter`: 호스트가 숨길 이모지를 고릅니다. 남은 이모지가 없는 분류는 탭도 없어집니다.
 - `rememberKFormState`, `KFormRules`, `Modifier.kFormField`, `KFormErrorSummary`: 필드를 이름으로 등록하고 필수, 길이, 정규식, 이메일, 숫자 범위, 같은 값, 전화번호, 직접 만든 규칙, 비동기 규칙을 붙이는 입력 검증입니다. 처음 떠난 뒤부터 오류를 보이고, 제출이 실패하면 첫 오류 칸으로 스크롤해 포커스를 옮기며, 값은 회전 뒤에도 되살립니다.
 - `KPhoneInput`, `KPhoneNumber`, `KPhoneCountries`: 검색할 수 있는 국가 시트, 나라별 자리 묶음 서식, E.164 값, 붙여 넣은 국제 번호 해석이 있는 전화번호 입력란입니다. 번호 표는 라이브러리 안에 있습니다.
 - `rememberKLoadMoreState`와 `kLoadMoreFooter`: `LazyColumn`, 격자, 엇갈린 격자의 끝에서 다음 쪽을 한 번에 하나씩 부르고, 불러오는 중, 실패와 다시 시도, 끝 표시를 바닥글로 보입니다.

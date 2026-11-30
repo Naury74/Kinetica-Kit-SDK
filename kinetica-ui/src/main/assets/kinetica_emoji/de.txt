@@ -1,0 +1,648 @@
+# CLDR 49.0.0 de 647
+grinsendes Gesicht
+grinsendes Gesicht mit großen Augen
+grinsendes Gesicht mit lachenden Augen
+strahlendes Gesicht mit lachenden Augen
+Grinsegesicht mit zugekniffenen Augen
+grinsendes Gesicht mit Schweißtropfen
+sich vor Lachen auf dem Boden wälzen
+Gesicht mit Freudentränen
+leicht lächelndes Gesicht
+umgekehrtes Gesicht
+zwinkerndes Gesicht
+lächelndes Gesicht mit lachenden Augen
+lächelndes Gesicht mit Heiligenschein
+lächelndes Gesicht mit Herzen
+lächelndes Gesicht mit herzförmigen Augen
+überwältigt
+Kuss zuwerfendes Gesicht
+sich die Lippen leckendes Gesicht
+Gesicht mit herausgestreckter Zunge
+zwinkerndes Gesicht mit herausgestreckter Zunge
+irres Gesicht
+Gesicht mit umarmenden Händen
+verlegen kicherndes Gesicht
+ermahnendes Gesicht
+nachdenkendes Gesicht
+salutierendes Gesicht
+Gesicht mit Reißverschlussmund
+neutrales Gesicht
+ausdrucksloses Gesicht
+Gesicht ohne Mund
+süffisant lächelndes Gesicht
+verstimmtes Gesicht
+Augen verdrehendes Gesicht
+Grimassen schneidendes Gesicht
+erleichtertes Gesicht
+nachdenkliches Gesicht
+schläfriges Gesicht
+schlafendes Gesicht
+Gesicht mit Atemschutzmaske
+Gesicht mit Fieberthermometer
+würgendes Gesicht
+schwitzendes Gesicht
+frierendes Gesicht
+schwindeliges Gesicht
+benommenes Gesicht
+explodierender Kopf
+Partygesicht
+lächelndes Gesicht mit Sonnenbrille
+Strebergesicht
+verwundertes Gesicht
+besorgtes Gesicht
+Gesicht mit offenem Mund
+erstauntes Gesicht
+errötetes Gesicht mit großen Augen
+bettelndes Gesicht
+Gesicht, das Tränen zurückhält
+weinendes Gesicht
+heulendes Gesicht
+vor Angst schreiendes Gesicht
+schnaubendes Gesicht
+verärgertes Gesicht
+schmollendes Gesicht
+Gesicht mit Symbolen über dem Mund
+grinsendes Gesicht mit Hörnern
+Totenkopf
+Kothaufen
+Clown-Gesicht
+Gespenst
+Außerirdischer
+Roboter
+grinsende Katze
+sich die Augen zuhaltendes Affengesicht
+winkende Hand
+erhobene Hand von hinten
+erhobene Hand
+vulkanischer Gruß
+OK-Zeichen
+zusammengedrückte Finger
+Victory-Geste
+Hand mit gekreuzten Fingern
+Hand mit gekreuztem Zeigefinger und Daumen
+Ich-liebe-dich-Geste
+Teufelsgruß
+Ruf-mich-an-Handzeichen
+nach links weisender Zeigefinger
+nach rechts weisender Zeigefinger
+nach oben weisender Zeigefinger von hinten
+nach unten weisender Zeigefinger
+nach oben weisender Zeigefinger von vorne
+Daumen hoch
+Daumen runter
+erhobene Faust
+geballte Faust
+klatschende Hände
+zwei erhobene Handflächen
+Hände, die Herz bilden
+offene Hände
+Handflächen nach oben
+Handschlag
+zusammengelegte Handflächen
+schreibende Hand
+angespannter Bizeps
+Augen
+Gehirn
+Baby
+Kind
+Person
+Frau
+Mann
+ältere Person
+Polizist(in)
+IT-Experte/IT-Expertin
+Koch/Köchin
+Student(in)
+Lehrer(in)
+Arzt/Ärztin
+Person mit erhobenem Arm
+Person mit Händen auf dem Kopf
+Person mit überkreuzten Armen
+schulterzuckende Person
+sich an den Kopf fassende Person
+sich verbeugende Person
+laufende Person
+tanzende Frau
+Hundegesicht
+Katzengesicht
+Mäusegesicht
+Hamster
+Hasengesicht
+Fuchs
+Bär
+Panda
+Koala
+Tigergesicht
+Löwe
+Kuhgesicht
+Schweinegesicht
+Frosch
+Affengesicht
+Huhn
+Pinguin
+Vogel
+Küken
+Ente
+Adler
+Eule
+Wolf
+Wildschwein
+Pferdegesicht
+Einhorn
+Biene
+Raupe
+Schmetterling
+Schnecke
+Marienkäfer
+Schildkröte
+Schlange
+T-Rex
+Oktopus
+Tintenfisch
+Krebs
+Tropenfisch
+Fisch
+Delfin
+blasender Wal
+Hai
+Krokodil
+Zebra
+Giraffe
+Elefant
+Igel
+Streifenhörnchen
+Tatzenabdrücke
+Kaktus
+Weihnachtsbaum
+Nadelbaum
+Laubbaum
+Palme
+Spross
+Kräuter
+Glücksklee
+Ahornblatt
+Laub
+Fliegenpilz
+Blumenstrauß
+Tulpe
+Rose
+Hibiskus
+Kirschblüte
+gelbe Blüte
+Sonnenblume
+Sonne mit Gesicht
+Vollmond mit Gesicht
+Mondsichel
+weißer mittelgroßer Stern
+funkelnder Stern
+funkelnde Sterne
+Hochspannung
+Feuer
+Regenbogen
+Sonne
+Sonne hinter Wolke
+Wolke
+Wolke mit Regen
+Wolke mit Blitz und Regen
+Schneeflocke
+Schneemann im Schnee
+Welle
+Tropfen
+grüner Apfel
+roter Apfel
+Birne
+Mandarine
+Zitrone
+Banane
+Wassermelone
+Trauben
+Erdbeere
+Blaubeeren
+Honigmelone
+Kirschen
+Pfirsich
+Mango
+Ananas
+Kokosnuss
+Kiwi
+Tomate
+Avocado
+Aubergine
+Kartoffel
+Karotte
+Maiskolben
+Peperoni
+Gurke
+Blattgemüse
+Brokkoli
+Knoblauch
+Zwiebel
+Croissant
+Brot
+Baguette
+Brezel
+Käsestück
+Ei
+Spiegelei in Bratpfanne
+Pfannkuchen
+Waffel
+Bacon
+Hähnchenschenkel
+Fleischhachse
+Hotdog
+Hamburger
+Pommes frites
+Pizza
+Sandwich
+Taco
+Burrito
+Salat
+Spaghetti
+Schüssel und Essstäbchen
+Topf mit Essen
+Reis mit Curry
+Sushi
+Bento-Box
+Teigtasche
+Reisbällchen
+Reis in Schüssel
+Reiscracker
+frittierte Garnele
+Softeis
+Donut
+Keks
+Geburtstagskuchen
+Torte
+Cupcake
+Schokoladentafel
+Bonbon
+Lutscher
+Honigtopf
+Popcorn
+Heißgetränk
+Teetasse ohne Henkel
+Bubble Tea
+Becher mit Strohhalm
+Bierkrug
+Bierkrüge
+Sektgläser
+Weinglas
+Trinkglas
+Cocktailglas
+Sake-Flasche mit Tasse
+Essstäbchen
+Messer und Gabel
+Fußball
+Basketball
+Football
+Baseball
+Softball
+Tennisball
+Volleyball
+Rugbyball
+Billardkugel
+Tischtennis
+Badminton
+Eishockey
+Golffahne
+Pfeil und Bogen
+Angel mit Fisch
+Boxhandschuh
+Kampfsportanzug
+Schlittschuh
+Ski
+Skateboard
+Snowboarder(in)
+Gewichtheber(in)
+Radfahrer(in)
+Schwimmer(in)
+Person im Lotossitz
+Pokal
+Goldmedaille
+Silbermedaille
+Bronzemedaille
+Sportmedaille
+Militärorden
+Ticket
+Eintrittskarten
+Zirkuszelt
+Masken
+Mischpalette
+Filmklappe
+Mikrofon
+Kopfhörer
+Notenschlüssel
+Musiknote
+Klaviatur
+Trommel
+Saxofon
+Trompete
+Gitarre
+Geige
+Spielwürfel
+Bauer Schach
+Darts
+Bowling
+Gamepad
+Puzzleteil
+Konfettibombe
+Konfettiball
+Luftballon
+Geschenk
+pinke Schleife
+Halloweenkürbis
+Feuerwerk
+Wunderkerze
+Feuerwerkskörper
+Auto
+Taxi
+Wohnmobil
+Bus
+Rennauto
+Polizeiwagen
+Krankenwagen
+Feuerwehrauto
+Lieferwagen
+Traktor
+Motorroller
+Motorrad
+Fahrrad
+Tretroller
+Polizeilicht
+horizontale Verkehrsampel
+Baustellenabsperrung
+Tanksäule
+Bushaltestelle
+Zug
+U-Bahn
+Hochgeschwindigkeitszug mit spitzer Nase
+Straßenbahn
+Flugzeug
+Abflug
+Landung eines Flugzeugs
+Hubschrauber
+Rakete
+fliegende Untertasse
+Segelboot
+Schnellboot
+Passagierschiff
+Anker
+Weltkarte
+Kompass
+schneebedeckter Berg
+Berg
+Vulkan
+Camping
+Strand mit Sonnenschirm
+einsame Insel
+Haus
+Haus mit Garten
+Bürogebäude
+Krankenhaus
+Bank
+Hotel
+Minimarkt
+Schule
+Schloss
+Tokyo Tower
+Freiheitsstatue
+Kirche
+Moschee
+Springbrunnen
+Riesenrad
+Achterbahn
+Sternenhimmel
+Abendstimmung in der Stadt
+Sonnenaufgang über dem Meer
+Brücke vor Nachthimmel
+Globus mit Europa und Afrika
+Globus mit Asien und Australien
+Armbanduhr
+Mobiltelefon
+Laptop
+Tastatur
+Desktopcomputer
+Drucker
+Computermaus
+Diskette
+CD
+Fotoapparat
+Fotoapparat mit Blitz
+Videokamera
+Filmkamera
+Fernseher
+Radio
+Wecker
+laufende Sanduhr
+Batterie
+Netzstecker
+Glühbirne
+Taschenlampe
+Kerze
+Geldschein mit Flügeln
+Dollar-Banknote
+Geldsack
+Kreditkarte
+Edelstein
+Schraubenschlüssel
+Hammer
+Hammer und Schraubenschlüssel
+Zahnrad
+Magnet
+Schlüssel
+geschlossenes Schloss
+Tür
+Bett
+Sofa und Lampe
+Teddybär
+Einkaufswagen
+Schulranzen
+Brille
+T-Shirt
+Jeans
+Kleid
+Sportschuh
+Stöckelschuh
+Krone
+Zylinder
+Lippenstift
+Ring
+geschlossener Regenschirm
+Regenschirm
+Bücherstapel
+offenes Buch
+Papier und Bleistift
+Bleistift
+Kugelschreiber
+Büroklammer
+Reißzwecke
+Kalender
+Balkendiagramm
+Aufwärtstrend
+Abwärtstrend
+Ordner
+Paket
+Briefkasten
+Briefumschlag
+E-Mail
+Glocke
+Megafon
+Lupe nach links
+Kapsel
+Spritze
+Reagenzglas
+Mikroskop
+Teleskop
+Besen
+Küchenrolle
+Seife
+Badewanne
+Papierkorb
+rotes Herz
+oranges Herz
+gelbes Herz
+grünes Herz
+blaues Herz
+lila Herz
+schwarzes Herz
+weißes Herz
+braunes Herz
+pinkes Herz
+hellblaues Herz
+gebrochenes Herz
+Herz als Ausrufezeichen
+zwei Herzen
+kreisende Herzen
+schlagendes Herz
+wachsendes Herz
+funkelndes Herz
+Herz mit Pfeil
+Herz mit Schleife
+100 Punkte
+Ärger
+Zusammenstoß
+schwindlig
+Sprechblase mit drei Punkten
+Gedankenblase
+Schlafen
+weißes Häkchen
+abgehaktes Kästchen
+kräftiges Häkchen
+Kreuzzeichen
+angekreuztes Kästchen
+plus
+minus
+geteilt durch
+mal
+rotes Fragezeichen
+weißes Fragezeichen
+rotes Ausrufezeichen
+doppeltes Ausrufezeichen
+Ausrufe- und Fragezeichen
+Warnung
+Verboten
+Zutritt verboten
+Minderjährige verboten
+Recycling-Symbol
+Pfeile gegen den Uhrzeigersinn
+Wiederholen
+Wiedergabe
+Pause
+Stopp
+Doppelpfeile nach rechts
+Pfeil nach oben
+Pfeil nach unten
+Pfeil nach links
+Pfeil nach rechts
+roter Punkt
+oranger Punkt
+gelber Punkt
+grüner Punkt
+blauer Punkt
+lila Punkt
+schwarzer Punkt
+weißer Punkt
+rotes Quadrat
+grünes Quadrat
+blaues Quadrat
+große orangefarbene Raute
+große blaue Raute
+hohler roter Kreis
+Großbuchstaben OK in blauem Quadrat
+Wort „New“ in blauem Quadrat
+Wort „Cool“ in blauem Quadrat
+Wort „Free“ in blauem Quadrat
+SOS-Zeichen
+TOP-Pfeil
+Copyright
+Registered-Trademark
+Markenzeichen
+Taste: #
+Taste: 1
+Taste: 2
+Taste: 3
+Taste: 10
+Friedenszeichen
+Yin und Yang
+Widder (Sternzeichen)
+Stier (Sternzeichen)
+Symbol „Geldautomat“
+WC
+Symbol „Rollstuhl“
+Großbuchstabe P in blauem Quadrat
+Zielflagge
+Wimpel
+überkreuzte Flaggen
+schwarze Flagge
+weiße Flagge
+Regenbogenflagge
+Piratenflagge
+Flagge: Südkorea
+Flagge: Vereinigte Staaten
+Flagge: Japan
+Flagge: China
+Flagge: Taiwan
+Flagge: Sonderverwaltungsregion Hongkong
+Flagge: Vereinigtes Königreich
+Flagge: Frankreich
+Flagge: Deutschland
+Flagge: Italien
+Flagge: Spanien
+Flagge: Portugal
+Flagge: Niederlande
+Flagge: Belgien
+Flagge: Schweiz
+Flagge: Österreich
+Flagge: Schweden
+Flagge: Norwegen
+Flagge: Dänemark
+Flagge: Finnland
+Flagge: Irland
+Flagge: Polen
+Flagge: Ukraine
+Flagge: Russland
+Flagge: Türkei
+Flagge: Griechenland
+Flagge: Kanada
+Flagge: Mexiko
+Flagge: Brasilien
+Flagge: Argentinien
+Flagge: Chile
+Flagge: Australien
+Flagge: Neuseeland
+Flagge: Indien
+Flagge: Indonesien
+Flagge: Thailand
+Flagge: Vietnam
+Flagge: Philippinen
+Flagge: Malaysia
+Flagge: Singapur
+Flagge: Saudi-Arabien
+Flagge: Vereinigte Arabische Emirate
+Flagge: Israel
+Flagge: Ägypten
+Flagge: Südafrika
+Flagge: Nigeria
+Flagge: Kenia
+Flagge: Vereinte Nationen
+Flagge: Europäische Union

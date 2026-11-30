@@ -46,9 +46,12 @@ import com.naury.kinetica.ui.KChatSender
 import com.naury.kinetica.ui.KChatSide
 import com.naury.kinetica.ui.KChatStatus
 import com.naury.kinetica.ui.KChatThread
+import com.naury.kinetica.ui.KEmoji
+import com.naury.kinetica.ui.KEmojiCategory
 import com.naury.kinetica.ui.KEmojiPicker
 import com.naury.kinetica.ui.KEmojiPickerState
 import com.naury.kinetica.ui.KReactionPicker
+import com.naury.kinetica.ui.KToggleChip
 import com.naury.kinetica.ui.KVariant
 import com.naury.kinetica.ui.LocalKineticaContentColor
 import com.naury.kinetica.ui.kClickable
@@ -200,13 +203,22 @@ private fun EmojiPanel(draft: TextFieldState, picker: KEmojiPickerState) {
 private fun EmojiPickerCard() {
     val picker = rememberKEmojiPickerState(initialRecent = listOf("👍", "🎉", "❤️"))
     var last by remember { mutableStateOf<String?>(null) }
+    var hideFlags by rememberSaveable { mutableStateOf(false) }
     DemoCard(
         DEMO_SOURCE,
         "이모지 선택판",
-        "분류 탭과 격자가 함께 움직이고, 한국어나 영어 이름으로 찾습니다. 손과 사람 이모지는 길게 눌러 피부색을 고르고, 고른 피부색이 기본이 됩니다. " +
-            "최근 쓴 이모지는 상태가 들고 있어 앱이 저장할 수 있습니다.",
+        "분류 탭과 격자가 함께 움직이고, 화면 언어 이름이나 영어 이름으로 찾습니다. 일본어, 중국어, 독일어 등 11개 언어는 유니코드 CLDR 이름을 읽습니다. " +
+            "손과 사람 이모지는 길게 눌러 피부색을 고르고, 고른 피부색이 기본이 됩니다. 최근 쓴 이모지와 피부색은 상태가 들고 있어 앱이 저장할 수 있습니다. " +
+            "깃발을 숨기면 깃발 탭도 사라집니다.",
     ) {
-        KEmojiPicker({ last = it }, Modifier.fillMaxWidth().height(PICKER_HEIGHT), state = picker)
+        KToggleChip("깃발 숨기기", hideFlags, { hideFlags = it })
+        val noFlags: (KEmoji) -> Boolean = { it.category != KEmojiCategory.Flags }
+        KEmojiPicker(
+            { last = it },
+            Modifier.fillMaxWidth().height(PICKER_HEIGHT),
+            state = picker,
+            filter = if (hideFlags) noFlags else null,
+        )
         Note("고른 이모지: ${last ?: "없음"}   최근 ${picker.recent.size}개")
     }
 }

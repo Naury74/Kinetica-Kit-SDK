@@ -1612,8 +1612,10 @@ KChatInput(draft, { draft = it }, onSend = { draft = "" }, placeholder = "메시
 | --- | --- | --- |
 | `KChatThread` + `rememberKChatThreadState()` | `KChatBubble`, `KTypingIndicator`, `KChatReplyPreview`를 엮은 메신저 대화 목록. 아래가 가장 새 메시지이고 날이 바뀌면 구분선을 넣는다. 같은 사람이 3분 안에 이어 보낸 메시지는 묶어서 아바타는 묶음 끝에, 이름은 묶음 처음에 둔다 | `messages`(오래된 것부터), `input`, `showSenderNames`, `typing`, `onLoadEarlier`, `loadingEarlier`, `onMessageLongClick`, `onRetry`, `bubbleContent` |
 | `KChatReplyPreview` | 입력줄 위 답장 인용. `KChatThread`는 `input`이 있으면 알아서 그리므로 입력줄을 따로 배치할 때만 쓴다 | `quote`, `onCancel` |
-| `KEmojiPicker` + `rememberKEmojiPickerState()` | 검색창, 분류 탭, 이모지 격자. 격자를 스크롤하면 탭이 따라가고 탭을 누르면 그 분류로 옮긴다. 손과 사람 이모지는 길게 눌러 피부색을 고른다 | `onSelect`, `state`, `searchable`, `cellSize` |
-| `KEmojis` | 내장 이모지 표(자주 쓰는 약 600개). 분류별 목록, 이름 검색, 피부색을 입힌 글자로 찾기 | `all`, `inCategory`, `search`, `find` |
+| `KEmojiPicker` + `rememberKEmojiPickerState()` | 검색창, 분류 탭, 이모지 격자. 격자를 스크롤하면 탭이 따라가고 탭을 누르면 그 분류로 옮긴다. 손과 사람 이모지는 길게 눌러 피부색을 고른다 | `onSelect`, `state`, `searchable`, `cellSize`, `filter` |
+| `KEmojiPickerState` | 최근 목록, 피부색, 검색어, 격자 스크롤 자리. 생성자로 ViewModel에 만들면 선택판을 닫았다 열어도 남는다 | `recent`, `skinTone`, `recentChanges`, `skinToneChanges`, `Saver` |
+| `KEmojis` | 내장 이모지 표(자주 쓰는 약 650개). 분류별 목록, 이름 검색, 피부색을 입힌 글자로 찾기, 언어별 이름 | `all`, `inCategory`, `search`, `find`, `names` |
+| `KEmojiNames`, `rememberKEmojiNames()` | 화면 언어의 이모지 이름. 호스트가 반응 목록처럼 자기 화면에서 이모지 이름을 읽힐 때 쓴다 | `names[emoji]`, `languageTag` |
 
 메시지는 호스트 데이터를 그대로 넘기지 않고 `KChatMessage`에 화면에 필요한 값만 옮겨 담는다. `key`는 `LazyColumn` 키로 쓰므로 String이나 Long처럼 `Bundle`에 넣을 수 있는 값이어야 한다.
 `text`는 사진처럼 다른 내용을 `bubbleContent`로 그릴 때도 TalkBack과 답장 인용이 읽으므로 '사진' 같은 설명을 넣는다.
@@ -1648,21 +1650,35 @@ KChatThread(
 - TalkBack은 메시지 하나를 '민지, 내일 몇 시에 볼까요?, 오후 2:14'처럼 보낸 사람, 내용, 시각, 상태 순서로 한 번에 읽는다. 답장, 인용한 메시지로 이동, 옵션 더보기, 다시 보내기는 사용자 정의 동작이다. 날짜 구분선은 제목이라 제목 단위로 건너뛸 수 있다.
 
 `KEmojiPicker`는 격자라서 높이가 정해진 자리에 넣는다. 바텀 시트 안이면 `Modifier.height(360.dp)`처럼 높이를 주고, 입력줄 아래에 붙이면 키보드 높이쯤으로 둔다.
-최근 목록은 상태가 들고 있으므로 앱을 다시 켜도 남기려면 `recent`를 저장했다가 `initialRecent`로 돌려준다.
+`rememberKEmojiPickerState()`는 화면 회전에는 남지만 선택판을 담은 시트를 닫는 것처럼 부른 자리가 구성에서 빠지면 사라진다.
+열고 닫아도 최근 목록과 피부색을 지키려면 `KEmojiPickerState`를 ViewModel에 만들어 넘기고, 앱을 다시 켜도 남기려면 바뀔 때 저장했다가 생성자로 돌려준다.
 
 ```kotlin
-val picker = rememberKEmojiPickerState(initialRecent = prefs.recentEmoji)
-LaunchedEffect(picker) { snapshotFlow { picker.recent.toList() }.collect { prefs.recentEmoji = it } }
+class ChatViewModel(private val prefs: EmojiPrefs) : ViewModel() {
+    val emoji = KEmojiPickerState(initialRecent = prefs.recent, skinTone = prefs.skinTone)
+
+    init {
+        // 두 흐름은 모으기 시작할 때 지금 값을 먼저 내보내므로 첫 값은 건너뛴다.
+        viewModelScope.launch { emoji.recentChanges.drop(1).collect { prefs.recent = it } }
+        viewModelScope.launch { emoji.skinToneChanges.drop(1).collect { prefs.skinTone = it } }
+    }
+}
+
 KEmojiPicker(
     onSelect = { emoji -> draft.edit { insert(selection.start, emoji) } },
     modifier = Modifier.fillMaxWidth().height(300.dp),
-    state = picker,
+    state = viewModel.emoji,
+    filter = { it.category != KEmojiCategory.Flags },
 )
 ```
 
-- 검색은 영어 이름과 한국어 이름을 모두 찾고 대소문자와 띄어쓰기를 가리지 않는다. 이모지 글자를 그대로 넣어도 찾는다.
+- `filter`가 false를 돌려준 이모지는 분류, 검색 결과, 최근 목록 어디에도 나오지 않는다. 남은 이모지가 없는 분류는 탭과 머리글이 없어진다. 표에 없는 글자를 최근 목록에 넣었다면 거르지 않는다.
+- `KEmojiPickerState.Saver`는 `rememberSaveable`이나 `SavedStateHandle`에 상태를 직접 넣을 때 쓴다. 최근 목록, 최대 개수, 피부색, 검색어, 격자 스크롤 자리를 남긴다.
+- 검색은 화면 언어 이름과 영어 이름을 함께 찾고 대소문자와 띄어쓰기를 가리지 않는다. 한국어 화면이면 한국어 이름을 찾는다. 이모지 글자를 그대로 넣어도 찾는다. `KEmojis.search(query)`처럼 `names`를 주지 않으면 영어와 한국어 이름을 찾는다.
 - 손과 사람 이모지는 칸 아래 끝에 작은 삼각형이 있다. 길게 눌러 피부색을 고르면 그 색이 `skinTone`이 되어 다음부터는 그냥 눌러도 그 색으로 고른다. TalkBack에서는 길게 누르기 동작('피부색 선택')으로 연다. 분류 탭이 화면 폭에 다 들어가지 않으면 탭마다 48dp를 지키고 탭 줄을 가로로 스크롤한다.
-- TalkBack은 칸마다 이모지 이름을 읽는다. 이름은 한국어 화면에서 한국어, 그 밖의 언어에서는 영어다.
+- TalkBack은 칸마다 이모지 이름을 화면 언어로 읽는다. 한국어와 영어는 내장 이름이고 일본어, 중국어 간체와 번체, 독일어, 스페인어, 프랑스어, 포르투갈어(브라질), 러시아어, 인도네시아어, 태국어, 베트남어는 유니코드 CLDR 49의 짧은 이름이다. 중국어는 번체 글자이거나 대만, 홍콩, 마카오 지역이면 번체를 쓴다. 지역이 맞는 이름이 없으면 언어 이름을, 언어 이름도 없으면 영어 이름을 읽는다.
+- 언어별 이름은 `kinetica-ui` AAR의 `assets/kinetica_emoji/<언어>.txt`에 있고 그 언어가 처음 필요할 때 한 번만 읽는다. 11개 언어 파일과 라이선스 문구를 합쳐 AAR이 약 48KB 커지고(풀면 약 135KB), 앱 메모리에는 쓰는 언어만 올라간다. assets는 R8이 지우지 않으므로 선택판을 쓰지 않는 앱은 `androidResources.ignoreAssetsPattern`으로 `kinetica_emoji`를 뺄 수 있고, 그러면 이름은 영어로 물러난다. 이름 파일은 `kinetica-ui/tools/generate_emoji_names.py`가 CLDR JSON 묶음(`cldr-annotations-full`, `cldr-annotations-derived-full` 49.0.0)에서 만든다.
+- CLDR 자료는 Unicode License v3를 따른다. 저작권과 허가 문구는 같은 폴더의 `LICENSE-unicode.txt`로 AAR에 함께 들어가 앱에도 실리고, 저장소 `NOTICE`에도 적었다. 앱의 오픈 소스 고지 화면에 넣을 때는 이 파일을 쓴다.
 - 내장 표는 리소스 크기를 줄이려고 유니코드 15 전체가 아니라 자주 쓰는 대표 세트만 담았다. 더 많은 이모지가 필요하면 `KReactionPicker`처럼 직접 고른 목록을 쓰거나 표에 없는 글자를 입력란에 그대로 넣는다.
 
 ### AI 채팅

@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -59,7 +58,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.util.Locale
 import kotlinx.coroutines.launch
 
 /** [KEmojiPicker]의 기본값 */
@@ -77,7 +75,13 @@ public object KEmojiPickerDefaults {
  *
  * 손과 사람 이모지는 칸 아래 끝에 작은 삼각형이 있고, 길게 누르면 피부색 6가지를 고르는 판이 뜬다. 고른 피부색은
  * [KEmojiPickerState.skinTone]이 되어 다음부터 그냥 눌러도 그 색으로 고른다. TalkBack은 칸마다 이모지 이름을 읽고,
- * 피부색은 길게 누르기 동작('피부색 선택')으로 고른다. 분류 탭이 화면 폭에 다 들어가지 않으면 탭 줄을 가로로 스크롤한다. 이름은 한국어 화면에서 한국어, 그 밖에서는 영어다.
+ * 피부색은 길게 누르기 동작('피부색 선택')으로 고른다. 분류 탭이 화면 폭에 다 들어가지 않으면 탭 줄을 가로로 스크롤한다.
+ *
+ * 이름은 화면 언어를 따른다. 한국어와 영어는 내장 이름, 일본어, 중국어(간체, 번체), 독일어, 스페인어, 프랑스어, 포르투갈어(브라질),
+ * 러시아어, 인도네시아어, 태국어, 베트남어는 유니코드 CLDR 짧은 이름이고 그 밖의 언어는 영어다. 검색은 화면 언어 이름과 영어 이름을 함께 본다.
+ *
+ * 선택판을 시트처럼 열고 닫는 자리에 두면 [rememberKEmojiPickerState]는 닫을 때 사라지므로, 최근 목록과 피부색을 지키려면
+ * [KEmojiPickerState]를 ViewModel 같은 곳에 만들어 [state]로 넘긴다.
  *
  * 격자라서 높이가 정해진 자리에 넣어야 한다. 바텀 시트 안이면 `Modifier.height(360.dp)`처럼 높이를 준다.
  *
@@ -88,6 +92,9 @@ public object KEmojiPickerDefaults {
  *
  * @param searchable false면 검색창을 두지 않는다.
  * @param cellSize 격자 칸 최소 크기. 0 이하면 [IllegalArgumentException]을 던진다.
+ * @param filter 보여 줄 이모지를 고른다. false를 돌려준 이모지는 분류, 검색 결과, 최근 목록 어디에도 나오지 않고,
+ * 남은 이모지가 없는 분류는 탭과 머리글을 두지 않는다. 깃발을 빼려면 `{ it.category != KEmojiCategory.Flags }`처럼 쓴다.
+ * null이면 모두 보여 준다.
  */
 @Composable
 public fun KEmojiPicker(
@@ -97,12 +104,13 @@ public fun KEmojiPicker(
     searchable: Boolean = true,
     cellSize: Dp = KEmojiPickerDefaults.CellSize,
     surface: SurfaceStyle = KineticaTheme.surface,
+    filter: ((KEmoji) -> Boolean)? = null,
 ) {
     require(cellSize > 0.dp) { "cellSize는 0보다 커야 합니다." }
-    val locale = LocalConfiguration.current.locales.get(0) ?: Locale.ROOT
+    val names = rememberKEmojiNames()
     val query = state.query
     val recent = state.recent.toList()
-    val sections = remember(recent, query) { emojiSections(recent, query) }
+    val sections = remember(recent, query, names, filter) { emojiSections(recent, query, names, filter) }
     val pick by rememberUpdatedState(onSelect)
     val choose: (String) -> Unit = { emoji ->
         state.record(emoji)
@@ -129,7 +137,7 @@ public fun KEmojiPicker(
                     style = TextStyle(color = surface.muted(MUTED_ALPHA), fontSize = 15.sp, textAlign = TextAlign.Center),
                 )
             } else {
-                EmojiGrid(sections, state, EmojiCellLook(cellSize, locale, surface, choose))
+                EmojiGrid(sections, state, EmojiCellLook(cellSize, names, surface, choose))
             }
         }
     }
@@ -146,10 +154,20 @@ internal class EmojiCell(val text: String, val emoji: KEmoji?, val category: KEm
 /** 격자 칸 목록과 분류마다 머리글이 놓인 자리 */
 internal class EmojiSections(val cells: List<EmojiItem>, val headers: List<Pair<KEmojiCategory, Int>>)
 
-/** 최근 목록과 검색어로 격자 칸을 만든다. 검색어가 있으면 머리글 없이 결과만 둔다. */
-internal fun emojiSections(recent: List<String>, query: String): EmojiSections {
+/**
+ * 최근 목록과 검색어로 격자 칸을 만든다. 검색어가 있으면 머리글 없이 결과만 둔다.
+ * [filter]가 거른 이모지는 빼고, 빈 분류는 머리글도 두지 않는다. 표에 없는 최근 글자는 거를 수 없으므로 그대로 둔다.
+ */
+internal fun emojiSections(
+    recent: List<String>,
+    query: String,
+    names: KEmojiNames? = null,
+    filter: ((KEmoji) -> Boolean)? = null,
+): EmojiSections {
+    val shown: (KEmoji) -> Boolean = filter ?: { true }
     if (query.isNotBlank()) {
-        return EmojiSections(KEmojis.search(query).map { EmojiCell(it.value, it, it.category) }, emptyList())
+        val found = KEmojis.search(query, names).filter(shown)
+        return EmojiSections(found.map { EmojiCell(it.value, it, it.category) }, emptyList())
     }
     val cells = ArrayList<EmojiItem>(KEmojis.all.size + recent.size + KEmojiCategory.entries.size)
     val headers = ArrayList<Pair<KEmojiCategory, Int>>()
@@ -159,8 +177,12 @@ internal fun emojiSections(recent: List<String>, query: String): EmojiSections {
         cells += EmojiHeader(category)
         cells += items
     }
-    section(KEmojiCategory.Recent, recent.map { EmojiCell(it, KEmojis.find(it), KEmojiCategory.Recent) })
-    val byCategory = KEmojis.all.groupBy { it.category }
+    val recentCells = recent.mapNotNull { text ->
+        val emoji = KEmojis.find(text)
+        if (emoji != null && !shown(emoji)) null else EmojiCell(text, emoji, KEmojiCategory.Recent)
+    }
+    section(KEmojiCategory.Recent, recentCells)
+    val byCategory = KEmojis.all.filter(shown).groupBy { it.category }
     KEmojiCategory.entries.forEach { category ->
         byCategory[category]?.let { list -> section(category, list.map { EmojiCell(it.value, it, category) }) }
     }
@@ -172,7 +194,7 @@ internal fun visibleCategory(headers: List<Pair<KEmojiCategory, Int>>, firstVisi
     headers.lastOrNull { it.second <= firstVisible }?.first ?: headers.firstOrNull()?.first
 
 /** 칸을 그리는 고정 값 */
-private class EmojiCellLook(val size: Dp, val locale: Locale, val surface: SurfaceStyle, val choose: (String) -> Unit)
+private class EmojiCellLook(val size: Dp, val names: KEmojiNames, val surface: SurfaceStyle, val choose: (String) -> Unit)
 
 @Composable
 private fun EmojiTabs(sections: EmojiSections, state: KEmojiPickerState, surface: SurfaceStyle) {
@@ -293,7 +315,7 @@ private fun EmojiCellBox(cell: EmojiCell, state: KEmojiPickerState, look: EmojiC
     val emoji = cell.emoji?.takeIf { it.supportsSkinTone && cell.category != KEmojiCategory.Recent }
     val tones = emoji != null
     val shown = emoji?.withSkinTone(state.skinTone) ?: cell.text
-    val name = cell.emoji?.label(look.locale) ?: cell.text
+    val name = cell.emoji?.let { look.names[it] } ?: cell.text
     val toneLabel = stringResource(R.string.kinetica_ui_emoji_skin_tone)
     val haptic = kHapticFeedback()
     val mark = look.surface.muted(MUTED_ALPHA)
@@ -366,7 +388,7 @@ private fun SkinTonePopup(emoji: KEmoji, visible: Boolean, state: KEmojiPickerSt
             Row(Modifier.padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 KEmojiSkinTone.entries.forEachIndexed { i, tone ->
                     val text = emoji.withSkinTone(tone)
-                    val label = "${emoji.label(look.locale)}, ${toneNames[i]}"
+                    val label = "${look.names[emoji]}, ${toneNames[i]}"
                     Box(
                         Modifier
                             .size(look.size)

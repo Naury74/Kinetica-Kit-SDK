@@ -1702,7 +1702,6 @@ public final class com/naury/kinetica/ui/KEmoji {
 	public final fun getSupportsSkinTone ()Z
 	public final fun getValue ()Ljava/lang/String;
 	public fun hashCode ()I
-	public final fun label (Ljava/util/Locale;)Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 	public final fun withSkinTone (Lcom/naury/kinetica/ui/KEmojiSkinTone;)Ljava/lang/String;
 }
@@ -1723,7 +1722,15 @@ public final class com/naury/kinetica/ui/KEmojiCategory : java/lang/Enum {
 }
 
 public final class com/naury/kinetica/ui/KEmojiKt {
+	public static final fun rememberKEmojiNames (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/KEmojiNames;
 	public static final fun rememberKEmojiPickerState (Ljava/util/List;ILcom/naury/kinetica/ui/KEmojiSkinTone;Landroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/ui/KEmojiPickerState;
+}
+
+public final class com/naury/kinetica/ui/KEmojiNames {
+	public static final field $stable I
+	public final fun get (Lcom/naury/kinetica/ui/KEmoji;)Ljava/lang/String;
+	public final fun getLanguageTag ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/naury/kinetica/ui/KEmojiPickerDefaults {
@@ -1734,19 +1741,29 @@ public final class com/naury/kinetica/ui/KEmojiPickerDefaults {
 }
 
 public final class com/naury/kinetica/ui/KEmojiPickerKt {
-	public static final fun KEmojiPicker-WH-ejsw (Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KEmojiPickerState;ZFLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun KEmojiPicker-iHT-50w (Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KEmojiPickerState;ZFLcom/naury/kinetica/ui/SurfaceStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/naury/kinetica/ui/KEmojiPickerState {
 	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/ui/KEmojiPickerState$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;ILcom/naury/kinetica/ui/KEmojiSkinTone;)V
+	public synthetic fun <init> (Ljava/util/List;ILcom/naury/kinetica/ui/KEmojiSkinTone;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun clearRecent ()V
 	public final fun getMaxRecent ()I
 	public final fun getQuery ()Ljava/lang/String;
 	public final fun getRecent ()Ljava/util/List;
+	public final fun getRecentChanges ()Lkotlinx/coroutines/flow/Flow;
 	public final fun getSkinTone ()Lcom/naury/kinetica/ui/KEmojiSkinTone;
+	public final fun getSkinToneChanges ()Lkotlinx/coroutines/flow/Flow;
 	public final fun record (Ljava/lang/String;)V
 	public final fun setQuery (Ljava/lang/String;)V
 	public final fun setSkinTone (Lcom/naury/kinetica/ui/KEmojiSkinTone;)V
+}
+
+public final class com/naury/kinetica/ui/KEmojiPickerState$Companion {
+	public final fun getSaver ()Landroidx/compose/runtime/saveable/Saver;
 }
 
 public final class com/naury/kinetica/ui/KEmojiSkinTone : java/lang/Enum {
@@ -1767,7 +1784,9 @@ public final class com/naury/kinetica/ui/KEmojis {
 	public final fun find (Ljava/lang/String;)Lcom/naury/kinetica/ui/KEmoji;
 	public final fun getAll ()Ljava/util/List;
 	public final fun inCategory (Lcom/naury/kinetica/ui/KEmojiCategory;)Ljava/util/List;
-	public final fun search (Ljava/lang/String;)Ljava/util/List;
+	public final fun names (Landroid/content/Context;Ljava/util/Locale;)Lcom/naury/kinetica/ui/KEmojiNames;
+	public final fun search (Ljava/lang/String;Lcom/naury/kinetica/ui/KEmojiNames;)Ljava/util/List;
+	public static synthetic fun search$default (Lcom/naury/kinetica/ui/KEmojis;Ljava/lang/String;Lcom/naury/kinetica/ui/KEmojiNames;ILjava/lang/Object;)Ljava/util/List;
 }
 
 public final class com/naury/kinetica/ui/KEmptyIconKind : java/lang/Enum {

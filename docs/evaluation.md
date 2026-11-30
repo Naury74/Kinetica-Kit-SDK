@@ -205,6 +205,7 @@ V=1.0.0-alpha08-hygiene
 
 - R8이 쓰지 않는 코드를 지우므로 크기는 모듈 수보다 실제로 쓰는 컴포넌트 수를 따라 늘어납니다. 테마와 버튼만 쓰면 dex가 약 120 KB, 10개를 쓰면 약 520 KB 늘어납니다.
 - 리소스 몫의 대부분은 13개 언어 문자열입니다. `androidResources.localeFilters`로 앱 언어만 남기면 APK가 약 230 KB 줄어듭니다. 문자열 표는 APK 안에서 압축하지 않고 두지만 내려받을 때는 압축되므로, 내려받기 크기는 약 20 KB만 줄어듭니다.
+- 1.0.0-alpha08부터 `KEmojiPicker`의 11개 언어 이모지 이름(CLDR)이 `assets/kinetica_emoji`에 들어 APK가 압축해 약 48 KB 늘어납니다(위 표는 그 전에 잰 값). assets는 R8과 `localeFilters`가 지우지 않으므로, 이모지 선택판을 안 쓰거나 영어와 한국어 이름만 쓰는 앱은 `androidResources.ignoreAssetsPattern`으로 `kinetica_emoji`를 뺄 수 있습니다. 빼면 이름은 영어로 물러납니다. 오픈 소스 고지에 쓸 `LICENSE-unicode.txt`도 같은 폴더에 있으니 함께 빠집니다.
 - 알림 모듈은 진입점 하나만 쓰면 3 KB 안팎입니다. 실제 알림 내용을 만들면 그만큼 더 늘어납니다.
 
 다시 재려면 아래를 실행합니다. 측정용 버전(`1.0.0-alpha08-size`)으로 mavenLocal에 올리므로 루트의 `KINETICA_VERSION`을 덮어쓰지 않습니다.
