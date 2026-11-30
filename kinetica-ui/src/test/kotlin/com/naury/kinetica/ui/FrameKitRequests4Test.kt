@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -156,5 +157,22 @@ class FrameKitRequests4Test {
         val narrow = RangeModel(0f..100f, steps = 0, minRange = 20f)
         assertThat(narrow.moved(50f..55f, isStart = false, value = 56f)).isEqualTo(50f..70f)
         assertThat(narrow.moved(90f..95f, isStart = false, value = 96f)).isEqualTo(80f..100f)
+    }
+
+    @Test
+    fun `kCustomActions는 앞에서부터 한도까지만 달고 빈 목록이면 달지 않는다`() {
+        val actions = List(40) { i -> CustomAccessibilityAction("동작 $i") { true } }
+        assertThat(actions.kFitted()).hasSize(KAccessibilityActions.MAX_PER_NODE)
+        assertThat(actions.kFitted().first().label).isEqualTo("동작 0")
+        compose.setContent {
+            Column {
+                Box(Modifier.size(48.dp).testTag("many").kCustomActions(actions))
+                Box(Modifier.size(48.dp).testTag("none").kCustomActions(emptyList()))
+            }
+        }
+        val labels = compose.onNodeWithTag("many").fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
+        assertThat(labels).hasSize(32)
+        assertThat(labels.last()).isEqualTo("동작 31")
+        compose.onNodeWithTag("none").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.CustomActions))
     }
 }

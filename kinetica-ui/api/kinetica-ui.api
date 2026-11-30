@@ -282,6 +282,17 @@ public final class com/naury/kinetica/ui/ImagePaletteKt {
 	public static final fun rememberImagePalette (Landroidx/compose/ui/graphics/ImageBitmap;Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/KImagePalette;
 }
 
+public final class com/naury/kinetica/ui/KAccessibilityActions {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/naury/kinetica/ui/KAccessibilityActions;
+	public static final field MAX_PER_NODE I
+}
+
+public final class com/naury/kinetica/ui/KAccessibilityActionsKt {
+	public static final fun kCustomActions (Landroidx/compose/ui/Modifier;Ljava/util/List;)Landroidx/compose/ui/Modifier;
+	public static final fun kFitted (Ljava/util/List;)Ljava/util/List;
+}
+
 public final class com/naury/kinetica/ui/KActionSheetKt {
 	public static final fun KActionSheet (ZLkotlin/jvm/functions/Function0;Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lcom/naury/kinetica/ui/KSheetPresentation;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
 }

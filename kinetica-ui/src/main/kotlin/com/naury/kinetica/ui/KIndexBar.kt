@@ -148,7 +148,7 @@ public fun KIndexBar(
                                 true
                             }
                         }
-                        if (actions.size <= MAX_CUSTOM_ACTIONS) customActions = actions
+                        if (actions.size <= KAccessibilityActions.MAX_PER_NODE) customActions = actions
                     }
                     .background(ink.copy(alpha = if (touch.active != null) TOUCH_BACK else 0f), RoundedCornerShape(BAR_WIDTH / 2))
                     .indexGestures(labels.size, touch) { i ->

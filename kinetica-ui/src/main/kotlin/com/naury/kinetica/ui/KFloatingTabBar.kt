@@ -387,7 +387,7 @@ private fun CollapsedCapsule(
                                 state.expand()
                                 true
                             }
-                            customActions = actions.fitted()
+                            customActions = actions.kFitted()
                         }
                 } else {
                     Modifier.clearAndSetSemantics { }

@@ -210,7 +210,7 @@ public fun SwipeActionsRow(
                         perform(action, side, false)
                         true
                     }
-                }.fitted()
+                }.kFitted()
             }
             .draggable(
                 rememberDraggableState { delta ->
