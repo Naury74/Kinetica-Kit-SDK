@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_zoom_canvas">編輯畫布</string>
+    <string name="kinetica_ui_zoom_canvas_state">縮放 %1$d%%</string>
+    <string name="kinetica_ui_zoom_canvas_fit">符合螢幕</string>
+    <string name="kinetica_ui_zoom_canvas_pan_up">向上捲動</string>
+    <string name="kinetica_ui_zoom_canvas_pan_down">向下捲動</string>
+    <string name="kinetica_ui_zoom_canvas_pan_left">向左捲動</string>
+    <string name="kinetica_ui_zoom_canvas_pan_right">向右捲動</string>
+    <string name="kinetica_ui_transform_state">大小 %1$d%%，旋轉 %2$d 度</string>
+    <string name="kinetica_ui_transform_bigger">放大</string>
+    <string name="kinetica_ui_transform_smaller">縮小</string>
+    <string name="kinetica_ui_transform_rotate_left">向左旋轉 %1$d 度</string>
+    <string name="kinetica_ui_transform_rotate_right">向右旋轉 %1$d 度</string>
+    <string name="kinetica_ui_transform_duplicate">複製</string>
+    <string name="kinetica_ui_transform_delete">刪除</string>
+    <string name="kinetica_ui_transform_select">選取</string>
+</resources>

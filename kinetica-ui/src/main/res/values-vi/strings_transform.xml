@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_zoom_canvas">Vùng chỉnh sửa</string>
+    <string name="kinetica_ui_zoom_canvas_state">Thu phóng %1$d%%</string>
+    <string name="kinetica_ui_zoom_canvas_fit">Vừa màn hình</string>
+    <string name="kinetica_ui_zoom_canvas_pan_up">Cuộn lên</string>
+    <string name="kinetica_ui_zoom_canvas_pan_down">Cuộn xuống</string>
+    <string name="kinetica_ui_zoom_canvas_pan_left">Cuộn sang trái</string>
+    <string name="kinetica_ui_zoom_canvas_pan_right">Cuộn sang phải</string>
+    <string name="kinetica_ui_transform_state">Kích thước %1$d%%, xoay %2$d độ</string>
+    <string name="kinetica_ui_transform_bigger">Phóng to</string>
+    <string name="kinetica_ui_transform_smaller">Thu nhỏ</string>
+    <string name="kinetica_ui_transform_rotate_left">Xoay trái %1$d độ</string>
+    <string name="kinetica_ui_transform_rotate_right">Xoay phải %1$d độ</string>
+    <string name="kinetica_ui_transform_duplicate">Nhân bản</string>
+    <string name="kinetica_ui_transform_delete">Xóa</string>
+    <string name="kinetica_ui_transform_select">Chọn</string>
+</resources>

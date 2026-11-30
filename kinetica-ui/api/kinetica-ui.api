@@ -4266,6 +4266,31 @@ public final class com/naury/kinetica/ui/KTopTabsKt {
 	public static final fun KTopTabs (Ljava/util/List;Landroidx/compose/foundation/pager/PagerState;Landroidx/compose/ui/Modifier;ZLcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KTabIndicator;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/naury/kinetica/ui/KTransform {
+	public static final field $stable I
+	public static final field Companion Lcom/naury/kinetica/ui/KTransform$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (JFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-9KIMszo (JFF)Lcom/naury/kinetica/ui/KTransform;
+	public static synthetic fun copy-9KIMszo$default (Lcom/naury/kinetica/ui/KTransform;JFFILjava/lang/Object;)Lcom/naury/kinetica/ui/KTransform;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOffset-F1C5BW0 ()J
+	public final fun getRotation ()F
+	public final fun getScale ()F
+	public fun hashCode ()I
+	public final fun toMatrix-LkAPkJo (J)[F
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KTransform$Companion {
+	public final fun getSaver ()Landroidx/compose/runtime/saveable/Saver;
+}
+
+public final class com/naury/kinetica/ui/KTransformBoxKt {
+	public static final fun KTransformBox-IQ6SqFg (Lcom/naury/kinetica/ui/KTransform;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ZZZFFFJLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+}
+
 public final class com/naury/kinetica/ui/KTransitionContentKt {
 	public static final fun KTransitionContent (Ljava/lang/Object;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KScreenTransition;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Alignment;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
@@ -4557,6 +4582,47 @@ public final class com/naury/kinetica/ui/KWizardState {
 
 public final class com/naury/kinetica/ui/KWordRotateKt {
 	public static final fun KWordRotate-1YH7lEI (Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;JJLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/naury/kinetica/ui/KZoomCanvasKt {
+	public static final fun KZoomCanvas-qfgsafI (Lcom/naury/kinetica/ui/KZoomCanvasState;Landroidx/compose/ui/Modifier;JFZLjava/lang/Float;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/naury/kinetica/ui/KZoomCanvasState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (FFF)V
+	public synthetic fun <init> (FFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun animateScaleAround-d-4ec7I (FJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun animateTo-d-4ec7I (FJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun animateTo-d-4ec7I$default (Lcom/naury/kinetica/ui/KZoomCanvasState;FJLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun animateToFit (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun childGestureEnded ()V
+	public final fun childGestureStarted ()V
+	public final fun contentToScreen (Landroidx/compose/ui/geometry/Rect;)Landroidx/compose/ui/geometry/Rect;
+	public final fun contentToScreen-MK-Hz9U (J)J
+	public final fun getCanvasScale ()F
+	public final fun getContentSize-NH-jbRc ()J
+	public final fun getFitScale ()F
+	public final fun getMaxScale ()F
+	public final fun getMinScale ()F
+	public final fun getOffset-F1C5BW0 ()J
+	public final fun getScale ()F
+	public final fun getViewportSize-NH-jbRc ()J
+	public final fun isChildGestureActive ()Z
+	public final fun isTransforming ()Z
+	public final fun isZoomed ()Z
+	public final fun panBy-MK-Hz9U (J)J
+	public final fun screenToContent (Landroidx/compose/ui/geometry/Rect;)Landroidx/compose/ui/geometry/Rect;
+	public final fun screenToContent-MK-Hz9U (J)J
+	public final fun snapTo-Uv8p0NA (FJ)V
+	public static synthetic fun snapTo-Uv8p0NA$default (Lcom/naury/kinetica/ui/KZoomCanvasState;FJILjava/lang/Object;)V
+	public final fun transformBy-YOhFQsI (JFJ)V
+	public static synthetic fun transformBy-YOhFQsI$default (Lcom/naury/kinetica/ui/KZoomCanvasState;JFJILjava/lang/Object;)V
+}
+
+public final class com/naury/kinetica/ui/KZoomCanvasStateKt {
+	public static final fun rememberKZoomCanvasState (FFLandroidx/compose/runtime/Composer;II)Lcom/naury/kinetica/ui/KZoomCanvasState;
 }
 
 public final class com/naury/kinetica/ui/KineticaColors {

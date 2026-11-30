@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_zoom_canvas">Kanvas edit</string>
+    <string name="kinetica_ui_zoom_canvas_state">Zoom %1$d%%</string>
+    <string name="kinetica_ui_zoom_canvas_fit">Sesuaikan dengan layar</string>
+    <string name="kinetica_ui_zoom_canvas_pan_up">Gulir ke atas</string>
+    <string name="kinetica_ui_zoom_canvas_pan_down">Gulir ke bawah</string>
+    <string name="kinetica_ui_zoom_canvas_pan_left">Gulir ke kiri</string>
+    <string name="kinetica_ui_zoom_canvas_pan_right">Gulir ke kanan</string>
+    <string name="kinetica_ui_transform_state">Ukuran %1$d%%, diputar %2$d derajat</string>
+    <string name="kinetica_ui_transform_bigger">Perbesar</string>
+    <string name="kinetica_ui_transform_smaller">Perkecil</string>
+    <string name="kinetica_ui_transform_rotate_left">Putar ke kiri %1$d derajat</string>
+    <string name="kinetica_ui_transform_rotate_right">Putar ke kanan %1$d derajat</string>
+    <string name="kinetica_ui_transform_duplicate">Duplikat</string>
+    <string name="kinetica_ui_transform_delete">Hapus</string>
+    <string name="kinetica_ui_transform_select">Pilih</string>
+</resources>

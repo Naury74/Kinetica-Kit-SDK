@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_zoom_canvas">편집 화면</string>
+    <string name="kinetica_ui_zoom_canvas_state">확대 %1$d%%</string>
+    <string name="kinetica_ui_zoom_canvas_fit">화면에 맞추기</string>
+    <string name="kinetica_ui_zoom_canvas_pan_up">위쪽 보기</string>
+    <string name="kinetica_ui_zoom_canvas_pan_down">아래쪽 보기</string>
+    <string name="kinetica_ui_zoom_canvas_pan_left">왼쪽 보기</string>
+    <string name="kinetica_ui_zoom_canvas_pan_right">오른쪽 보기</string>
+    <string name="kinetica_ui_transform_state">크기 %1$d%%, %2$d도 회전</string>
+    <string name="kinetica_ui_transform_bigger">크게</string>
+    <string name="kinetica_ui_transform_smaller">작게</string>
+    <string name="kinetica_ui_transform_rotate_left">왼쪽으로 %1$d도 돌리기</string>
+    <string name="kinetica_ui_transform_rotate_right">오른쪽으로 %1$d도 돌리기</string>
+    <string name="kinetica_ui_transform_duplicate">복제</string>
+    <string name="kinetica_ui_transform_delete">삭제</string>
+    <string name="kinetica_ui_transform_select">선택</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_zoom_canvas">Холст редактирования</string>
+    <string name="kinetica_ui_zoom_canvas_state">Масштаб %1$d%%</string>
+    <string name="kinetica_ui_zoom_canvas_fit">По размеру экрана</string>
+    <string name="kinetica_ui_zoom_canvas_pan_up">Прокрутить вверх</string>
+    <string name="kinetica_ui_zoom_canvas_pan_down">Прокрутить вниз</string>
+    <string name="kinetica_ui_zoom_canvas_pan_left">Прокрутить влево</string>
+    <string name="kinetica_ui_zoom_canvas_pan_right">Прокрутить вправо</string>
+    <string name="kinetica_ui_transform_state">Размер %1$d%%, поворот на %2$d°</string>
+    <string name="kinetica_ui_transform_bigger">Увеличить</string>
+    <string name="kinetica_ui_transform_smaller">Уменьшить</string>
+    <string name="kinetica_ui_transform_rotate_left">Повернуть влево на %1$d°</string>
+    <string name="kinetica_ui_transform_rotate_right">Повернуть вправо на %1$d°</string>
+    <string name="kinetica_ui_transform_duplicate">Дублировать</string>
+    <string name="kinetica_ui_transform_delete">Удалить</string>
+    <string name="kinetica_ui_transform_select">Выбрать</string>
+</resources>

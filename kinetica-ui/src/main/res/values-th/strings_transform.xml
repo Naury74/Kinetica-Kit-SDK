@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_zoom_canvas">พื้นที่แก้ไข</string>
+    <string name="kinetica_ui_zoom_canvas_state">ซูม %1$d%%</string>
+    <string name="kinetica_ui_zoom_canvas_fit">พอดีกับหน้าจอ</string>
+    <string name="kinetica_ui_zoom_canvas_pan_up">เลื่อนขึ้น</string>
+    <string name="kinetica_ui_zoom_canvas_pan_down">เลื่อนลง</string>
+    <string name="kinetica_ui_zoom_canvas_pan_left">เลื่อนไปทางซ้าย</string>
+    <string name="kinetica_ui_zoom_canvas_pan_right">เลื่อนไปทางขวา</string>
+    <string name="kinetica_ui_transform_state">ขนาด %1$d%% หมุน %2$d องศา</string>
+    <string name="kinetica_ui_transform_bigger">ขยาย</string>
+    <string name="kinetica_ui_transform_smaller">ย่อ</string>
+    <string name="kinetica_ui_transform_rotate_left">หมุนซ้าย %1$d องศา</string>
+    <string name="kinetica_ui_transform_rotate_right">หมุนขวา %1$d องศา</string>
+    <string name="kinetica_ui_transform_duplicate">ทำซ้ำ</string>
+    <string name="kinetica_ui_transform_delete">ลบ</string>
+    <string name="kinetica_ui_transform_select">เลือก</string>
+</resources>

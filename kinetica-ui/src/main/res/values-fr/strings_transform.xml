@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_zoom_canvas">Zone d\'édition</string>
+    <string name="kinetica_ui_zoom_canvas_state">Zoom %1$d %%</string>
+    <string name="kinetica_ui_zoom_canvas_fit">Ajuster à l\'écran</string>
+    <string name="kinetica_ui_zoom_canvas_pan_up">Faire défiler vers le haut</string>
+    <string name="kinetica_ui_zoom_canvas_pan_down">Faire défiler vers le bas</string>
+    <string name="kinetica_ui_zoom_canvas_pan_left">Faire défiler vers la gauche</string>
+    <string name="kinetica_ui_zoom_canvas_pan_right">Faire défiler vers la droite</string>
+    <string name="kinetica_ui_transform_state">Taille %1$d %%, pivoté de %2$d degrés</string>
+    <string name="kinetica_ui_transform_bigger">Agrandir</string>
+    <string name="kinetica_ui_transform_smaller">Réduire</string>
+    <string name="kinetica_ui_transform_rotate_left">Pivoter de %1$d degrés vers la gauche</string>
+    <string name="kinetica_ui_transform_rotate_right">Pivoter de %1$d degrés vers la droite</string>
+    <string name="kinetica_ui_transform_duplicate">Dupliquer</string>
+    <string name="kinetica_ui_transform_delete">Supprimer</string>
+    <string name="kinetica_ui_transform_select">Sélectionner</string>
+</resources>
