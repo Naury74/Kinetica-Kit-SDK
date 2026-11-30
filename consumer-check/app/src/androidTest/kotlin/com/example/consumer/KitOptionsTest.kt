@@ -1,5 +1,6 @@
 package com.example.consumer
 
+import android.view.KeyEvent
 import androidx.activity.BackEventCompat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
@@ -7,12 +8,14 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.example.consumer.recent.DesignHostActivity
 import com.example.consumer.recent.IslandKeypadHostActivity
 import com.example.consumer.recent.NavigationHostActivity
@@ -107,8 +110,14 @@ class NavigationHostTest {
         rule.onNodeWithTag("mailRow").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("expanded_mail").assertExists()
-        back()
-        rule.onNodeWithTag("expanded_mail").assertDoesNotExist()
+        Thread.sleep(TestSupport.SETTLE_MS)
+        rule.waitForIdle()
+        // 스캐폴드 밖에서 펼친 화면은 Dialog 창에 뜨고 뒤로 가기도 그 창이 받는다. 액티비티 디스패처를 부르면 액티비티가 닫히므로
+        // 실제 뒤로 가기 키를 보낸다. 소프트웨어 렌더링 CI 에뮬레이터에서는 접힘이 몇 초 걸릴 수 있어 기다린다.
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        val collapsed = rule.becomes { rule.onAllNodesWithTag("expanded_mail").fetchSemanticsNodes().isEmpty() }
+        assertTrue("뒤로 가기 뒤 펼친 메일이 닫혀야 한다", collapsed)
+        rule.onNodeWithTag("page_list").assertExists()
     }
 
     @Test
