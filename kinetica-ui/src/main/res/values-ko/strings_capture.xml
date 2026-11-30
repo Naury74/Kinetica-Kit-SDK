@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_shutter">사진 찍기</string>
+    <string name="kinetica_ui_shutter_ready">자동 촬영 준비 %d%%</string>
+    <string name="kinetica_ui_shutter_capturing">촬영 중</string>
+    <string name="kinetica_ui_record">녹음</string>
+    <string name="kinetica_ui_record_off">녹음 안 함</string>
+    <string name="kinetica_ui_record_locked">잠근 채 녹음 중</string>
+    <string name="kinetica_ui_record_stop_send">멈추고 보내기</string>
+    <string name="kinetica_ui_record_lock">녹음 잠그기</string>
+    <plurals name="kinetica_ui_shutter_countdown">
+        <item quantity="other">자동 촬영 %d초 전</item>
+    </plurals>
+</resources>

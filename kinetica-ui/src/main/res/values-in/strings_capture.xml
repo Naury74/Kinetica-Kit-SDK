@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_shutter">Ambil foto</string>
+    <string name="kinetica_ui_shutter_ready">Pengambilan otomatis siap %d%%</string>
+    <string name="kinetica_ui_shutter_capturing">Mengambil foto</string>
+    <string name="kinetica_ui_record">Rekam</string>
+    <string name="kinetica_ui_record_off">Tidak merekam</string>
+    <string name="kinetica_ui_record_locked">Merekam, terkunci</string>
+    <string name="kinetica_ui_record_stop_send">Berhenti dan kirim</string>
+    <string name="kinetica_ui_record_lock">Kunci rekaman</string>
+    <plurals name="kinetica_ui_shutter_countdown">
+        <item quantity="other">Pengambilan otomatis dalam %d detik</item>
+    </plurals>
+</resources>

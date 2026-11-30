@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_shutter">ถ่ายภาพ</string>
+    <string name="kinetica_ui_shutter_ready">การถ่ายอัตโนมัติพร้อม %d%%</string>
+    <string name="kinetica_ui_shutter_capturing">กำลังถ่าย</string>
+    <string name="kinetica_ui_record">บันทึกเสียง</string>
+    <string name="kinetica_ui_record_off">ไม่ได้บันทึก</string>
+    <string name="kinetica_ui_record_locked">กำลังบันทึก ล็อกไว้</string>
+    <string name="kinetica_ui_record_stop_send">หยุดและส่ง</string>
+    <string name="kinetica_ui_record_lock">ล็อกการบันทึก</string>
+    <plurals name="kinetica_ui_shutter_countdown">
+        <item quantity="other">ถ่ายอัตโนมัติในอีก %d วินาที</item>
+    </plurals>
+</resources>

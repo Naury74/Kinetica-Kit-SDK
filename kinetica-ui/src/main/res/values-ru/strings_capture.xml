@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_shutter">Сделать снимок</string>
+    <string name="kinetica_ui_shutter_ready">Автосъёмка: готовность %d%%</string>
+    <string name="kinetica_ui_shutter_capturing">Идёт съёмка</string>
+    <string name="kinetica_ui_record">Запись</string>
+    <string name="kinetica_ui_record_off">Запись не идёт</string>
+    <string name="kinetica_ui_record_locked">Запись закреплена</string>
+    <string name="kinetica_ui_record_stop_send">Остановить и отправить</string>
+    <string name="kinetica_ui_record_lock">Закрепить запись</string>
+    <plurals name="kinetica_ui_shutter_countdown">
+        <item quantity="one">Автосъёмка через %d секунду</item>
+        <item quantity="few">Автосъёмка через %d секунды</item>
+        <item quantity="many">Автосъёмка через %d секунд</item>
+        <item quantity="other">Автосъёмка через %d секунды</item>
+    </plurals>
+</resources>

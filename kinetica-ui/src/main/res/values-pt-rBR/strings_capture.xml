@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_shutter">Tirar foto</string>
+    <string name="kinetica_ui_shutter_ready">Captura automática %d%% pronta</string>
+    <string name="kinetica_ui_shutter_capturing">Capturando</string>
+    <string name="kinetica_ui_record">Gravar</string>
+    <string name="kinetica_ui_record_off">Sem gravação</string>
+    <string name="kinetica_ui_record_locked">Gravando, bloqueado</string>
+    <string name="kinetica_ui_record_stop_send">Parar e enviar</string>
+    <string name="kinetica_ui_record_lock">Bloquear gravação</string>
+    <plurals name="kinetica_ui_shutter_countdown">
+        <item quantity="one">Captura automática em %d segundo</item>
+        <item quantity="many">Captura automática em %d segundos</item>
+        <item quantity="other">Captura automática em %d segundos</item>
+    </plurals>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_shutter">拍照</string>
+    <string name="kinetica_ui_shutter_ready">自动拍摄准备 %d%%</string>
+    <string name="kinetica_ui_shutter_capturing">正在拍摄</string>
+    <string name="kinetica_ui_record">录音</string>
+    <string name="kinetica_ui_record_off">未在录音</string>
+    <string name="kinetica_ui_record_locked">已锁定录音</string>
+    <string name="kinetica_ui_record_stop_send">停止并发送</string>
+    <string name="kinetica_ui_record_lock">锁定录音</string>
+    <plurals name="kinetica_ui_shutter_countdown">
+        <item quantity="other">%d 秒后自动拍摄</item>
+    </plurals>
+</resources>

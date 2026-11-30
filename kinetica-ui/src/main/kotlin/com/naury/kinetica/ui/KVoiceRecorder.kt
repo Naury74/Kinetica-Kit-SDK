@@ -219,7 +219,7 @@ public fun KVoiceRecorderButton(
     Layout(
         content = {
             RecorderCore(state, look, active, { latestLevel() }, enabled)
-            LockRail(state, look, active)
+            RecordLockRail(state.phase == KVoiceRecorderPhase.Locked, look, active, { state.lift.value }, { state.lockDistance })
             HintBubble(state, surface)
         },
         // 이름과 누르기 동작은 호스트가 넘긴 수정자와 같은 노드에 둔다. 그래야 호스트가 붙인 testTag나 semantics가 버튼 노드에 붙는다.
@@ -239,8 +239,8 @@ public fun KVoiceRecorderButton(
     }
 }
 
-/** 버튼 색. */
-private class RecorderLook(val surface: SurfaceStyle, val accent: Color, val onAccent: Color)
+/** 녹음 버튼 색. [KHoldToRecordButton]도 같이 쓴다. */
+internal class RecorderLook(val surface: SurfaceStyle, val accent: Color, val onAccent: Color)
 
 @Composable
 private fun RecorderCore(
@@ -291,7 +291,7 @@ private fun RecorderCore(
 }
 
 @Composable
-private fun RecorderIcon(icon: ImageVector, tint: Color) {
+internal fun RecorderIcon(icon: ImageVector, tint: Color) {
     Image(rememberVectorPainter(icon), null, Modifier.size(KMetrics.IconButtonIcon), colorFilter = ColorFilter.tint(tint))
 }
 
@@ -427,16 +427,24 @@ private fun followHold(state: KVoiceRecorderState, moved: Offset, rtl: Boolean, 
     }
 }
 
-/** 버튼 위에 나오는 잠금 레일. 위로 밀수록 갈매기표가 자물쇠 쪽으로 올라간다. */
+/**
+ * 버튼 위에 나오는 잠금 레일. 위로 밀수록 갈매기표가 자물쇠 쪽으로 올라간다. [lift]는 손가락이 위로 민 거리(px)이고,
+ * 그리기 단계에서만 읽는다. [KHoldToRecordButton]도 같이 쓴다.
+ */
 @Composable
-private fun LockRail(state: KVoiceRecorderState, look: RecorderLook, active: Animatable<Float, *>) {
-    val locked = state.phase == KVoiceRecorderPhase.Locked
+internal fun RecordLockRail(
+    locked: Boolean,
+    look: RecorderLook,
+    active: Animatable<Float, *>,
+    lift: () -> Float,
+    lockDistance: () -> Float,
+) {
     Column(
         Modifier
             .graphicsLayer {
                 val p = active.value.coerceIn(0f, 1f)
                 alpha = p
-                translationY = (1f - p) * RAIL_RISE.toPx() - state.lift.value * FOLLOW
+                translationY = (1f - p) * RAIL_RISE.toPx() - lift() * FOLLOW
             }
             .clearAndSetSemantics { }
             .kSurface(look.surface.forPopup(), CircleShape)
@@ -450,7 +458,7 @@ private fun LockRail(state: KVoiceRecorderState, look: RecorderLook, active: Ani
                 Modifier
                     .padding(top = 6.dp)
                     .graphicsLayer {
-                        val p = (state.lift.value / state.lockDistance).coerceIn(0f, 1f)
+                        val p = (lift() / lockDistance()).coerceIn(0f, 1f)
                         translationY = -p * CHEVRON_TRAVEL.toPx()
                         alpha = 1f - p * CHEVRON_FADE
                     },
