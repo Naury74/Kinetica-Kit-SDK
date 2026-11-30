@@ -1215,7 +1215,7 @@ KCard(Modifier.borderSpinner(active = syncing, shape = RoundedCornerShape(24.dp)
 | --- | --- | --- |
 | `KResultMark`, `KResultDialog` | `KResult.Loading`이면 링이 돌고, 결과로 바뀌면 원이 닫힌 뒤 체크, ×, 느낌표가 획 순서대로 그려진다. 성공이면 파티클이 튄다 | `state`(`Loading`, `Success`, `Failure`, `Warning`) |
 | `KEmptyState`, `KEmptyIcon` | 빈 목록, 오프라인, 오류 화면. 원판 위 그림이 천천히 떠 있다 | `art = { KEmptyIcon(KEmptyIconKind.Offline) }`(`NoResults`, `Offline`, `EmptyInbox`, `Error`, `NoPermission`, `Search`, `Success`, `Maintenance`), `action` |
-| `KPermissionPrompt` | 권한이 없어 기능을 쓸 수 없는 자리에 놓는 안내. `KEmptyState` 위에 상태에 맞는 문구와 버튼을 얹는다. 권한을 직접 요청하지 않고 버튼만 호스트에 알린다 | `status`(`KPermissionStatus`), `onRequest`, `onOpenSettings`, `title`, `message`, `alternativeLabel`, `onAlternative` |
+| `KPermissionPrompt` | 권한이 없어 기능을 쓸 수 없는 자리에 놓는 안내. `KEmptyState` 위에 상태에 맞는 문구와 버튼을 얹는다. 권한을 직접 요청하지 않고 버튼만 호스트에 알린다 | `status`(`KPermissionStatus`), `onRequest`, `onOpenSettings`, `title`, `message`, `alternativeLabel`, `onAlternative`, `compact` |
 | `KHaptics`, `rememberKHaptics()` | 키트와 같은 규칙의 햅틱. 새 상수가 없는 옛 기기에서는 느낌이 비슷한 상수로 바꿔 낸다. `LocalKineticaHaptics provides false`로 앱 전체에서 끈다 | `perform(KHapticType.Selection, Tick, Success, Warning, Error, Edge, LongPress)` |
 
 ```kotlin
@@ -1226,6 +1226,8 @@ KButton("완료", onClick = { haptics.perform(KHapticType.Success) })
 ```
 
 1.0.0-alpha08부터(미공개) `KPermissionPrompt`가 들어간다. 버튼은 상태마다 다르다. `NotRequested`와 `Denied`는 요청 버튼 하나, 시스템 창이 더는 뜨지 않는 `PermanentlyDenied`는 앱 설정 열기 버튼 하나, Android 14의 '선택한 사진만 허용' 같은 `Partial`은 요청과 설정 버튼 둘이고, `Granted`면 아무것도 그리지 않는다. 상태는 `KPermissionStatus.of(granted, requestedBefore, shouldShowRationale)`로 고른다. 요청한 적이 있는데 `shouldShowRationale`이 false면 `PermanentlyDenied`로 보므로, `requestedBefore`는 권한 창에서 실제로 거절 결과를 받았을 때만 true로 기록한다. 뒤로 가기로 창을 닫아도 rationale이 false로 올 수 있기 때문이다. `onOpenSettings`를 주지 않으면 `Context.kOpenAppSettings()`가 이 앱의 '앱 정보' 화면을 열고, 그 화면이 없는 기기에서는 시스템 설정 첫 화면을 연다. 둘 다 열지 못하면 false를 돌려준다. 인텐트만 필요하면 `kAppSettingsIntent(packageName)`을 쓴다. 기본 문구는 권한 종류를 모르는 일반 문장이라 '카메라'처럼 무엇인지 넣은 문구로 바꾸는 편이 좋다.
+
+가로 화면의 낮은 시트처럼 세로 자리가 좁으면 `compact = true`를 준다. 그림을 빼고 글자와 간격을 줄이며, 버튼이 한 줄에 다 들어가면 주 버튼을 끝 쪽에 두고 나란히 놓는다. 다 들어가지 않으면 보통 크기처럼 세로로 쌓는다.
 
 ```kotlin
 KPermissionPrompt(
@@ -1533,9 +1535,9 @@ Column {
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
-| `KShutterButton` + `rememberKShutterCountdown` | 카메라 셔터. 링 안의 판이 누르면 살짝 줄어든다. `Countdown` 단계면 링에 자동 촬영까지 찬 몫을 그리고, `Capturing`이면 판이 줄고 링에 도는 호를 그린다. 기본 72dp이고 미리 보기 위에 올리는 것을 생각해 기본 색은 흰색이다 | `phase`(`KShutterPhase.Idle`, `Countdown`, `Capturing`, `Disabled`), `progress`, `remainingMillis`, `label`, `color`, `progressColor` |
-| `KRecordButton` | 눌러서 켜고 다시 눌러 끄는 녹음 토글. 꺼지면 빨간 점, 켜지면 빨간 원 안 정지 사각형이고, 녹음 중에는 소리 크기 링이 둘레로 번진다. `elapsedMillis`를 주면 아래에 'MM:SS'를 보인다. 기본 72dp | `recording`, `onRecordingChange`, `level`, `elapsedMillis`, `label`, `color` |
-| `KHoldToRecordButton` + `rememberKHoldToRecordState` | 누르는 동안 녹음하는 무전기식 버튼. 누르자마자 시작하고 떼면 보낸다. 위로 밀면 잠가 손을 떼도 이어지고, 시작 쪽으로 밀면 취소한다. 기본 56dp | `onStart`, `onSend(durationMillis)`, `onLock`, `onCancel`, `level`, `state` |
+| `KShutterButton` + `rememberKShutterCountdown` | 카메라 셔터. 링 안의 판이 누르면 살짝 줄어든다. `Countdown` 단계면 링에 자동 촬영까지 찬 몫을 그리고, `Capturing`이면 판이 줄고 링에 도는 호를 그린다. 찍은 뒤 문서를 펴거나 저장하는 동안은 `Processing`으로 두면 판이 더 작고 흐려지며 호가 늘었다 줄었다 하며 돈다. 기본 72dp이고 미리 보기 위에 올리는 것을 생각해 기본 색은 흰색이다 | `phase`(`KShutterPhase.Idle`, `Countdown`, `Capturing`, `Processing`, `Disabled`), `progress`, `remainingMillis`, `label`, `stateDescription`, `color`, `progressColor` |
+| `KRecordButton` | 눌러서 켜고 다시 눌러 끄는 녹음 토글. 꺼지면 빨간 점, 켜지면 빨간 원 안 정지 사각형이고, 녹음 중에는 소리 크기 링이 둘레로 번진다. `elapsedMillis`를 주면 아래에 'MM:SS'를 보인다. 녹음 중에 `paused`를 켜면 원이 흐려지고 일시 정지 막대로 바뀌며 링이 멈춘다. 기본 72dp | `recording`, `onRecordingChange`, `paused`, `level`, `elapsedMillis`, `label`, `color` |
+| `KHoldToRecordButton` + `rememberKHoldToRecordState` | 누르는 동안 녹음하는 무전기식 버튼. 누르자마자 시작하고 떼면 보낸다. 위로 밀면 잠가 손을 떼도 이어지고, 시작 쪽으로 밀면 취소한다. 기본 56dp | `onStart`(시작하면 true), `onSend(durationMillis)`, `onLock`, `onCancel(reason)`, `interruption`, `level`, `state` |
 
 ```kotlin
 val countdown = rememberKShutterCountdown(onFinish = camera::capture)
@@ -1550,14 +1552,17 @@ KShutterButton(
     remainingMillis = countdown::remainingMillis,
 )
 KRecordButton(recorder.isRecording, { if (it) recorder.start() else recorder.stop() }, level = recorder::level, elapsedMillis = recorder::elapsedMillis)
-KHoldToRecordButton(onStart = mic::start, onSend = { ms -> mic.finish(ms) }, onCancel = mic::discard, level = mic::level)
+KHoldToRecordButton(onStart = mic::tryStart, onSend = { ms -> mic.finish(ms) }, onCancel = mic::discard, level = mic::level)
 ```
 
 - 셋 모두 실제 촬영이나 녹음은 하지 않고 상태만 그린다. `progress`, `level`은 0..1이고 넘으면 잘라 쓰며 그리기 단계에서만 읽는다. 시간은 모두 밀리초다. '애니메이션 삭제'면 모양이 바로 바뀌고 호가 돌거나 링이 번지지 않는다.
-- `rememberKShutterCountdown`의 `start(durationMillis)`는 0 이하면 `IllegalArgumentException`을 던진다. 돌고 있으면 처음부터 다시 세고, `cancel`로 멈추면 `onFinish`를 부르지 않는다. 시간은 프레임 시각으로 재고 카운트다운을 부른 컴포저블이 화면에 있는 동안만 돈다. 회전 같은 설정 변경에서는 지키지 않는다. 셔터는 `Capturing`과 `Disabled`에서 `onClick`을 부르지 않는다.
+- `rememberKShutterCountdown`의 `start(durationMillis)`는 0 이하면 `IllegalArgumentException`을 던진다. 돌고 있으면 처음부터 다시 세고, `cancel`로 멈추면 `onFinish`를 부르지 않는다. 시간은 프레임 시각으로 재고 카운트다운을 부른 컴포저블이 화면에 있는 동안만 돈다. 회전 같은 설정 변경에서는 지키지 않는다. 셔터는 `Capturing`, `Processing`, `Disabled`에서 `onClick`을 부르지 않는다.
 - `KRecordButton`은 링을, `KHoldToRecordButton`은 위쪽 잠금 레일과 시작 쪽 '밀어서 취소' 안내를 버튼 크기 밖에 그리므로 그쪽에 자리를 둔다. RTL에서는 오른쪽이 시작 쪽이다.
-- `KHoldToRecordButton`은 잠그거나 취소한 뒤 같은 손가락을 계속 대고 있어도 다시 녹음하지 않고, 모든 손가락을 뗀 다음 누르기부터 받는다. 부모 스크롤이나 시스템 제스처가 터치를 가져가거나, 녹음 중에 버튼이 화면에서 빠지거나 `enabled`가 false가 되면 `onCancel`을 부른다. 호스트 화면의 취소, 보내기 버튼은 `state.cancel()`, `state.send()`를 부르고, 흐른 시간은 `state.elapsedMillis()`로 읽는다. 길게 눌러야 시작하는 메신저식 버튼이 필요하면 `KVoiceRecorderButton`을 쓴다.
-- TalkBack에서 셔터는 카운트다운 중에 '자동 촬영 3초 전' 같은 상태를 정중한 live region으로 알린다. 남은 초가 바뀔 때만, `remainingMillis`가 없으면 진행이 25%씩 넘어갈 때만 바꾸고 1초에 한 번을 넘지 않는다. `KRecordButton`은 켜고 끄는 버튼으로 '녹음 중', '녹음 안 함'을 읽는다. `KHoldToRecordButton`은 누르고 있을 수 없는 TalkBack 사용자를 위해 두 번 탭으로 잠긴 녹음을 시작하고 다시 두 번 탭으로 보내며, 시작, 잠그기, 멈추고 보내기, 취소를 단계에 맞는 사용자 정의 동작으로 내보낸다. 키보드 Enter와 Space도 두 번 탭과 같다.
+- `KHoldToRecordButton`은 잠그거나 취소한 뒤 같은 손가락을 계속 대고 있어도 다시 녹음하지 않고, 모든 손가락을 뗀 다음 누르기부터 받는다. 권한이 없거나 마이크를 쓸 수 없으면 `onStart`에서 false를 돌려준다. 그러면 녹음 단계로 들어가지 않고 진동도 없다.
+- `onCancel`은 까닭(`KHoldCancelReason`)을 받는다. 밀어서 취소하면 `Slide`, 부모 스크롤이나 시스템 제스처, 알림 창이 터치를 가져가면 `Interrupted`, 녹음 중에 버튼이 화면에서 빠지거나 `enabled`가 false가 되면 `Removed`, TalkBack이나 키보드의 취소 동작이나 `state.cancel()`이면 `Action`이다. 터치를 빼앗겼을 때 녹음을 살리려면 `interruption = KHoldInterruption.Send`를 준다. 그러면 손가락을 뗀 것처럼 그때까지 녹음한 것을 `onSend`로 보낸다.
+- 회전 같은 설정 변경으로 액티비티를 다시 만들면 버튼이 빠지므로 `onCancel(KHoldCancelReason.ConfigurationChange)`가 온다. `interruption`이 `Send`여도 보내지 않으니 녹음을 살리려면 호스트가 이 까닭을 보고 직접 마무리한다. 버튼이 액티비티를 찾지 못하는 곳에 있으면 같은 경우가 `Removed`로 온다.
+- 호스트 화면의 취소, 보내기 버튼은 `state.cancel()`, `state.send()`를 부르고, 흐른 시간은 `state.elapsedMillis()`로 읽는다. 길게 눌러야 시작하는 메신저식 버튼이 필요하면 `KVoiceRecorderButton`을 쓴다.
+- TalkBack에서 셔터는 카운트다운 중에 '자동 촬영 3초 전' 같은 상태를 정중한 live region으로 알린다. 남은 초가 바뀔 때만, `remainingMillis`가 없으면 진행이 25%씩 넘어갈 때만 바꾸고 1초에 한 번을 넘지 않는다. `KRecordButton`은 켜고 끄는 버튼으로 '녹음 중', '일시 정지됨', '녹음 안 함'을 읽는다. 셔터는 `Capturing`이면 '촬영 중', `Processing`이면 '처리 중'으로 읽고, `stateDescription`을 주면 어느 단계에서든 그 문구로 읽는다. `KHoldToRecordButton`은 누르고 있을 수 없는 TalkBack 사용자를 위해 두 번 탭으로 잠긴 녹음을 시작하고 다시 두 번 탭으로 보내며, 시작, 잠그기, 멈추고 보내기, 취소를 단계에 맞는 사용자 정의 동작으로 내보낸다. 키보드 Enter와 Space도 두 번 탭과 같다.
 
 ### 채팅과 소셜
 

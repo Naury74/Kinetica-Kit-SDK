@@ -30,10 +30,10 @@
 - `KZoomCanvas`, `rememberKZoomCanvasState`: 편집 화면을 두 손가락으로 확대하고 옮기는 캔버스. 접고 펴도 배율과 보던 곳을 지키고, 안쪽 편집 제스처에 손을 양보하며, 확대되지 않는 `overlay` 층이 있습니다.
 - `KTransformBox`, `KTransform`: 스티커와 글자 층을 옮기고 크기와 회전을 바꾸는 변환 상자. 지우기, 돌리기, 크기, 복제 손잡이는 캔버스를 확대해도 화면에서 같은 크기이고, 키보드와 TalkBack 동작으로도 할 수 있습니다.
 - `KToolStrip`, `KToolItem`, `KToolStripLayout`: 편집기 아래 도구 줄. 좁은 화면에서는 가로로 스크롤하며 가려진 끝을 흐리고, 넓은 화면에서는 줄을 넘깁니다.
-- `KPermissionPrompt`, `KPermissionStatus`, `KPermissionPromptDefaults`, `kAppSettingsIntent`, `kOpenAppSettings`: 권한 상태(처음, 거절, 영구 거절, 일부 허용)마다 맞는 문구와 버튼을 보이는 안내와 앱 설정 화면 열기. 권한 요청은 호스트가 합니다.
+- `KPermissionPrompt`, `KPermissionStatus`, `KPermissionPromptDefaults`, `kAppSettingsIntent`, `kOpenAppSettings`: 권한 상태(처음, 거절, 영구 거절, 일부 허용)마다 맞는 문구와 버튼을 보이는 안내와 앱 설정 화면 열기. 권한 요청은 호스트가 합니다. `compact`를 켜면 가로 화면의 낮은 시트에 맞게 그림을 빼고 버튼을 나란히 놓습니다.
 - `KMediaGridCell`, `KMediaGrid`, `KMediaSection`(`byDay`, `byMonth`), `KMediaDateUnit`, `KFilmStrip`, `KMediaSelectionState`: 날짜 머리글과 끌어 고르기가 있는 사진 격자, 순서 번호를 그리는 썸네일 칸, 필름 줄, 고른 순서를 지키는 선택 상태. `rememberKMediaSelectionState`는 키가 Bundle에 담기는 값이면 회전과 접고 펴기 뒤에도 순서를 되살립니다.
-- `KShutterButton`, `KShutterPhase`, `rememberKShutterCountdown`: 자동 촬영 카운트다운 링이 있는 셔터. TalkBack은 남은 초를 정중한 live region으로 알립니다.
-- `KRecordButton`(눌러서 켜고 끄는 녹음 토글)과 `KHoldToRecordButton`, `KHoldToRecordState`, `KHoldRecordPhase`(누르는 동안 녹음하고 위로 밀어 잠그는 버튼). TalkBack에서는 두 번 탭으로 잠긴 녹음을 시작하고 보냅니다.
+- `KShutterButton`, `KShutterPhase`, `rememberKShutterCountdown`: 자동 촬영 카운트다운 링이 있는 셔터. TalkBack은 남은 초를 정중한 live region으로 알립니다. 찍은 뒤 문서를 펴는 동안처럼 누르기를 받지 않는 `KShutterPhase.Processing`이 있고, `stateDescription`으로 TalkBack이 읽을 상태 문구를 바꿀 수 있습니다.
+- `KRecordButton`(눌러서 켜고 끄는 녹음 토글)과 `KHoldToRecordButton`, `KHoldToRecordState`, `KHoldRecordPhase`(누르는 동안 녹음하고 위로 밀어 잠그는 버튼). TalkBack에서는 두 번 탭으로 잠긴 녹음을 시작하고 보냅니다. `KRecordButton(paused)`는 일시 정지를 그리고 '일시 정지됨'으로 읽습니다. `KHoldToRecordButton`의 `onStart`는 시작하지 못하면 false를 돌려주고, `onCancel`은 `KHoldCancelReason`(밀어서 취소, 터치를 빼앗김, 버튼이 빠짐, 설정 변경, 취소 동작)을 받으며, `interruption = KHoldInterruption.Send`면 터치를 빼앗겨도 그때까지 녹음한 것을 보냅니다.
 - `KSnackbarHost(inline)`로 화면 아래 끝이 아닌 영역 안에 스낵바를 띄우고, `KMaterialSnackbarHost`로 Material 3 `SnackbarHostState`의 스낵바를 키트 모양으로 보입니다. `KSnackbarResult.toSnackbarResult()`는 결과를 Material 값으로 바꿉니다.
 - `KTextField`의 `label`을 생략하면 `placeholder`가 이름인 라벨 없는 입력란이 되고, `isError`는 문구 없이 오류 상태만 보입니다.
 - `KToggleChip`: 체크 표시 없이 켜지면 꽉 채워지는 글자 칩. 켜고 꺼도 폭이 그대로이고 TalkBack은 스위치로 읽습니다.
