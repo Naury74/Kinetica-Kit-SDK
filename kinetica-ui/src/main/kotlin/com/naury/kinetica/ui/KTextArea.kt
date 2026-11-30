@@ -19,16 +19,20 @@ import androidx.compose.ui.Modifier
  * KTextArea(memo, { memo = it }, "메모", maxLength = 200)
  * ```
  *
+ * @param label 입력란 이름. `null`이면 라벨 없이 [placeholder]가 이름이 되고, TalkBack도 안내 글을 이름으로 읽는다.
+ *   [label]과 [placeholder]가 모두 `null`이면 [IllegalArgumentException]을 던진다.
  * @param minLines 최소 줄 수. 1 미만이거나 [maxLines]보다 크면 [IllegalArgumentException]을 던진다.
  * @param maxLines 자라는 최대 줄 수
  * @param maxLength 최대 글자 수. 넘는 입력은 잘라서 넘기고 아래 끝에 글자 수를 보여 준다. `null`이면 제한이 없다.
+ * @param isError `true`면 [error] 문구 없이도 테두리와 라벨을 빨갛게 그리고 흔든다. 아래 문구는 보이지 않고, TalkBack은 입력란 오류를
+ *   일반 문구('입력 오류')로 읽는다. [error]가 있으면 이 값과 상관없이 오류 상태다.
  * @see KTextField
  */
 @Composable
 public fun KTextArea(
     value: String,
     onValueChange: (String) -> Unit,
-    label: String,
+    label: String? = null,
     modifier: Modifier = Modifier,
     variant: KTextFieldVariant = KTextFieldVariant.Surface,
     minLines: Int = 3,
@@ -42,6 +46,7 @@ public fun KTextArea(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     surface: SurfaceStyle = KineticaTheme.surface,
+    isError: Boolean = false,
 ) {
     KTextField(
         value = value,
@@ -62,6 +67,33 @@ public fun KTextArea(
         minLines = minLines,
         variant = variant,
         maxLength = maxLength,
+        isError = isError,
+    )
+}
+
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun KTextArea(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    variant: KTextFieldVariant = KTextFieldVariant.Surface,
+    minLines: Int = 3,
+    maxLines: Int = 8,
+    maxLength: Int? = null,
+    placeholder: String? = null,
+    supportingText: String? = null,
+    error: String? = null,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    surface: SurfaceStyle = KineticaTheme.surface,
+) {
+    KTextArea(
+        value, onValueChange, label, modifier, variant, minLines, maxLines, maxLength, placeholder, supportingText, error, enabled,
+        readOnly, keyboardOptions, keyboardActions, surface, isError = false,
     )
 }
 
@@ -74,16 +106,18 @@ public fun KTextArea(
  * KTextArea(memo, "메모", maxLength = 200)
  * ```
  *
+ * @param label 입력란 이름. `null`이면 라벨 없이 [placeholder]가 이름이 된다. 둘 다 `null`이면 [IllegalArgumentException]을 던진다.
  * @param minLines 최소 줄 수. 1 미만이거나 [maxLines]보다 크면 [IllegalArgumentException]을 던진다.
  * @param maxLength 최대 글자 수. 꽉 찬 뒤의 입력은 받지 않고 아래 끝에 글자 수를 보여 준다. `null`이면 제한이 없다.
  * @param inputTransformation 사용자 입력을 거르거나 고치는 변환. [maxLength]가 있으면 이 변환 뒤에 글자 수 제한을 이어 붙인다.
  * @param onKeyboardAction IME 동작 키를 눌렀을 때 할 일. 여러 줄 입력이라 기본 키는 줄 바꿈이고, 이 값은 [keyboardOptions]로
  *   다른 IME 동작을 정했을 때만 불린다.
+ * @param isError `true`면 [error] 문구 없이도 오류 상태로 그리고, TalkBack은 일반 문구('입력 오류')로 읽는다.
  */
 @Composable
 public fun KTextArea(
     state: TextFieldState,
-    label: String,
+    label: String? = null,
     modifier: Modifier = Modifier,
     variant: KTextFieldVariant = KTextFieldVariant.Surface,
     minLines: Int = 3,
@@ -98,6 +132,7 @@ public fun KTextArea(
     onKeyboardAction: KeyboardActionHandler? = null,
     inputTransformation: InputTransformation? = null,
     surface: SurfaceStyle = KineticaTheme.surface,
+    isError: Boolean = false,
 ) {
     KTextField(
         state = state,
@@ -118,5 +153,32 @@ public fun KTextArea(
         minLines = minLines,
         variant = variant,
         maxLength = maxLength,
+        isError = isError,
+    )
+}
+
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun KTextArea(
+    state: TextFieldState,
+    label: String,
+    modifier: Modifier = Modifier,
+    variant: KTextFieldVariant = KTextFieldVariant.Surface,
+    minLines: Int = 3,
+    maxLines: Int = 8,
+    maxLength: Int? = null,
+    placeholder: String? = null,
+    supportingText: String? = null,
+    error: String? = null,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
+    inputTransformation: InputTransformation? = null,
+    surface: SurfaceStyle = KineticaTheme.surface,
+) {
+    KTextArea(
+        state, label, modifier, variant, minLines, maxLines, maxLength, placeholder, supportingText, error, enabled, readOnly,
+        keyboardOptions, onKeyboardAction, inputTransformation, surface, isError = false,
     )
 }

@@ -3966,7 +3966,7 @@ public final class com/naury/kinetica/ui/KSliderThumb : java/lang/Enum {
 
 public final class com/naury/kinetica/ui/KSnackbarKt {
 	public static final synthetic fun KSnackbarHost-942rkJo (Lcom/naury/kinetica/ui/KSnackbarState;Landroidx/compose/ui/Modifier;FLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
-	public static final fun KSnackbarHost-TN_CM5M (Lcom/naury/kinetica/ui/KSnackbarState;Landroidx/compose/ui/Modifier;FLcom/naury/kinetica/ui/SurfaceStyle;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun KSnackbarHost-AyGBBXA (Lcom/naury/kinetica/ui/KSnackbarState;Landroidx/compose/ui/Modifier;FLcom/naury/kinetica/ui/SurfaceStyle;ZZJLandroidx/compose/runtime/Composer;II)V
 	public static final fun rememberKSnackbarState (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/KSnackbarState;
 }
 
@@ -4223,8 +4223,10 @@ public final class com/naury/kinetica/ui/KTagInputKt {
 }
 
 public final class com/naury/kinetica/ui/KTextAreaKt {
-	public static final fun KTextArea (Landroidx/compose/foundation/text/input/TextFieldState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KTextFieldVariant;IILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;III)V
-	public static final fun KTextArea (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KTextFieldVariant;IILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;III)V
+	public static final synthetic fun KTextArea (Landroidx/compose/foundation/text/input/TextFieldState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KTextFieldVariant;IILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;III)V
+	public static final fun KTextArea (Landroidx/compose/foundation/text/input/TextFieldState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KTextFieldVariant;IILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Lcom/naury/kinetica/ui/SurfaceStyle;ZLandroidx/compose/runtime/Composer;III)V
+	public static final synthetic fun KTextArea (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KTextFieldVariant;IILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;III)V
+	public static final fun KTextArea (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KTextFieldVariant;IILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;Lcom/naury/kinetica/ui/SurfaceStyle;ZLandroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/naury/kinetica/ui/KTextFieldKt {
@@ -4400,9 +4402,9 @@ public final class com/naury/kinetica/ui/KTone : java/lang/Enum {
 
 public final class com/naury/kinetica/ui/KToolItem {
 	public static final field $stable I
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Ljava/lang/String;
+	public synthetic fun <init> (Ljava/lang/Object;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/Object;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Object;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun component4 ()Landroidx/compose/ui/graphics/painter/Painter;
@@ -4410,14 +4412,14 @@ public final class com/naury/kinetica/ui/KToolItem {
 	public final fun component6 ()Ljava/lang/Integer;
 	public final fun component7 ()Z
 	public final fun component8-0d7_KjU ()J
-	public final fun copy-qcMF2vU (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJ)Lcom/naury/kinetica/ui/KToolItem;
-	public static synthetic fun copy-qcMF2vU$default (Lcom/naury/kinetica/ui/KToolItem;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJILjava/lang/Object;)Lcom/naury/kinetica/ui/KToolItem;
+	public final fun copy-qcMF2vU (Ljava/lang/Object;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJ)Lcom/naury/kinetica/ui/KToolItem;
+	public static synthetic fun copy-qcMF2vU$default (Lcom/naury/kinetica/ui/KToolItem;Ljava/lang/Object;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJILjava/lang/Object;)Lcom/naury/kinetica/ui/KToolItem;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBadge ()Ljava/lang/Integer;
 	public final fun getDot ()Z
 	public final fun getEnabled ()Z
 	public final fun getIcon ()Landroidx/compose/ui/graphics/vector/ImageVector;
-	public final fun getKey ()Ljava/lang/String;
+	public final fun getKey ()Ljava/lang/Object;
 	public final fun getLabel ()Ljava/lang/String;
 	public final fun getPainter ()Landroidx/compose/ui/graphics/painter/Painter;
 	public final fun getTint-0d7_KjU ()J
@@ -4425,8 +4427,17 @@ public final class com/naury/kinetica/ui/KToolItem {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/naury/kinetica/ui/KToolStripArrangement : java/lang/Enum {
+	public static final field Center Lcom/naury/kinetica/ui/KToolStripArrangement;
+	public static final field Spread Lcom/naury/kinetica/ui/KToolStripArrangement;
+	public static final field Start Lcom/naury/kinetica/ui/KToolStripArrangement;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KToolStripArrangement;
+	public static fun values ()[Lcom/naury/kinetica/ui/KToolStripArrangement;
+}
+
 public final class com/naury/kinetica/ui/KToolStripKt {
-	public static final fun KToolStrip-aY4KCCQ (Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/naury/kinetica/ui/KToolStripLayout;JLandroidx/compose/foundation/layout/PaddingValues;FLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun KToolStrip-BMY0mOA (Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/Object;Lcom/naury/kinetica/ui/KToolStripLayout;JLandroidx/compose/foundation/layout/PaddingValues;FLcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KToolStripArrangement;Ljava/lang/Integer;FILandroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/naury/kinetica/ui/KToolStripLayout : java/lang/Enum {
@@ -4951,7 +4962,7 @@ public final class com/naury/kinetica/ui/KineticaDesigns {
 }
 
 public final class com/naury/kinetica/ui/KineticaMaterial {
-	public static final fun KMaterialSnackbarHost-osbwsH8 (Landroidx/compose/material3/SnackbarHostState;Landroidx/compose/ui/Modifier;FLcom/naury/kinetica/ui/SurfaceStyle;ZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun KMaterialSnackbarHost-bZs87Uw (Landroidx/compose/material3/SnackbarHostState;Landroidx/compose/ui/Modifier;FLcom/naury/kinetica/ui/SurfaceStyle;ZZJLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 	public static final fun from-0YGnOg8 (Lcom/naury/kinetica/ui/KineticaColors$Companion;Landroidx/compose/material3/ColorScheme;JJ)Lcom/naury/kinetica/ui/KineticaColors;
 	public static synthetic fun from-0YGnOg8$default (Lcom/naury/kinetica/ui/KineticaColors$Companion;Landroidx/compose/material3/ColorScheme;JJILjava/lang/Object;)Lcom/naury/kinetica/ui/KineticaColors;
 	public static final fun material (Lcom/naury/kinetica/ui/SurfaceStyles;Landroidx/compose/material3/ColorScheme;)Lcom/naury/kinetica/ui/SurfaceStyle;

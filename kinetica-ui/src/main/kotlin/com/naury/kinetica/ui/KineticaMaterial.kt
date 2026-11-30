@@ -85,7 +85,7 @@ public fun KSnackbarResult.toSnackbarResult(): SnackbarResult = when (this) {
  * 표시 시간은 [SnackbarDuration.Short]가 4초, [SnackbarDuration.Long]이 10초이고, [SnackbarDuration.Indefinite]는 닫을 때까지 보인다.
  * TalkBack 사용자가 접근성 설정에서 시간을 늘렸으면 그 값을 따른다. 닫기 링은 늘 있으므로 `withDismissAction`은 따로 보지 않는다.
  * 호스트가 `currentSnackbarData?.dismiss()`로 먼저 닫으면 Kinetica 스낵바도 함께 닫힌다.
- * [modifier], [bottomOffset], [surface], [inline]은 [KSnackbarHost]와 뜻이 같다.
+ * [modifier], [bottomOffset], [surface], [inline], [fillWidth], [actionColor]는 [KSnackbarHost]와 뜻이 같다.
  * 이 함수를 부르려면 호스트가 `androidx.compose.material3:material3`에 의존해야 한다.
  *
  * ```kotlin
@@ -103,6 +103,8 @@ public fun KMaterialSnackbarHost(
     bottomOffset: Dp = 0.dp,
     surface: SurfaceStyle = KineticaTheme.surface,
     inline: Boolean = false,
+    fillWidth: Boolean = false,
+    actionColor: Color = Color.Unspecified,
     statusOf: (SnackbarVisuals) -> KStatus = { KStatus.Neutral },
 ) {
     val state = rememberKSnackbarState()
@@ -114,7 +116,7 @@ public fun KMaterialSnackbarHost(
         val result = state.show(visuals.message, visuals.actionLabel, visuals.duration.toMillis(), latestStatus.value(visuals))
         if (result == KSnackbarResult.Action) data.performAction() else data.dismiss()
     }
-    KSnackbarHost(state, modifier, bottomOffset, surface, inline)
+    KSnackbarHost(state, modifier, bottomOffset, surface, inline, fillWidth, actionColor)
 }
 
 private fun SnackbarDuration.toMillis(): Long = when (this) {

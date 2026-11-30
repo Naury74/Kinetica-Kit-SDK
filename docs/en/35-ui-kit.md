@@ -155,7 +155,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 
 | Components | Description |
 | --- | --- |
-| `KTextField`, `KTextArea`, `KPasswordField` | Single-line, multi-line, and password fields. `KTextField` can drop the label and use the placeholder as its name, and `isError` shows the error state without a message (1.0.0-alpha08, unreleased) |
+| `KTextField`, `KTextArea`, `KPasswordField` | Single-line, multi-line, and password fields. `KTextField` and `KTextArea` can drop the label and use the placeholder as its name, and `isError` shows the error state without a message (1.0.0-alpha08, unreleased) |
 | `KSearchBar`, `KSearchView` | Search bar and full-screen search |
 | `KSelect`, `KAutocomplete` | Dropdown select and autocomplete |
 | `KCodeInput`, `KPinDots`, `KKeypad` | One-time code input, PIN dots, and number keypad |
@@ -217,7 +217,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | Components | Description |
 | --- | --- |
 | `KToastHost`, `KToaster` | Toast and stacked toasts |
-| `KSnackbarHost`, `KMaterialSnackbarHost` | Snackbar with action. `inline = true` draws it inside a given area, and `KMaterialSnackbarHost` shows Material 3 `SnackbarHostState` snackbars in the kit style (1.0.0-alpha08, unreleased) |
+| `KSnackbarHost`, `KMaterialSnackbarHost` | Snackbar with action. `inline = true` draws it inside a given area (`fillWidth` fills its width), `actionColor` colors the action button, and `KMaterialSnackbarHost` shows Material 3 `SnackbarHostState` snackbars in the kit style (1.0.0-alpha08, unreleased) |
 | `KIslandHost` | Dynamic Island style notification |
 | `KLiveActivityHost`, `KCountdownPill`, `KTimePill` | Live activity capsule with countdown and elapsed-time pills; can be mirrored to system notifications with `kinetica-ui-notifications` (1.0.0-alpha08, unreleased) ([details](../35-ui-kit.md#라이브-활동을-시스템-알림으로도-보이기)) |
 | `KBanner`, `KAlert`, `KNoticeBar` | Banner, inline alert, and scrolling one-line notice |
@@ -254,7 +254,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KSeekBar` | Seek bar with chapters (1.0.0-alpha08, unreleased) |
 | `KMediaGrid`, `KMediaGridCell`, `KMediaSection`, `KFilmStrip`, `KMediaSelectionState` | Photo grid with date headers and drag selection, thumbnail cell with order badge, film strip, and an ordered selection that survives rotation (1.0.0-alpha08, unreleased) |
 | `KZoomCanvas`, `KTransformBox`, `KTransform` | Pinch-zoom editing canvas and a move, scale, rotate box for stickers and text layers (1.0.0-alpha08, unreleased) |
-| `KToolStrip`, `KToolItem` | Editor tool strip that scrolls on phones and wraps on wide screens (1.0.0-alpha08, unreleased) |
+| `KToolStrip`, `KToolItem` | Editor tool strip that scrolls on phones and wraps on wide screens. `arrangement` (Start, Center, Spread), `columns` or `cellWidth` for a grid, `labelMaxLines` up to 2, and keys of any type (1.0.0-alpha08, unreleased) |
 | `KShutterButton`, `KRecordButton`, `KHoldToRecordButton` | Camera shutter with countdown ring, record toggle, and push-to-talk button (1.0.0-alpha08, unreleased) |
 | `KChatBubble`, `KChatThread`, `KTypingIndicator` | Chat bubbles, thread (1.0.0-alpha08, unreleased), and typing indicator |
 | `KVoiceRecorderButton`, `KWaveform`, `KLiveWaveform` | Voice recording button and waveforms |

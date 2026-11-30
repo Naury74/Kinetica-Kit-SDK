@@ -14,12 +14,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -44,14 +48,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /**
  * [KToolStrip]에 놓는 도구 하나. 아이콘은 [icon]과 [painter] 중 하나를 준다. 둘 다 있으면 [painter]를 쓴다.
  *
- * @property key 도구를 가리키는 값. 한 줄 안에서 겹치면 안 되고, [KToolStrip]의 `selectedKey`와 견준다.
+ * @property key 도구를 가리키는 값. 문자열이나 enum처럼 `equals`로 견줄 수 있는 값이면 된다. 한 줄 안에서 겹치면 안 되고,
+ *   [KToolStrip]의 `selectedKey`와 `==`로 견준다.
  * @property label 아이콘 아래 이름. TalkBack이 버튼 이름으로 읽는다.
  * @property enabled `false`면 누를 수 없고 흐리게 그린다.
  * @property badge 아이콘 모서리에 붙일 개수. `null`이거나 0 이하면 붙이지 않는다.
@@ -61,7 +68,7 @@ import kotlinx.coroutines.launch
  */
 @Immutable
 public data class KToolItem(
-    val key: String,
+    val key: Any,
     val label: String,
     val icon: ImageVector? = null,
     val painter: Painter? = null,
@@ -83,8 +90,20 @@ public enum class KToolStripLayout {
     /** 한 줄로 늘어놓고 가로로 스크롤한다. 가려진 쪽 끝을 흐리고 작은 화살표를 띄운다. */
     Scroll,
 
-    /** 같은 폭 칸을 가운데 정렬로 늘어놓고, 넘치면 다음 줄로 넘긴다. 칸 폭이 같아 격자처럼 보인다. */
+    /** 같은 폭 칸을 늘어놓고, 넘치면 다음 줄로 넘긴다. 칸 폭이 같아 격자처럼 보인다. 칸 폭과 줄당 칸 수는 [KToolStrip]이 정한다. */
     Wrap,
+}
+
+/** [KToolStrip]의 도구가 줄 폭보다 좁을 때 남는 자리를 나누는 방식. 넘쳐서 스크롤할 때는 늘 시작 쪽부터 붙여 놓는다. */
+public enum class KToolStripArrangement {
+    /** 시작 쪽부터 도구 간격만 두고 붙여 놓는다. */
+    Start,
+
+    /** 도구 간격만 두고 묶어서 가운데에 놓는다. */
+    Center,
+
+    /** 남는 자리를 도구 사이와 양 끝에 고르게 나눈다. 간격은 도구 간격보다 좁아지지 않는다. */
+    Spread,
 }
 
 /**
@@ -112,21 +131,33 @@ public enum class KToolStripLayout {
  * @param selectedKey 지금 열린 도구의 `key`. `null`이면 열린 도구가 없다.
  * @param selectedColor 열린 도구의 아이콘과 이름 색. 같은 색을 옅게 바탕에도 깐다. 지정하지 않으면 강조색이다.
  * @param contentPadding 줄 양 끝 여백. 스크롤할 때는 내용 안쪽 여백이라 스크롤하면 함께 밀려 나간다.
- * @param itemSpacing 도구 사이 간격
+ * @param itemSpacing 도구 사이 간격. [KToolStripLayout.Wrap]에서는 줄 사이 간격이기도 하다.
  * @param surface 가장자리 화살표 바탕의 표면 스타일
+ * @param arrangement 도구가 줄 폭보다 좁을 때 남는 자리를 나누는 방식. [KToolStripLayout.Wrap]에서는 줄마다 따로 적용한다.
+ * @param columns [KToolStripLayout.Wrap]에서 한 줄에 놓을 칸 수. 주면 줄 폭을 칸 수로 나눠 칸 폭을 정하고 [cellWidth]는 보지 않는다.
+ *   넓은 화면의 옆 패널처럼 격자 칸 수를 고정할 때 쓴다. 1 미만이면 [IllegalArgumentException]을 던진다. 스크롤할 때는 보지 않는다.
+ * @param cellWidth [KToolStripLayout.Wrap]에서 [columns]가 `null`일 때 칸 하나의 폭. 0dp 이하이면 [IllegalArgumentException]을 던진다.
+ * @param labelMaxLines 도구 이름이 차지할 수 있는 줄 수. 독일어나 러시아어처럼 번역이 길어 잘릴 때 2를 준다. 1과 2 사이로 맞춘다.
+ *   한 줄에 놓인 도구는 이름 줄 수와 상관없이 높이가 같다.
  */
 @Composable
 public fun KToolStrip(
     items: List<KToolItem>,
     onItemClick: (KToolItem) -> Unit,
     modifier: Modifier = Modifier,
-    selectedKey: String? = null,
+    selectedKey: Any? = null,
     layout: KToolStripLayout = KToolStripLayout.Auto,
     selectedColor: Color = Color.Unspecified,
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp),
     itemSpacing: Dp = 4.dp,
     surface: SurfaceStyle = KineticaTheme.surface,
+    arrangement: KToolStripArrangement = KToolStripArrangement.Start,
+    columns: Int? = null,
+    cellWidth: Dp = WRAP_CELL_WIDTH,
+    labelMaxLines: Int = 1,
 ) {
+    require(columns == null || columns >= 1) { "columns는 1 이상이어야 합니다." }
+    require(cellWidth > 0.dp) { "cellWidth는 0dp보다 커야 합니다." }
     require(items.mapTo(HashSet()) { it.key }.size == items.size) { "items의 key가 겹치면 안 됩니다." }
     val accent = if (selectedColor.isSpecified) selectedColor else KineticaTheme.colors.accent
     val window = rememberKWindowLayout()
@@ -136,28 +167,78 @@ public fun KToolStrip(
             KToolStripLayout.Wrap -> true
             KToolStripLayout.Auto -> !window.isCompact && maxWidth >= AUTO_WRAP_MIN_WIDTH
         }
-        val tools = ToolRow(items, selectedKey, accent, onItemClick)
-        if (wrap) WrappedTools(tools, contentPadding, itemSpacing) else ScrollingTools(tools, contentPadding, itemSpacing, surface)
+        val tools = ToolRow(items, selectedKey, accent, onItemClick, labelMaxLines.coerceIn(1, MAX_LABEL_LINES))
+        val spacing = toolArrangement(arrangement, itemSpacing)
+        if (wrap) {
+            WrappedTools(tools, contentPadding, spacing, itemSpacing, WrapCells(columns, cellWidth))
+        } else {
+            ScrollingTools(tools, contentPadding, spacing, surface, maxWidth)
+        }
     }
 }
 
 /** 두 배치 방식이 함께 쓰는 도구 목록과 선택 상태 */
-private class ToolRow(val items: List<KToolItem>, val selectedKey: String?, val accent: Color, val onItemClick: (KToolItem) -> Unit)
+private class ToolRow(
+    val items: List<KToolItem>,
+    val selectedKey: Any?,
+    val accent: Color,
+    val onItemClick: (KToolItem) -> Unit,
+    val labelMaxLines: Int,
+)
+
+/** 줄 바꿈 배치의 칸 크기 선택. [columns]가 있으면 그쪽이 우선한다. */
+private class WrapCells(val columns: Int?, val cellWidth: Dp)
+
+private fun toolArrangement(arrangement: KToolStripArrangement, itemSpacing: Dp): Arrangement.Horizontal = when (arrangement) {
+    KToolStripArrangement.Start -> Arrangement.spacedBy(itemSpacing)
+    KToolStripArrangement.Center -> Arrangement.spacedBy(itemSpacing, Alignment.CenterHorizontally)
+    KToolStripArrangement.Spread -> SpreadArrangement(itemSpacing)
+}
+
+/**
+ * 남는 자리를 도구 사이와 양 끝에 고르게 나누는 배치. 고르게 나눈 간격이 [minGap]보다 좁으면 [minGap]으로 묶어 가운데에 둔다.
+ * `spacing`을 [minGap]으로 알려 줘서 줄 바꿈 배치가 이 간격으로 줄을 나눈다.
+ */
+private class SpreadArrangement(private val minGap: Dp) : Arrangement.Horizontal {
+    override val spacing: Dp get() = minGap
+
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, layoutDirection: LayoutDirection, outPositions: IntArray) {
+        // 양 끝까지 n+1칸으로 나눈 간격이 최소 간격보다 좁으면 최소 간격으로 묶어 가운데에 둔다. 넘칠 때는 시작 쪽부터 놓인다.
+        val evenGap = (totalSize - sizes.sum()).toFloat() / (sizes.size + 1)
+        val arrangement = if (sizes.isNotEmpty() && evenGap >= minGap.toPx()) {
+            Arrangement.SpaceEvenly
+        } else {
+            Arrangement.spacedBy(minGap, Alignment.CenterHorizontally)
+        }
+        with(arrangement) { arrange(totalSize, sizes, layoutDirection, outPositions) }
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WrappedTools(tools: ToolRow, contentPadding: PaddingValues, itemSpacing: Dp) {
-    FlowRow(
-        Modifier.fillMaxWidth().padding(contentPadding),
-        horizontalArrangement = Arrangement.spacedBy(itemSpacing, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(itemSpacing),
-    ) {
-        tools.items.forEach { ToolButton(tools, it, Modifier.width(WRAP_CELL_WIDTH)) }
+private fun WrappedTools(tools: ToolRow, contentPadding: PaddingValues, spacing: Arrangement.Horizontal, rowGap: Dp, cells: WrapCells) {
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(contentPadding)) {
+        val columns = cells.columns
+        val cell = if (columns == null) cells.cellWidth else ((maxWidth - spacing.spacing * (columns - 1)) / columns).coerceAtLeast(1.dp)
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = spacing,
+            verticalArrangement = Arrangement.spacedBy(rowGap),
+            maxItemsInEachRow = columns ?: Int.MAX_VALUE,
+        ) {
+            tools.items.forEach { ToolButton(tools, it, Modifier.width(cell).fillMaxRowHeight()) }
+        }
     }
 }
 
 @Composable
-private fun ScrollingTools(tools: ToolRow, contentPadding: PaddingValues, itemSpacing: Dp, surface: SurfaceStyle) {
+private fun ScrollingTools(
+    tools: ToolRow,
+    contentPadding: PaddingValues,
+    spacing: Arrangement.Horizontal,
+    surface: SurfaceStyle,
+    width: Dp,
+) {
     val scroll = rememberScrollState()
     var viewport by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
@@ -175,11 +256,14 @@ private fun ScrollingTools(tools: ToolRow, contentPadding: PaddingValues, itemSp
                 .fillMaxWidth()
                 .horizontalFadingEdges(scroll, FADE_WIDTH)
                 .horizontalScroll(scroll)
+                // 다 들어갈 때 남는 자리를 나눌 수 있게 줄을 보이는 폭 이상으로 늘인다. 높이는 가장 큰 도구에 맞춰 모두 같게 한다.
+                .widthIn(min = width)
+                .height(IntrinsicSize.Max)
                 .padding(contentPadding),
-            horizontalArrangement = Arrangement.spacedBy(itemSpacing),
+            horizontalArrangement = spacing,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            tools.items.forEach { ToolButton(tools, it, Modifier) }
+            tools.items.forEach { ToolButton(tools, it, Modifier.fillMaxHeight()) }
         }
         EdgeArrow(canBack, forward = false, surface, still, Modifier.align(Alignment.CenterStart)) { page(false) }
         EdgeArrow(canForward, forward = true, surface, still, Modifier.align(Alignment.CenterEnd)) { page(true) }
@@ -202,6 +286,7 @@ private fun ToolButton(tools: ToolRow, item: KToolItem, modifier: Modifier) {
         selected = selected,
         selectedFill = tools.accent.copy(alpha = SELECTED_FILL_ALPHA),
         iconModifier = Modifier.kBadge(item.badge, item.dot),
+        labelMaxLines = tools.labelMaxLines,
     )
 }
 
@@ -239,6 +324,7 @@ private val ARROW_DISC = 24.dp
 private val ARROW_ICON = 16.dp
 private const val ARROW_FADE_MS = 150
 private const val SELECTED_FILL_ALPHA = 0.12f
+private const val MAX_LABEL_LINES = 2
 
 // 한 쪽을 넘겨도 앞쪽 끝 도구가 조금 남아 어디서 이어지는지 보이게 한다.
 private const val PAGE_FRACTION = 0.8f

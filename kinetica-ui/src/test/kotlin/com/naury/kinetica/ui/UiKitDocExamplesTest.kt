@@ -889,7 +889,7 @@ private fun BlockLayerCanvas() {
     val photo = ColorPainter(Color.DarkGray)
     val heart = ColorPainter(Color.Red)
     var selected by remember { mutableStateOf(true) }
-    var openTool by remember { mutableStateOf<String?>(null) }
+    var openTool by remember { mutableStateOf<Any?>(null) }
     val zoom = rememberKZoomCanvasState(maxScale = 6f)
     var sticker by rememberSaveable(stateSaver = KTransform.Saver) { mutableStateOf(KTransform(Offset(300f, 400f))) }
     Column {

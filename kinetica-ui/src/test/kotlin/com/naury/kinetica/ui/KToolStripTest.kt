@@ -67,7 +67,7 @@ class KToolStripTest {
 
     @Test
     fun `누를 수 없는 도구는 눌러도 부르지 않는다`() {
-        val clicked = mutableListOf<String>()
+        val clicked = mutableListOf<Any>()
         strip(items = listOf(KToolItem("a", "Alpha", KIcons.Edit), KToolItem("b", "Beta", KIcons.Edit, enabled = false))) {
             clicked += it.key
         }
@@ -147,7 +147,7 @@ class KToolStripTest {
 
     @Test
     fun `열린 도구가 바뀌면 선택 표시도 옮겨 간다`() {
-        var open by mutableStateOf<String?>("crop")
+        var open by mutableStateOf<Any?>("crop")
         compose.setContent { KToolStrip(tools.take(3), { open = it.key }, selectedKey = open) }
         compose.onNodeWithText("Flip").performClick()
         compose.onNodeWithText("Flip").assertIsSelected()

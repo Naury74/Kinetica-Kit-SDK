@@ -528,7 +528,7 @@ KQuantityStepper(count, { count = it }, style = KQuantityStyle.Collapsible)
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
 | `KTextField` | 포커스되면 라벨이 위로 떠오르고 강조색 테두리가 부드럽게 나타난다. 글자가 있으면 지우기 버튼이 나온다. 오류가 생기면 테두리가 빨개지며 한 번 흔들린다. 키보드가 올라오면 아래 문구까지 보이도록 스크롤한다 | `label`, `error`, `placeholder`, `supportingText`, `leadingIcon`, `trailingIcon`, `variant`, `prefix`, `suffix`, `maxLength`, `minLines`, `keyboardOptions` |
-| `KTextArea` | 여러 줄 입력란. 최소 줄 수만큼 높이를 잡고 최대 줄 수까지 자란다 | `minLines`, `maxLines`, `maxLength` |
+| `KTextArea` | 여러 줄 입력란. 최소 줄 수만큼 높이를 잡고 최대 줄 수까지 자란다 | `minLines`, `maxLines`, `maxLength`, `isError` |
 | `KSearchBar` | 누르면 끝쪽에서 "취소" 버튼이 밀려 들어오고, 글자가 있으면 지우기 버튼이 나온다. 포커스를 받으면 강조색 테두리와 옅은 링이 나타난다 | `onSearch`, `showCancel` |
 | `KSelect` | 입력란 모양의 선택 상자. 상자 폭과 같은 목록이 펼쳐지고 고른 항목에 체크가 붙는다. TalkBack은 고른 값을 상태로 읽는다 | `options`, `selectedIndex` |
 | `KAutocomplete` | 글자를 치면 제안이 뜬다. 초점과 키보드는 입력란에 남고, 아래 방향키와 Enter로 고르며 Esc로 닫는다. 입력과 같은 부분은 굵게 보인다 | `suggestions`, `onSuggestionSelect` |
@@ -554,7 +554,7 @@ KCodeInput(code, { code = it }, onComplete = ::verify)
 KAmountInput(amount, { amount = it }, Currency.getInstance("KRW"), label = "보낼 금액")
 ```
 
-1.0.0-alpha08부터(미공개) `KTextField`의 `label`은 생략할 수 있고 `isError`가 생겼다. `label`을 주지 않으면 라벨 없이 `placeholder`가 이름이 되는 입력란이다. 안내 글은 비어 있는 동안 포커스와 상관없이 보이고, 글자는 입력란 세로 가운데에 놓이며, TalkBack은 글을 쓴 뒤에도 안내 글을 이름으로 읽는다. `label`과 `placeholder`가 모두 없으면 `IllegalArgumentException`을 던진다. 오류 문구를 화면 다른 곳에 따로 보여 준다면 `error` 대신 `isError = true`만 준다. 테두리와 라벨이 빨개지고 흔들리지만 아래 문구는 없고, TalkBack은 오류를 일반 문구('입력 오류')로 읽는다. `error`가 있으면 `isError`와 상관없이 오류 상태다.
+1.0.0-alpha08부터(미공개) `KTextField`와 `KTextArea`의 `label`은 생략할 수 있고 `isError`가 생겼다. 두 입력란의 규칙은 같다. `label`을 주지 않으면 라벨 없이 `placeholder`가 이름이 되는 입력란이다. 안내 글은 비어 있는 동안 포커스와 상관없이 보이고, 글자는 입력란 세로 가운데에 놓이며, TalkBack은 글을 쓴 뒤에도 안내 글을 이름으로 읽는다. `label`과 `placeholder`가 모두 없으면 `IllegalArgumentException`을 던진다. 오류 문구를 화면 다른 곳에 따로 보여 준다면 `error` 대신 `isError = true`만 준다. 테두리와 라벨이 빨개지고 흔들리지만 아래 문구는 없고, TalkBack은 오류를 일반 문구('입력 오류')로 읽는다. `error`가 있으면 `isError`와 상관없이 오류 상태다.
 
 ```kotlin
 KTextField(layerName, { layerName = it }, placeholder = "레이어 이름", isError = duplicated)
@@ -1065,7 +1065,7 @@ KIconButton(Icons.Rounded.Info, "도움말", onClick = {}, modifier = Modifier.t
 | --- | --- | --- |
 | `KToastHost` + `rememberKToastState()` | 위에서 미끄러져 내려오는 토스트. `show`는 suspend 함수이고, `tone`을 주면 상태 아이콘을 단다(`Positive`는 성공, `Destructive`는 오류, `Accent`는 정보) | `state.show(text, durationMs, tone)` |
 | `KToaster` + `rememberKToasterState()` | 종류별 아이콘이 붙은 토스트를 위나 아래에 쌓는다. 새 토스트가 앞에 오고 뒤 토스트는 작아지며 끝만 비친다. 쌓인 토스트를 누르면 펼치고, 펼친 동안에는 사라지기 타이머가 멈춘다. 옆으로 쓸면 닫힌다 | `position`(`KToastPosition.Top`, `Bottom`), `maxVisible`(기본 3, 넘으면 앞의 것이 닫힐 때까지 기다림), `richColors`(바탕에 종류 색을 옅게) |
-| `KSnackbarHost` + `rememberKSnackbarState()` | 아래에서 떠오르는 스낵바. 동작 버튼과 남은 시간을 보여 주는 링(닫기 버튼)이 있고 옆으로 쓸어 닫는다. 문구는 두 줄까지, 버튼 글자가 길거나 문구 자리가 좁으면 버튼을 아래 줄 끝으로 내린다. 결과를 `KSnackbarResult.Action`이나 `Dismissed`로 돌려준다 | `state.show(message, actionLabel, durationMs, status)`, `bottomOffset` |
+| `KSnackbarHost` + `rememberKSnackbarState()` | 아래에서 떠오르는 스낵바. 동작 버튼과 남은 시간을 보여 주는 링(닫기 버튼)이 있고 옆으로 쓸어 닫는다. 문구는 두 줄까지, 버튼 글자가 길거나 문구 자리가 좁으면 버튼을 아래 줄 끝으로 내린다. 결과를 `KSnackbarResult.Action`이나 `Dismissed`로 돌려준다 | `state.show(message, actionLabel, durationMs, status)`, `bottomOffset`, `inline`, `fillWidth`, `actionColor` |
 | `KIslandHost` + `rememberKIslandState()` | 다이내믹 아일랜드식 알림. 작은 캡슐이 부풀어 알림이 되고, `compactText`가 있으면 좁은 캡슐(예: 타이머)로 시작해 누르면 펼쳐진다. 위로 쓸어 닫는다. 결과는 `KIslandResult.Clicked`, `Dismissed`, `TimedOut`. 통화 시간처럼 보이는 알림의 내용만 바꿀 때는 코루틴 없이 `state.update(…)`를 부른다(보여 주는 알림이 없으면 `false`) | `state.show(KIslandContent(…))`, `state.update(…)`, `alwaysVisible` |
 | `KLiveActivityHost` + `rememberKLiveActivityState()` | 배달, 타이머, 녹음, 통화처럼 오래 떠 있는 활동. 하나면 좌우 슬롯으로 나뉜 캡슐이고, 둘이면 두 번째가 원으로 떨어져 나온다. 누르거나 길게 누르면 펼친 화면으로 모양이 이어서 바뀌고, 다시 누르거나 가장자리 쪽으로 밀면 접힌다. 화면 위(카메라 홀 자리)와 아래(Now Bar 같은 넓은 캡슐) 중 고르며, `KIslandHost`와 함께 쓸 때는 아래를 권한다. 세 번째 활동은 앞 활동이 끝나야 보인다 | `state.start(KLiveActivity(id, title, status, leading, trailing, expanded, minimal, progress))`, `update`, `end`, `expand`, `collapse`, `promote`, `position`, `edgePadding` |
 | `KCountdownPill`, `KTimePill` | 남은 시간이 줄어들거나 흐른 시간이 올라가는 캡슐. 초가 바뀔 때 숫자가 굴러가고, 링이나 막대가 줄어든다. 라이브 활동 슬롯에 그대로 넣는다 | `targetMillis`, `totalMillis`, `progress`(`Ring`, `Bar`, `None`), `startMillis`, `dotColor`, `onFinished` |
@@ -1099,9 +1099,9 @@ KineticaScaffold { padding ->
 
 `KineticaScaffold` 안이면 스낵바가 `bottomBar` 위에 저절로 뜬다. 밖에서 Material `NavigationBar`처럼 하단 막대가 있으면 `KSnackbarHost(state, bottomOffset = 80.dp)`로 그 높이를 준다.
 
-1.0.0-alpha08부터(미공개) 스낵바를 화면 아래 끝이 아닌 곳에 띄울 수 있다. `KSnackbarHost(inline = true)`는 창이나 오버레이에 올리지 않고 호출한 자리에 그린다. 이때 `modifier`는 스낵바를 놓을 영역에 붙고, 스낵바는 그 영역 아래 가운데에서 솟아오르며 영역 밖으로는 그리지 않아 아래 패널을 덮지 않는다. 내비게이션 바와 키보드는 피하지 않고 가로 안전 영역만 피하므로, 영역이 화면 아래 끝에 닿으면 호스트가 `windowInsetsPadding`으로 여백을 준다. 보이는 스낵바가 없을 때 영역은 터치를 받지 않는다.
+1.0.0-alpha08부터(미공개) 스낵바를 화면 아래 끝이 아닌 곳에 띄울 수 있다. `KSnackbarHost(inline = true)`는 창이나 오버레이에 올리지 않고 호출한 자리에 그린다. 이때 `modifier`는 스낵바를 놓을 영역에 붙고, 스낵바는 그 영역 아래 가운데에서 솟아오르며 영역 밖으로는 그리지 않아 아래 패널을 덮지 않는다. 내비게이션 바와 키보드는 피하지 않고 가로 안전 영역만 피하므로, 영역이 화면 아래 끝에 닿으면 호스트가 `windowInsetsPadding`으로 여백을 준다. 보이는 스낵바가 없을 때 영역은 터치를 받지 않는다. 스낵바는 원래 내용 폭만큼만 차지하는데, `fillWidth = true`를 주면 양옆 16dp만 남기고 영역 폭을 채운다. 편집기 도구 패널처럼 폭이 정해진 자리에 맞출 때 쓰고, `inline`이 아니면 보지 않는다. 동작 버튼 글자색은 `actionColor`로 정하며 같은 색을 옅게 버튼 바탕에 깐다.
 
-Material 3의 `SnackbarHostState`를 이미 쓰는 앱은 `KMaterialSnackbarHost(hostState)`를 Material `SnackbarHost` 자리에 둔다. 호스트 코드는 그대로 `showSnackbar`를 부르고 `SnackbarResult`를 받는다. 표시 시간은 `Short`가 4초, `Long`이 10초, `Indefinite`는 닫을 때까지이고 '조치를 취할 시간' 설정이 더 길면 그 값을 따른다. 닫기 링이 늘 있어 `withDismissAction`은 보지 않는다. 상태 아이콘은 `statusOf`로 고르고, 직접 띄운 `KSnackbarState`의 결과는 `KSnackbarResult.toSnackbarResult()`로 Material 값으로 바꾼다. 이 두 함수를 부르려면 앱이 `material3`에 의존해야 한다.
+Material 3의 `SnackbarHostState`를 이미 쓰는 앱은 `KMaterialSnackbarHost(hostState)`를 Material `SnackbarHost` 자리에 둔다. 호스트 코드는 그대로 `showSnackbar`를 부르고 `SnackbarResult`를 받는다. 표시 시간은 `Short`가 4초, `Long`이 10초, `Indefinite`는 닫을 때까지이고 '조치를 취할 시간' 설정이 더 길면 그 값을 따른다. 닫기 링이 늘 있어 `withDismissAction`은 보지 않는다. `fillWidth`, `actionColor`도 `KSnackbarHost`와 같이 받는다. 상태 아이콘은 `statusOf`로 고르고, 직접 띄운 `KSnackbarState`의 결과는 `KSnackbarResult.toSnackbarResult()`로 Material 값으로 바꾼다. 이 두 함수를 부르려면 앱이 `material3`에 의존해야 한다.
 
 ```kotlin
 Box(Modifier.fillMaxSize()) {
@@ -1502,7 +1502,7 @@ KSeekBar(
 | --- | --- | --- |
 | `KZoomCanvas` + `rememberKZoomCanvasState` | 편집 화면을 두 손가락으로 확대하고 옮기는 캔버스. 내용은 `contentSize`로 배치해 여백 안에 꼭 맞춰 그리고 그 위에서 확대한다. 두 번 탭하면 `doubleTapScale`배로 커지거나 맞춘 크기로 돌아온다. 맞춘 크기에서 한 손가락 끌기는 바깥 스크롤에 넘긴다 | `contentSize`, `contentPadding`, `doubleTapScale`, `onTap`, `overlay`, `enabled` |
 | `KTransformBox`, `KTransform` | 스티커, 글자, 이미지 층 하나의 변환 상자. 몸체를 끌면 옮기고 두 손가락으로 크기와 회전을 함께 바꾸며, 돌릴 때 90도 배수 가까이에서 멈춘다. 선택되면 틀과 손잡이 넷(시작 쪽 위 지우기, 끝 쪽 위 돌리기, 끝 쪽 아래 크기, 시작 쪽 아래 복제)을 띄운다 | `transform`, `onTransform`, `selected`, `onSelect`, `onTransformFinished`, `onDelete`, `onDuplicate`, `resizable`, `rotatable`, `minScale`, `maxScale` |
-| `KToolStrip`, `KToolItem` | 사진, 영상 편집기 아래 도구 줄. 아이콘이 위, 이름이 아래인 버튼을 늘어놓는다. 좁으면 한 줄로 가로 스크롤하며 가려진 쪽 끝을 흐리고 화살표를 띄우고, 넓으면 같은 폭 칸으로 줄을 넘긴다 | `items`, `onItemClick`, `selectedKey`, `layout`(`KToolStripLayout.Auto`, `Scroll`, `Wrap`), `selectedColor` |
+| `KToolStrip`, `KToolItem` | 사진, 영상 편집기 아래 도구 줄. 아이콘이 위, 이름이 아래인 버튼을 늘어놓는다. 좁으면 한 줄로 가로 스크롤하며 가려진 쪽 끝을 흐리고 화살표를 띄우고, 넓으면 같은 폭 칸으로 줄을 넘긴다 | `items`, `onItemClick`, `selectedKey`, `layout`(`KToolStripLayout.Auto`, `Scroll`, `Wrap`), `arrangement`, `columns`, `cellWidth`, `labelMaxLines`, `selectedColor` |
 
 ```kotlin
 val zoom = rememberKZoomCanvasState(maxScale = 6f)
@@ -1528,6 +1528,10 @@ Column {
 - 상자는 부모를 다 차지하지만 손을 받는 곳은 항목과 손잡이뿐이라 빈 곳 터치는 아래 항목이나 캔버스로 간다. 겹친 항목은 위에 그린 것이 먼저 받는다. `content`는 본래 크기로 재므로 `Modifier.size`처럼 스스로 크기를 정해야 한다. 내보낼 때는 `KTransform.toMatrix(itemSize)`로 같은 변환을 쓴다.
 - 키보드로 캔버스는 +, - 키로 확대와 축소, 0 키로 맞춘 크기, 방향키로 옮긴다. 상자는 방향키로 옮기고(Shift는 10배) +, - 키로 크기, [ ] 키로 돌리기, Delete로 지우기, Ctrl+D로 복제한다. TalkBack은 같은 일을 사용자 정의 동작으로 한다.
 - `KToolStrip`의 `Auto`는 창 폭이 600dp 이상이고 줄 폭도 480dp 이상이면 `Wrap`, 아니면 `Scroll`이다. 도구는 탭이 아니라 버튼이라 TalkBack은 '버튼'으로 읽고 열린 도구에 '선택됨'을 붙인다. `KToolItem`에는 `icon`이나 `painter` 중 하나가 있어야 하고, `items`의 `key`가 겹치면 `IllegalArgumentException`을 던진다. `badge`는 숫자, `dot`은 점 배지다.
+- `KToolItem.key`는 `Any`라 문자열 말고 enum이나 데이터 클래스도 된다. 겹침 검사와 `selectedKey` 비교는 `equals`로 한다.
+- 도구가 줄 폭보다 좁을 때 남는 자리는 `arrangement`가 나눈다. `KToolStripArrangement.Start`(기본)는 시작 쪽부터 붙이고, `Center`는 묶어서 가운데에 두고, `Spread`는 도구 사이와 양 끝에 고르게 나눈다. 넘쳐서 스크롤할 때는 늘 시작 쪽부터 놓고, `Wrap`에서는 줄마다 따로 나눈다.
+- `Wrap`의 칸 폭은 기본 72dp이고 `cellWidth`로 바꾼다. 넓은 화면 옆 패널처럼 줄당 칸 수를 고정하려면 `columns`를 준다. 줄 폭에서 간격을 빼고 칸 수로 나눈 폭이 칸 폭이 되며 `cellWidth`는 보지 않는다. `columns`가 1 미만이거나 `cellWidth`가 0dp 이하이면 `IllegalArgumentException`을 던진다.
+- 독일어나 러시아어처럼 번역이 길어 이름이 잘리면 `labelMaxLines = 2`를 준다. 1과 2 사이로 맞추고, 한 줄에 놓인 도구는 이름 줄 수와 상관없이 높이가 같다. 스크롤할 때는 도구 폭이 이름에 맞춰 늘어나므로 이름이 줄 바꿈되는 것은 주로 `Wrap`의 정해진 칸에서다.
 
 ### 셔터와 녹음 버튼
 

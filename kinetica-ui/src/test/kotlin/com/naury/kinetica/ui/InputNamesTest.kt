@@ -148,6 +148,9 @@ class InputNamesTest {
             { KTextField("", {}, placeholder = "Layer name", variant = KTextFieldVariant.Inline) },
             { KTextField("Mina", {}, placeholder = "Layer name", variant = KTextFieldVariant.Filled) },
             { KTextField(TextFieldState("Mina"), placeholder = "Layer name") },
+            { KTextArea("", {}, placeholder = "Layer name") },
+            { KTextArea("Mina", {}, placeholder = "Layer name") },
+            { KTextArea(TextFieldState("Mina"), placeholder = "Layer name") },
         )
     }
 

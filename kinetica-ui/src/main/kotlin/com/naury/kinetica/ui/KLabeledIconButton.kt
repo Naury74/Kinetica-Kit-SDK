@@ -116,6 +116,7 @@ internal fun LabeledIconButton(
     selectedFill: Color = Color.Unspecified,
     iconModifier: Modifier = Modifier,
     checked: Boolean? = null,
+    labelMaxLines: Int = 1,
 ) {
     val ink = if (tint.isSpecified) tint else LocalKineticaContentColor.current
     val haptic = kHapticFeedback()
@@ -138,7 +139,7 @@ internal fun LabeledIconButton(
         ThemedText(
             label,
             style = KineticaTheme.typography.captionSmall.copy(color = ink, textAlign = TextAlign.Center),
-            maxLines = 1,
+            maxLines = labelMaxLines,
             overflow = TextOverflow.Ellipsis,
         )
     }

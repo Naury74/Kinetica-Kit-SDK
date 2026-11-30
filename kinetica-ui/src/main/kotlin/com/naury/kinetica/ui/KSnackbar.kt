@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -44,9 +45,11 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -161,6 +164,9 @@ internal class SnackbarData(val message: String, val actionLabel: String?, val d
  *
  * @param bottomOffset 화면 아래(내비게이션 바·키보드 위)에서 더 띄울 거리. [inline]이면 영역 아래 경계에서 띄울 거리다.
  * @param inline `true`면 호출한 자리의 영역 안에 그린다.
+ * @param fillWidth `true`면 [inline] 스낵바가 내용 폭 대신 영역 폭을 양옆 16dp 여백만 두고 채운다. 넓은 화면에서도 최대 폭 560dp를 넘겨
+ *   영역을 따른다. [inline]이 `false`면 보지 않는다.
+ * @param actionColor 동작 버튼 글자색. 같은 색을 옅게 버튼 바탕에도 깐다. 지정하지 않으면 표면 글자색과 올라온 면 색이다.
  */
 @Composable
 public fun KSnackbarHost(
@@ -169,13 +175,15 @@ public fun KSnackbarHost(
     bottomOffset: Dp = 0.dp,
     surface: SurfaceStyle = KineticaTheme.surface,
     inline: Boolean = false,
+    fillWidth: Boolean = false,
+    actionColor: Color = Color.Unspecified,
 ) {
     val adjust = rememberAccessibleTimeout(withControls = true)
     SideEffect { state.timeoutAdjust = adjust }
     var last by remember { mutableStateOf<SnackbarData?>(null) }
     state.current?.let { last = it }
     if (inline) {
-        InlineSnackbar(state.current != null, last, surface, bottomOffset, modifier)
+        InlineSnackbar(state.current != null, last, SnackbarLook(surface, actionColor, fillWidth), bottomOffset, modifier)
         return
     }
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
@@ -186,7 +194,7 @@ public fun KSnackbarHost(
         val navBottom = with(density) { insets.getBottom(density).toDp() }
         val bar = LocalKineticaHost.current?.bottomBarPx?.let { with(density) { it.toDp() } } ?: 0.dp
         val lift = maxOf(bottomOffset, bar - navBottom).coerceAtLeast(0.dp)
-        last?.let { data -> key(data) { SnackbarPill(data, surface, appear, modifier.padding(bottom = lift)) } }
+        last?.let { data -> key(data) { SnackbarPill(data, SnackbarLook(surface, actionColor), appear, modifier.padding(bottom = lift)) } }
     }
 }
 
@@ -203,7 +211,7 @@ public fun KSnackbarHost(
 
 /** 호출한 자리의 영역 아래 가운데에 그리는 스낵바. 솟아오르는 동안 아래 패널을 덮지 않게 영역 경계에서 자른다. */
 @Composable
-private fun InlineSnackbar(visible: Boolean, last: SnackbarData?, surface: SurfaceStyle, bottomOffset: Dp, modifier: Modifier) {
+private fun InlineSnackbar(visible: Boolean, last: SnackbarData?, look: SnackbarLook, bottomOffset: Dp, modifier: Modifier) {
     val open = remember { MutableTransitionState(false) }
     open.targetState = visible
     val shown = open.currentState || open.targetState
@@ -213,10 +221,13 @@ private fun InlineSnackbar(visible: Boolean, last: SnackbarData?, surface: Surfa
     ) {
         if (shown && last != null) {
             val appear = rememberTransition(open, label = "glass-snackbar-inline").snackbarAppear()
-            key(last) { SnackbarPill(last, surface, appear, Modifier.padding(bottom = bottomOffset.coerceAtLeast(0.dp))) }
+            key(last) { SnackbarPill(last, look, appear, Modifier.padding(bottom = bottomOffset.coerceAtLeast(0.dp))) }
         }
     }
 }
+
+/** 스낵바 알약의 모양 선택. 파라미터 수를 줄이려고 묶었다. */
+private class SnackbarLook(val surface: SurfaceStyle, val actionColor: Color, val fillWidth: Boolean = false)
 
 @Composable
 private fun Transition<Boolean>.snackbarAppear(): State<Float> = animateFloat(
@@ -226,7 +237,8 @@ private fun Transition<Boolean>.snackbarAppear(): State<Float> = animateFloat(
 
 @Suppress("LongMethod") // 디자인 언어 토큰(모양, 밀도, 굵기)을 읽는 줄이 더해졌을 뿐 한 덩어리 배치라 나누면 오히려 읽기 어렵다.
 @Composable
-private fun SnackbarPill(data: SnackbarData, surface: SurfaceStyle, appear: State<Float>, modifier: Modifier) {
+private fun SnackbarPill(data: SnackbarData, look: SnackbarLook, appear: State<Float>, modifier: Modifier) {
+    val surface = look.surface
     val remaining = remember { Animatable(1f) }
     LaunchedEffect(data) {
         remaining.animateTo(0f, tween(data.durationMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), easing = LinearEasing))
@@ -237,7 +249,7 @@ private fun SnackbarPill(data: SnackbarData, surface: SurfaceStyle, appear: Stat
     SnackbarLayout(
         modifier
             .padding(horizontal = 16.dp, vertical = 16.dp)
-            .widthIn(max = SNACKBAR_MAX_WIDTH)
+            .then(if (look.fillWidth) Modifier.fillMaxWidth() else Modifier.widthIn(max = SNACKBAR_MAX_WIDTH))
             .swipeToDismiss(data)
             .graphicsLayer {
                 val p = appear.value
@@ -272,13 +284,19 @@ private fun SnackbarPill(data: SnackbarData, surface: SurfaceStyle, appear: Stat
         action = data.actionLabel?.let { label ->
             {
                 val actionShape = shapeFor { button }
+                val actionInk = if (look.actionColor.isSpecified) look.actionColor else ink
+                val actionBack = if (look.actionColor.isSpecified) {
+                    look.actionColor.copy(alpha = ACTION_BACK_ALPHA)
+                } else {
+                    surface.raisedFill(ACTION_BACK_ALPHA)
+                }
                 ThemedText(
                     label,
                     Modifier
-                        .background(surface.raisedFill(ACTION_BACK_ALPHA), actionShape)
+                        .background(actionBack, actionShape)
                         .clickable(null, KIndication(actionShape), role = Role.Button) { data.result.complete(KSnackbarResult.Action) }
                         .padding(horizontal = 14.dp, vertical = 8.dp),
-                    style = TextStyle(color = ink, fontSize = 14.sp, fontWeight = KineticaTheme.design.label(FontWeight.SemiBold)),
+                    style = TextStyle(color = actionInk, fontSize = 14.sp, fontWeight = KineticaTheme.design.label(FontWeight.SemiBold)),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
