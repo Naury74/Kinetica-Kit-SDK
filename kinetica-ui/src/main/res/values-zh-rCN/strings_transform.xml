@@ -15,4 +15,9 @@
     <string name="kinetica_ui_transform_duplicate">复制</string>
     <string name="kinetica_ui_transform_delete">删除</string>
     <string name="kinetica_ui_transform_select">选择</string>
+    <string name="kinetica_ui_transform_state_axes">宽 %1$d%%，高 %2$d%%，旋转 %3$d 度</string>
+    <string name="kinetica_ui_transform_wider">加宽</string>
+    <string name="kinetica_ui_transform_narrower">变窄</string>
+    <string name="kinetica_ui_transform_taller">加高</string>
+    <string name="kinetica_ui_transform_shorter">变矮</string>
 </resources>

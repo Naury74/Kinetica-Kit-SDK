@@ -1495,7 +1495,7 @@ KMediaGrid(
 | `KImageCropper` + `rememberKCropState` | 이미지 자르기. 꼭짓점과 변 손잡이로 틀을 바꾸고, 틀 안이나 밖을 끌어 옮기고, 두 손가락으로 확대한다. 사진은 늘 틀을 덮고, 끄는 동안 넘어간 만큼은 놓으면 용수철처럼 돌아온다. 틀을 줄이고 놓으면 틀이 다시 화면에 꽉 차게 커진다. 끄는 동안 3분할 격자가 진해지고 틀 밖은 어둡게 덮는다 | `image`(`Painter` 또는 `ImageBitmap`), `guidelines`, `frameColor`, `scrimColor`, `contentPadding` |
 | `KCropControls` | 자르기 도구 모음. 기울기 다이얼(±45°, `KDialSlider`), 왼쪽으로 90° 돌리기, 비율 칩, 좌우 뒤집기, 되돌리기 | `aspects`(기본 `KCropAspect.Defaults`), `showAngle` |
 | `KScannerOverlay` | 카메라 미리 보기 위에 얹는 문서 표시 덮개. 호스트가 넘긴 네 꼭짓점을 반투명 채움, 3dp 테두리, 꼭짓점 점으로 그린다. 그림만 그려 터치는 아래로 지나가고 TalkBack에서도 숨는다 | `quad`(정규화 좌표, null이면 안 그림), `frameAspect`, `scale`(`Fit`, `Fill`), `locked`, `progress`, `smoothingMillis`, `guide` |
-| `KQuadEditor` | 찍은 뒤 문서 꼭짓점을 손으로 맞추는 편집기. 끄는 동안 손가락 위에 돋보기가 뜨고, 꼬이거나 오목해지는 이동은 받지 않는다 | `image`, `quad`, `onQuadChange`, `onQuadChangeFinished`, `magnifier` |
+| `KQuadEditor` | 찍은 뒤 문서 꼭짓점을 손으로 맞추는 편집기. 끄는 동안 손가락 위에 돋보기가 뜨고, 볼록한 사각형을 꼬이거나 오목하게 만드는 이동은 받지 않는다. 처음부터 잘못 찾은 오목한 모양은 바로잡을 수 있게 어떤 이동이든 받는다. `KZoomCanvas` 안에 두면 확대해도 손잡이와 돋보기가 화면에서 같은 크기다 | `image`, `quad`, `onQuadChange`, `onQuadChangeFinished`, `magnifier` |
 | `KSeekBar` | 영상·음악 탐색 막대. 재생 위치와 버퍼, 구간 경계 틈, 경과·남은 시간과 지금 구간 이름을 보여 준다. 끄는 동안 막대가 굵어지고 손잡이 위에 미리 보기가 뜬다 | `positionMillis`, `durationMillis`, `onValueChange`, `onSeekStart`, `onValueChangeFinished`, `bufferedMillis`, `chapters`, `thumbnail`, `stateDescription` |
 
 자르기 상태는 화면 크기와 상관없이 원본 픽셀 좌표로 기억하므로 회전, 접기·펴기, 창 크기 변경 뒤에도 같은 영역이 그대로 보이고, `rememberKCropState`는 프로세스가 다시 시작돼도 남는다. 결과 `KCropResult`는 원본 좌표 `rect`, 90° 회전 수 `quarterTurns`, 미세 회전 `angle`, `flipped`로 이뤄지고, 원본 크기로 나눈 `normalizedRect`도 준다. 다른 해상도 원본에는 `KCropResult.fromNormalized`로 옮긴다. 비트맵은 `ImageBitmap.cropTo(result)`로 자르며, 미리 보기는 작은 판으로 하고 저장할 때 원본을 넘기면 배율에 맞춰 자른다. 결과 픽셀 크기는 안쪽으로 내려서 영역이 원본 끝에 붙어도 가장자리가 투명해지지 않는다. `KCropAspect.ratio`는 약분해 두므로 `ratio(2, 2)`와 `ratio(1, 1)`은 같은 비율이다. 직접 자르려면 `result.mapToOutput(point)`와 같은 변환(가운데를 축으로 90° 회전, 뒤집기, 미세 회전 순서)을 쓰면 된다.
@@ -1535,8 +1535,8 @@ KSeekBar(
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
-| `KZoomCanvas` + `rememberKZoomCanvasState` | 편집 화면을 두 손가락으로 확대하고 옮기는 캔버스. 내용은 `contentSize`로 배치해 여백 안에 꼭 맞춰 그리고 그 위에서 확대한다. 두 번 탭하면 `doubleTapScale`배로 커지거나 맞춘 크기로 돌아온다. 맞춘 크기에서 한 손가락 끌기는 바깥 스크롤에 넘긴다 | `contentSize`, `contentPadding`, `doubleTapScale`, `onTap`, `overlay`, `enabled` |
-| `KTransformBox`, `KTransform` | 스티커, 글자, 이미지 층 하나의 변환 상자. 몸체를 끌면 옮기고 두 손가락으로 크기와 회전을 함께 바꾸며, 돌릴 때 90도 배수 가까이에서 멈춘다. 선택되면 틀과 손잡이 넷(시작 쪽 위 지우기, 끝 쪽 위 돌리기, 끝 쪽 아래 크기, 시작 쪽 아래 복제)을 띄운다 | `transform`, `onTransform`, `selected`, `onSelect`, `onTransformFinished`, `onDelete`, `onDuplicate`, `resizable`, `rotatable`, `minScale`, `maxScale` |
+| `KZoomCanvas` + `rememberKZoomCanvasState` | 편집 화면을 두 손가락으로 확대하고 옮기는 캔버스. 내용은 `contentSize`로 배치해 여백 안에 꼭 맞춰 그리고 그 위에서 확대한다. 두 번 탭하면 `doubleTapScale`배로 커지거나 맞춘 크기로 돌아온다. 맞춘 크기에서 한 손가락 끌기는 바깥 스크롤에 넘긴다. 항목을 끄는 도중 빈 곳에 두 번째 손가락이 닿으면 확대로 넘겨받는다 | `contentSize`, `contentPadding`, `doubleTapScale`, `onTap`, `onSingleTap`, `onLongPress`, `singleFingerPan`, `pinchTakesOver`, `overlay`, `enabled` |
+| `KTransformBox`, `KTransform` | 스티커, 글자, 이미지 층 하나의 변환 상자. 몸체를 끌면 옮기고 두 손가락으로 크기와 회전을 함께 바꾸며, 돌릴 때 90도 배수 가까이에서 멈춘다. 선택되면 틀과 손잡이 넷(시작 쪽 위 지우기, 끝 쪽 위 돌리기, 끝 쪽 아래 크기, 시작 쪽 아래 복제)을 띄우고, `KResizeMode.Free`면 네 변 가운데에 변 손잡이가 더 생긴다. 손잡이는 화면에 보이는 영역 안으로 당겨 놓는다 | `transform`, `onTransform`, `selected`, `onSelect`, `onTransformFinished`, `onDelete`, `onDuplicate`, `onTap`, `onDoubleTap`, `resizeHandles`, `pinchToScale`, `rotateHandle`, `pinchToRotate`, `resizeMode`, `minScale`, `maxScale`, `hitSlop`, `handleInsets`, `extraActions` |
 | `KToolStrip`, `KToolItem` | 사진, 영상 편집기 아래 도구 줄. 아이콘이 위, 이름이 아래인 버튼을 늘어놓는다. 좁으면 한 줄로 가로 스크롤하며 가려진 쪽 끝을 흐리고 화살표를 띄우고, 넓으면 같은 폭 칸으로 줄을 넘긴다 | `items`, `onItemClick`, `selectedKey`, `layout`(`KToolStripLayout.Auto`, `Scroll`, `Wrap`), `arrangement`, `columns`, `cellWidth`, `labelMaxLines`, `selectedColor` |
 
 ```kotlin
@@ -1557,10 +1557,16 @@ Column {
 }
 ```
 
+- `onTap`은 두 번 탭의 첫 탭에도 바로 불리므로 선택 풀기처럼 두 번 불려도 괜찮은 일에 쓴다. 두 번 탭이 아닐 때만 알려야 하면 `onSingleTap`을 쓴다. 이 콜백은 두 번 탭 대기 시간 뒤에 불리고, `doubleTapScale = null`이면 기다리지 않는다. `onLongPress`는 빈 곳을 움직이지 않고 길게 누른 자리를 내용 좌표로 알리고, 그 누름은 탭으로 치지 않는다.
 - 좌표는 두 가지다. 내용 좌표는 확대하기 전 내용의 왼쪽 위를 원점으로 한 px이고, `KTransform.offset`(항목 가운데)은 이 좌표로 둔다. 화면 좌표는 캔버스 왼쪽 위 기준 px다. `contentToScreen`, `screenToContent`가 둘을 바꾸고, `canvasScale`은 화면 px 대 내용 px 비율이다. `scale`은 맞춘 크기를 1로 본 배율이라 접고 펴거나 회전해도 배율과 보던 곳이 그대로 남는다.
 - `KZoomCanvasState`의 `minScale`이 0 이하이거나 `maxScale`이 `minScale`보다 작으면 `IllegalArgumentException`을 던진다. `KTransformBox`의 `minScale`, `maxScale`도 같은 조건이고 기본은 0.1~10배, `onTransform`이 받는 회전은 -180 이상 180 미만이다.
-- 캔버스는 안쪽 편집 제스처에 손을 양보한다. `KTransformBox`는 끄는 동안 캔버스가 움직이지 않게 저절로 손을 잡고, 직접 만든 편집 요소는 `childGestureStarted`, `childGestureEnded`를 짝지어 부른다. 상자의 손잡이, 선 굵기, 누르는 자리(48dp)는 캔버스 배율로 나눠 그려 확대와 상관없이 화면에서 같은 크기다. 확대되지 않아야 하는 돋보기나 배지는 `overlay` 층에 두고 자리를 `contentToScreen`으로 잡는다.
-- 상자는 부모를 다 차지하지만 손을 받는 곳은 항목과 손잡이뿐이라 빈 곳 터치는 아래 항목이나 캔버스로 간다. 겹친 항목은 위에 그린 것이 먼저 받는다. `content`는 본래 크기로 재므로 `Modifier.size`처럼 스스로 크기를 정해야 한다. 내보낼 때는 `KTransform.toMatrix(itemSize)`로 같은 변환을 쓴다.
+- 캔버스는 안쪽 편집 제스처에 손을 양보한다. `KTransformBox`와 `KQuadEditor`는 끄는 동안 캔버스가 움직이지 않게 저절로 손을 잡고, 직접 만든 편집 요소는 `childGestureStarted`, `childGestureEnded`를 짝지어 부른다. `pinchTakesOver`(기본 켬)면 안쪽 제스처 도중 안쪽 요소가 받지 않은 곳에 두 번째 손가락이 닿을 때 캔버스가 넘겨받아 확대하고, `childGestureStarted(onCancel)`에 준 `onCancel`을 부른다. 상자는 그때까지 바꾼 값으로 끌기를 끝내고 `onTransformFinished`를 부른다. 글자나 스티커 도구처럼 한 손가락을 다른 일에 쓸 때는 `singleFingerPan = false`로 확대한 화면도 한 손가락으로는 옮기지 않게 한다. 상자의 손잡이, 선 굵기, 누르는 자리(48dp)는 캔버스 배율로 나눠 그려 확대와 상관없이 화면에서 같은 크기다. 확대되지 않아야 하는 돋보기나 배지는 `overlay` 층에 두고 자리를 `contentToScreen`으로 잡는다.
+- 상자는 부모를 다 차지하지만 손을 받는 곳은 항목과 손잡이뿐이라 빈 곳 터치는 아래 항목이나 캔버스로 간다. 겹친 항목은 위에 그린 것이 먼저 받는다. `content`는 본래 크기로 재므로 `Modifier.size`처럼 스스로 크기를 정해야 한다. 내보낼 때는 `KTransform.toMatrix(itemSize)`로 같은 변환을 쓴다. 작은 스티커는 `hitSlop`(예: 12.dp)으로 몸체 둘레를 넓혀 잡기 쉽게 한다.
+- 크기와 회전은 손잡이와 두 손가락을 따로 끈다. `resizeHandles = false`면 크기 손잡이 없이 두 손가락으로만 키우고, `pinchToScale = false`면 두 손가락으로 키우지 않는다. 둘 다 끄면 키보드와 TalkBack의 크기 동작도 없다. 회전도 `rotateHandle`, `pinchToRotate`로 같게 나눈다. `pinchToScale`과 `pinchToRotate`를 모두 끄면 상자는 두 번째 손가락을 받지 않아 캔버스가 확대로 넘겨받는다.
+- `KTransform`은 가로 `scaleX`와 세로 `scaleY`를 따로 갖는다. `KTransform(offset, scale, rotation)`은 두 축이 같은 변환이고, `scale`은 두 축이 같으면 그 배율, 다르면 기하 평균이다. `copy(scale = …)`는 가로세로 비율을 지킨 채 키우고, 한 축만 바꾸려면 `withAxisScale`을 쓴다. `resizeMode = KResizeMode.Free`면 변 손잡이는 그 축만, 크기 손잡이는 두 축을 함께 늘이며 맞은편 변이나 꼭짓점이 제자리에 남는다. 두 손가락과 크게, 작게 동작은 비율을 지키고, TalkBack에는 넓게, 좁게, 높게, 낮게 동작이 더해진다. 화면에서 변이 짧아 모서리 손잡이와 겹치면 변 손잡이는 숨긴다.
+- 손잡이는 보이는 영역 안으로 당겨 놓는다. 보이는 영역은 캔버스 안이면 화면에 보이는 캔버스 부분이고, 밖이면 상자 자신이다. 캔버스 위에 떠 있는 버튼이 있으면 `handleInsets = PaddingValues(top = 56.dp)`처럼 그만큼 비워 둔다. 항목이 아주 작고 화면 구석 밖에 걸치면 손잡이가 한데 모일 수 있다.
+- `onTap`은 이미 선택된 항목의 몸체를 움직이지 않고 탭할 때 불린다. 선택된 글자를 다시 눌러 고치는 화면을 여는 데 쓴다. 선택되지 않은 항목을 탭하면 `onSelect`만 부른다. `onDoubleTap`을 주면 두 번 탭을 알리고, 이때 `onTap`은 두 번 탭이 아닐 때만 두 번 탭 대기 시간 뒤에 불린다. 탭은 끌기 시작을 늦추지 않는다.
+- `extraActions`로 다음 항목, 글자 고치기, 앞으로 가져오기 같은 호스트 동작을 몸체의 TalkBack 메뉴에 더한다. 호스트 동작이 앞에 오고, 노드 하나의 한도 32개를 넘으면 옮기기, 크기, 돌리기, 복제, 지우기 같은 상자 동작은 남기고 호스트 목록의 끝을 버린다.
 - 키보드로 캔버스는 +, - 키로 확대와 축소, 0 키로 맞춘 크기, 방향키로 옮긴다. 상자는 방향키로 옮기고(Shift는 10배) +, - 키로 크기, [ ] 키로 돌리기, Delete로 지우기, Ctrl+D로 복제한다. TalkBack은 같은 일을 사용자 정의 동작으로 한다.
 - `KToolStrip`의 `Auto`는 창 폭이 600dp 이상이고 줄 폭도 480dp 이상이면 `Wrap`, 아니면 `Scroll`이다. 도구는 탭이 아니라 버튼이라 TalkBack은 '버튼'으로 읽고 열린 도구에 '선택됨'을 붙인다. `KToolItem`에는 `icon`이나 `painter` 중 하나가 있어야 하고, `items`의 `key`가 겹치면 `IllegalArgumentException`을 던진다. `badge`는 숫자, `dot`은 점 배지다.
 - `KToolItem.key`는 `Any`라 문자열 말고 enum이나 데이터 클래스도 된다. 겹침 검사와 `selectedKey` 비교는 `equals`로 한다.

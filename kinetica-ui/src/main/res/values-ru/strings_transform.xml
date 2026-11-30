@@ -15,4 +15,9 @@
     <string name="kinetica_ui_transform_duplicate">Дублировать</string>
     <string name="kinetica_ui_transform_delete">Удалить</string>
     <string name="kinetica_ui_transform_select">Выбрать</string>
+    <string name="kinetica_ui_transform_state_axes">Ширина %1$d%%, высота %2$d%%, поворот на %3$d°</string>
+    <string name="kinetica_ui_transform_wider">Шире</string>
+    <string name="kinetica_ui_transform_narrower">Уже</string>
+    <string name="kinetica_ui_transform_taller">Выше</string>
+    <string name="kinetica_ui_transform_shorter">Ниже</string>
 </resources>

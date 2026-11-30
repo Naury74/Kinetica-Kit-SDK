@@ -1,8 +1,10 @@
 package com.naury.kinetica.ui
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.layout.LayoutCoordinates
 
 /** [content]를 [viewport] 안 [padding] 여백 안쪽에 꼭 맞추는 비율. 크기를 모르면 1이다. */
 internal fun zoomFitScale(content: Size, viewport: Size, padding: Float): Float {
@@ -59,3 +61,18 @@ private fun clampAxis(c: Float, content: Float, viewport: Float, total: Float, p
 
 private const val PAN_EPSILON = 0.5f
 private const val AXIS_EPSILON = 0.5f
+
+/**
+ * 화면에 보이는 캔버스 영역을 [coords] 좌표로 바꾼 사각형. [insets]는 화면 px로 영역 둘레를 줄이는 양이다(left, top, right, bottom).
+ * 배치되기 전이거나 줄인 영역이 비면 null이다.
+ */
+internal fun KZoomCanvasState.visibleRectIn(coords: LayoutCoordinates?, insets: Rect = Rect.Zero): Rect? {
+    val layer = contentLayout?.takeIf { it.isAttached } ?: return null
+    if (coords == null || !coords.isAttached || viewportSize.isEmpty()) return null
+    val screen = Rect(insets.left, insets.top, viewportSize.width - insets.right, viewportSize.height - insets.bottom)
+    if (screen.width <= 0f || screen.height <= 0f) return null
+    val content = screenToContent(screen)
+    val a = coords.localPositionOf(layer, content.topLeft)
+    val b = coords.localPositionOf(layer, content.bottomRight)
+    return Rect(minOf(a.x, b.x), minOf(a.y, b.y), maxOf(a.x, b.x), maxOf(a.y, b.y))
+}

@@ -15,4 +15,9 @@
     <string name="kinetica_ui_transform_duplicate">複製</string>
     <string name="kinetica_ui_transform_delete">削除</string>
     <string name="kinetica_ui_transform_select">選択</string>
+    <string name="kinetica_ui_transform_state_axes">幅 %1$d%%、高さ %2$d%%、%3$d度回転</string>
+    <string name="kinetica_ui_transform_wider">幅を広げる</string>
+    <string name="kinetica_ui_transform_narrower">幅を狭める</string>
+    <string name="kinetica_ui_transform_taller">高くする</string>
+    <string name="kinetica_ui_transform_shorter">低くする</string>
 </resources>

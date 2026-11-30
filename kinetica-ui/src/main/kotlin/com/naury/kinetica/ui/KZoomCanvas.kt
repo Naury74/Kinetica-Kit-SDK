@@ -26,12 +26,15 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -46,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -54,7 +59,9 @@ import kotlinx.coroutines.launch
  * 확대했을 때는 한 손가락으로 옮기고, 맞춘 크기에서 한 손가락으로 끌면 소비하지 않아 바깥 스크롤이 받는다.
  *
  * 안쪽 편집 제스처에 손을 양보한다. 안쪽 요소가 누름이나 이동을 소비했거나 [KZoomCanvasState.childGestureStarted]로 손을 잡았으면
- * 그 제스처가 끝날 때까지 옮기지도 확대하지도 않는다. [KTransformBox]는 둘 다 저절로 한다.
+ * 그 제스처가 끝날 때까지 옮기지도 확대하지도 않는다. [KTransformBox]와 [KQuadEditor]는 둘 다 저절로 한다.
+ * 다만 [pinchTakesOver]가 켜져 있으면, 안쪽 제스처 도중 안쪽 요소가 받지 않은 곳에 두 번째 손가락이 닿는 순간 캔버스가 손을 넘겨받아
+ * 확대하고 안쪽 제스처에는 취소를 알린다.
  *
  * [overlay]는 확대되지 않는 고정 층이다. 돋보기나 배지처럼 화면 크기를 지켜야 하는 것을 두고, 자리는
  * [KZoomCanvasState.contentToScreen]으로 내용 좌표에서 바꿔 잡는다. 내용 층 안에서는 [KZoomCanvasState.canvasScale]로 dp 값을 나눠 화면 크기를 지킨다.
@@ -74,7 +81,13 @@ import kotlinx.coroutines.launch
  * @param contentPadding 맞춘 크기일 때 내용 둘레 여백. 가장자리 손잡이를 잡을 자리다. 음수면 0으로 본다.
  * @param enabled false면 손, 키보드, TalkBack으로 확대하거나 옮길 수 없다. 안쪽 내용의 입력은 그대로 받는다.
  * @param doubleTapScale 두 번 탭했을 때의 배율. null이면 두 번 탭으로 확대하지 않는다. 범위 밖이면 범위 안으로 맞춘다.
- * @param onTap 빈 곳을 탭하면 내용 좌표(px)로 불린다. 선택을 푸는 데 쓴다. 두 번 탭의 첫 탭에도 불린다.
+ * @param onTap 빈 곳을 탭하면 내용 좌표(px)로 바로 불린다. 두 번 탭의 첫 탭에도 불리므로 선택 풀기처럼 두 번 불려도 괜찮은 일에 쓴다.
+ * @param onSingleTap 두 번 탭이 아닌 한 번 탭일 때만 내용 좌표(px)로 불린다. 두 번 탭인지 기다려야 하므로 손을 떼고
+ *   두 번 탭 대기 시간이 지난 뒤에 불린다. [doubleTapScale]이 null이면 기다리지 않고 바로 불린다.
+ * @param onLongPress 빈 곳을 움직이지 않고 길게 누르면 누른 자리의 내용 좌표(px)로 불린다. 그 뒤 손을 떼도 탭으로 치지 않는다.
+ * @param singleFingerPan false면 확대했을 때도 한 손가락 끌기로 옮기지 않는다. 글자나 스티커 도구처럼 한 손가락을 다른 일에 쓸 때 끈다.
+ *   두 손가락 확대와 이동은 그대로다.
+ * @param pinchTakesOver true면 안쪽 제스처 도중 닿은 두 번째 손가락에 캔버스가 손을 넘겨받아 확대한다. false면 안쪽 제스처가 끝날 때까지 기다린다.
  * @param contentDescription TalkBack이 읽는 이름. null이면 기본 이름("편집 화면")이다.
  * @param overlay 확대되지 않는 고정 층. 캔버스와 같은 크기다.
  * @param content 확대되는 내용 층. [contentSize] 크기의 [BoxScope]다.
@@ -88,6 +101,10 @@ public fun KZoomCanvas(
     enabled: Boolean = true,
     doubleTapScale: Float? = DEFAULT_DOUBLE_TAP_SCALE,
     onTap: ((Offset) -> Unit)? = null,
+    onSingleTap: ((Offset) -> Unit)? = null,
+    onLongPress: ((Offset) -> Unit)? = null,
+    singleFingerPan: Boolean = true,
+    pinchTakesOver: Boolean = true,
     contentDescription: String? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
@@ -96,7 +113,7 @@ public fun KZoomCanvas(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val step = with(density) { KEY_PAN_STEP.toPx() }
-    val latest = rememberUpdatedState(ZoomCanvasConfig(doubleTapScale, onTap))
+    val latest = rememberUpdatedState(ZoomCanvasConfig(doubleTapScale, onTap, onSingleTap, onLongPress, singleFingerPan, pinchTakesOver))
     Box(
         modifier
             .clipToBounds()
@@ -106,7 +123,7 @@ public fun KZoomCanvas(
             .then(if (enabled) Modifier.pointerInput(state) { zoomCanvasGestures(state, scope) { latest.value } } else Modifier),
     ) {
         CompositionLocalProvider(LocalZoomCanvasState provides state) {
-            Box(Modifier.zoomLayer(state, contentSize, contentPadding), content = content)
+            Box(Modifier.zoomLayer(state, contentSize, contentPadding).onPlaced { state.contentLayout = it }, content = content)
         }
         Box(Modifier.matchParentSize(), content = overlay)
     }
@@ -115,7 +132,14 @@ public fun KZoomCanvas(
 /** 감싼 [KZoomCanvas]의 상태. [KTransformBox]가 화면 크기를 지키고 손을 잡았다고 알리는 데 쓴다. */
 internal val LocalZoomCanvasState = staticCompositionLocalOf<KZoomCanvasState?> { null }
 
-private class ZoomCanvasConfig(val doubleTapScale: Float?, val onTap: ((Offset) -> Unit)?)
+private class ZoomCanvasConfig(
+    val doubleTapScale: Float?,
+    val onTap: ((Offset) -> Unit)?,
+    val onSingleTap: ((Offset) -> Unit)?,
+    val onLongPress: ((Offset) -> Unit)?,
+    val singleFingerPan: Boolean,
+    val pinchTakesOver: Boolean,
+)
 
 /** 내용을 [contentSize]로 재고 캔버스 크기를 차지하며, 배율과 이동은 그리기 층에서만 바꿔 손가락을 따라가는 동안 다시 배치하지 않는다. */
 private fun Modifier.zoomLayer(state: KZoomCanvasState, contentSize: DpSize, padding: Dp): Modifier = layout { measurable, constraints ->
@@ -223,58 +247,174 @@ private fun zoomCanvasKey(state: KZoomCanvasState, scope: CoroutineScope, key: K
 }
 
 private suspend fun PointerInputScope.zoomCanvasGestures(state: KZoomCanvasState, scope: CoroutineScope, config: () -> ZoomCanvasConfig) {
-    var lastTapAt = Long.MIN_VALUE
-    var lastTapPosition = Offset.Zero
+    val taps = TapTracker(scope, viewConfiguration.doubleTapTimeoutMillis) { config().onSingleTap }
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
-        val route = CanvasRoute(state, viewConfiguration.touchSlop)
-        route.yielded = down.isConsumed || state.isChildGestureActive
-        var event: PointerEvent
-        do {
-            event = awaitPointerEvent()
-            route.handle(event)
-        } while (event.changes.any { it.pressed })
-        state.isTransforming = false
-        val up = event.changes.firstOrNull { it.id == down.id }
-        val tapped = up != null && !route.yielded && !route.moved && !up.isConsumed &&
-            up.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis
-        if (!tapped) {
-            lastTapAt = Long.MIN_VALUE
-            return@awaitEachGesture
-        }
-        up.consume()
+        // 앞 탭의 한 번 탭 알림은 이 누름이 두 번 탭이 되는지 본 뒤에 정한다.
+        val held = taps.hold()
         val c = config()
-        val near = (down.position - lastTapPosition).getDistance() < DOUBLE_TAP_REACH.toPx()
-        val isDouble = lastTapAt != Long.MIN_VALUE && near && down.uptimeMillis - lastTapAt <= viewConfiguration.doubleTapTimeoutMillis
-        if (isDouble && c.doubleTapScale != null) {
-            lastTapAt = Long.MIN_VALUE
-            scope.launch {
-                if (state.isZoomed) state.animateToFit() else state.animateScaleAround(c.doubleTapScale, up.position)
-            }
+        val route = CanvasRoute(state, viewConfiguration.touchSlop, c.singleFingerPan, c.pinchTakesOver)
+        if (down.isConsumed || state.isChildGestureActive) route.yieldToChild()
+        val end = followGesture(state, route, down, c.onLongPress)
+        state.isTransforming = false
+        val up = end.up
+        val tapped = up != null && !end.longPressed && route.isTap(up, down, viewConfiguration.longPressTimeoutMillis)
+        if (!tapped || up == null) {
+            taps.release(held)
+            taps.reset()
         } else {
-            lastTapAt = up.uptimeMillis
-            lastTapPosition = up.position
-            c.onTap?.invoke(state.screenToContent(up.position))
+            up.consume()
+            settleTap(state, scope, taps, c, TapEnd(down, up, held, DOUBLE_TAP_REACH.toPx()))
+        }
+    }
+}
+
+/** 제스처 끝. 처음 누른 손가락을 뗀 변화와 길게 누르기를 알렸는지. */
+private class GestureEnd(val up: PointerInputChange?, val longPressed: Boolean)
+
+/** 손가락이 모두 떨어질 때까지 이벤트를 [route]에 넘긴다. 움직이지 않고 오래 누르면 [onLongPress]를 한 번 부른다. */
+private suspend fun AwaitPointerEventScope.followGesture(
+    state: KZoomCanvasState,
+    route: CanvasRoute,
+    down: PointerInputChange,
+    onLongPress: ((Offset) -> Unit)?,
+): GestureEnd {
+    val longPressAt = down.uptimeMillis + viewConfiguration.longPressTimeoutMillis
+    var now = down.uptimeMillis
+    var longPressed = false
+    var up: PointerInputChange? = null
+    var pressing = true
+    while (pressing) {
+        val waitLong = onLongPress != null && !longPressed && route.mayLongPress
+        val event = if (waitLong) withTimeoutOrNull((longPressAt - now).coerceAtLeast(0L)) { awaitPointerEvent() } else awaitPointerEvent()
+        if (event == null) {
+            longPressed = true
+            route.yieldAll()
+            onLongPress?.invoke(state.screenToContent(down.position))
+        } else {
+            now = event.changes.firstOrNull()?.uptimeMillis ?: now
+            route.handle(event)
+            pressing = event.changes.any { it.pressed }
+            if (!pressing) up = event.changes.firstOrNull { it.id == down.id }
+        }
+    }
+    return GestureEnd(up, longPressed)
+}
+
+/** 탭 하나의 누름, 뗌, 붙들어 둔 앞 탭, 두 번 탭으로 볼 거리(px). */
+private class TapEnd(val down: PointerInputChange, val up: PointerInputChange, val held: Offset?, val reach: Float)
+
+/** 탭이 두 번 탭이면 확대하거나 맞추고, 아니면 탭을 알리고 한 번 탭 알림을 예약한다. */
+private fun settleTap(state: KZoomCanvasState, scope: CoroutineScope, taps: TapTracker, c: ZoomCanvasConfig, tap: TapEnd) {
+    val scale = c.doubleTapScale
+    if (scale != null && taps.isDouble(tap.down, tap.reach)) {
+        taps.reset()
+        scope.launch {
+            if (state.isZoomed) state.animateToFit() else state.animateScaleAround(scale, tap.up.position)
+        }
+        return
+    }
+    taps.release(tap.held)
+    val point = state.screenToContent(tap.up.position)
+    taps.record(tap.up, point, waitForDouble = scale != null)
+    c.onTap?.invoke(point)
+}
+
+/** 한 번 탭과 두 번 탭을 가른다. 한 번 탭 알림은 두 번 탭 대기 시간이 지나야 보낸다. */
+private class TapTracker(private val scope: CoroutineScope, private val timeout: Long, private val callback: () -> ((Offset) -> Unit)?) {
+    private var lastAt = Long.MIN_VALUE
+    private var lastPosition = Offset.Zero
+    private var pending: Job? = null
+    private var pendingPoint: Offset? = null
+
+    /** 기다리던 한 번 탭 알림을 붙든다. 이 누름이 끝날 때 [release]로 보내거나, 두 번 탭이면 버린다. */
+    fun hold(): Offset? {
+        val point = pendingPoint ?: return null
+        pending?.cancel()
+        pending = null
+        pendingPoint = null
+        return point
+    }
+
+    fun release(point: Offset?) {
+        if (point != null) callback()?.invoke(point)
+    }
+
+    fun reset() {
+        lastAt = Long.MIN_VALUE
+    }
+
+    fun isDouble(down: PointerInputChange, reach: Float): Boolean =
+        lastAt != Long.MIN_VALUE && (down.position - lastPosition).getDistance() < reach && down.uptimeMillis - lastAt <= timeout
+
+    fun record(up: PointerInputChange, point: Offset, waitForDouble: Boolean) {
+        lastAt = up.uptimeMillis
+        lastPosition = up.position
+        val single = callback() ?: return
+        if (!waitForDouble) {
+            single(point)
+            return
+        }
+        pendingPoint = point
+        pending = scope.launch {
+            delay(timeout)
+            pendingPoint = null
+            pending = null
+            callback()?.invoke(point)
         }
     }
 }
 
 /** 제스처 하나 동안 캔버스가 손을 맡을지, 안쪽이나 바깥 스크롤에 넘길지 정한다. */
-private class CanvasRoute(private val state: KZoomCanvasState, private val slop: Float) {
+private class CanvasRoute(
+    private val state: KZoomCanvasState,
+    private val slop: Float,
+    private val singleFingerPan: Boolean,
+    private val takeOver: Boolean,
+) {
     var yielded = false
+        private set
     var moved = false
         private set
+    private var toChild = false
+    private var tookOver = false
     private var pastSlop = false
+    private var multiTouch = false
     private var travel = Offset.Zero
 
+    /** 길게 누르기를 셀 수 있는지. 손을 넘겼거나 움직였거나 두 손가락이면 세지 않는다. */
+    val mayLongPress: Boolean get() = !yielded && !moved && !multiTouch
+
+    /** [up]이 손을 넘기지도 움직이지도 않고 [timeout] 안에 뗀 탭인지. */
+    fun isTap(up: PointerInputChange, down: PointerInputChange, timeout: Long): Boolean =
+        !yielded && !moved && !up.isConsumed && up.uptimeMillis - down.uptimeMillis < timeout
+
+    fun yieldToChild() {
+        yielded = true
+        toChild = true
+    }
+
+    fun yieldAll() {
+        yielded = true
+        toChild = false
+        state.isTransforming = false
+    }
+
     fun handle(event: PointerEvent) {
-        if (yielded) return
-        if (event.changes.any { it.isConsumed } || state.isChildGestureActive) {
-            yielded = true
+        val pressed = event.changes.count { it.pressed }
+        if (pressed >= 2) multiTouch = true
+        if (yielded) {
+            if (!(toChild && takeOver && secondFingerFree(event, pressed))) return
+            // 안쪽 제스처 도중 안쪽 요소가 받지 않은 손가락이 닿았다. 캔버스가 넘겨받아 확대한다.
+            state.childGestures.cancelAll()
+            yielded = false
+            toChild = false
+            tookOver = true
+        } else if (!tookOver && (event.changes.any { it.isConsumed } || state.isChildGestureActive)) {
+            yieldToChild()
             state.isTransforming = false
             return
         }
-        val pressed = event.changes.count { it.pressed }
         if (pressed >= 2) {
             pastSlop = true
             moved = true
@@ -286,6 +426,9 @@ private class CanvasRoute(private val state: KZoomCanvasState, private val slop:
         }
     }
 
+    private fun secondFingerFree(event: PointerEvent, pressed: Int): Boolean =
+        pressed >= 2 && event.changes.any { it.changedToDownIgnoreConsumed() && !it.isConsumed }
+
     private fun pan(change: PointerInputChange) {
         val delta = change.positionChange()
         if (!pastSlop) {
@@ -294,11 +437,12 @@ private class CanvasRoute(private val state: KZoomCanvasState, private val slop:
             pastSlop = true
             moved = true
             // 옮길 자리가 없으면 바깥 스크롤이 이 끌기를 받게 손을 놓는다.
-            if (!state.canPan(travel)) {
+            if (singleFingerPan && !state.canPan(travel)) {
                 yielded = true
                 return
             }
         }
+        if (!singleFingerPan) return
         state.panBy(delta)
         change.consume()
         state.isTransforming = true

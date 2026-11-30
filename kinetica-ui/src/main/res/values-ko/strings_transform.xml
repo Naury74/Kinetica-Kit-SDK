@@ -15,4 +15,9 @@
     <string name="kinetica_ui_transform_duplicate">복제</string>
     <string name="kinetica_ui_transform_delete">삭제</string>
     <string name="kinetica_ui_transform_select">선택</string>
+    <string name="kinetica_ui_transform_state_axes">너비 %1$d%%, 높이 %2$d%%, %3$d도 회전</string>
+    <string name="kinetica_ui_transform_wider">넓게</string>
+    <string name="kinetica_ui_transform_narrower">좁게</string>
+    <string name="kinetica_ui_transform_taller">높게</string>
+    <string name="kinetica_ui_transform_shorter">낮게</string>
 </resources>

@@ -15,4 +15,9 @@
     <string name="kinetica_ui_transform_duplicate">Duplikat</string>
     <string name="kinetica_ui_transform_delete">Hapus</string>
     <string name="kinetica_ui_transform_select">Pilih</string>
+    <string name="kinetica_ui_transform_state_axes">Lebar %1$d%%, tinggi %2$d%%, diputar %3$d derajat</string>
+    <string name="kinetica_ui_transform_wider">Lebarkan</string>
+    <string name="kinetica_ui_transform_narrower">Sempitkan</string>
+    <string name="kinetica_ui_transform_taller">Tinggikan</string>
+    <string name="kinetica_ui_transform_shorter">Pendekkan</string>
 </resources>

@@ -15,4 +15,9 @@
     <string name="kinetica_ui_transform_duplicate">Nhân bản</string>
     <string name="kinetica_ui_transform_delete">Xóa</string>
     <string name="kinetica_ui_transform_select">Chọn</string>
+    <string name="kinetica_ui_transform_state_axes">Rộng %1$d%%, cao %2$d%%, xoay %3$d độ</string>
+    <string name="kinetica_ui_transform_wider">Rộng hơn</string>
+    <string name="kinetica_ui_transform_narrower">Hẹp hơn</string>
+    <string name="kinetica_ui_transform_taller">Cao hơn</string>
+    <string name="kinetica_ui_transform_shorter">Thấp hơn</string>
 </resources>

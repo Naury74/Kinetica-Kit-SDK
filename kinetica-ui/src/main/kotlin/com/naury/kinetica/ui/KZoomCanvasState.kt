@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.layout.LayoutCoordinates
 import kotlin.coroutines.coroutineContext
 import kotlin.math.pow
 import kotlinx.coroutines.Job
@@ -64,7 +65,7 @@ public class KZoomCanvasState(public val minScale: Float = 1f, public val maxSca
         internal set
 
     /** 안쪽 편집 제스처가 손을 잡고 있는지. true인 동안 [KZoomCanvas]는 옮기거나 확대하지 않는다. */
-    public val isChildGestureActive: Boolean get() = childGestures > 0
+    public val isChildGestureActive: Boolean get() = childGestures.active
 
     /** [scale]이 맞춘 크기보다 큰지. */
     public val isZoomed: Boolean get() = scale > 1f + ZOOMED_EPSILON
@@ -81,7 +82,12 @@ public class KZoomCanvasState(public val minScale: Float = 1f, public val maxSca
 
     internal var fitPadding by mutableFloatStateOf(0f)
     internal var reducedMotion = false
-    private var childGestures by mutableIntStateOf(0)
+
+    /** 안쪽 제스처 목록. 시작한 제스처마다 표를 주어 그 제스처만 놓거나 모두 취소한다. */
+    internal val childGestures = ChildGestures { stopAnimation() }
+
+    /** 확대되는 내용 층의 좌표. 안쪽 요소가 화면에 보이는 영역을 자기 좌표로 바꾸는 데 쓴다. */
+    internal var contentLayout: LayoutCoordinates? = null
     private val mutex = MutatorMutex()
     private var animation: Job? = null
 
@@ -99,16 +105,21 @@ public class KZoomCanvasState(public val minScale: Float = 1f, public val maxSca
 
     /**
      * 안쪽 편집 제스처가 손을 잡았다고 알린다. [childGestureEnded]를 부를 때까지 캔버스는 옮기거나 확대하지 않는다.
-     * 횟수를 세므로 시작한 만큼 끝을 불러야 한다. [KTransformBox]는 끄는 동안 저절로 부른다.
+     * 횟수를 세므로 시작한 만큼 끝을 불러야 한다. [KTransformBox]와 [KQuadEditor]는 끄는 동안 저절로 부른다.
+     *
+     * [KZoomCanvas]의 `pinchTakesOver`가 켜져 있으면 안쪽 제스처 도중 다른 손가락이 안쪽 요소가 받지 않은 곳에 닿을 때
+     * 캔버스가 손을 넘겨받아 확대한다. 이때 [onCancel]을 부르고 잡은 손을 모두 놓은 것으로 치므로, 안쪽 요소는 그 제스처를
+     * 끝내고 남은 이벤트를 소비하지 않아야 한다. 그 뒤 [childGestureEnded]는 불러도 되고 부르지 않아도 된다.
+     *
+     * @param onCancel 캔버스가 손을 넘겨받을 때 메인 스레드에서 한 번 불린다.
      */
-    public fun childGestureStarted() {
-        childGestures++
-        stopAnimation()
+    public fun childGestureStarted(onCancel: (() -> Unit)? = null) {
+        childGestures.begin(onCancel)
     }
 
     /** [childGestureStarted]로 잡은 손을 놓는다. 잡은 것보다 많이 불러도 0 아래로 내려가지 않는다. */
     public fun childGestureEnded() {
-        childGestures = (childGestures - 1).coerceAtLeast(0)
+        childGestures.endLast()
     }
 
     /**
@@ -204,6 +215,43 @@ public class KZoomCanvasState(public val minScale: Float = 1f, public val maxSca
                 }
             },
         )
+    }
+}
+
+/** 안쪽 제스처 하나. 취소될 때 부를 콜백을 갖는다. */
+internal class ChildGesture(val onCancel: (() -> Unit)?)
+
+/** 손을 잡은 안쪽 제스처들. 수는 상태로 두어 캔버스 손 처리가 바로 읽는다. */
+internal class ChildGestures(private val onBegin: () -> Unit) {
+    private val list = mutableListOf<ChildGesture>()
+    private var count by mutableIntStateOf(0)
+
+    val active: Boolean get() = count > 0
+
+    fun begin(onCancel: (() -> Unit)?): ChildGesture {
+        val token = ChildGesture(onCancel)
+        list += token
+        count = list.size
+        onBegin()
+        return token
+    }
+
+    /** [token] 제스처의 손을 놓는다. 이미 취소되어 놓은 제스처면 아무것도 하지 않는다. */
+    fun end(token: ChildGesture) {
+        list.remove(token)
+        count = list.size
+    }
+
+    fun endLast() {
+        list.lastOrNull()?.let(::end)
+    }
+
+    /** 캔버스가 손을 넘겨받는다. 잡고 있던 제스처에 모두 취소를 알리고 놓는다. */
+    fun cancelAll() {
+        val cancelled = list.toList()
+        list.clear()
+        count = 0
+        cancelled.forEach { it.onCancel?.invoke() }
     }
 }
 

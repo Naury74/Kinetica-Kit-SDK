@@ -15,4 +15,9 @@
     <string name="kinetica_ui_transform_duplicate">Duplicar</string>
     <string name="kinetica_ui_transform_delete">Excluir</string>
     <string name="kinetica_ui_transform_select">Selecionar</string>
+    <string name="kinetica_ui_transform_state_axes">Largura %1$d%%, altura %2$d%%, girado %3$d graus</string>
+    <string name="kinetica_ui_transform_wider">Mais largo</string>
+    <string name="kinetica_ui_transform_narrower">Mais estreito</string>
+    <string name="kinetica_ui_transform_taller">Mais alto</string>
+    <string name="kinetica_ui_transform_shorter">Mais baixo</string>
 </resources>

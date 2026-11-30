@@ -253,7 +253,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KImageCropper`, `KScannerOverlay`, `KQuadEditor` | Image cropper, document scanner overlay, and corner editor (1.0.0-alpha08, unreleased) |
 | `KSeekBar` | Seek bar with chapters (1.0.0-alpha08, unreleased) |
 | `KMediaGrid`, `KMediaGridCell`, `KMediaSection`, `KFilmStrip`, `KMediaSelectionState` | Photo grid with date headers and drag selection, thumbnail cell with order badge, film strip, and an ordered selection that survives rotation (1.0.0-alpha08, unreleased) |
-| `KZoomCanvas`, `KTransformBox`, `KTransform` | Pinch-zoom editing canvas and a move, scale, rotate box for stickers and text layers (1.0.0-alpha08, unreleased) |
+| `KZoomCanvas`, `KTransformBox`, `KTransform` | Pinch-zoom editing canvas and a move, scale, rotate box for stickers and text layers, with free X/Y resizing, tap callbacks, and handles kept inside the visible area (1.0.0-alpha08, unreleased) |
 | `KToolStrip`, `KToolItem` | Editor tool strip that scrolls on phones and wraps on wide screens. `arrangement` (Start, Center, Spread), `columns` or `cellWidth` for a grid, `labelMaxLines` up to 2, and keys of any type (1.0.0-alpha08, unreleased) |
 | `KShutterButton`, `KRecordButton`, `KHoldToRecordButton` | Camera shutter with countdown ring, record toggle, and push-to-talk button (1.0.0-alpha08, unreleased) |
 | `KChatBubble`, `KChatThread`, `KTypingIndicator` | Chat bubbles, thread (1.0.0-alpha08, unreleased), and typing indicator |

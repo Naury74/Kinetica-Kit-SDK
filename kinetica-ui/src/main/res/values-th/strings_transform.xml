@@ -15,4 +15,9 @@
     <string name="kinetica_ui_transform_duplicate">ทำซ้ำ</string>
     <string name="kinetica_ui_transform_delete">ลบ</string>
     <string name="kinetica_ui_transform_select">เลือก</string>
+    <string name="kinetica_ui_transform_state_axes">กว้าง %1$d%% สูง %2$d%% หมุน %3$d องศา</string>
+    <string name="kinetica_ui_transform_wider">กว้างขึ้น</string>
+    <string name="kinetica_ui_transform_narrower">แคบลง</string>
+    <string name="kinetica_ui_transform_taller">สูงขึ้น</string>
+    <string name="kinetica_ui_transform_shorter">เตี้ยลง</string>
 </resources>
