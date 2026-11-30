@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="kinetica_ui_char_count">%1$d จาก %2$d อักขระ</string>
+    <string name="kinetica_ui_field_error">ข้อมูลไม่ถูกต้อง</string>
 </resources>

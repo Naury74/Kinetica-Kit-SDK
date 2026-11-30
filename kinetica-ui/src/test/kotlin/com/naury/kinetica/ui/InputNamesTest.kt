@@ -139,6 +139,19 @@ class InputNamesTest {
     }
 
     @Test
+    fun `라벨 없는 입력란은 글이 있어도 안내 글을 이름으로 한 번만 내보낸다`() {
+        assertNamed(
+            "Layer name",
+            { KTextField("", {}, placeholder = "Layer name") },
+            { KTextField("Mina", {}, placeholder = "Layer name") },
+            { KTextField("Mina", {}, placeholder = "Layer name", variant = KTextFieldVariant.Outlined) },
+            { KTextField("", {}, placeholder = "Layer name", variant = KTextFieldVariant.Inline) },
+            { KTextField("Mina", {}, placeholder = "Layer name", variant = KTextFieldVariant.Filled) },
+            { KTextField(TextFieldState("Mina"), placeholder = "Layer name") },
+        )
+    }
+
+    @Test
     fun `인증 코드 입력란은 이름이 있다`() {
         assertNamed("Verification code", { KCodeInput("", {}) }, { KCodeInput("12", {}) })
     }

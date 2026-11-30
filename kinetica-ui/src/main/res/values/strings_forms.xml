@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="kinetica_ui_char_count">%1$d of %2$d characters</string>
+    <string name="kinetica_ui_field_error">Invalid input</string>
 </resources>

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -130,6 +131,52 @@ public fun KFilterChip(
     colors: KChipColors = KChipColors(),
 ) {
     KFilterChip(label, selected, onSelectedChange, modifier, leadingIcon, enabled, variant, tone, surface, colors, false)
+}
+
+/**
+ * 한 가지 기능을 켜고 끄는 글자 칩. 스캐너의 '자동 촬영', '손전등'처럼 아이콘 없이 이름만 둔다. 체크 표시는 없고, 켜지면
+ * [tone] 색으로 꽉 채워지고 글자는 그 위에서 읽히는 흰색이나 검은색으로 바뀐다. 켜고 끌 때 칩 폭은 바뀌지 않는다.
+ * 여러 값 가운데 고르는 필터에는 체크 표시가 있는 [KFilterChip]을 쓴다.
+ *
+ * 칩 모양은 다른 칩과 같은 높이지만 차지하는 영역은 가로세로 모두 48dp 이상이다. TalkBack은 스위치로 읽고 켜짐과 꺼짐을 알린다.
+ *
+ * ```kotlin
+ * KToggleChip("손전등", torchOn, { torchOn = it })
+ * ```
+ *
+ * @param variant 꺼진 칩의 모양. [KFilterChip]과 같다.
+ * @param colors 켜진 칩과 꺼진 칩의 색을 직접 정한다. 켜진 칩 색을 주지 않으면 [tone] 색으로 채운다.
+ */
+@Composable
+public fun KToggleChip(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    variant: KVariant = KVariant.Glass,
+    tone: KTone = KTone.Accent,
+    surface: SurfaceStyle = KineticaTheme.surface,
+    colors: KChipColors = KChipColors(),
+) {
+    val haptic = kHapticFeedback()
+    val accent = tone.colors(surface).color
+    // 체크 표시가 없으므로 옅은 바탕만으로는 켜진 칩이 잘 구분되지 않는다. 켜진 칩은 늘 꽉 채운다.
+    val paint = if (colors.selected.isSpecified) {
+        colors
+    } else {
+        KChipColors(accent, colors.onSelected, colors.unselected, colors.onUnselected)
+    }
+    FilterChipBody(
+        ChipSpec(label, checked, enabled, accent, surface, variant, paint),
+        modifier.minTouchHeight().widthIn(min = KMetrics.Touch),
+        check = false,
+    ) {
+        Modifier.toggleable(checked, null, KIndication(chipShape), enabled, Role.Switch) {
+            haptic.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+            onCheckedChange(it)
+        }
+    }
 }
 
 /**
@@ -312,6 +359,7 @@ internal fun FilterChipBody(
     modifier: Modifier,
     icon: ImageVector? = null,
     reserveCheck: Boolean = false,
+    check: Boolean = true,
     pick: @Composable () -> Modifier,
 ) {
     val shown = remember { Animatable(if (spec.selected) 1f else 0f) }
@@ -364,7 +412,7 @@ internal fun FilterChipBody(
             .padding(start = if (icon != null) ICON_START else CHIP_PADDING, end = CHIP_PADDING),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChipContent(spec.label, icon, reserveCheck && icon == null, ink, accentInk) { shown.value }
+        ChipContent(spec.label, icon, reserveCheck && icon == null, check, ink, accentInk) { shown.value }
     }
 }
 
@@ -384,9 +432,20 @@ private fun chipPaint(spec: ChipSpec, variant: KVariant, neutral: ToneColors): C
     return ChipPaint(ink, accent, if (solid) 1f else SELECTED_FILL, accentInk, custom?.unselected?.takeIf { it.isSpecified })
 }
 
-/** 필터 칩 안쪽의 체크 자리와 글자. [reserve]면 폭은 그대로 두고, 꺼진 동안 글자를 가운데로 옮긴다. */
+/**
+ * 필터 칩 안쪽의 체크 자리와 글자. [reserve]면 폭은 그대로 두고, 꺼진 동안 글자를 가운데로 옮긴다.
+ * [check]가 `false`면 체크 자리 없이 글자만 그린다.
+ */
 @Composable
-private fun ChipContent(label: String, icon: ImageVector?, reserve: Boolean, ink: Color, accentInk: Color, level: () -> Float) {
+private fun ChipContent(
+    label: String,
+    icon: ImageVector?,
+    reserve: Boolean,
+    check: Boolean,
+    ink: Color,
+    accentInk: Color,
+    level: () -> Float,
+) {
     val toStart = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1f else -1f
     // 그리기 단계에서만 옮긴다. 꺼진 칩은 체크 자리의 절반만큼 시작 쪽으로 옮겨 글자가 가운데에 온다.
     val center = if (reserve) {
@@ -394,8 +453,10 @@ private fun ChipContent(label: String, icon: ImageVector?, reserve: Boolean, ink
     } else {
         Modifier
     }
-    Row(center, verticalAlignment = Alignment.CenterVertically) {
-        CheckSlot(icon, ink, accentInk, reserve, level)
+    if (check) {
+        Row(center, verticalAlignment = Alignment.CenterVertically) {
+            CheckSlot(icon, ink, accentInk, reserve, level)
+        }
     }
     ThemedText(
         label,

@@ -79,14 +79,26 @@ public enum class KTextFieldVariant {
 }
 
 /** 입력란에 보이는 글자들 */
+@Suppress("LongParameterList") // 입력란에 보이는 글자를 한데 묶어 넘기는 값 객체다.
 internal class FieldTexts(
-    val label: String,
+    val label: String?,
     val placeholder: String?,
     val prefix: String?,
     val suffix: String?,
     val error: String?,
     val supporting: String?,
-)
+    val invalid: Boolean = false,
+) {
+    /** 오류 표시와 흔들림을 정하는 값. 문구 없이 [invalid]만 켜면 빈 글자로 둔다. `null`이면 오류가 없다. */
+    val errorKey: String? get() = error ?: if (invalid) "" else null
+
+    /** 라벨이 없으면 안내 글이 늘 보이며 입력란 이름이 된다. */
+    val placeholderOnly: Boolean get() = label == null
+}
+
+/** 오류가 있을 때 TalkBack이 읽을 오류 설명. 문구 없이 오류만 켰으면 일반 문구를 쓴다. */
+@Composable
+internal fun FieldTexts.errorDescription(): String? = error ?: if (invalid) stringResource(R.string.kinetica_ui_field_error) else null
 
 /** 줄 수 설정 */
 internal class FieldLines(val single: Boolean, val min: Int, val max: Int) {
@@ -146,7 +158,8 @@ internal fun VariantTextField(source: FieldSource, config: FieldConfig, input: F
     val texts = config.texts
     val inline = config.variant == KTextFieldVariant.Inline
     val empty = source.text.isEmpty()
-    val motion = rememberVariantMotion(!empty, focused, inline, texts.error)
+    val motion = rememberVariantMotion(!empty, focused, inline, texts.errorKey)
+    val errorText = texts.errorDescription()
     val geometry = remember { LabelGeometry() }
     val colors = KineticaTheme.colors
     val metrics = metricsOf(config.variant)
@@ -175,7 +188,7 @@ internal fun VariantTextField(source: FieldSource, config: FieldConfig, input: F
                     }
                     .variantChrome(config.variant, motion, geometry, surface.contentColor, chrome)
                     .onFocusChanged { focused = it.isFocused }
-                    .semantics { texts.error?.let { error(it) } },
+                    .semantics { errorText?.let { error(it) } },
                 basics,
             ) { field ->
                 val showClear = config.flags.clearable && config.flags.enabled && !config.flags.readOnly && focused && !empty
@@ -229,7 +242,14 @@ private fun Modifier.variantChrome(
         when (variant) {
             KTextFieldVariant.Outlined -> {
                 val float = motion.float.value.coerceIn(0f, 1f)
-                val gap = if (float > 0f) (geometry.labelWidth * VARIANT_LABEL_SCALE + notchPad * 2) * float else 0f
+                // 라벨이 없으면 잰 폭이 0이고, 끊을 자리도 없다.
+                val gap = if (float > 0f &&
+                    geometry.labelWidth > 0f
+                ) {
+                    (geometry.labelWidth * VARIANT_LABEL_SCALE + notchPad * 2) * float
+                } else {
+                    0f
+                }
                 val start = labelX - notchPad
                 val left = if (layoutDirection == LayoutDirection.Rtl) size.width - start - gap else start
                 clipRect(left, -width, left + gap, width * 2, ClipOp.Difference) {
@@ -287,7 +307,7 @@ private fun VariantDecoration(
                     Spacer(Modifier.width(LEADING_GAP))
                 }
             }
-            if (inline) InlineLabel(texts.label, surface, motion)
+            if (inline && texts.label != null) InlineLabel(texts.label, surface, motion)
             FieldAffixes(
                 texts.prefix,
                 texts.suffix,
@@ -295,18 +315,36 @@ private fun VariantDecoration(
                 { motion.float.value },
                 Modifier
                     .weight(1f)
-                    .padding(top = metrics.inputTop * (if (inline) 1f else grow), bottom = metrics.inputBottom)
+                    .inputPadding(metrics, texts.placeholderOnly, if (inline) 1f else grow)
                     .padding(end = if (metrics.end > 0.dp) VARIANT_TEXT_END else 0.dp),
                 // 입력 칸은 글자 폭만큼만 차지하므로, 값을 끝에 맞추려면 칸 자체를 끝으로 보낸다.
                 if (inline) Alignment.TopEnd else Alignment.TopStart,
             ) {
-                if (empty && texts.placeholder != null) VariantPlaceholder(texts.placeholder, surface, motion, inline)
+                VariantHint(texts, empty, surface, motion, inline)
                 field()
             }
             clear()
             config.slots.trailing?.invoke()
         }
-        if (!inline) FloatingVariantLabel(texts.label, config, metrics, surface, motion, geometry, grow)
+        if (!inline && texts.label != null) FloatingVariantLabel(texts.label, config, metrics, surface, motion, geometry, grow)
+    }
+}
+
+/** 입력 줄 위아래 여백. 라벨이 없으면 떠오를 자리가 필요 없으므로 위아래를 같게 나눠 글자를 가운데에 둔다. */
+private fun Modifier.inputPadding(metrics: VariantMetrics, noLabel: Boolean, grow: Float): Modifier = if (noLabel) {
+    padding(vertical = (metrics.inputTop + metrics.inputBottom) / 2)
+} else {
+    padding(top = metrics.inputTop * grow, bottom = metrics.inputBottom)
+}
+
+/** 비어 있을 때의 안내 글. 라벨이 없으면 글을 쓴 뒤에도 투명하게 남아 입력란 이름이 된다. */
+@Composable
+private fun BoxScope.VariantHint(texts: FieldTexts, empty: Boolean, surface: SurfaceStyle, motion: FieldMotion, inline: Boolean) {
+    val placeholder = texts.placeholder ?: return
+    if (empty) {
+        VariantPlaceholder(placeholder, surface, motion, inline, alwaysShown = inline || texts.placeholderOnly)
+    } else if (texts.placeholderOnly) {
+        FieldNameText(placeholder, showing = false, TextStyle(fontSize = VARIANT_FONT))
     }
 }
 
@@ -326,10 +364,10 @@ private fun InlineLabel(label: String, surface: SurfaceStyle, motion: FieldMotio
 }
 
 @Composable
-private fun VariantPlaceholder(text: String, surface: SurfaceStyle, motion: FieldMotion, inline: Boolean) {
+private fun VariantPlaceholder(text: String, surface: SurfaceStyle, motion: FieldMotion, inline: Boolean, alwaysShown: Boolean) {
     ThemedText(
         text,
-        Modifier.fillMaxWidth().graphicsLayer { alpha = if (inline) 1f else motion.levels.focus.value },
+        Modifier.fillMaxWidth().graphicsLayer { alpha = if (alwaysShown) 1f else motion.levels.focus.value },
         style = TextStyle(
             color = surface.muted(VARIANT_PLACEHOLDER_ALPHA),
             fontSize = VARIANT_FONT,

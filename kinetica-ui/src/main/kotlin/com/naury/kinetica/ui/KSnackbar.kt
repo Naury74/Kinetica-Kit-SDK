@@ -2,8 +2,11 @@ package com.naury.kinetica.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -21,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -141,7 +146,21 @@ internal class SnackbarData(val message: String, val actionLabel: String?, val d
  * [KineticaScaffold] 안이면 `bottomBar`(탭 바) 위에 저절로 뜬다. 밖에서 Material `NavigationBar` 같은 하단 막대가 있으면
  * [bottomOffset]에 그 높이(예: 80.dp)를 준다.
  *
- * @param bottomOffset 화면 아래(내비게이션 바·키보드 위)에서 더 띄울 거리
+ * [inline]이 `true`면 창이나 오버레이 레이어에 띄우지 않고 호출한 자리에 그린다. 편집기 도구 패널 바로 위처럼 화면 아래 끝이 아닌 곳에
+ * 띄울 때 쓴다. 이때 [modifier]는 스낵바가 아니라 스낵바를 놓을 영역에 붙고, 스낵바는 그 영역의 아래 가운데에 놓여 아래 경계에서 솟아오른다.
+ * 영역 밖으로는 그리지 않으므로 솟아오르는 동안 아래 패널을 덮지 않는다. 내비게이션 바와 키보드는 피하지 않고 가로 방향 안전 영역만 피하며,
+ * 탭 바 높이도 더하지 않는다. 영역이 화면 아래 끝에 닿으면 호스트가 `windowInsetsPadding`으로 여백을 준다.
+ * 보이는 스낵바가 없을 때 영역은 [modifier]가 정한 크기만 차지하고 터치를 받지 않는다.
+ *
+ * ```kotlin
+ * Box(Modifier.fillMaxSize()) {
+ *     EditorCanvas(Modifier.fillMaxSize())
+ *     KSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = toolPanelHeight), inline = true)
+ * }
+ * ```
+ *
+ * @param bottomOffset 화면 아래(내비게이션 바·키보드 위)에서 더 띄울 거리. [inline]이면 영역 아래 경계에서 띄울 거리다.
+ * @param inline `true`면 호출한 자리의 영역 안에 그린다.
  */
 @Composable
 public fun KSnackbarHost(
@@ -149,17 +168,19 @@ public fun KSnackbarHost(
     modifier: Modifier = Modifier,
     bottomOffset: Dp = 0.dp,
     surface: SurfaceStyle = KineticaTheme.surface,
+    inline: Boolean = false,
 ) {
     val adjust = rememberAccessibleTimeout(withControls = true)
     SideEffect { state.timeoutAdjust = adjust }
     var last by remember { mutableStateOf<SnackbarData?>(null) }
     state.current?.let { last = it }
+    if (inline) {
+        InlineSnackbar(state.current != null, last, surface, bottomOffset, modifier)
+        return
+    }
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
     KOverlay(state.current != null, OverlayKind.Bottom, insets) { transition ->
-        val appear = transition.animateFloat(
-            transitionSpec = { if (targetState) spring(SNACKBAR_DAMPING, Spring.StiffnessMediumLow) else tween(SNACKBAR_OUT_MS) },
-            label = "glass-snackbar",
-        ) { if (it) 1f else 0f }
+        val appear = transition.snackbarAppear()
         // 스캐폴드 탭 바는 내비게이션 바 여백까지 포함하므로, 이미 피한 아래 인셋만큼 빼고 띄운다.
         val density = LocalDensity.current
         val navBottom = with(density) { insets.getBottom(density).toDp() }
@@ -168,6 +189,40 @@ public fun KSnackbarHost(
         last?.let { data -> key(data) { SnackbarPill(data, surface, appear, modifier.padding(bottom = lift)) } }
     }
 }
+
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun KSnackbarHost(
+    state: KSnackbarState,
+    modifier: Modifier = Modifier,
+    bottomOffset: Dp = 0.dp,
+    surface: SurfaceStyle = KineticaTheme.surface,
+) {
+    KSnackbarHost(state, modifier, bottomOffset, surface, inline = false)
+}
+
+/** 호출한 자리의 영역 아래 가운데에 그리는 스낵바. 솟아오르는 동안 아래 패널을 덮지 않게 영역 경계에서 자른다. */
+@Composable
+private fun InlineSnackbar(visible: Boolean, last: SnackbarData?, surface: SurfaceStyle, bottomOffset: Dp, modifier: Modifier) {
+    val open = remember { MutableTransitionState(false) }
+    open.targetState = visible
+    val shown = open.currentState || open.targetState
+    Box(
+        modifier.clipToBounds().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        if (shown && last != null) {
+            val appear = rememberTransition(open, label = "glass-snackbar-inline").snackbarAppear()
+            key(last) { SnackbarPill(last, surface, appear, Modifier.padding(bottom = bottomOffset.coerceAtLeast(0.dp))) }
+        }
+    }
+}
+
+@Composable
+private fun Transition<Boolean>.snackbarAppear(): State<Float> = animateFloat(
+    transitionSpec = { if (targetState) spring(SNACKBAR_DAMPING, Spring.StiffnessMediumLow) else tween(SNACKBAR_OUT_MS) },
+    label = "glass-snackbar",
+) { if (it) 1f else 0f }
 
 @Suppress("LongMethod") // 디자인 언어 토큰(모양, 밀도, 굵기)을 읽는 줄이 더해졌을 뿐 한 덩어리 배치라 나누면 오히려 읽기 어렵다.
 @Composable

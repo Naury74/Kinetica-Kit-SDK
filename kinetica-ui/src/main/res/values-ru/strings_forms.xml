@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="kinetica_ui_char_count">%1$d из %2$d символов</string>
+    <string name="kinetica_ui_field_error">Ошибка ввода</string>
 </resources>

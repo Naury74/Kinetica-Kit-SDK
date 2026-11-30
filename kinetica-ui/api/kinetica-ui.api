@@ -1253,6 +1253,7 @@ public final class com/naury/kinetica/ui/KChipsKt {
 	public static final fun KFilterChip (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/naury/kinetica/ui/KVariant;Lcom/naury/kinetica/ui/KTone;Lcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KChipColors;ZLandroidx/compose/runtime/Composer;III)V
 	public static final fun KInputChip (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/naury/kinetica/ui/KVariant;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
 	public static final fun KSuggestionChip (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/naury/kinetica/ui/KVariant;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun KToggleChip (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLcom/naury/kinetica/ui/KVariant;Lcom/naury/kinetica/ui/KTone;Lcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KChipColors;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/naury/kinetica/ui/KCircularRevealKt {
@@ -3925,7 +3926,8 @@ public final class com/naury/kinetica/ui/KSliderThumb : java/lang/Enum {
 }
 
 public final class com/naury/kinetica/ui/KSnackbarKt {
-	public static final fun KSnackbarHost-942rkJo (Lcom/naury/kinetica/ui/KSnackbarState;Landroidx/compose/ui/Modifier;FLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final synthetic fun KSnackbarHost-942rkJo (Lcom/naury/kinetica/ui/KSnackbarState;Landroidx/compose/ui/Modifier;FLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun KSnackbarHost-TN_CM5M (Lcom/naury/kinetica/ui/KSnackbarState;Landroidx/compose/ui/Modifier;FLcom/naury/kinetica/ui/SurfaceStyle;ZLandroidx/compose/runtime/Composer;II)V
 	public static final fun rememberKSnackbarState (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/KSnackbarState;
 }
 
@@ -4187,8 +4189,10 @@ public final class com/naury/kinetica/ui/KTextAreaKt {
 }
 
 public final class com/naury/kinetica/ui/KTextFieldKt {
-	public static final fun KTextField (Landroidx/compose/foundation/text/input/TextFieldState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;ZZZILandroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/naury/kinetica/ui/SurfaceStyle;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ILcom/naury/kinetica/ui/KTextFieldVariant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Landroidx/compose/runtime/Composer;IIII)V
-	public static final fun KTextField (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/ui/text/input/VisualTransformation;Landroidx/compose/foundation/text/KeyboardActions;ZZZILandroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/naury/kinetica/ui/SurfaceStyle;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ILcom/naury/kinetica/ui/KTextFieldVariant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Landroidx/compose/runtime/Composer;IIII)V
+	public static final synthetic fun KTextField (Landroidx/compose/foundation/text/input/TextFieldState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;ZZZILandroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/naury/kinetica/ui/SurfaceStyle;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ILcom/naury/kinetica/ui/KTextFieldVariant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun KTextField (Landroidx/compose/foundation/text/input/TextFieldState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;ZZZILandroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/naury/kinetica/ui/SurfaceStyle;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ILcom/naury/kinetica/ui/KTextFieldVariant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ZLandroidx/compose/runtime/Composer;IIII)V
+	public static final synthetic fun KTextField (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/ui/text/input/VisualTransformation;Landroidx/compose/foundation/text/KeyboardActions;ZZZILandroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/naury/kinetica/ui/SurfaceStyle;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ILcom/naury/kinetica/ui/KTextFieldVariant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun KTextField (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/ui/text/input/VisualTransformation;Landroidx/compose/foundation/text/KeyboardActions;ZZZILandroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/naury/kinetica/ui/SurfaceStyle;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ILcom/naury/kinetica/ui/KTextFieldVariant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ZLandroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/naury/kinetica/ui/KTextFieldVariant : java/lang/Enum {
@@ -4908,9 +4912,11 @@ public final class com/naury/kinetica/ui/KineticaDesigns {
 }
 
 public final class com/naury/kinetica/ui/KineticaMaterial {
+	public static final fun KMaterialSnackbarHost-osbwsH8 (Landroidx/compose/material3/SnackbarHostState;Landroidx/compose/ui/Modifier;FLcom/naury/kinetica/ui/SurfaceStyle;ZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 	public static final fun from-0YGnOg8 (Lcom/naury/kinetica/ui/KineticaColors$Companion;Landroidx/compose/material3/ColorScheme;JJ)Lcom/naury/kinetica/ui/KineticaColors;
 	public static synthetic fun from-0YGnOg8$default (Lcom/naury/kinetica/ui/KineticaColors$Companion;Landroidx/compose/material3/ColorScheme;JJILjava/lang/Object;)Lcom/naury/kinetica/ui/KineticaColors;
 	public static final fun material (Lcom/naury/kinetica/ui/SurfaceStyles;Landroidx/compose/material3/ColorScheme;)Lcom/naury/kinetica/ui/SurfaceStyle;
+	public static final fun toSnackbarResult (Lcom/naury/kinetica/ui/KSnackbarResult;)Landroidx/compose/material3/SnackbarResult;
 }
 
 public final class com/naury/kinetica/ui/KineticaMotion {

@@ -66,12 +66,20 @@ import kotlinx.coroutines.launch
  *
  * [error]가 `null`이 아니면 테두리와 라벨이 빨갛게 바뀌고 입력란 아래에 오류 문구가 나타난다. 오류가 새로 생기거나 문구가 바뀔 때
  * 입력란이 좌우로 한 번 살짝 흔들린다. '애니메이션 삭제' 접근성 설정이 켜져 있으면 흔들리지 않는다.
- * TalkBack은 입력란의 오류를 읽고, 오류 문구가 나타나면 바로 알린다.
+ * TalkBack은 입력란의 오류를 읽고, 오류 문구가 나타나면 바로 알린다. 오류 문구를 호스트가 따로 보여 준다면 [error] 대신 [isError]만 켠다.
+ *
+ * [label]을 `null`로 두면 라벨 없이 [placeholder]만 쓰는 입력란이 된다. 안내 글은 포커스와 상관없이 비어 있는 동안 늘 보이고,
+ * 입력한 글자는 입력란 세로 가운데에 놓인다. TalkBack은 글을 쓴 뒤에도 안내 글을 입력란 이름으로 읽는다.
  *
  * 포커스를 받은 동안 키보드가 올라오면 입력란과 그 아래 문구까지 보이도록 스크롤한다. 스크롤 컨테이너 안에 있어야 한다.
  *
- * @param label 입력란 이름. 비어 있을 때는 입력란 가운데에, 그 밖에는 위쪽에 작게 보인다.
- * @param error 오류 문구. `null`이면 오류가 없는 상태다.
+ * ```kotlin
+ * KTextField(query, { query = it }, placeholder = "레이어 이름", isError = duplicated)
+ * ```
+ *
+ * @param label 입력란 이름. 비어 있을 때는 입력란 가운데에, 그 밖에는 위쪽에 작게 보인다. `null`이면 라벨이 없고 [placeholder]가 이름이 된다.
+ *   [label]과 [placeholder]가 모두 `null`이면 [IllegalArgumentException]을 던진다.
+ * @param error 오류 문구. `null`이면 [isError]가 정한다.
  * @param keyboardOptions 키보드 종류와 IME 동작
  * @param visualTransformation 화면에 보이는 글자 변환. 비밀번호는 `PasswordVisualTransformation()`을 넘긴다.
  * @param keyboardActions IME 동작 키(완료, 검색 등)를 눌렀을 때 할 일
@@ -80,7 +88,7 @@ import kotlinx.coroutines.launch
  * @param singleLine `true`면 한 줄로 가로 스크롤하고 Enter 키로 줄을 바꾸지 않는다. 이때 [maxLines]는 무시한다.
  * @param maxLines [singleLine]이 `false`일 때 보이는 최대 줄 수. 1 미만이면 [IllegalArgumentException]을 던진다.
  * @param interactionSource 포커스, 누름 같은 상호작용을 바깥에서 관찰할 때 넘긴다. `null`이면 안에서 만든다.
- * @param placeholder 포커스를 받았는데 비어 있을 때 라벨 아래에 옅게 보이는 예시 글. `null`이면 없다.
+ * @param placeholder 포커스를 받았는데 비어 있을 때 라벨 아래에 옅게 보이는 예시 글. [label]이 없으면 비어 있는 동안 늘 보인다. `null`이면 없다.
  * @param supportingText 입력란 아래 도움말. 오류가 있으면 오류 문구가 대신 보인다.
  * @param clearable `true`면 포커스를 받고 글자가 있을 때 끝에 지우기 버튼이 나타난다. [readOnly]이거나 [enabled]가 `false`면 나오지 않는다.
  * @param leadingIcon 앞쪽 아이콘. 18~20dp 크기로 넣는다.
@@ -92,7 +100,50 @@ import kotlinx.coroutines.launch
  * @param suffix 입력한 글자 뒤에 붙는 고정 글자(예: "kg", "@gmail.com"). [prefix]와 같은 규칙을 따른다.
  * @param maxLength 최대 글자 수. 넘는 입력은 잘라서 [onValueChange]에 넘기고, 입력란 아래 끝에 '지금 글자 수/최대'를 보여 준다.
  *   `null`이면 제한도 표시도 없다. 1 미만이면 [IllegalArgumentException]을 던진다.
+ * @param isError `true`면 [error] 문구 없이도 테두리와 라벨을 빨갛게 그리고 흔든다. 아래 문구는 보이지 않고, TalkBack은 입력란 오류를
+ *   일반 문구('입력 오류')로 읽는다. [error]가 있으면 이 값과 상관없이 오류 상태다.
  */
+@Composable
+public fun KTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String? = null,
+    modifier: Modifier = Modifier,
+    error: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    singleLine: Boolean = true,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    interactionSource: MutableInteractionSource? = null,
+    surface: SurfaceStyle = KineticaTheme.surface,
+    placeholder: String? = null,
+    supportingText: String? = null,
+    clearable: Boolean = true,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    minLines: Int = 1,
+    variant: KTextFieldVariant = KTextFieldVariant.Surface,
+    prefix: String? = null,
+    suffix: String? = null,
+    maxLength: Int? = null,
+    isError: Boolean = false,
+) {
+    val config = FieldConfig(
+        variant,
+        FieldTexts(label, placeholder, prefix, suffix, error, supportingText, isError),
+        FieldLines(singleLine, minLines, maxLines),
+        maxLength,
+        FieldSlots(leadingIcon, trailingIcon),
+        FieldFlags(clearable, enabled, readOnly),
+    ).checked()
+    val source = FieldSource.Value(value, onValueChange, keyboardActions, visualTransformation, maxLength)
+    TextFieldFrame(source, config, FieldInput(keyboardOptions, interactionSource), surface, modifier)
+}
+
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
 @Composable
 public fun KTextField(
     value: String,
@@ -120,16 +171,11 @@ public fun KTextField(
     suffix: String? = null,
     maxLength: Int? = null,
 ) {
-    val config = FieldConfig(
-        variant,
-        FieldTexts(label, placeholder, prefix, suffix, error, supportingText),
-        FieldLines(singleLine, minLines, maxLines),
-        maxLength,
-        FieldSlots(leadingIcon, trailingIcon),
-        FieldFlags(clearable, enabled, readOnly),
-    ).checked()
-    val source = FieldSource.Value(value, onValueChange, keyboardActions, visualTransformation, maxLength)
-    TextFieldFrame(source, config, FieldInput(keyboardOptions, interactionSource), surface, modifier)
+    KTextField(
+        value, onValueChange, label, modifier, error, keyboardOptions, visualTransformation, keyboardActions, enabled, readOnly,
+        singleLine, maxLines, interactionSource, surface, placeholder, supportingText, clearable, leadingIcon, trailingIcon, minLines,
+        variant, prefix, suffix, maxLength, isError = false,
+    )
 }
 
 /**
@@ -149,7 +195,52 @@ public fun KTextField(
  * @param maxLength 최대 글자 수. 꽉 찬 뒤의 입력은 받지 않고, 여유가 있을 때 길게 붙여 넣으면 넘치는 끝부분을 버린다.
  *   입력란 아래 끝에 '지금 글자 수/최대'를 보여 준다. 바깥에서 [state]에 직접 넣은 글자는 자르지 않고 글자 수를 빨갛게 표시한다.
  *   `null`이면 제한도 표시도 없다. 1 미만이면 [IllegalArgumentException]을 던진다.
+ * @param label 입력란 이름. `null`이면 라벨 없이 [placeholder]가 이름이 된다. 둘 다 `null`이면 [IllegalArgumentException]을 던진다.
+ * @param isError `true`면 [error] 문구 없이도 오류 상태로 그리고, TalkBack은 일반 문구('입력 오류')로 읽는다.
  */
+@Composable
+public fun KTextField(
+    state: TextFieldState,
+    label: String? = null,
+    modifier: Modifier = Modifier,
+    error: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    singleLine: Boolean = true,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    interactionSource: MutableInteractionSource? = null,
+    surface: SurfaceStyle = KineticaTheme.surface,
+    placeholder: String? = null,
+    supportingText: String? = null,
+    clearable: Boolean = true,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    minLines: Int = 1,
+    variant: KTextFieldVariant = KTextFieldVariant.Surface,
+    prefix: String? = null,
+    suffix: String? = null,
+    maxLength: Int? = null,
+    isError: Boolean = false,
+) {
+    val config = FieldConfig(
+        variant,
+        FieldTexts(label, placeholder, prefix, suffix, error, supportingText, isError),
+        FieldLines(singleLine, minLines, maxLines),
+        maxLength,
+        FieldSlots(leadingIcon, trailingIcon),
+        FieldFlags(clearable, enabled, readOnly),
+    ).checked()
+    val source = remember(state, inputTransformation, outputTransformation, onKeyboardAction, maxLength) {
+        FieldSource.State(state, inputTransformation, outputTransformation, onKeyboardAction, maxLength)
+    }
+    TextFieldFrame(source, config, FieldInput(keyboardOptions, interactionSource), surface, modifier)
+}
+
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
 @Composable
 public fun KTextField(
     state: TextFieldState,
@@ -177,22 +268,16 @@ public fun KTextField(
     suffix: String? = null,
     maxLength: Int? = null,
 ) {
-    val config = FieldConfig(
-        variant,
-        FieldTexts(label, placeholder, prefix, suffix, error, supportingText),
-        FieldLines(singleLine, minLines, maxLines),
-        maxLength,
-        FieldSlots(leadingIcon, trailingIcon),
-        FieldFlags(clearable, enabled, readOnly),
-    ).checked()
-    val source = remember(state, inputTransformation, outputTransformation, onKeyboardAction, maxLength) {
-        FieldSource.State(state, inputTransformation, outputTransformation, onKeyboardAction, maxLength)
-    }
-    TextFieldFrame(source, config, FieldInput(keyboardOptions, interactionSource), surface, modifier)
+    KTextField(
+        state, label, modifier, error, keyboardOptions, onKeyboardAction, inputTransformation, outputTransformation, enabled, readOnly,
+        singleLine, maxLines, interactionSource, surface, placeholder, supportingText, clearable, leadingIcon, trailingIcon, minLines,
+        variant, prefix, suffix, maxLength, isError = false,
+    )
 }
 
 /** 두 오버로드가 같이 쓰는 파라미터 검사 */
 private fun FieldConfig.checked(): FieldConfig {
+    require(texts.label != null || texts.placeholder != null) { "label과 placeholder 가운데 하나는 있어야 합니다." }
     require(lines.max >= 1) { "maxLines는 1 이상이어야 합니다." }
     require(lines.min in 1..(if (lines.single) 1 else lines.max)) { "minLines는 1 이상, maxLines 이하여야 합니다." }
     require(maxLength == null || maxLength >= 1) { "maxLength는 1 이상이어야 합니다." }
@@ -212,7 +297,8 @@ private fun TextFieldFrame(source: FieldSource, config: FieldConfig, input: Fiel
 @Composable
 private fun SurfaceTextField(source: FieldSource, config: FieldConfig, input: FieldInput, surface: SurfaceStyle, modifier: Modifier) {
     val texts = config.texts
-    val error = texts.error
+    val error = texts.errorKey
+    val errorText = texts.errorDescription()
     val flags = config.flags
     val lines = config.lines
     var focused by remember { mutableStateOf(false) }
@@ -260,17 +346,17 @@ private fun SurfaceTextField(source: FieldSource, config: FieldConfig, input: Fi
                     .kSurface(surface.forField(), fieldShape)
                     .fieldFocusFrame(fieldShape, motion.levels, colors.accent, colors.destructive)
                     .onFocusChanged { focused = it.isFocused }
-                    .semantics { if (error != null) error(error) },
+                    .semantics { errorText?.let { error(it) } },
                 basics,
             ) { field -> FieldDecoration(parts, surface, motion, empty, field) }
         }
-        FieldSupportRow(error, texts.supporting, surface, config.maxLength?.let { source.text.length to it }, FIELD_PADDING)
+        FieldSupportRow(texts.error, texts.supporting, surface, config.maxLength?.let { source.text.length to it }, FIELD_PADDING)
     }
 }
 
 /** 입력란 장식에 들어가는 이름과 슬롯. 파라미터 수를 줄이려고 묶었다. */
 internal class FieldParts(
-    val label: String,
+    val label: String?,
     val placeholder: String?,
     val slots: FieldSlots,
     val affix: FieldAffix,
@@ -340,48 +426,73 @@ private fun FloatingLabelArea(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val centering = remember { LabelCentering() }
     Box(Modifier.fillMaxWidth().onSizeChanged { centering.area = it.height }) {
-        ThemedText(
-            parts.label,
-            Modifier.onSizeChanged { centering.label = it.height }.graphicsLayer {
-                val up = motion.float.value
-                transformOrigin = TransformOrigin(if (rtl) 1f else 0f, 0f)
-                scaleX = 1f - (1f - LABEL_SCALE) * up
-                scaleY = scaleX
-                // 여러 줄 입력란은 라벨을 가운데가 아니라 첫 줄 자리에 둔다.
-                val rest = if (parts.multiLine) {
-                    (INPUT_TOP * grow).toPx() + LABEL_NUDGE.toPx()
-                } else {
-                    centering.restPx(LABEL_REST * density * grow, LABEL_NUDGE.toPx())
-                }
-                translationY = rest + (LABEL_FLOAT * density * grow - rest) * up
-            },
-            style = TextStyle(fontSize = FIELD_FONT_SIZE),
-            color = {
-                val idle = surface.muted(FIELD_HINT_ALPHA)
-                val focus = motion.levels.focus.value * motion.float.value
-                lerp(lerp(idle, motion.accent, focus), motion.errorColor, motion.levels.error.value)
-            },
-            maxLines = 1,
-        )
+        parts.label?.let { FloatingLabel(it, parts.multiLine, surface, motion, grow, centering, rtl) }
+        val noLabel = parts.label == null
         FieldAffixes(
             parts.affix.prefix,
             parts.affix.suffix,
             surface.contentColor,
             { motion.float.value },
-            Modifier.fillMaxWidth().padding(top = INPUT_TOP * grow, bottom = INPUT_BOTTOM).align(Alignment.TopStart),
+            Modifier
+                .fillMaxWidth()
+                // 라벨이 없으면 떠오를 자리가 필요 없으므로 위아래 여백을 같게 나눠 글자를 가운데에 둔다.
+                .padding(top = if (noLabel) INPUT_EVEN else INPUT_TOP * grow, bottom = if (noLabel) INPUT_EVEN else INPUT_BOTTOM)
+                .align(Alignment.TopStart),
         ) {
-            if (empty && parts.placeholder != null) {
-                ThemedText(
-                    parts.placeholder,
-                    Modifier.graphicsLayer { alpha = motion.levels.focus.value },
-                    style = TextStyle(color = surface.muted(PLACEHOLDER_ALPHA), fontSize = FIELD_FONT_SIZE),
+            val placeholder = parts.placeholder
+            val hint = TextStyle(color = surface.muted(PLACEHOLDER_ALPHA), fontSize = FIELD_FONT_SIZE)
+            when {
+                placeholder == null -> Unit
+
+                empty -> ThemedText(
+                    placeholder,
+                    Modifier.graphicsLayer { alpha = if (noLabel) 1f else motion.levels.focus.value },
+                    style = hint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+
+                // 글을 쓰기 시작해도 안내 글이 입력란 이름으로 남아야 TalkBack이 이름을 읽는다.
+                noLabel -> FieldNameText(placeholder, showing = false, hint)
             }
             field()
         }
     }
+}
+
+@Composable
+private fun FloatingLabel(
+    label: String,
+    multiLine: Boolean,
+    surface: SurfaceStyle,
+    motion: FieldMotion,
+    grow: Float,
+    centering: LabelCentering,
+    rtl: Boolean,
+) {
+    ThemedText(
+        label,
+        Modifier.onSizeChanged { centering.label = it.height }.graphicsLayer {
+            val up = motion.float.value
+            transformOrigin = TransformOrigin(if (rtl) 1f else 0f, 0f)
+            scaleX = 1f - (1f - LABEL_SCALE) * up
+            scaleY = scaleX
+            // 여러 줄 입력란은 라벨을 가운데가 아니라 첫 줄 자리에 둔다.
+            val rest = if (multiLine) {
+                (INPUT_TOP * grow).toPx() + LABEL_NUDGE.toPx()
+            } else {
+                centering.restPx(LABEL_REST * density * grow, LABEL_NUDGE.toPx())
+            }
+            translationY = rest + (LABEL_FLOAT * density * grow - rest) * up
+        },
+        style = TextStyle(fontSize = FIELD_FONT_SIZE),
+        color = {
+            val idle = surface.muted(FIELD_HINT_ALPHA)
+            val focus = motion.levels.focus.value * motion.float.value
+            lerp(lerp(idle, motion.accent, focus), motion.errorColor, motion.levels.error.value)
+        },
+        maxLines = 1,
+    )
 }
 
 /** 라벨 위치, 포커스, 오류 표시, 흔들림 애니메이션 값. */
@@ -430,6 +541,7 @@ private val ICON_GAP = 10.dp
 private val TRAILING_END = 4.dp
 private val INPUT_TOP = 22.dp
 private val INPUT_BOTTOM = 6.dp
+private val INPUT_EVEN = (INPUT_TOP + INPUT_BOTTOM) / 2
 private val ERROR_GAP = 6.dp
 private val FIELD_FONT_SIZE = 16.sp
 private val ERROR_FONT_SIZE = 13.sp
