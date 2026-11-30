@@ -270,7 +270,7 @@ private fun Modifier.transformBody(
                     true
                 }
             }
-            customActions = transformActions(model, access, labels).fitted()
+            customActions = transformActions(model, access, labels).kFitted()
         }
     }
     // focusable을 clearAndSetSemantics 뒤에 두면 포커스 요청 동작까지 지워진다.

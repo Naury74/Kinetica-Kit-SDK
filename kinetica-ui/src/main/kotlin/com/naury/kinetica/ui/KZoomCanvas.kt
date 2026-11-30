@@ -186,7 +186,7 @@ private fun Modifier.zoomCanvasSemantics(state: KZoomCanvasState, enabled: Boole
                     }
                 }
             }
-            customActions = actions.fitted()
+            customActions = actions.kFitted()
         }
     }
 }
