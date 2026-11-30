@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -75,6 +76,47 @@ public fun KIconToggleButton(
     shape: Shape = shapeFor { button },
     surface: SurfaceStyle = KineticaTheme.surface,
 ) {
+    KIconToggleButton(
+        checked,
+        onCheckedChange,
+        rememberVectorPainter(icon),
+        contentDescription,
+        modifier,
+        rememberVectorPainter(checkedIcon ?: icon),
+        variant,
+        tone,
+        size,
+        enabled,
+        shape,
+        surface,
+    )
+}
+
+/**
+ * 아이콘으로 `painterResource`로 읽은 drawable 같은 [Painter]를 받는 [KIconToggleButton]. 아이콘은 상태에 맞는 글자 색으로 칠하고,
+ * 그 밖의 규칙은 같다.
+ *
+ * ```kotlin
+ * KIconToggleButton(muted, { muted = it }, painterResource(R.drawable.ic_mic), "음소거", checkedIcon = painterResource(R.drawable.ic_mic_off))
+ * ```
+ *
+ * @param checkedIcon 켜졌을 때 그릴 아이콘. null이면 [icon]을 그대로 쓴다.
+ */
+@Composable
+public fun KIconToggleButton(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    icon: Painter,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    checkedIcon: Painter? = null,
+    variant: KVariant = KVariant.Glass,
+    tone: KTone = KTone.Accent,
+    size: Dp = KMetrics.IconButton,
+    enabled: Boolean = true,
+    shape: Shape = shapeFor { button },
+    surface: SurfaceStyle = KineticaTheme.surface,
+) {
     val diameter = size.coerceAtLeast(MIN_TOGGLE)
     val haptic = kHapticFeedback()
     val on = tone.colors(surface)
@@ -104,13 +146,13 @@ public fun KIconToggleButton(
     ) {
         val iconSize = Modifier.size(diameter / 2)
         Image(
-            rememberVectorPainter(icon),
+            icon,
             null,
             iconSize.graphicsLayer { alpha = (1f - level.value).coerceIn(0f, 1f) },
             colorFilter = ColorFilter.tint(offInk),
         )
         Image(
-            rememberVectorPainter(checkedIcon ?: icon),
+            checkedIcon ?: icon,
             null,
             iconSize.graphicsLayer {
                 val v = level.value

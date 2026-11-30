@@ -2135,6 +2135,7 @@ public final class com/naury/kinetica/ui/KIconButtonSizes {
 }
 
 public final class com/naury/kinetica/ui/KIconToggleKt {
+	public static final fun KIconToggleButton-wn8IZOc (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/painter/Painter;Lcom/naury/kinetica/ui/KVariant;Lcom/naury/kinetica/ui/KTone;FZLandroidx/compose/ui/graphics/Shape;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;III)V
 	public static final fun KIconToggleButton-wn8IZOc (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;Lcom/naury/kinetica/ui/KVariant;Lcom/naury/kinetica/ui/KTone;FZLandroidx/compose/ui/graphics/Shape;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;III)V
 }
 

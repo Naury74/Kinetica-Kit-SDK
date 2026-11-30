@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -266,5 +267,47 @@ class FrameKitRequests4Test {
                 node.config[SemanticsActions.CustomActions].none { it.label == "Move up" || it.label == "Move down" }
             },
         )
+    }
+
+    @Test
+    fun `Painter를 받는 KIconToggleButton은 ImageVector판과 같게 켜짐 꺼짐을 알린다`() {
+        var on by mutableStateOf(false)
+        compose.setContent {
+            KineticaTheme {
+                Column {
+                    KIconToggleButton(on, { on = it }, ColorPainter(Color.Black), "음소거", Modifier.testTag("painter"))
+                    KIconToggleButton(false, {}, KIcons.Close, "닫기", Modifier.testTag("vector"))
+                }
+            }
+        }
+        compose.onNodeWithTag("painter").assert(hasToggle(ToggleableState.Off)).assert(isCheckboxRole).performClick()
+        compose.waitForIdle()
+        assertThat(on).isTrue()
+        compose.onNodeWithTag("painter").assert(hasToggle(ToggleableState.On))
+        val painter = compose.onNodeWithTag("painter").fetchSemanticsNode().size
+        val vector = compose.onNodeWithTag("vector").fetchSemanticsNode().size
+        assertThat(painter).isEqualTo(vector)
+    }
+
+    @Test
+    fun `내용 슬롯으로 48dp 원형 재생 버튼을 만들 수 있다`() {
+        var playing by mutableStateOf(false)
+        compose.setContent {
+            KineticaTheme {
+                Column {
+                    KIconButton("재생", { playing = !playing }, Modifier.testTag("play"), size = 48.dp) {
+                        PlayPauseIcon(playing, Modifier.size(24.dp))
+                    }
+                    KIconButton(KIcons.Close, "닫기", {}, Modifier.testTag("icon"), size = 48.dp)
+                }
+            }
+        }
+        val play = compose.onNodeWithTag("play").fetchSemanticsNode()
+        assertThat(play.size).isEqualTo(compose.onNodeWithTag("icon").fetchSemanticsNode().size)
+        with(compose.density) { assertThat(play.size.width).isEqualTo(48.dp.roundToPx()) }
+        assertThat(play.size.width).isEqualTo(play.size.height)
+        compose.onNodeWithTag("play").assert(isButtonRole).assert(hasNoToggle).performClick()
+        compose.waitForIdle()
+        assertThat(playing).isTrue()
     }
 }

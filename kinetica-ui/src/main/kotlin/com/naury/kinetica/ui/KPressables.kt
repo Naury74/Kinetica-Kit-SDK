@@ -183,11 +183,12 @@ public fun KIconButton(
 /**
  * 아이콘 대신 [content]를 그리는 [KIconButton]. 재생과 일시 정지 사이를 모양이 바뀌며 오가는 아이콘처럼 직접 그리는 아이콘에 쓴다.
  * 지름, 터치 영역, 눌림 표시, [checked] 규칙은 아이콘을 받는 [KIconButton]과 같다. [content]는 가운데 놓이고,
- * 아이콘 색은 [LocalKineticaContentColor]로 받는다. 지름의 절반 크기(44dp면 22dp)로 그리면 다른 아이콘 버튼과 크기가 맞는다.
+ * 아이콘 색은 [LocalKineticaContentColor]로 받는다. 지름의 절반 크기(48dp면 24dp)로 그리면 다른 아이콘 버튼과 크기가 맞는다.
+ * 기본 [shape]인 [KineticaShapes.button]이 캡슐 토큰이면 원으로 그린다.
  *
  * ```kotlin
- * KIconButton("재생", onClick = ::toggle, checked = playing) {
- *     PlayPauseIcon(playing, tint = LocalKineticaContentColor.current, modifier = Modifier.size(22.dp))
+ * KIconButton(if (playing) "일시 정지" else "재생", onClick = ::toggle, size = 48.dp) {
+ *     PlayPauseIcon(playing, Modifier.size(24.dp))
  * }
  * ```
  *
