@@ -1,23 +1,34 @@
 package com.naury.kinetica.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -95,5 +106,55 @@ class FrameKitRequests4Test {
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
             .performClick()
         assertThat(clicks).isEqualTo(1)
+    }
+
+    @Test
+    fun `구간 슬라이더는 minRange보다 가까워지지 않는다`() {
+        val range = mutableStateOf(20f..60f)
+        compose.setContent {
+            Box(Modifier.width(300.dp)) {
+                KRangeSlider(range.value, { range.value = it }, Modifier.testTag("slider"), valueRange = 0f..100f, minRange = 15f)
+            }
+        }
+        val start = compose.onNodeWithContentDescription("Minimum")
+        val end = compose.onNodeWithContentDescription("Maximum")
+        start.performSemanticsAction(SemanticsActions.SetProgress) { it(90f) }
+        compose.waitForIdle()
+        assertThat(range.value).isEqualTo(45f..60f)
+
+        end.performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
+        compose.waitForIdle()
+        assertThat(range.value).isEqualTo(45f..60f)
+
+        start.requestFocus()
+        start.performKeyInput { pressKey(Key.DirectionRight) }
+        compose.waitForIdle()
+        assertThat(range.value).isEqualTo(45f..60f)
+
+        compose.onNodeWithTag("slider").performTouchInput {
+            down(percentOffset(0.6f, 0.5f))
+            moveBy(Offset(-60f, 0f))
+            moveBy(Offset(-60f, 0f))
+            up()
+        }
+        compose.waitForIdle()
+        assertThat(range.value.endInclusive - range.value.start).isAtLeast(15f - 0.001f)
+    }
+
+    @Test
+    fun `minRange는 눈금 칸으로 올리고 범위 전체를 넘으면 양 끝에 고정한다`() {
+        val stepped = RangeModel(0f..100f, steps = 19, minRange = 7f)
+        assertThat(stepped.gap).isWithin(0.001f).of(10f)
+        assertThat(stepped.moved(20f..60f, isStart = true, value = 58f).start).isWithin(0.001f).of(50f)
+        assertThat(stepped.moved(20f..60f, isStart = false, value = 22f).endInclusive).isWithin(0.001f).of(30f)
+
+        val wide = RangeModel(0f..100f, steps = 0, minRange = 500f)
+        assertThat(wide.gap).isEqualTo(100f)
+        assertThat(wide.moved(30f..40f, isStart = true, value = 35f)).isEqualTo(0f..100f)
+
+        // 이미 간격보다 좁게 들어온 구간은 움직인 손잡이를 물리고, 범위 끝에 막히면 반대쪽 손잡이를 민다.
+        val narrow = RangeModel(0f..100f, steps = 0, minRange = 20f)
+        assertThat(narrow.moved(50f..55f, isStart = false, value = 56f)).isEqualTo(50f..70f)
+        assertThat(narrow.moved(90f..95f, isStart = false, value = 96f)).isEqualTo(80f..100f)
     }
 }

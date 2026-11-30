@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.NumberFormat
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -85,6 +86,11 @@ import kotlinx.coroutines.launch
  * @param valueLabel 말풍선과 TalkBack이 읽는 값 문구. 기본값은 기기 언어 형식에 소수 둘째 자리까지다.
  * @param accent 채워진 구간과 말풍선의 색. 기본값은 [KineticaTheme]의 `accent`다.
  * @param thumb 손잡이 모양. 기본값은 [KineticaDesign.controls]의 [KineticaControls.sliderThumb]다. 트랙은 기본 모양을 쓴다.
+ * @param minRange 두 손잡이 사이에 늘 남길 최소 간격으로, [valueRange]와 같은 값 단위다. 끌기, 탭, 키보드, TalkBack 값 설정 모두
+ *   이 간격 안으로는 들어가지 못하고 그 자리에서 멈춘다. [steps]가 있으면 눈금 칸 수로 올림한다. 예를 들어 눈금 간격이 5일 때
+ *   7을 주면 10으로 본다. 범위 전체보다 크면 범위 전체로 줄이므로 두 손잡이는 양 끝에 고정된다. 음수거나 NaN이면
+ *   [IllegalArgumentException]을 던진다. 주어진 [range]가 이미 이 간격보다 좁으면 그대로 그리고, 손잡이를 움직일 때 간격을 맞춘다.
+ *   움직인 손잡이를 간격만큼 물리고, 범위 끝에 막혀 물릴 수 없으면 반대쪽 손잡이를 민다.
  */
 @Composable
 public fun KRangeSlider(
@@ -99,10 +105,12 @@ public fun KRangeSlider(
     accent: Color = KineticaTheme.colors.accent,
     surface: SurfaceStyle = KineticaTheme.surface,
     thumb: KSliderThumb = KineticaTheme.design.controls.sliderThumb,
+    minRange: Float = 0f,
 ) {
     require(steps >= 0) { "steps는 0 이상이어야 합니다." }
     require(valueRange.endInclusive > valueRange.start) { "valueRange의 끝이 시작보다 커야 합니다." }
-    val model = RangeModel(valueRange, steps)
+    require(minRange >= 0f) { "minRange는 0 이상이어야 합니다." }
+    val model = RangeModel(valueRange, steps, minRange)
     val start = range.start.coerceIn(valueRange)
     val end = range.endInclusive.coerceIn(valueRange).coerceAtLeast(start)
     val latestRange by rememberUpdatedState(start..end)
@@ -113,12 +121,7 @@ public fun KRangeSlider(
     val thumbs = remember { RangeThumbs() }
     val move: (Boolean, Float) -> Unit = { isStart, value ->
         val current = latestRange
-        val snapped = model.snap(value)
-        val next = if (isStart) {
-            snapped.coerceAtMost(current.endInclusive)..current.endInclusive
-        } else {
-            current.start..snapped.coerceAtLeast(current.start)
-        }
+        val next = model.moved(current, isStart, value)
         thumbs.startOnTop = isStart
         if (next != current) latestChange(next)
     }
@@ -158,6 +161,24 @@ public fun KRangeSlider(
     )
 }
 
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun KRangeSlider(
+    range: ClosedFloatingPointRange<Float>,
+    onRangeChange: (ClosedFloatingPointRange<Float>) -> Unit,
+    modifier: Modifier = Modifier,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    enabled: Boolean = true,
+    onRangeChangeFinished: (() -> Unit)? = null,
+    valueLabel: (Float) -> String = DefaultValueLabel,
+    accent: Color = KineticaTheme.colors.accent,
+    surface: SurfaceStyle = KineticaTheme.surface,
+    thumb: KSliderThumb = KineticaTheme.design.controls.sliderThumb,
+) {
+    KRangeSlider(range, onRangeChange, modifier, valueRange, steps, enabled, onRangeChangeFinished, valueLabel, accent, surface, thumb, 0f)
+}
+
 /** 두 손잡이를 값 위치에 놓는다. 마지막으로 움직인 손잡이를 위에 놓아 겹쳤을 때 그 손잡이를 다시 잡을 수 있게 한다. */
 private fun thumbPlacement(startFraction: Float, endFraction: Float, rtl: Boolean, thumbs: RangeThumbs) =
     MeasurePolicy { measurables, constraints ->
@@ -177,9 +198,60 @@ private fun thumbPlacement(startFraction: Float, endFraction: Float, rtl: Boolea
         }
     }
 
-/** 값과 비율(0..1) 사이의 변환과 눈금 맞춤. */
-private class RangeModel(val valueRange: ClosedFloatingPointRange<Float>, val steps: Int) {
+/** 값과 비율(0..1) 사이의 변환, 눈금 맞춤, 두 손잡이 사이 최소 간격. */
+internal class RangeModel(val valueRange: ClosedFloatingPointRange<Float>, val steps: Int, minRange: Float = 0f) {
     private val span = valueRange.endInclusive - valueRange.start
+    private val stepValue = if (steps > 0) span / (steps + 1) else 0f
+
+    // 부동소수 계산으로 눈금 값이 조금 어긋나도 같은 눈금으로 본다.
+    private val tolerance = span * TOLERANCE
+
+    /** 값 단위의 최소 간격. 눈금이 있으면 칸 수로 올리고, 범위 전체를 넘지 않는다. */
+    val gap: Float = when {
+        minRange <= 0f -> 0f
+        steps == 0 -> minRange.coerceAtMost(span)
+        else -> (ceil(minRange / stepValue - TOLERANCE) * stepValue).coerceAtMost(span)
+    }
+
+    /**
+     * [current]에서 한 손잡이를 [value]로 옮긴 구간. 손잡이는 서로를 넘지 않고 [gap]보다 가까워지지 않는다.
+     * [current]가 이미 [gap]보다 좁고 움직인 손잡이가 범위 끝에 막히면 반대쪽 손잡이를 밀어 간격을 맞춘다.
+     */
+    fun moved(current: ClosedFloatingPointRange<Float>, isStart: Boolean, value: Float): ClosedFloatingPointRange<Float> {
+        val snapped = snap(value)
+        if (gap == 0f) {
+            return if (isStart) {
+                snapped.coerceAtMost(current.endInclusive)..current.endInclusive
+            } else {
+                current.start..snapped.coerceAtLeast(current.start)
+            }
+        }
+        val low = valueRange.start
+        val high = valueRange.endInclusive
+        return if (isStart) {
+            val limit = (current.endInclusive - gap).coerceAtLeast(low)
+            val start = if (snapped > limit + tolerance) floorStep(limit) else snapped
+            val end = if (current.endInclusive - start < gap - tolerance) ceilStep(start + gap).coerceAtMost(high) else current.endInclusive
+            start..end
+        } else {
+            val limit = (current.start + gap).coerceAtMost(high)
+            val end = if (snapped < limit - tolerance) ceilStep(limit) else snapped
+            val start = if (end - current.start < gap - tolerance) floorStep(end - gap).coerceAtLeast(low) else current.start
+            start..end
+        }
+    }
+
+    private fun floorStep(value: Float): Float {
+        if (steps == 0) return value
+        val near = snap(value)
+        return if (near <= value + tolerance) near else snap(value - stepValue)
+    }
+
+    private fun ceilStep(value: Float): Float {
+        if (steps == 0) return value
+        val near = snap(value)
+        return if (near >= value - tolerance) near else snap(value + stepValue)
+    }
 
     // 키보드 방향키 한 번에 움직이는 비율. 눈금이 있으면 한 칸, 없으면 범위의 5%.
     val keyFraction: Float = if (steps > 0) 1f / (steps + 1) else KEY_FRACTION
@@ -389,4 +461,5 @@ private val BUBBLE_PAD_Y = 4.dp
 private val BUBBLE_GAP = 6.dp
 private const val KEY_FRACTION = 0.05f
 private const val TIE = 0.001f
+private const val TOLERANCE = 1e-5f
 private const val DISABLED_ALPHA = 0.3f

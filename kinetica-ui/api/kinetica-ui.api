@@ -3401,7 +3401,8 @@ public final class com/naury/kinetica/ui/KRangePresets {
 }
 
 public final class com/naury/kinetica/ui/KRangeSliderKt {
-	public static final fun KRangeSlider-pX9LQoI (Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;IZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;JLcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KSliderThumb;Landroidx/compose/runtime/Composer;III)V
+	public static final fun KRangeSlider-lkKS2i0 (Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;IZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;JLcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KSliderThumb;FLandroidx/compose/runtime/Composer;III)V
+	public static final synthetic fun KRangeSlider-pX9LQoI (Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;IZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;JLcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KSliderThumb;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/naury/kinetica/ui/KRatingKt {
