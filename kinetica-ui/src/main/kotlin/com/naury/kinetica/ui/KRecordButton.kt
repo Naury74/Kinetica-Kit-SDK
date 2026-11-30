@@ -235,8 +235,10 @@ internal class LevelSmoother {
 }
 
 private val RECORD_SIZE = 72.dp
+
 // 소리가 클 때 고리가 버튼 밖으로 지름의 22%쯤(72dp면 16dp) 번지므로 시간 글자는 그보다 아래에 둔다.
 private val TIME_GAP = 20.dp
+
 private val RING_OUTLINE = 2.dp
 private val RING_OUTLINE_INSET = 4.dp
 private const val RECORD_PRESS_SCALE = 0.92f
