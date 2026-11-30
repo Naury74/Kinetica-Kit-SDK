@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_media_video">影片，%1$s</string>
+    <string name="kinetica_ui_media_favorite">我的最愛</string>
+    <string name="kinetica_ui_media_hidden">已隱藏的內容</string>
+    <string name="kinetica_ui_media_today">今天</string>
+    <string name="kinetica_ui_media_yesterday">昨天</string>
+    <string name="kinetica_ui_media_select_section">全選%1$s</string>
+    <string name="kinetica_ui_film_position">第 %1$d 項，共 %2$d 項</string>
+    <string name="kinetica_ui_film_current">正在檢視</string>
+    <string name="kinetica_ui_film_jump">前往此項目</string>
+</resources>

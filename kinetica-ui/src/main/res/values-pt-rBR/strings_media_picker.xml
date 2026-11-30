@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_media_video">Vídeo, %1$s</string>
+    <string name="kinetica_ui_media_favorite">Favorito</string>
+    <string name="kinetica_ui_media_hidden">Conteúdo oculto</string>
+    <string name="kinetica_ui_media_today">Hoje</string>
+    <string name="kinetica_ui_media_yesterday">Ontem</string>
+    <string name="kinetica_ui_media_select_section">Selecionar tudo de %1$s</string>
+    <string name="kinetica_ui_film_position">%1$d de %2$d</string>
+    <string name="kinetica_ui_film_current">Em exibição</string>
+    <string name="kinetica_ui_film_jump">Ir para este item</string>
+</resources>

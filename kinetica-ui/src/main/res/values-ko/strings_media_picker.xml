@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_media_video">동영상, %1$s</string>
+    <string name="kinetica_ui_media_favorite">즐겨찾기</string>
+    <string name="kinetica_ui_media_hidden">가려진 내용</string>
+    <string name="kinetica_ui_media_today">오늘</string>
+    <string name="kinetica_ui_media_yesterday">어제</string>
+    <string name="kinetica_ui_media_select_section">%1$s 모두 선택</string>
+    <string name="kinetica_ui_film_position">%2$d개 중 %1$d번째</string>
+    <string name="kinetica_ui_film_current">지금 보는 항목</string>
+    <string name="kinetica_ui_film_jump">이 항목으로 이동</string>
+</resources>

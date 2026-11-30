@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_media_video">วิดีโอ, %1$s</string>
+    <string name="kinetica_ui_media_favorite">รายการโปรด</string>
+    <string name="kinetica_ui_media_hidden">เนื้อหาที่ซ่อนไว้</string>
+    <string name="kinetica_ui_media_today">วันนี้</string>
+    <string name="kinetica_ui_media_yesterday">เมื่อวาน</string>
+    <string name="kinetica_ui_media_select_section">เลือกทั้งหมดของ %1$s</string>
+    <string name="kinetica_ui_film_position">%1$d จาก %2$d</string>
+    <string name="kinetica_ui_film_current">กำลังดู</string>
+    <string name="kinetica_ui_film_jump">ไปที่รายการนี้</string>
+</resources>

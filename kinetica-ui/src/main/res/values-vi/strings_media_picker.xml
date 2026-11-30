@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_media_video">Video, %1$s</string>
+    <string name="kinetica_ui_media_favorite">Yêu thích</string>
+    <string name="kinetica_ui_media_hidden">Nội dung bị ẩn</string>
+    <string name="kinetica_ui_media_today">Hôm nay</string>
+    <string name="kinetica_ui_media_yesterday">Hôm qua</string>
+    <string name="kinetica_ui_media_select_section">Chọn tất cả của %1$s</string>
+    <string name="kinetica_ui_film_position">%1$d/%2$d</string>
+    <string name="kinetica_ui_film_current">Đang xem</string>
+    <string name="kinetica_ui_film_jump">Chuyển đến mục này</string>
+</resources>

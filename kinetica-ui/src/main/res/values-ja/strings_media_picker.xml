@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_media_video">動画、%1$s</string>
+    <string name="kinetica_ui_media_favorite">お気に入り</string>
+    <string name="kinetica_ui_media_hidden">非表示のコンテンツ</string>
+    <string name="kinetica_ui_media_today">今日</string>
+    <string name="kinetica_ui_media_yesterday">昨日</string>
+    <string name="kinetica_ui_media_select_section">%1$sをすべて選択</string>
+    <string name="kinetica_ui_film_position">%2$d件中%1$d件目</string>
+    <string name="kinetica_ui_film_current">表示中</string>
+    <string name="kinetica_ui_film_jump">この項目に移動</string>
+</resources>

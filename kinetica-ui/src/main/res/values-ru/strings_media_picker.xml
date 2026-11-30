@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_media_video">Видео, %1$s</string>
+    <string name="kinetica_ui_media_favorite">Избранное</string>
+    <string name="kinetica_ui_media_hidden">Скрытое содержимое</string>
+    <string name="kinetica_ui_media_today">Сегодня</string>
+    <string name="kinetica_ui_media_yesterday">Вчера</string>
+    <string name="kinetica_ui_media_select_section">Выбрать все за %1$s</string>
+    <string name="kinetica_ui_film_position">%1$d из %2$d</string>
+    <string name="kinetica_ui_film_current">Сейчас открыто</string>
+    <string name="kinetica_ui_film_jump">Перейти к элементу</string>
+</resources>
