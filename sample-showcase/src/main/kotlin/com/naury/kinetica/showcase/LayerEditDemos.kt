@@ -22,11 +22,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,20 +72,34 @@ private class DemoLayer(val id: Int, val kind: LayerKind, val transform: KTransf
     fun with(next: KTransform) = DemoLayer(id, kind, next)
 }
 
+// 접고 펴면 화면이 다시 만들어지므로 층 배치를 숫자 목록으로 저장해 둔다.
+private val LayersSaver = listSaver<SnapshotStateList<DemoLayer>, Float>(
+    save = { list ->
+        list.flatMap { l -> listOf(l.id.toFloat(), l.kind.ordinal.toFloat(), l.transform.offset.x, l.transform.offset.y, l.transform.scale, l.transform.rotation) }
+    },
+    restore = { flat ->
+        flat.chunked(LAYER_FIELDS).map { f ->
+            DemoLayer(f[0].toInt(), LayerKind.entries[f[1].toInt()], KTransform(Offset(f[2], f[3]), f[4], f[5]))
+        }.toMutableStateList()
+    },
+)
+
+private const val LAYER_FIELDS = 6
+
 private enum class LayerKind(val label: String) { Heart("하트 스티커"), Star("별 스티커"), Caption("글자 '오늘의 산책'") }
 
 @Composable
 private fun LayerEditorCard() {
     val px = LocalDensity.current.density
-    val layers = remember {
+    val layers = rememberSaveable(saver = LayersSaver) {
         listOf(
             DemoLayer(1, LayerKind.Caption, KTransform(Offset(180f, 60f) * px, rotation = -4f)),
             DemoLayer(2, LayerKind.Heart, KTransform(Offset(110f, 170f) * px, scale = 1.1f, rotation = -12f)),
             DemoLayer(3, LayerKind.Star, KTransform(Offset(260f, 180f) * px, scale = 0.9f, rotation = 10f)),
         ).toMutableStateList()
     }
-    var selected by remember { mutableStateOf<Int?>(2) }
-    var nextId by remember { mutableStateOf(4) }
+    var selected by rememberSaveable { mutableStateOf<Int?>(2) }
+    var nextId by rememberSaveable { mutableIntStateOf(4) }
     var editing by rememberSaveable { mutableStateOf(false) }
     val inline = rememberKZoomCanvasState(maxScale = 6f)
     val full = rememberKZoomCanvasState(maxScale = 8f)
