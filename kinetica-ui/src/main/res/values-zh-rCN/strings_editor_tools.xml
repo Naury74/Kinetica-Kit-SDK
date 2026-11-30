@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_tools_previous">显示上一组工具</string>
+    <string name="kinetica_ui_tools_next">显示更多工具</string>
+    <string name="kinetica_ui_permission_title_not_requested">需要权限</string>
+    <string name="kinetica_ui_permission_message_not_requested">请允许访问以使用此功能。</string>
+    <string name="kinetica_ui_permission_title_denied">未允许访问</string>
+    <string name="kinetica_ui_permission_message_denied">此功能需要访问权限才能使用。你可以再次请求。</string>
+    <string name="kinetica_ui_permission_title_blocked">请在设置中开启访问权限</string>
+    <string name="kinetica_ui_permission_message_blocked">应用无法再次请求。请打开应用设置，在权限中手动允许。</string>
+    <string name="kinetica_ui_permission_title_partial">仅允许了部分访问</string>
+    <string name="kinetica_ui_permission_message_partial">只会显示你允许的内容。你可以随时允许更多。</string>
+    <string name="kinetica_ui_permission_allow">允许</string>
+    <string name="kinetica_ui_permission_ask_again">再次请求</string>
+    <string name="kinetica_ui_permission_allow_more">允许更多</string>
+    <string name="kinetica_ui_permission_open_settings">打开设置</string>
+</resources>

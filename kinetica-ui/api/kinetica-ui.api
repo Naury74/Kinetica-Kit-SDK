@@ -3170,6 +3170,39 @@ public final class com/naury/kinetica/ui/KPasswordFieldKt {
 	public static final fun KPasswordField-Egq_Zdc (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZZLjava/lang/String;Landroidx/compose/foundation/text/KeyboardActions;Lcom/naury/kinetica/ui/SurfaceStyle;ILandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;III)V
 }
 
+public final class com/naury/kinetica/ui/KPermissionPromptDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/naury/kinetica/ui/KPermissionPromptDefaults;
+	public final fun message (Lcom/naury/kinetica/ui/KPermissionStatus;Landroidx/compose/runtime/Composer;I)Ljava/lang/String;
+	public final fun requestLabel (Lcom/naury/kinetica/ui/KPermissionStatus;Landroidx/compose/runtime/Composer;I)Ljava/lang/String;
+	public final fun settingsLabel (Landroidx/compose/runtime/Composer;I)Ljava/lang/String;
+	public final fun title (Lcom/naury/kinetica/ui/KPermissionStatus;Landroidx/compose/runtime/Composer;I)Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KPermissionPromptKt {
+	public static final fun KPermissionPrompt (Lcom/naury/kinetica/ui/KPermissionStatus;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;III)V
+	public static final fun kAppSettingsIntent (Ljava/lang/String;)Landroid/content/Intent;
+	public static final fun kOpenAppSettings (Landroid/content/Context;)Z
+}
+
+public final class com/naury/kinetica/ui/KPermissionStatus : java/lang/Enum {
+	public static final field Companion Lcom/naury/kinetica/ui/KPermissionStatus$Companion;
+	public static final field Denied Lcom/naury/kinetica/ui/KPermissionStatus;
+	public static final field Granted Lcom/naury/kinetica/ui/KPermissionStatus;
+	public static final field NotRequested Lcom/naury/kinetica/ui/KPermissionStatus;
+	public static final field Partial Lcom/naury/kinetica/ui/KPermissionStatus;
+	public static final field PermanentlyDenied Lcom/naury/kinetica/ui/KPermissionStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static final fun of (ZZZZ)Lcom/naury/kinetica/ui/KPermissionStatus;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KPermissionStatus;
+	public static fun values ()[Lcom/naury/kinetica/ui/KPermissionStatus;
+}
+
+public final class com/naury/kinetica/ui/KPermissionStatus$Companion {
+	public final fun of (ZZZZ)Lcom/naury/kinetica/ui/KPermissionStatus;
+	public static synthetic fun of$default (Lcom/naury/kinetica/ui/KPermissionStatus$Companion;ZZZZILjava/lang/Object;)Lcom/naury/kinetica/ui/KPermissionStatus;
+}
+
 public final class com/naury/kinetica/ui/KPhoneCountries {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/naury/kinetica/ui/KPhoneCountries;
@@ -4203,6 +4236,46 @@ public final class com/naury/kinetica/ui/KTone : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KTone;
 	public static fun values ()[Lcom/naury/kinetica/ui/KTone;
+}
+
+public final class com/naury/kinetica/ui/KToolItem {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun component4 ()Landroidx/compose/ui/graphics/painter/Painter;
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/lang/Integer;
+	public final fun component7 ()Z
+	public final fun component8-0d7_KjU ()J
+	public final fun copy-qcMF2vU (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJ)Lcom/naury/kinetica/ui/KToolItem;
+	public static synthetic fun copy-qcMF2vU$default (Lcom/naury/kinetica/ui/KToolItem;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/painter/Painter;ZLjava/lang/Integer;ZJILjava/lang/Object;)Lcom/naury/kinetica/ui/KToolItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBadge ()Ljava/lang/Integer;
+	public final fun getDot ()Z
+	public final fun getEnabled ()Z
+	public final fun getIcon ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getPainter ()Landroidx/compose/ui/graphics/painter/Painter;
+	public final fun getTint-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/naury/kinetica/ui/KToolStripKt {
+	public static final fun KToolStrip-aY4KCCQ (Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/naury/kinetica/ui/KToolStripLayout;JLandroidx/compose/foundation/layout/PaddingValues;FLcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/naury/kinetica/ui/KToolStripLayout : java/lang/Enum {
+	public static final field Auto Lcom/naury/kinetica/ui/KToolStripLayout;
+	public static final field Scroll Lcom/naury/kinetica/ui/KToolStripLayout;
+	public static final field Wrap Lcom/naury/kinetica/ui/KToolStripLayout;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KToolStripLayout;
+	public static fun values ()[Lcom/naury/kinetica/ui/KToolStripLayout;
 }
 
 public final class com/naury/kinetica/ui/KTooltipKt {

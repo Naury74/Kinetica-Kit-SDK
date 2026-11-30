@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_tools_previous">Tampilkan alat sebelumnya</string>
+    <string name="kinetica_ui_tools_next">Tampilkan alat lainnya</string>
+    <string name="kinetica_ui_permission_title_not_requested">Izin diperlukan</string>
+    <string name="kinetica_ui_permission_message_not_requested">Izinkan akses untuk menggunakan fitur ini.</string>
+    <string name="kinetica_ui_permission_title_denied">Akses tidak diizinkan</string>
+    <string name="kinetica_ui_permission_message_denied">Fitur ini memerlukan akses. Anda bisa meminta lagi.</string>
+    <string name="kinetica_ui_permission_title_blocked">Aktifkan akses di Setelan</string>
+    <string name="kinetica_ui_permission_message_blocked">Aplikasi tidak bisa meminta lagi. Buka setelan aplikasi dan izinkan di Izin.</string>
+    <string name="kinetica_ui_permission_title_partial">Hanya sebagian akses yang diizinkan</string>
+    <string name="kinetica_ui_permission_message_partial">Anda hanya akan melihat yang diizinkan. Anda bisa mengizinkan lebih banyak kapan saja.</string>
+    <string name="kinetica_ui_permission_allow">Izinkan</string>
+    <string name="kinetica_ui_permission_ask_again">Minta lagi</string>
+    <string name="kinetica_ui_permission_allow_more">Izinkan lebih banyak</string>
+    <string name="kinetica_ui_permission_open_settings">Buka setelan</string>
+</resources>

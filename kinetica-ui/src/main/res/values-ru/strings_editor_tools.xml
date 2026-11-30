@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_tools_previous">Показать предыдущие инструменты</string>
+    <string name="kinetica_ui_tools_next">Показать другие инструменты</string>
+    <string name="kinetica_ui_permission_title_not_requested">Нужно разрешение</string>
+    <string name="kinetica_ui_permission_message_not_requested">Разрешите доступ, чтобы пользоваться этой функцией.</string>
+    <string name="kinetica_ui_permission_title_denied">Доступ не разрешён</string>
+    <string name="kinetica_ui_permission_message_denied">Для этой функции нужен доступ. Можно запросить снова.</string>
+    <string name="kinetica_ui_permission_title_blocked">Включите доступ в настройках</string>
+    <string name="kinetica_ui_permission_message_blocked">Приложение больше не может запросить доступ. Откройте настройки приложения и разрешите его в разделе «Разрешения».</string>
+    <string name="kinetica_ui_permission_title_partial">Разрешён только частичный доступ</string>
+    <string name="kinetica_ui_permission_message_partial">Вы увидите только то, что разрешили. Разрешить больше можно в любой момент.</string>
+    <string name="kinetica_ui_permission_allow">Разрешить</string>
+    <string name="kinetica_ui_permission_ask_again">Запросить снова</string>
+    <string name="kinetica_ui_permission_allow_more">Разрешить больше</string>
+    <string name="kinetica_ui_permission_open_settings">Открыть настройки</string>
+</resources>

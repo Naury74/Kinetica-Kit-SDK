@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_tools_previous">Hiện công cụ trước</string>
+    <string name="kinetica_ui_tools_next">Hiện thêm công cụ</string>
+    <string name="kinetica_ui_permission_title_not_requested">Cần quyền truy cập</string>
+    <string name="kinetica_ui_permission_message_not_requested">Hãy cho phép truy cập để dùng tính năng này.</string>
+    <string name="kinetica_ui_permission_title_denied">Chưa cho phép truy cập</string>
+    <string name="kinetica_ui_permission_message_denied">Tính năng này cần quyền truy cập. Bạn có thể yêu cầu lại.</string>
+    <string name="kinetica_ui_permission_title_blocked">Bật quyền truy cập trong Cài đặt</string>
+    <string name="kinetica_ui_permission_message_blocked">Ứng dụng không thể hỏi lại nữa. Hãy mở cài đặt ứng dụng và cho phép trong mục Quyền.</string>
+    <string name="kinetica_ui_permission_title_partial">Chỉ cho phép một phần</string>
+    <string name="kinetica_ui_permission_message_partial">Bạn chỉ thấy những mục đã cho phép. Bạn có thể cho phép thêm bất cứ lúc nào.</string>
+    <string name="kinetica_ui_permission_allow">Cho phép</string>
+    <string name="kinetica_ui_permission_ask_again">Yêu cầu lại</string>
+    <string name="kinetica_ui_permission_allow_more">Cho phép thêm</string>
+    <string name="kinetica_ui_permission_open_settings">Mở cài đặt</string>
+</resources>

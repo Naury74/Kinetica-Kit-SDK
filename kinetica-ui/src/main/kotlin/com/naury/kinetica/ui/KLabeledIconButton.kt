@@ -1,6 +1,7 @@
 package com.naury.kinetica.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
@@ -19,6 +20,8 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -92,6 +95,28 @@ public fun KLabeledIconButton(
     shape: Shape = shapeFor { KShapeToken.Medium },
     checked: Boolean? = null,
 ) {
+    LabeledIconButton(icon, label, onClick, modifier, tint, enabled, iconSize, shape, checked = checked)
+}
+
+/**
+ * [KLabeledIconButton]의 본체. [selected]가 `null`이 아니면 TalkBack에 선택 상태를 알리고, `true`일 때 옅은 바탕을 깐다.
+ * [iconModifier]는 배지처럼 아이콘에 겹칠 것을 붙이는 데 쓴다.
+ */
+@Composable
+internal fun LabeledIconButton(
+    icon: Painter,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    tint: Color,
+    enabled: Boolean,
+    iconSize: Dp,
+    shape: Shape,
+    selected: Boolean? = null,
+    selectedFill: Color = Color.Unspecified,
+    iconModifier: Modifier = Modifier,
+    checked: Boolean? = null,
+) {
     val ink = if (tint.isSpecified) tint else LocalKineticaContentColor.current
     val haptic = kHapticFeedback()
     Column(
@@ -99,6 +124,8 @@ public fun KLabeledIconButton(
             .graphicsLayer { alpha = if (enabled) 1f else DISABLED_ALPHA }
             .defaultMinSize(minWidth = MIN_WIDTH, minHeight = KMetrics.Touch)
             .clip(shape)
+            .then(if (selected == true && selectedFill.isSpecified) Modifier.background(selectedFill, shape) else Modifier)
+            .then(if (selected != null) Modifier.semantics { this.selected = selected } else Modifier)
             .pressOrToggle(checked, KIndication(shape, ink, PRESS_ALPHA), enabled) {
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                 onClick()
@@ -107,7 +134,7 @@ public fun KLabeledIconButton(
         verticalArrangement = Arrangement.spacedBy(ICON_LABEL_GAP, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Image(icon, null, Modifier.size(iconSize), colorFilter = ColorFilter.tint(ink))
+        Image(icon, null, iconModifier.size(iconSize), colorFilter = ColorFilter.tint(ink))
         ThemedText(
             label,
             style = KineticaTheme.typography.captionSmall.copy(color = ink, textAlign = TextAlign.Center),

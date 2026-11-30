@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_tools_previous">前のツールを表示</string>
+    <string name="kinetica_ui_tools_next">次のツールを表示</string>
+    <string name="kinetica_ui_permission_title_not_requested">権限が必要です</string>
+    <string name="kinetica_ui_permission_message_not_requested">この機能を使うにはアクセスを許可してください。</string>
+    <string name="kinetica_ui_permission_title_denied">アクセスが許可されていません</string>
+    <string name="kinetica_ui_permission_message_denied">この機能にはアクセスが必要です。もう一度リクエストできます。</string>
+    <string name="kinetica_ui_permission_title_blocked">設定でアクセスをオンにしてください</string>
+    <string name="kinetica_ui_permission_message_blocked">アプリからはもうリクエストできません。アプリ設定の権限から許可してください。</string>
+    <string name="kinetica_ui_permission_title_partial">一部のみ許可されています</string>
+    <string name="kinetica_ui_permission_message_partial">許可した項目だけが表示されます。いつでも追加で許可できます。</string>
+    <string name="kinetica_ui_permission_allow">許可する</string>
+    <string name="kinetica_ui_permission_ask_again">もう一度リクエスト</string>
+    <string name="kinetica_ui_permission_allow_more">さらに許可</string>
+    <string name="kinetica_ui_permission_open_settings">設定を開く</string>
+</resources>

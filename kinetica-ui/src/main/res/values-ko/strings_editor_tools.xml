@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_tools_previous">이전 도구 보기</string>
+    <string name="kinetica_ui_tools_next">다음 도구 보기</string>
+    <string name="kinetica_ui_permission_title_not_requested">권한이 필요해요</string>
+    <string name="kinetica_ui_permission_message_not_requested">이 기능을 쓰려면 접근을 허용해 주세요.</string>
+    <string name="kinetica_ui_permission_title_denied">접근을 허용하지 않았어요</string>
+    <string name="kinetica_ui_permission_message_denied">허용해야 이 기능을 쓸 수 있어요. 다시 요청할 수 있어요.</string>
+    <string name="kinetica_ui_permission_title_blocked">설정에서 접근을 켜 주세요</string>
+    <string name="kinetica_ui_permission_message_blocked">앱이 더는 물어볼 수 없어요. 앱 설정의 권한에서 직접 허용해 주세요.</string>
+    <string name="kinetica_ui_permission_title_partial">일부만 허용했어요</string>
+    <string name="kinetica_ui_permission_message_partial">허용한 항목만 보여요. 언제든 더 허용할 수 있어요.</string>
+    <string name="kinetica_ui_permission_allow">허용하기</string>
+    <string name="kinetica_ui_permission_ask_again">다시 요청하기</string>
+    <string name="kinetica_ui_permission_allow_more">더 허용하기</string>
+    <string name="kinetica_ui_permission_open_settings">설정 열기</string>
+</resources>

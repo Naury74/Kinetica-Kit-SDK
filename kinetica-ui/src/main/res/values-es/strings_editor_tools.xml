@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_tools_previous">Mostrar herramientas anteriores</string>
+    <string name="kinetica_ui_tools_next">Mostrar más herramientas</string>
+    <string name="kinetica_ui_permission_title_not_requested">Se necesita permiso</string>
+    <string name="kinetica_ui_permission_message_not_requested">Permite el acceso para usar esta función.</string>
+    <string name="kinetica_ui_permission_title_denied">No se permitió el acceso</string>
+    <string name="kinetica_ui_permission_message_denied">Esta función necesita acceso. Puedes volver a pedirlo.</string>
+    <string name="kinetica_ui_permission_title_blocked">Activa el acceso en Ajustes</string>
+    <string name="kinetica_ui_permission_message_blocked">La app ya no puede pedirlo. Abre los ajustes de la app y permítelo en Permisos.</string>
+    <string name="kinetica_ui_permission_title_partial">Solo se permitió una parte</string>
+    <string name="kinetica_ui_permission_message_partial">Solo verás lo que permitiste. Puedes permitir más cuando quieras.</string>
+    <string name="kinetica_ui_permission_allow">Permitir</string>
+    <string name="kinetica_ui_permission_ask_again">Volver a pedir</string>
+    <string name="kinetica_ui_permission_allow_more">Permitir más</string>
+    <string name="kinetica_ui_permission_open_settings">Abrir ajustes</string>
+</resources>

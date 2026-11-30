@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kinetica_ui_tools_previous">Afficher les outils précédents</string>
+    <string name="kinetica_ui_tools_next">Afficher plus d\'outils</string>
+    <string name="kinetica_ui_permission_title_not_requested">Autorisation requise</string>
+    <string name="kinetica_ui_permission_message_not_requested">Autorisez l\'accès pour utiliser cette fonctionnalité.</string>
+    <string name="kinetica_ui_permission_title_denied">Accès non autorisé</string>
+    <string name="kinetica_ui_permission_message_denied">Cette fonctionnalité a besoin d\'un accès. Vous pouvez redemander.</string>
+    <string name="kinetica_ui_permission_title_blocked">Activez l\'accès dans les paramètres</string>
+    <string name="kinetica_ui_permission_message_blocked">L\'application ne peut plus demander. Ouvrez les paramètres de l\'application et autorisez l\'accès dans Autorisations.</string>
+    <string name="kinetica_ui_permission_title_partial">Accès partiel uniquement</string>
+    <string name="kinetica_ui_permission_message_partial">Vous ne verrez que ce que vous avez autorisé. Vous pouvez en autoriser plus à tout moment.</string>
+    <string name="kinetica_ui_permission_allow">Autoriser</string>
+    <string name="kinetica_ui_permission_ask_again">Redemander</string>
+    <string name="kinetica_ui_permission_allow_more">Autoriser plus</string>
+    <string name="kinetica_ui_permission_open_settings">Ouvrir les paramètres</string>
+</resources>
