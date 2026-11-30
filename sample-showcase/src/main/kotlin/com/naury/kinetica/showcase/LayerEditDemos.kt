@@ -1,0 +1,237 @@
+// 간격, 크기, 색 같은 화면 모양 값과 가짜 사진의 좌표는 그 자리에서 읽는 편이 낫다.
+@file:Suppress("MagicNumber")
+
+package com.naury.kinetica.showcase
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import com.naury.kinetica.ui.KButton
+import com.naury.kinetica.ui.KButtonSize
+import com.naury.kinetica.ui.KFullScreenModal
+import com.naury.kinetica.ui.KIcons
+import com.naury.kinetica.ui.KTransform
+import com.naury.kinetica.ui.KTransformBox
+import com.naury.kinetica.ui.KVariant
+import com.naury.kinetica.ui.KZoomCanvas
+import com.naury.kinetica.ui.KZoomCanvasState
+import com.naury.kinetica.ui.LocalKineticaContentColor
+import com.naury.kinetica.ui.rememberKZoomCanvasState
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+
+private const val DEMO_SOURCE = "LayerEditDemos.kt"
+
+/** 사진 위 스티커와 글자 층 편집: 확대 캔버스와 변환 상자. */
+internal fun LazyListScope.layerEditDemos() {
+    item { LayerEditorCard() }
+}
+
+/** 편집 층 하나. 좌표는 캔버스 내용 좌표(px)다. */
+private class DemoLayer(val id: Int, val kind: LayerKind, val transform: KTransform) {
+    fun with(next: KTransform) = DemoLayer(id, kind, next)
+}
+
+private enum class LayerKind(val label: String) { Heart("하트 스티커"), Star("별 스티커"), Caption("글자 '오늘의 산책'") }
+
+@Composable
+private fun LayerEditorCard() {
+    val px = LocalDensity.current.density
+    val layers = remember {
+        listOf(
+            DemoLayer(1, LayerKind.Caption, KTransform(Offset(180f, 60f) * px, rotation = -4f)),
+            DemoLayer(2, LayerKind.Heart, KTransform(Offset(110f, 170f) * px, scale = 1.1f, rotation = -12f)),
+            DemoLayer(3, LayerKind.Star, KTransform(Offset(260f, 180f) * px, scale = 0.9f, rotation = 10f)),
+        ).toMutableStateList()
+    }
+    var selected by remember { mutableStateOf<Int?>(2) }
+    var nextId by remember { mutableStateOf(4) }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    val inline = rememberKZoomCanvasState(maxScale = 6f)
+    val full = rememberKZoomCanvasState(maxScale = 8f)
+    val editor = LayerEditor(
+        layers = layers,
+        selected = selected,
+        onSelect = { selected = it },
+        onDuplicate = { layer ->
+            val copy = DemoLayer(nextId, layer.kind, layer.transform.copy(offset = layer.transform.offset + Offset(20f, 20f) * px))
+            nextId++
+            layers += copy
+            selected = copy.id
+        },
+        onDelete = { layer ->
+            layers.removeAll { it.id == layer.id }
+            if (selected == layer.id) selected = null
+        },
+    )
+    DemoCard(
+        DEMO_SOURCE,
+        "레이어 편집",
+        "스티커를 끌어 옮기고 모서리 손잡이로 지우기, 돌리기, 크기, 복제를 합니다. 두 손가락으로 스티커를 벌리면 스티커가, 빈 곳을 벌리면 화면이 커집니다. 확대해도 손잡이는 같은 크기입니다.",
+    ) {
+        LayerCanvas(inline, editor, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(innerShape))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            KButton("전체 화면에서 편집", { editing = true }, variant = KVariant.Tonal, size = KButtonSize.Small)
+            Box(Modifier.weight(1f)) { LayerNote(editor) }
+        }
+    }
+    KFullScreenModal(editing, { editing = false }, dragToDismiss = false, title = "레이어 편집") {
+        Column(Modifier.fillMaxSize().systemBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { LayerNote(editor) }
+                KButton("완료", { editing = false }, size = KButtonSize.Small)
+            }
+            LayerCanvas(full, editor, Modifier.fillMaxWidth().weight(1f).clip(innerShape), padding = 24.dp)
+        }
+    }
+}
+
+private class LayerEditor(
+    val layers: MutableList<DemoLayer>,
+    val selected: Int?,
+    val onSelect: (Int?) -> Unit,
+    val onDuplicate: (DemoLayer) -> Unit,
+    val onDelete: (DemoLayer) -> Unit,
+) {
+    fun update(id: Int, next: KTransform) {
+        val index = layers.indexOfFirst { it.id == id }
+        if (index >= 0) layers[index] = layers[index].with(next)
+    }
+}
+
+@Composable
+private fun LayerCanvas(zoom: KZoomCanvasState, editor: LayerEditor, modifier: Modifier, padding: Dp = 0.dp) {
+    val scope = rememberCoroutineScope()
+    KZoomCanvas(
+        zoom,
+        modifier.background(Color(0xFF101014)),
+        contentSize = DpSize(360.dp, 270.dp),
+        contentPadding = padding,
+        onTap = { editor.onSelect(null) },
+        overlay = {
+            Row(
+                Modifier.align(Alignment.TopStart).padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // 덮개 층은 확대되지 않으므로 배율 표시는 늘 같은 크기로 보인다.
+                Box(Modifier.background(Color.Black.copy(alpha = 0.55f), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Label("${(zoom.scale * 100).roundToInt()}%", 12, FontWeight.SemiBold, color = Color.White)
+                }
+                if (zoom.isZoomed) {
+                    KButton("맞추기", { scope.launch { zoom.animateToFit() } }, variant = KVariant.Tonal, size = KButtonSize.Small)
+                }
+            }
+        },
+    ) {
+        Canvas(Modifier.fillMaxSize()) { drawWalkPhoto() }
+        for (layer in editor.layers.toList()) {
+            key(layer.id) {
+                KTransformBox(
+                    layer.transform,
+                    { next -> editor.update(layer.id, next) },
+                    layer.kind.label,
+                    Modifier.fillMaxSize(),
+                    selected = editor.selected == layer.id,
+                    onSelect = { editor.onSelect(layer.id) },
+                    onDelete = { editor.onDelete(layer) },
+                    onDuplicate = { editor.onDuplicate(layer) },
+                    // 글자 층은 너무 작아지면 읽을 수 없다.
+                    minScale = if (layer.kind == LayerKind.Caption) 0.5f else 0.3f,
+                    maxScale = 4f,
+                ) { LayerContent(layer.kind) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LayerContent(kind: LayerKind) {
+    when (kind) {
+        LayerKind.Heart -> StickerBadge(KIcons.Heart, Color(0xFFFF4D6D))
+
+        LayerKind.Star -> StickerBadge(KIcons.Star, Color(0xFFFFB020))
+
+        LayerKind.Caption -> Box(
+            Modifier.background(Color.White.copy(alpha = 0.92f), RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
+        ) { Label("오늘의 산책", 20, FontWeight.Bold, color = Color(0xFF1F1F24)) }
+    }
+}
+
+@Composable
+private fun StickerBadge(icon: ImageVector, color: Color) {
+    Box(Modifier.size(64.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
+        Image(rememberVectorPainter(icon), null, Modifier.size(34.dp), colorFilter = ColorFilter.tint(Color.White))
+    }
+}
+
+@Composable
+private fun LayerNote(editor: LayerEditor) {
+    val layer = editor.layers.firstOrNull { it.id == editor.selected }
+    val text = if (layer == null) {
+        "빈 곳을 누르면 선택이 풀립니다. 층 ${editor.layers.size}개"
+    } else {
+        "${layer.kind.label}: 크기 ${(layer.transform.scale * 100).roundToInt()}%, 회전 ${layer.transform.rotation.roundToInt()}°"
+    }
+    Label(text, 13, color = LocalKineticaContentColor.current.copy(alpha = 0.6f))
+}
+
+/** 노을 진 산책길 사진. */
+private fun DrawScope.drawWalkPhoto() {
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF6A5ACD), Color(0xFFFF8C69), Color(0xFFFFD29A))))
+    drawCircle(Color(0xFFFFF1B8), size.minDimension * 0.12f, Offset(size.width * 0.72f, size.height * 0.42f))
+    val hill = Path().apply {
+        moveTo(0f, size.height * 0.7f)
+        cubicTo(size.width * 0.3f, size.height * 0.55f, size.width * 0.6f, size.height * 0.8f, size.width, size.height * 0.62f)
+        lineTo(size.width, size.height)
+        lineTo(0f, size.height)
+        close()
+    }
+    drawPath(hill, Color(0xFF2F5D50))
+    val road = Path().apply {
+        moveTo(size.width * 0.46f, size.height)
+        lineTo(size.width * 0.54f, size.height * 0.7f)
+        lineTo(size.width * 0.58f, size.height * 0.7f)
+        lineTo(size.width * 0.7f, size.height)
+        close()
+    }
+    drawPath(road, Color(0xFFE9D8B4))
+}

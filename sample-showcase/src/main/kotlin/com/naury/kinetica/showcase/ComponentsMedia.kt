@@ -65,6 +65,7 @@ internal fun MediaTab(padding: PaddingValues, connection: NestedScrollConnection
         item { PhotoPickerCard() }
         item { CompareCard() }
         mediaEditDemos()
+        layerEditDemos()
         item {
             DemoCard(DEMO_SOURCE, "온보딩", "넘길 때마다 그림이 한 박자 늦게 따라오고 배경색이 섞이며 바뀝니다. 마지막 페이지에 가까워지면 버튼이 '시작하기'로 늘어납니다.") {
                 Pill("온보딩 다시 보기", filled = true, onClick = onOnboarding)
