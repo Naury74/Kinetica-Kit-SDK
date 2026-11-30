@@ -2,6 +2,8 @@
 <resources>
     <string name="kinetica_ui_move_up">Переместить вверх</string>
     <string name="kinetica_ui_move_down">Переместить вниз</string>
+    <string name="kinetica_ui_move_earlier">Переместить вперёд</string>
+    <string name="kinetica_ui_move_later">Переместить назад</string>
     <string name="kinetica_ui_expanded">Развёрнуто</string>
     <string name="kinetica_ui_collapsed">Свёрнуто</string>
     <string name="kinetica_ui_confirmed">Подтверждено</string>

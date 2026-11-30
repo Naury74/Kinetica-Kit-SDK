@@ -2,6 +2,8 @@
 <resources>
     <string name="kinetica_ui_move_up">Subir</string>
     <string name="kinetica_ui_move_down">Bajar</string>
+    <string name="kinetica_ui_move_earlier">Mover antes</string>
+    <string name="kinetica_ui_move_later">Mover después</string>
     <string name="kinetica_ui_expanded">Desplegado</string>
     <string name="kinetica_ui_collapsed">Contraído</string>
     <string name="kinetica_ui_confirmed">Confirmado</string>

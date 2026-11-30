@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -39,11 +42,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.CoroutineScope
@@ -52,8 +57,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * 세로 `LazyColumn`에서 길게 눌러 끌어 순서를 바꾸는 상태. [rememberReorderableListState]로 만들고, 항목에
+ * `LazyColumn`이나 `LazyRow`에서 길게 눌러 끌어 순서를 바꾸는 상태. [rememberReorderableListState]로 만들고, 항목에
  * [Modifier.reorderable]이나 [ReorderableItem]을 붙인다. 항목에는 반드시 `key`를 주어야 한다.
+ * 세로인지 가로인지는 [listState]의 배치 방향으로 정한다. `reverseLayout`을 켠 목록은 지원하지 않는다.
  */
 @Stable
 public class ReorderableListState internal constructor(
@@ -123,7 +129,7 @@ public class ReorderableListState internal constructor(
         scope.launch { lift.animateTo(0f, LIFT_SPEC) }
     }
 
-    /** [key] 항목을 [step]칸(음수면 위로) 옮긴다. 목록 범위를 벗어나거나 이웃이 순서를 바꿀 수 없는 항목이면 `false`다. */
+    /** [key] 항목을 [step]칸(음수면 앞으로) 옮긴다. 목록 범위를 벗어나거나 이웃이 순서를 바꿀 수 없는 항목이면 `false`다. */
     internal fun moveBy(key: Any, step: Int): Boolean {
         val item = info(key) ?: return false
         val to = item.index + step
@@ -143,7 +149,7 @@ public class ReorderableListState internal constructor(
         if (layout === swappedLayout || dragged == null) return
         val target = swapTarget(dragged, layout.visibleItemsInfo) ?: return
         val first = listState.firstVisibleItemIndex
-        // 맨 위 항목이 바뀌면 LazyColumn이 그 항목을 따라 스크롤하므로 지금 위치를 붙잡아 둔다.
+        // 맨 앞 항목이 바뀌면 목록이 그 항목을 따라 스크롤하므로 지금 위치를 붙잡아 둔다.
         if (target.index == first || dragged.index == first) {
             listState.requestScrollToItem(first, listState.firstVisibleItemScrollOffset)
         }
@@ -193,7 +199,7 @@ public class ReorderableListState internal constructor(
 }
 
 /**
- * [lazyListState] 목록의 순서를 바꾸는 상태를 만든다. 순서를 바꿀 때마다 [onMove]를 `LazyColumn`의 항목 위치(0부터)로 부른다.
+ * [lazyListState] 목록의 순서를 바꾸는 상태를 만든다. 순서를 바꿀 때마다 [onMove]를 목록의 항목 위치(0부터)로 부른다.
  * 머리글처럼 앞에 다른 항목이 있으면 그만큼 위치가 밀리므로 받는 쪽에서 빼야 한다. [onMove]에서 바로 목록을 고쳐야 다음 비교가 맞다.
  *
  * ```kotlin
@@ -214,65 +220,74 @@ public fun rememberReorderableListState(lazyListState: LazyListState, onMove: (f
 }
 
 /**
- * `LazyColumn` 항목을 길게 눌러 끌 수 있게 한다. 잡은 항목은 살짝 커지고 그림자가 생기며 손가락을 따라오고, 목록 가장자리
- * 가까이 끌면 그쪽으로 자동 스크롤한다. 다른 항목이 부드럽게 비켜나게 하려면 항목 루트에 `Modifier.animateItem`을 함께 걸되,
+ * `LazyColumn`이나 `LazyRow` 항목을 길게 눌러 끌 수 있게 한다. 잡은 항목은 살짝 커지고 그림자가 생기며 손가락을 따라오고, 목록 가장자리
+ * 가까이 끌면 그쪽으로 자동 스크롤한다. `LazyRow`에서는 가로로 끌고, 좌우 끝에서 자동 스크롤한다. 다른 항목이 부드럽게 비켜나게 하려면 항목 루트에 `Modifier.animateItem`을 함께 걸되,
  * 끄는 항목에는 `placementSpec`을 `null`로 준다. 이 처리를 대신 해 주는 [ReorderableItem]을 쓰는 편이 간단하다.
  *
- * 항목 루트에 걸어야 끄는 항목이 다른 항목 위에 그려진다. TalkBack은 '위로 이동'과 '아래로 이동'을 사용자 지정 동작으로 제공하고,
- * 항목 안에 포커스가 있을 때 Alt+위/아래 방향키로도 옮길 수 있다.
+ * 항목 루트에 걸어야 끄는 항목이 다른 항목 위에 그려진다. TalkBack은 세로 목록에서 '위로 이동'과 '아래로 이동'을,
+ * 가로 목록에서 '앞으로 옮기기'와 '뒤로 옮기기'를 사용자 지정 동작으로 제공한다. 앞과 뒤는 읽는 순서를 따르므로 RTL에서는
+ * '앞으로 옮기기'가 항목을 오른쪽으로 옮긴다. 항목 안에 포커스가 있을 때 세로 목록은 Alt+위/아래, 가로 목록은 Alt+왼쪽/오른쪽
+ * 방향키로도 옮길 수 있고, 가로 방향키도 RTL에서는 화면 방향을 따른다.
  *
- * @param key 이 항목의 `LazyColumn` key와 같은 값
+ * @param key 이 항목의 `LazyColumn`이나 `LazyRow` key와 같은 값
  * @param shape 떠오를 때 그림자의 모양
  */
 @Composable
 public fun Modifier.reorderable(state: ReorderableListState, key: Any, shape: Shape = RoundedCornerShape(16.dp)): Modifier {
     val haptic = kHapticFeedback()
-    val upLabel = stringResource(R.string.kinetica_ui_move_up)
-    val downLabel = stringResource(R.string.kinetica_ui_move_down)
+    val horizontal by remember(state) {
+        derivedStateOf { state.listState.layoutInfo.orientation == Orientation.Horizontal }
+    }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // 목록 안 offset은 읽는 방향으로 자라므로 RTL 가로 목록에서는 화면 x와 부호가 반대다.
+    val axisSign = if (horizontal && rtl) -1f else 1f
+    val backLabel = stringResource(if (horizontal) R.string.kinetica_ui_move_earlier else R.string.kinetica_ui_move_up)
+    val forwardLabel = stringResource(if (horizontal) R.string.kinetica_ui_move_later else R.string.kinetica_ui_move_down)
     DisposableEffect(state, key) {
         state.keys += key
         onDispose { state.keys -= key }
     }
-    val rootTop = remember { FloatArray(1) }
+    val rootStart = remember { FloatArray(1) }
     val lifted = state.draggingKey == key || state.droppedKey == key
     return this
         .zIndex(if (lifted) 1f else 0f)
         .semantics {
             customActions = listOf(
-                CustomAccessibilityAction(upLabel) { state.moveBy(key, -1) },
-                CustomAccessibilityAction(downLabel) { state.moveBy(key, 1) },
+                CustomAccessibilityAction(backLabel) { state.moveBy(key, -1) },
+                CustomAccessibilityAction(forwardLabel) { state.moveBy(key, 1) },
             )
         }
         .onKeyEvent { event ->
-            val step = when (event.key) {
-                Key.DirectionUp -> -1
-                Key.DirectionDown -> 1
-                else -> 0
-            }
+            val step = reorderKeyStep(event.key, horizontal, rtl)
             event.type == KeyEventType.KeyDown && event.isAltPressed && step != 0 && state.moveBy(key, step)
         }
         // 항목이 자리를 바꾸면 이 노드도 옮겨 가므로, 손가락 위치를 루트 좌표로 바꿔 이동 거리를 잰다.
-        .onGloballyPositioned { rootTop[0] = it.positionInRoot().y }
-        .pointerInput(state, key) {
+        .onGloballyPositioned {
+            val root = it.positionInRoot()
+            rootStart[0] = if (horizontal) root.x else root.y
+        }
+        .pointerInput(state, key, horizontal, axisSign) {
             var last = 0f
+            fun along(at: Offset) = (if (horizontal) at.x else at.y) + rootStart[0]
             detectDragGesturesAfterLongPress(
                 onDragStart = { at ->
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    last = at.y + rootTop[0]
+                    last = along(at)
                     state.start(key)
                 },
                 onDragEnd = state::end,
                 onDragCancel = state::end,
             ) { change, _ ->
                 change.consume()
-                val now = change.position.y + rootTop[0]
-                state.drag(now - last)
+                val now = along(change.position)
+                state.drag((now - last) * axisSign)
                 last = now
             }
         }
         .graphicsLayer {
             val level = state.liftOf(key)
-            translationY = state.offsetOf(key)
+            val offset = state.offsetOf(key) * axisSign
+            if (horizontal) translationX = offset else translationY = offset
             scaleX = 1f + LIFT_SCALE * level
             scaleY = 1f + LIFT_SCALE * level
             shadowElevation = LIFT_SHADOW.toPx() * level
@@ -280,8 +295,17 @@ public fun Modifier.reorderable(state: ReorderableListState, key: Any, shape: Sh
         }
 }
 
+/** 순서 바꾸기 방향키(Alt와 함께)를 옮길 칸 수로 바꾼다. 가로 목록은 RTL에서 왼쪽이 뒤다. 목록 방향과 맞지 않는 키면 0이다. */
+private fun reorderKeyStep(key: Key, horizontal: Boolean, rtl: Boolean): Int = when {
+    horizontal && key == Key.DirectionLeft -> if (rtl) 1 else -1
+    horizontal && key == Key.DirectionRight -> if (rtl) -1 else 1
+    !horizontal && key == Key.DirectionUp -> -1
+    !horizontal && key == Key.DirectionDown -> 1
+    else -> 0
+}
+
 /**
- * [Modifier.reorderable]과 `animateItem`을 함께 건 `LazyColumn` 항목. 끄는 항목은 손가락을 따라가고 나머지는 용수철처럼 비켜난다.
+ * [Modifier.reorderable]과 `animateItem`을 함께 건 `LazyColumn`이나 `LazyRow` 항목. 끄는 항목은 손가락을 따라가고 나머지는 용수철처럼 비켜난다.
  *
  * ```kotlin
  * items(tasks, key = { it.id }) { task ->
@@ -289,7 +313,7 @@ public fun Modifier.reorderable(state: ReorderableListState, key: Any, shape: Sh
  * }
  * ```
  *
- * @param key 이 항목의 `LazyColumn` key와 같은 값
+ * @param key 이 항목의 `LazyColumn`이나 `LazyRow` key와 같은 값
  */
 @Composable
 public fun LazyItemScope.ReorderableItem(

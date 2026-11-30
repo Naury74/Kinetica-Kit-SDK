@@ -1,35 +1,50 @@
 package com.naury.kinetica.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -40,6 +55,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** 편집 SDK 4차 요청: 토글로 알리는 아이콘 버튼, 내용 슬롯 아이콘 버튼, 구간 슬라이더 최소 간격, 사용자 정의 동작 공개, 가로 순서 바꾸기. */
+@OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w400dp-h800dp-mdpi")
@@ -174,5 +190,81 @@ class FrameKitRequests4Test {
         assertThat(labels).hasSize(32)
         assertThat(labels.last()).isEqualTo("동작 31")
         compose.onNodeWithTag("none").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.CustomActions))
+    }
+
+    private val cards = mutableStateListOf("A", "B", "C", "D", "E", "F", "G", "H", "I", "J")
+
+    private lateinit var rowState: LazyListState
+
+    private fun reorderRow(direction: LayoutDirection = LayoutDirection.Ltr) {
+        compose.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                rowState = rememberLazyListState()
+                val reorder = rememberReorderableListState(rowState) { from, to -> cards.add(to, cards.removeAt(from)) }
+                LazyRow(Modifier.fillMaxWidth().height(80.dp), state = rowState) {
+                    items(cards, key = { it }) { card ->
+                        ReorderableItem(reorder, card, Modifier.testTag(card)) {
+                            BasicText(card, Modifier.width(80.dp).fillMaxHeight().background(Color.White))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun dragA(step: Float, count: Int = 20) {
+        compose.onNodeWithTag("A").performTouchInput {
+            down(center)
+            advanceEventTime(1_000)
+            repeat(count) { moveBy(Offset(step, 0f)) }
+            up()
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `LazyRow 항목을 길게 눌러 가로로 끌면 순서가 바뀐다`() {
+        reorderRow()
+        dragA(8f)
+        assertThat(cards.indexOf("A")).isGreaterThan(1)
+    }
+
+    @Test
+    fun `RTL 가로 목록은 왼쪽으로 끌어야 뒤로 간다`() {
+        reorderRow(LayoutDirection.Rtl)
+        dragA(-8f)
+        assertThat(cards.indexOf("A")).isGreaterThan(1)
+    }
+
+    @Test
+    fun `가로 목록 끝 가까이 끌면 그쪽으로 자동 스크롤한다`() {
+        reorderRow()
+        // 끄는 동안 자동 스크롤이 프레임마다 돌아 목록이 쉬지 않으므로 시계를 직접 돌린다.
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("A").performTouchInput {
+            down(center)
+            advanceEventTime(1_000)
+            repeat(11) { moveBy(Offset(width * 0.4f, 0f)) }
+        }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertThat(rowState.firstVisibleItemIndex).isGreaterThan(0)
+        compose.onRoot().performTouchInput { up() }
+        compose.mainClock.advanceTimeBy(1_000)
+    }
+
+    @Test
+    fun `가로 목록은 앞으로 옮기기와 뒤로 옮기기 동작을 읽는 순서대로 준다`() {
+        reorderRow(LayoutDirection.Rtl)
+        compose.onNodeWithTag("A").performCustomAccessibilityActionWithLabel("Move later")
+        compose.waitForIdle()
+        assertThat(cards.take(3)).containsExactly("B", "A", "C").inOrder()
+        compose.onNodeWithTag("C").performCustomAccessibilityActionWithLabel("Move earlier")
+        compose.waitForIdle()
+        assertThat(cards.take(3)).containsExactly("B", "C", "A").inOrder()
+        compose.onNodeWithTag("C").assert(
+            SemanticsMatcher("세로 동작 이름이 없다") { node ->
+                node.config[SemanticsActions.CustomActions].none { it.label == "Move up" || it.label == "Move down" }
+            },
+        )
     }
 }
