@@ -3573,7 +3573,7 @@ public final class com/naury/kinetica/ui/KRangePresets {
 }
 
 public final class com/naury/kinetica/ui/KRangeSliderKt {
-	public static final fun KRangeSlider-lkKS2i0 (Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;IZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;JLcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KSliderThumb;FLandroidx/compose/runtime/Composer;III)V
+	public static final fun KRangeSlider-G5jToOw (Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;IZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;JLcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KSliderThumb;FLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function3;Lcom/naury/kinetica/ui/KSliderBadgePosition;JZLandroidx/compose/ui/text/TextStyle;FZZLandroidx/compose/runtime/Composer;IIII)V
 	public static final synthetic fun KRangeSlider-pX9LQoI (Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;IZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;JLcom/naury/kinetica/ui/SurfaceStyle;Lcom/naury/kinetica/ui/KSliderThumb;Landroidx/compose/runtime/Composer;III)V
 }
 
@@ -3614,6 +3614,15 @@ public final class com/naury/kinetica/ui/KRefreshIndicator : java/lang/Enum {
 
 public final class com/naury/kinetica/ui/KRefreshKt {
 	public static final fun KRefreshBox-tOXsyB8 (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/SurfaceStyle;FFLcom/naury/kinetica/ui/KRefreshIndicator;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/naury/kinetica/ui/KReorderSource : java/lang/Enum {
+	public static final field Accessibility Lcom/naury/kinetica/ui/KReorderSource;
+	public static final field Drag Lcom/naury/kinetica/ui/KReorderSource;
+	public static final field Keyboard Lcom/naury/kinetica/ui/KReorderSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KReorderSource;
+	public static fun values ()[Lcom/naury/kinetica/ui/KReorderSource;
 }
 
 public final class com/naury/kinetica/ui/KResult : java/lang/Enum {
@@ -5236,9 +5245,13 @@ public final class com/naury/kinetica/ui/PushNavigationKt {
 }
 
 public final class com/naury/kinetica/ui/ReorderableListKt {
-	public static final fun ReorderableItem (Landroidx/compose/foundation/lazy/LazyItemScope;Lcom/naury/kinetica/ui/ReorderableListState;Ljava/lang/Object;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Shape;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final synthetic fun ReorderableItem (Landroidx/compose/foundation/lazy/LazyItemScope;Lcom/naury/kinetica/ui/ReorderableListState;Ljava/lang/Object;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Shape;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ReorderableItem (Landroidx/compose/foundation/lazy/LazyItemScope;Lcom/naury/kinetica/ui/ReorderableListState;Ljava/lang/Object;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Shape;ZZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun kReorderableActions (Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/ReorderableListState;Ljava/lang/Object;ZLjava/util/List;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
 	public static final fun rememberReorderableListState (Landroidx/compose/foundation/lazy/LazyListState;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/ReorderableListState;
-	public static final fun reorderable (Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/ReorderableListState;Ljava/lang/Object;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
+	public static final fun rememberReorderableListState (Landroidx/compose/foundation/lazy/LazyListState;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/ReorderableListState;
+	public static final synthetic fun reorderable (Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/ReorderableListState;Ljava/lang/Object;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
+	public static final fun reorderable (Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/ReorderableListState;Ljava/lang/Object;Landroidx/compose/ui/graphics/Shape;ZZLandroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/naury/kinetica/ui/ReorderableListState {

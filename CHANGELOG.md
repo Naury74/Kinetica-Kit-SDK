@@ -28,6 +28,10 @@
 - Android Studio 미리보기 지원: `LocalInspectionMode`에서는 글래스가 배경을 기록하지 않고 반투명 대체 색을 칠하고, 셰이더와 블러 효과는 대체 모양으로, 반복 애니메이션은 첫 프레임에서 멈추며, 센서와 접힘 정보는 쓰지 않습니다([docs/35](docs/35-ui-kit.md#미리보기에서의-모습)).
 - `KIconButton`, `KLabeledIconButton`의 `checked`: null이 아니면 TalkBack이 켜고 끄는 버튼으로 읽고 누르면 그대로 `onClick`을 부릅니다. `KIconButton`에는 아이콘 대신 직접 그린 내용을 받는 `content` 슬롯 오버로드가, `KIconToggleButton`에는 `Painter` 오버로드가 생겼습니다.
 - `KRangeSlider`의 `minRange`: 두 손잡이 사이 최소 간격(값 단위). 끌기, 탭, 키보드, TalkBack 모두 그 간격에서 멈추고, 눈금이 있으면 칸 수로 올림합니다.
+- `KRangeSlider`가 `KSlider`의 옵션을 같은 이름으로 받습니다. `startLabel`, `endLabel`로 손잡이마다 TalkBack 이름을 주고(주지 않으면 `label`을 '최솟값', '최댓값' 앞에 붙입니다), `resetValue`를 주면 트랙을 두 번 탭하거나 손잡이의 '초기화' 동작으로 그 구간에 돌아갑니다. 범위 밖 끝은 가까운 끝으로 맞추고 눈금과 `minRange`도 지킵니다. `valueBadge`, `badgePosition`, `labelTextStyle`, `labelSpacing`으로 늘 보이는 배지와 이름 줄을, `lens`, `lensKeepsThumb`로 렌즈 손잡이를, `inactiveTrackColor`, `excludeSystemGestures`도 씁니다.
+- `Modifier.reorderable`과 `ReorderableItem`의 `enabled`: `false`면 끌기, TalkBack 이동 동작, Alt+방향키가 모두 없고 다른 항목도 그 항목과 자리를 바꾸지 않습니다.
+- `rememberReorderableListState(listState, onMoveFinished) { from, to -> … }`와 `KReorderSource`: 순서를 다 바꾼 뒤 옮긴 항목의 key, 처음과 마지막 위치, 옮긴 방법(`Drag`, `Accessibility`, `Keyboard`)을 한 번 받습니다. 끌기는 손을 떼거나 취소될 때 한 번이라, 끌기 하나를 실행 취소 한 단계로 묶을 수 있습니다. 자리를 한 번도 바꾸지 않은 끌기는 알리지 않습니다. `onMove`는 전처럼 자리를 바꿀 때마다 불립니다.
+- `Modifier.kReorderableActions`와 `ReorderableItem(contentActions = true)`: TalkBack 이동 동작을 바깥 상자 대신 항목 안의 선택이나 클릭 노드에 달아 한 노드에서 고르기와 옮기기를 함께 제공합니다. 그 노드의 다른 동작은 `extraActions`로 합치고, 합친 목록은 32개까지만 씁니다. `Modifier.reorderable(accessibilityActions = false)`도 같은 용도입니다.
 - `KAccessibilityActions.MAX_PER_NODE`, `kFitted()`, `Modifier.kCustomActions`: TalkBack 사용자 정의 동작을 노드 하나에 32개까지만 남겨, 데이터 수만큼 동작을 만들어도 앱이 멈추지 않게 합니다.
 - `ReorderableItem`과 `Modifier.reorderable`을 `LazyRow`에서도 씁니다. 가로 목록은 '앞으로 옮기기', '뒤로 옮기기' 동작과 Alt+왼쪽/오른쪽으로 옮기고, RTL에서는 앞과 뒤가 읽는 순서를 따릅니다.
 - `KZoomCanvas`, `rememberKZoomCanvasState`: 편집 화면을 두 손가락으로 확대하고 옮기는 캔버스. 접고 펴도 배율과 보던 곳을 지키고, 안쪽 편집 제스처에 손을 양보하며, 확대되지 않는 `overlay` 층이 있습니다.
@@ -40,7 +44,7 @@
 - `KSnackbarHost(inline)`로 화면 아래 끝이 아닌 영역 안에 스낵바를 띄우고, `KMaterialSnackbarHost`로 Material 3 `SnackbarHostState`의 스낵바를 키트 모양으로 보입니다. `KSnackbarResult.toSnackbarResult()`는 결과를 Material 값으로 바꿉니다. 영역 안 스낵바는 `fillWidth`로 영역 폭을 채우고, 두 함수 모두 `actionColor`로 동작 버튼 색을 정합니다.
 - `KTextField`와 `KTextArea`의 `label`을 생략하면 `placeholder`가 이름인 라벨 없는 입력란이 되고, `isError`는 문구 없이 오류 상태만 보입니다.
 - `KToggleChip`: 체크 표시 없이 켜지면 꽉 채워지는 글자 칩. 켜고 꺼도 폭이 그대로이고 TalkBack은 스위치로 읽습니다.
-- 바뀐 함수(`KCircularSlider`, `KSlider`, `KineticaTheme`, `KIconButton`, `KLabeledIconButton`, `KRangeSlider`, `KSnackbarHost`, `KTextArea`, `KTextField`)의 예전 시그니처는 바이너리 호환을 위해 숨긴 오버로드로 남깁니다.
+- 바뀐 함수(`KCircularSlider`, `KSlider`, `KineticaTheme`, `KIconButton`, `KLabeledIconButton`, `KRangeSlider`, `KSnackbarHost`, `KTextArea`, `KTextField`, `Modifier.reorderable`, `ReorderableItem`)의 예전 시그니처는 바이너리 호환을 위해 숨긴 오버로드로 남깁니다.
 - 새 모듈 `kinetica-bom`: 모든 Kinetica 모듈의 버전을 한 곳에 적는 BOM. `implementation(platform("com.naurylab:kinetica-bom:<버전>"))` 뒤로는 버전 없이 모듈을 적습니다. 각 모듈도 이 BOM을 품고 있어서, 의존성 그래프에 서로 다른 Kinetica 모듈 버전이 섞이면 Gradle이 모두 높은 쪽으로 맞춥니다. 이 판의 배포 모듈은 `kinetica-ui-testing`과 `kinetica-ui-notifications`를 더한 라이브러리 16개와 BOM 하나입니다([docs/36](docs/36-quick-start.md#1-의존성)).
 - Baseline Profile: `kinetica-ui` 등 Android 모듈의 aar에 `baseline-prof.txt`가 들어갑니다. 호스트 앱을 빌드하면 앱 프로파일에 합쳐져 첫 실행과 첫 스크롤에서 JIT 대신 미리 컴파일된 코드를 씁니다(갱신 방법은 [docs/evaluation.md](docs/evaluation.md#시작-시간과-baseline-profile)).
 

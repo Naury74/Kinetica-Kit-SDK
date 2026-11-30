@@ -494,7 +494,7 @@ KIconButton(if (playing) "일시 정지" else "재생", onClick = { playing = !p
 | `KToggleChip` | 기능 하나를 켜고 끄는 글자 칩. 스캐너의 '자동 촬영', '손전등'처럼 아이콘 없이 이름만 둔다. 체크 표시가 없는 대신 켜지면 `tone` 색으로 꽉 차고, 켜고 꺼도 칩 폭은 그대로다. 여러 값 가운데 고르는 필터에는 `KFilterChip`을 쓴다 | `checked`, `onCheckedChange`, `variant`, `tone`, `colors` |
 | `KChipRow`, `KChipGroup` | `KChipRow`는 칩을 한 줄에 놓고 가로로 스크롤한다. `KChipGroup`은 이름 목록으로 필터 칩 묶음을 만든다. 고르면 체크가 그려지며 폭이 부드럽게 늘어난다 | `selection`(`KChipSelection.Single`, `Multiple`), `wrap`(`false`면 한 줄), `variant`(`Glass`, `Tonal`, `Outlined`), `colors`(`KChipColors`로 선택과 미선택 칩 색을 직접 지정), `scrollState`와 `fadeEdges`(한 줄일 때 스크롤 상태와 끝 흐림), `minTouchTarget`(칩마다 높이 48dp 이상), `shadowRoom`(한 줄일 때 그림자가 잘리지 않게 위아래에 6dp씩 두는 여유. 그림자 없는 칩이나 `minTouchTarget`과 함께 쓸 때 `false`로 끄면 줄 높이가 칩 높이와 같다. 줄을 넘기는 묶음에는 이 여유가 없다) |
 | `KSlider` | 잡으면 트랙이 굵어지고 손잡이가 투명하게 커진다. 끝을 넘어 끌면 고무줄처럼 늘어났다가 튕겨 돌아온다. 가로로 움직여야 드래그로 보므로 세로 목록 스크롤을 막지 않는다. 방향키와 TalkBack으로도 조절한다. `snap = KSliderSnap(기준값, 거리)`를 주면 손으로 끈 값이 거리 안에서 기준값에 붙고 붙는 순간 햅틱이 한 번 난다. 두 번 탭하거나 TalkBack의 '초기화' 동작을 고르면 `resetValue`(없으면 스냅 기준값)로 돌아간다. `label`은 TalkBack 이름이고, `stateDescription`을 주면 퍼센트 대신 그 글자를 읽는다. 범위가 비었거나 유한하지 않으면 예외 없이 흐리게 그리고 입력을 받지 않는다. `lens = true`면 잡는 동안 손잡이가 아래 트랙을 확대하는 유리 렌즈로 부푼다. 쉬는 동안 원래 손잡이 모양을 두려면 `lensKeepsThumb = true` | `valueRange`, `steps`, `enabled`, `onValueChangeFinished`, `accent`, `snap`, `resetValue`, `valueBadge`와 `badgePosition`(`AboveThumb`, `End`, `Top`은 트랙 위 한 줄에 시작 쪽 `label`과 끝 쪽 배지), `inactiveTrackColor`, `excludeSystemGestures`(가장자리 뒤로 가기와 겹치지 않게), `rubberBand`(`false`면 끝에서 늘어나지 않음), `label`, `stateDescription`, `minHeight`(기본 44dp), `trackThickness`(기본 6dp), `labelTextStyle`(`Top` 줄 이름 글자, 기본 16sp SemiBold 위에 덮어씀), `labelSpacing`(`Top` 줄과 트랙 사이, 기본 4dp) |
-| `KRangeSlider` | 손잡이 두 개짜리 범위 슬라이더. 잡으면 값 말풍선이 뜬다. `minRange`를 주면 두 손잡이가 그 간격보다 가까워지지 않는다 | `valueRange`, `steps`, `valueLabel`, `minRange` |
+| `KRangeSlider` | 손잡이 두 개짜리 범위 슬라이더. 잡으면 값 말풍선이 뜬다. `minRange`를 주면 두 손잡이가 그 간격보다 가까워지지 않는다. TalkBack은 손잡이마다 따로 읽고, `resetValue`를 주면 두 번 탭이나 '초기화' 동작으로 그 구간에 돌아간다. 배지, 이름 줄, 렌즈 손잡이는 `KSlider`와 같은 이름의 인자로 켠다 | `valueRange`, `steps`, `valueLabel`, `minRange`, `startLabel`, `endLabel`(손잡이 이름, 없으면 `label`을 '최솟값', '최댓값' 앞에 붙임), `label`, `resetValue`(범위 밖 끝은 가까운 끝으로 맞춤), `valueBadge`와 `badgePosition`(`AboveThumb`은 두 손잡이 가운데 위), `inactiveTrackColor`, `excludeSystemGestures`, `labelTextStyle`, `labelSpacing`, `lens`, `lensKeepsThumb` |
 | `KDialSlider` | 사진 앱 보정처럼 가운데 기준선은 고정되고 눈금이 손가락을 따라 움직인다. 기준값부터 현재 값까지 강조색으로 칠하고, 세게 밀면 관성으로 미끄러진다. 눈금마다 톱니 햅틱이 나고, 기준값 근처에서 놓으면 붙고, 두 번 탭하면 기준값으로 돌아간다. `onValueChangeFinished`는 미끄러짐까지 끝난 뒤 한 번 불린다. 범위가 비었거나 유한하지 않거나 기준값이 범위 밖이면 예외 없이 흐리게 그리고 입력을 받지 않는다 | `label`, `resetValue`, `spacing`(값 1당 눈금 간격), `tickEvery`, `majorEvery`, `snapThreshold`, `formatValue`, `changedThreshold`(기준값에서 이만큼 벗어나야 강조색, 반올림해 보여 주면 0.5), `valueTextStyle`, `coerceResetValue`(`true`면 범위 밖 기준값을 가까운 끝값으로 맞춰 막지 않음) |
 | `KCircularSlider` | 원형 트랙 위 손잡이 하나로 값을 고른다. 가운데에 큰 값을 두고, 눈금을 넘을 때 햅틱이 나며 끝에서 넘어가지 않는다. 방향키와 TalkBack으로도 조절한다. 시계 방향 고정이라 RTL에서도 뒤집지 않는다 | `value`, `onValueChange`, `label`, `valueRange`, `step`, `ticks`, `startAngle`, `sweepAngle`, `trackColors`(위치별 트랙 색, 색상환), `thumbShowsValueColor`, `content` |
 | `KCircularRangeSlider` | 손잡이 둘로 시작과 끝을 고르는 원형 범위. 자정을 넘는 수면 시간도 고르고, 두 손잡이 사이 원호를 끌면 함께 옮겨 간다. TalkBack은 손잡이마다 따로 읽는다 | `start`, `end`, `onValueChange`, `startLabel`, `endLabel`, `step`, `ticks`, `startIcon`, `endIcon` |
@@ -521,7 +521,20 @@ KDialSlider(exposure, { exposure = it }, label = "노출", onValueChangeFinished
 KQuantityStepper(count, { count = it }, style = KQuantityStyle.Collapsible)
 ```
 
-1.0.0-alpha08부터(미공개) `KRangeSlider`의 `minRange`와 `KToggleChip`이 들어간다. `minRange`는 `valueRange`와 같은 값 단위이고 끌기, 탭, 키보드, TalkBack 값 설정 모두 이 간격에서 멈춘다. `steps`가 있으면 눈금 칸 수로 올림하므로 눈금 간격이 5일 때 7을 주면 10으로 본다. 범위 전체보다 크면 범위 전체로 줄어 두 손잡이가 양 끝에 고정되고, 음수나 NaN이면 `IllegalArgumentException`을 던진다. 움직인 손잡이가 범위 끝에 막혀 물러날 수 없으면 반대쪽 손잡이를 민다. `KToggleChip`은 보이는 칩 높이는 다른 칩과 같고 누르는 영역은 가로세로 48dp 이상이며, TalkBack은 스위치로 읽는다.
+1.0.0-alpha08부터(미공개) `KRangeSlider`의 `minRange`와 `KToggleChip`이 들어간다. `minRange`는 `valueRange`와 같은 값 단위이고 끌기, 탭, 키보드, TalkBack 값 설정 모두 이 간격에서 멈춘다. `steps`가 있으면 눈금 칸 수로 올림하므로 눈금 간격이 5일 때 7을 주면 10으로 본다. 범위 전체보다 크면 범위 전체로 줄어 두 손잡이가 양 끝에 고정되고, 음수나 NaN이면 `IllegalArgumentException`을 던진다. 움직인 손잡이가 범위 끝에 막혀 물러날 수 없으면 반대쪽 손잡이를 민다.
+
+같은 판에서 `KRangeSlider`가 `KSlider`의 옵션을 같은 이름으로 받는다. `valueBadge`는 지금 구간을 받아 늘 보이고, 배지가 있거나 `lens`를 켜면 잡을 때 뜨는 말풍선은 그리지 않는다. `resetValue`는 범위, 눈금, `minRange`에 맞춘 뒤 쓰고, 끝이 NaN이나 무한대면 초기화가 없다.
+
+```kotlin
+KRangeSlider(
+    hours, { hours = it }, valueRange = 0f..24f, steps = 23, minRange = 1f,
+    label = "근무 시간", startLabel = "근무 시작", endLabel = "근무 끝", resetValue = 9f..18f,
+    valueBadge = { Text("${it.start.roundToInt()}시부터 ${it.endInclusive.roundToInt()}시까지") },
+    badgePosition = KSliderBadgePosition.Top, excludeSystemGestures = true, lens = true,
+)
+```
+
+`KToggleChip`은 보이는 칩 높이는 다른 칩과 같고 누르는 영역은 가로세로 48dp 이상이며, TalkBack은 스위치로 읽는다.
 
 ### 글자 입력
 
@@ -662,7 +675,7 @@ XML 화면의 `NestedScrollView`, `ViewPager2`, `RecyclerView` 안에 `ComposeVi
 | `KSwitchRow`, `KCheckboxRow`, `KRadioRow`, `KValueRow`, `KDisclosureRow` | 설정 화면 행 프리셋. `KListItem` 위에 얹은 것이라 섹션 안에서 구분선과 모서리가 맞는다 | `subtitle`, `leading` |
 | `KDivider`, `KVerticalDivider` | 기본 두께는 화면 픽셀 하나다 | `startInset`, `endInset` |
 | `SwipeActionsRow` | 행을 밀면 뒤에서 동작 버튼(`SwipeAction`)이 드러나고, 끝까지 밀면 첫 동작이 바로 실행된다. `removesRow`면 행이 줄어들며 사라진다 | `endActions`, `startActions`, `fullSwipe`, `state = rememberSwipeActionsState(rememberSwipeActionsGroup())`(한 번에 한 행만 열기), `shape`(둥근 카드 행이면 같은 모양) |
-| `ReorderableItem`, `Modifier.reorderable` | `LazyColumn`이나 `LazyRow`에서 길게 누르면 항목이 떠오르고 끌어서 순서를 바꾼다. 다른 항목은 비켜 주고 가장자리에서는 자동으로 스크롤한다. 세로 목록은 TalkBack의 '위로 이동', '아래로 이동' 동작과 Alt+위/아래로, 가로 목록은 '앞으로 옮기기', '뒤로 옮기기' 동작과 Alt+왼쪽/오른쪽으로 옮긴다 | `rememberReorderableListState(listState, onMove)`, `key` |
+| `ReorderableItem`, `Modifier.reorderable` | `LazyColumn`이나 `LazyRow`에서 길게 누르면 항목이 떠오르고 끌어서 순서를 바꾼다. 다른 항목은 비켜 주고 가장자리에서는 자동으로 스크롤한다. 세로 목록은 TalkBack의 '위로 이동', '아래로 이동' 동작과 Alt+위/아래로, 가로 목록은 '앞으로 옮기기', '뒤로 옮기기' 동작과 Alt+왼쪽/오른쪽으로 옮긴다 | `rememberReorderableListState(listState, onMove)`나 `rememberReorderableListState(listState, onMoveFinished, onMove)`, `key`, `enabled`, `contentActions`, `Modifier.kReorderableActions` |
 | `KExpandable`, `KExpandableGroup` | 아코디언. 화살표가 돌고 내용 높이가 용수철로 펼쳐진다. 그룹은 `singleOpen`이면 한 번에 하나만 펼친다 | `rememberKExpandableGroupState(singleOpen)` |
 
 ```kotlin
@@ -692,6 +705,28 @@ val rowState = rememberLazyListState()
 val reorderRow = rememberReorderableListState(rowState) { from, to -> layers = layers.toMutableList().apply { add(to, removeAt(from)) } }
 LazyRow(state = rowState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     items(layers, key = { it }) { layer -> ReorderableItem(reorderRow, key = layer) { KCard { Text(layer) } } }
+}
+```
+
+같은 판에서 순서 편집을 켜고 끄는 `enabled`와 다 옮긴 뒤 한 번 받는 `onMoveFinished`가 들어간다. `enabled = false`인 항목은 끌 수 없고 TalkBack 이동 동작과 Alt+방향키도 없으며, 다른 항목도 그 항목과 자리를 바꾸지 않는다. `onMoveFinished`는 옮긴 항목의 key, 처음과 마지막 위치(`onMove`와 같은 목록 위치), 옮긴 방법 `KReorderSource`(`Drag`, `Accessibility`, `Keyboard`)를 받는다. 끌기는 손을 떼거나 취소될 때 한 번 부르고 자리를 한 번도 바꾸지 않았으면 부르지 않으며, TalkBack 동작과 Alt+방향키는 한 칸마다 부른다. 그래서 끌기 하나를 실행 취소 한 단계로 묶을 수 있다. `onMove`는 전처럼 자리를 바꿀 때마다 불린다.
+
+항목을 눌러 고르는 목록이면 TalkBack이 고르기와 옮기기를 한 노드에서 알려 주도록 `contentActions = true`로 바깥 상자의 동작을 끄고, 안쪽의 선택이나 클릭 노드에 `Modifier.kReorderableActions`를 건다. 그 노드에 다른 사용자 지정 동작이 있으면 `extraActions`로 함께 넘긴다. 한 노드에 따로 두 번 달면 뒤의 것만 남기 때문이다. 이동 동작이 앞에 오고 합친 목록은 `KAccessibilityActions.MAX_PER_NODE`(32)개까지만 쓴다. Alt+방향키는 그대로 바깥 상자가 받는다.
+
+```kotlin
+val reorderPhotos = rememberReorderableListState(
+    rowState,
+    onMoveFinished = { _, from, to, _ -> if (from != to) undo.commit() },
+) { from, to -> photos = photos.toMutableList().apply { add(to, removeAt(from)) } }
+LazyRow(state = rowState) {
+    items(photos, key = { it }) { photo ->
+        ReorderableItem(reorderPhotos, photo, enabled = editing, contentActions = true) {
+            KCard(
+                Modifier
+                    .selectable(photo == picked, onClick = { picked = photo })
+                    .kReorderableActions(reorderPhotos, photo, enabled = editing, extraActions = listOf(deleteAction(photo))),
+            ) { Text(photo) }
+        }
+    }
 }
 ```
 

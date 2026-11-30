@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="kinetica_ui_slider_reset">Reset</string>
+    <!-- 구간 슬라이더 손잡이 이름. 1은 슬라이더 이름, 2는 최솟값이나 최댓값 -->
+    <string name="kinetica_ui_range_slider_thumb">%1$s, %2$s</string>
 </resources>

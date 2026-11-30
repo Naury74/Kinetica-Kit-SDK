@@ -232,7 +232,8 @@ public fun KSlider(
             )
         }
     val header = if (badgePosition == KSliderBadgePosition.Top) label else null
-    SliderFrame(modifier, core, SliderDecor(valueBadge, badgePosition, header, surface, labelTextStyle, labelSpacing), value) {
+    val badge: (@Composable () -> Unit)? = valueBadge?.let { { it(value) } }
+    SliderFrame(modifier, core, SliderDecor(badge, badgePosition, header, surface, labelTextStyle, labelSpacing)) {
         model.glide.shown(fraction)
     }
 }
@@ -391,8 +392,8 @@ public fun KSlider(
  * 트랙 둘레에 놓을 것. [header]는 [KSliderBadgePosition.Top]일 때 위 줄 시작 쪽에 보일 이름이고, [headerStyle]은 그 기본 스타일에 덮어쓸 값,
  * [headerSpacing]은 위 줄과 트랙 사이 간격이다.
  */
-private class SliderDecor(
-    val badge: (@Composable (Float) -> Unit)?,
+internal class SliderDecor(
+    val badge: (@Composable () -> Unit)?,
     val position: KSliderBadgePosition,
     val header: String?,
     val surface: SurfaceStyle,
@@ -400,9 +401,18 @@ private class SliderDecor(
     val headerSpacing: Dp,
 )
 
-/** 배지가 없으면 슬라이더만, 있으면 배지 자리에 맞춰 함께 놓는다. [shownFraction]은 지금 손잡이가 그려진 비율이다. */
+/**
+ * 배지가 없으면 슬라이더만, 있으면 배지 자리에 맞춰 함께 놓는다. [shownFraction]은 [KSliderBadgePosition.AboveThumb] 배지를 둘
+ * 트랙 위 비율이고, [track]은 [core]를 받아 트랙 줄을 그린다. [KRangeSlider]도 같은 틀을 쓴다.
+ */
 @Composable
-private fun SliderFrame(modifier: Modifier, core: Modifier, decor: SliderDecor, value: Float, shownFraction: () -> Float) {
+internal fun SliderFrame(
+    modifier: Modifier,
+    core: Modifier,
+    decor: SliderDecor,
+    track: @Composable (Modifier) -> Unit = { Box(it) },
+    shownFraction: () -> Float,
+) {
     val badge = decor.badge
     // 이름과 값은 슬라이더 노드가 읽으므로 배지와 위 줄 이름은 TalkBack에서 숨겨 두 번 읽지 않게 한다.
     val hidden = Modifier.clearAndSetSemantics {}
@@ -422,30 +432,30 @@ private fun SliderFrame(modifier: Modifier, core: Modifier, decor: SliderDecor, 
                 }
                 if (badge != null) {
                     Spacer(Modifier.width(BADGE_GAP))
-                    Box(hidden) { badge(value) }
+                    Box(hidden) { badge() }
                 }
             }
             Spacer(Modifier.height(decor.headerSpacing))
-            Box(Modifier.fillMaxWidth().then(core))
+            track(Modifier.fillMaxWidth().then(core))
         }
         return
     }
     if (badge == null) {
-        Box(modifier.fillMaxWidth().then(core))
+        track(modifier.fillMaxWidth().then(core))
         return
     }
     if (decor.position == KSliderBadgePosition.End) {
         Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).then(core))
+            track(Modifier.weight(1f).then(core))
             Spacer(Modifier.width(BADGE_GAP))
-            Box(hidden) { badge(value) }
+            Box(hidden) { badge() }
         }
         return
     }
     Layout(
         content = {
-            Box(hidden) { badge(value) }
-            Box(Modifier.fillMaxWidth().then(core))
+            Box(hidden) { badge() }
+            track(Modifier.fillMaxWidth().then(core))
         },
         modifier = modifier.fillMaxWidth(),
     ) { measurables, constraints ->
@@ -735,8 +745,8 @@ private fun Modifier.sliderLens(rtl: Boolean, fraction: () -> Float, grab: () ->
     )
 }
 
-private val SliderOptics = LensOptics(KLensDefaults.ZOOM, 1f, KLensDefaults.Tint)
-private const val LENS_DARK_KNOB = 0xFFF2F2F5
+internal val SliderOptics: LensOptics = LensOptics(KLensDefaults.ZOOM, 1f, KLensDefaults.Tint)
+internal const val LENS_DARK_KNOB: Long = 0xFFF2F2F5
 
 private const val TRACK_GROW = 1f
 private const val TRACK_ALPHA = 0.16f

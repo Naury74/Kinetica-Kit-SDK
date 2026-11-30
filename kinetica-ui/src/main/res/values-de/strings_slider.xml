@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="kinetica_ui_slider_reset">Zurücksetzen</string>
+    <string name="kinetica_ui_range_slider_thumb">%1$s, %2$s</string>
 </resources>

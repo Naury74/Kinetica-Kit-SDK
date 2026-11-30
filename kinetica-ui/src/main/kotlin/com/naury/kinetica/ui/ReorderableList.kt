@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -45,8 +46,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -55,6 +54,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+
+/** 순서를 바꾼 방법. [rememberReorderableListState]의 `onMoveFinished`가 받는다. */
+public enum class KReorderSource {
+    /** 길게 눌러 끌었다. */
+    Drag,
+
+    /** TalkBack 같은 접근성 서비스의 사용자 지정 동작으로 옮겼다. */
+    Accessibility,
+
+    /** Alt와 방향키로 옮겼다. */
+    Keyboard,
+}
 
 /**
  * `LazyColumn`이나 `LazyRow`에서 길게 눌러 끌어 순서를 바꾸는 상태. [rememberReorderableListState]로 만들고, 항목에
@@ -68,6 +79,7 @@ public class ReorderableListState internal constructor(
     private val scope: CoroutineScope,
 ) {
     internal var onMove: (Int, Int) -> Unit = { _, _ -> }
+    internal var onMoveFinished: ((Any, Int, Int, KReorderSource) -> Unit)? = null
     internal var edgePx = 0f
     internal var maxSpeedPx = 0f
 
@@ -84,6 +96,11 @@ public class ReorderableListState internal constructor(
     private var startOffset = 0
     private var dragDelta by mutableFloatStateOf(0f)
     private var autoScroll: Job? = null
+
+    // 이번 끌기에서 처음 자리와 지금 자리. 한 번이라도 자리를 바꿨을 때만 끝에서 onMoveFinished를 부른다.
+    private var dragFrom = 0
+    private var dragTo = 0
+    private var dragMoved = false
 
     // 순서를 바꾼 뒤 목록이 다시 배치되기 전에는 예전 위치로 또 바꾸지 않도록 마지막으로 본 배치를 기억한다.
     private var swappedLayout: Any? = null
@@ -105,6 +122,9 @@ public class ReorderableListState internal constructor(
         droppedKey = null
         startOffset = item.offset
         dragDelta = 0f
+        dragFrom = item.index
+        dragTo = item.index
+        dragMoved = false
         scope.launch { lift.animateTo(1f, LIFT_SPEC) }
         autoScroll = scope.launch { scrollNearEdges() }
     }
@@ -121,6 +141,10 @@ public class ReorderableListState internal constructor(
         draggingKey = null
         autoScroll?.cancel()
         droppedKey = key
+        if (dragMoved) {
+            dragMoved = false
+            onMoveFinished?.invoke(key, dragFrom, dragTo, KReorderSource.Drag)
+        }
         scope.launch {
             dropOffset.snapTo(from)
             dropOffset.animateTo(0f, DROP_SPEC)
@@ -129,8 +153,13 @@ public class ReorderableListState internal constructor(
         scope.launch { lift.animateTo(0f, LIFT_SPEC) }
     }
 
+    /** [key] 항목을 끌고 있으면 끌기를 끝낸다. 항목이 순서 바꾸기를 끄는 사이 끌던 중이었을 때 쓴다. */
+    internal fun stop(key: Any) {
+        if (draggingKey == key) end()
+    }
+
     /** [key] 항목을 [step]칸(음수면 앞으로) 옮긴다. 목록 범위를 벗어나거나 이웃이 순서를 바꿀 수 없는 항목이면 `false`다. */
-    internal fun moveBy(key: Any, step: Int): Boolean {
+    internal fun moveBy(key: Any, step: Int, source: KReorderSource): Boolean {
         val item = info(key) ?: return false
         val to = item.index + step
         if (to !in 0 until listState.layoutInfo.totalItemsCount) return false
@@ -138,6 +167,7 @@ public class ReorderableListState internal constructor(
         if (neighbor != null && neighbor.key !in keys) return false
         onMove(item.index, to)
         if (neighbor == null || to == listState.firstVisibleItemIndex) listState.requestScrollToItem(to)
+        onMoveFinished?.invoke(key, item.index, to, source)
         return true
     }
 
@@ -155,6 +185,8 @@ public class ReorderableListState internal constructor(
         }
         swappedLayout = layout
         onMove(dragged.index, target.index)
+        dragTo = target.index
+        dragMoved = true
     }
 
     /** 끄는 항목이 넘어선 가장 먼 이웃. 겹친 정도를 작은 항목 기준으로 재야 크기가 다른 항목과 바꾼 직후 되돌아가며 떨리지 않는다. */
@@ -207,12 +239,43 @@ public class ReorderableListState internal constructor(
  * ```
  */
 @Composable
-public fun rememberReorderableListState(lazyListState: LazyListState, onMove: (from: Int, to: Int) -> Unit): ReorderableListState {
+public fun rememberReorderableListState(lazyListState: LazyListState, onMove: (from: Int, to: Int) -> Unit): ReorderableListState =
+    rememberState(lazyListState, null, onMove)
+
+/**
+ * 순서를 다 바꾼 뒤 한 번 [onMoveFinished]도 부르는 [rememberReorderableListState]. 실행 취소 한 단계를 한 번의 이동으로 묶을 때 쓴다.
+ * [onMove]는 앞의 함수처럼 자리를 바꿀 때마다 불린다.
+ *
+ * [onMoveFinished]는 옮긴 항목의 key, 처음 위치, 마지막 위치, 옮긴 방법을 받는다. 위치는 [onMove]와 같은 목록 항목 위치다.
+ * 끌기는 손을 떼거나 취소될 때 한 번 부르고, 끄는 동안 자리를 한 번도 바꾸지 않았으면 부르지 않는다. 끌어서 갔다가 제자리로
+ * 돌아오면 처음과 마지막 위치가 같다. TalkBack 동작과 Alt+방향키는 한 칸 옮길 때마다 한 번 부른다.
+ *
+ * ```kotlin
+ * val reorder = rememberReorderableListState(
+ *     listState,
+ *     onMoveFinished = { _, from, to, _ -> if (from != to) undo.commit() },
+ * ) { from, to -> items.add(to, items.removeAt(from)) }
+ * ```
+ */
+@Composable
+public fun rememberReorderableListState(
+    lazyListState: LazyListState,
+    onMoveFinished: (key: Any, fromIndex: Int, toIndex: Int, source: KReorderSource) -> Unit,
+    onMove: (from: Int, to: Int) -> Unit,
+): ReorderableListState = rememberState(lazyListState, onMoveFinished, onMove)
+
+@Composable
+private fun rememberState(
+    lazyListState: LazyListState,
+    onMoveFinished: ((Any, Int, Int, KReorderSource) -> Unit)?,
+    onMove: (from: Int, to: Int) -> Unit,
+): ReorderableListState {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val state = remember(lazyListState, scope) { ReorderableListState(lazyListState, scope) }
     SideEffect {
         state.onMove = onMove
+        state.onMoveFinished = onMoveFinished
         state.edgePx = with(density) { AUTO_SCROLL_EDGE.toPx() }
         state.maxSpeedPx = with(density) { AUTO_SCROLL_SPEED.toPx() }
     }
@@ -231,9 +294,19 @@ public fun rememberReorderableListState(lazyListState: LazyListState, onMove: (f
  *
  * @param key 이 항목의 `LazyColumn`이나 `LazyRow` key와 같은 값
  * @param shape 떠오를 때 그림자의 모양
+ * @param enabled `false`면 끌 수 없고 TalkBack 동작과 Alt+방향키도 없다. 다른 항목도 이 항목과 자리를 바꾸지 않는다.
+ *   끄는 도중 `false`가 되면 그 자리에서 끌기를 끝낸다.
+ * @param accessibilityActions `false`면 이 노드에 TalkBack 이동 동작을 달지 않는다. 항목 안의 선택이나 클릭 노드에
+ *   [Modifier.kReorderableActions]로 따로 달 때 쓴다. Alt+방향키는 그대로 이 노드가 받는다.
  */
 @Composable
-public fun Modifier.reorderable(state: ReorderableListState, key: Any, shape: Shape = RoundedCornerShape(16.dp)): Modifier {
+public fun Modifier.reorderable(
+    state: ReorderableListState,
+    key: Any,
+    shape: Shape = RoundedCornerShape(16.dp),
+    enabled: Boolean = true,
+    accessibilityActions: Boolean = true,
+): Modifier {
     val haptic = kHapticFeedback()
     val horizontal by remember(state) {
         derivedStateOf { state.listState.layoutInfo.orientation == Orientation.Horizontal }
@@ -241,49 +314,18 @@ public fun Modifier.reorderable(state: ReorderableListState, key: Any, shape: Sh
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // 목록 안 offset은 읽는 방향으로 자라므로 RTL 가로 목록에서는 화면 x와 부호가 반대다.
     val axisSign = if (horizontal && rtl) -1f else 1f
-    val backLabel = stringResource(if (horizontal) R.string.kinetica_ui_move_earlier else R.string.kinetica_ui_move_up)
-    val forwardLabel = stringResource(if (horizontal) R.string.kinetica_ui_move_later else R.string.kinetica_ui_move_down)
-    DisposableEffect(state, key) {
-        state.keys += key
+    val actions = moveActions(state, key, horizontal, enabled && accessibilityActions)
+    DisposableEffect(state, key, enabled) {
+        if (enabled) state.keys += key else state.stop(key)
         onDispose { state.keys -= key }
     }
     val rootStart = remember { FloatArray(1) }
     val lifted = state.draggingKey == key || state.droppedKey == key
+    val axis = ReorderAxis(horizontal, rtl, axisSign)
     return this
         .zIndex(if (lifted) 1f else 0f)
-        .semantics {
-            customActions = listOf(
-                CustomAccessibilityAction(backLabel) { state.moveBy(key, -1) },
-                CustomAccessibilityAction(forwardLabel) { state.moveBy(key, 1) },
-            )
-        }
-        .onKeyEvent { event ->
-            val step = reorderKeyStep(event.key, horizontal, rtl)
-            event.type == KeyEventType.KeyDown && event.isAltPressed && step != 0 && state.moveBy(key, step)
-        }
-        // 항목이 자리를 바꾸면 이 노드도 옮겨 가므로, 손가락 위치를 루트 좌표로 바꿔 이동 거리를 잰다.
-        .onGloballyPositioned {
-            val root = it.positionInRoot()
-            rootStart[0] = if (horizontal) root.x else root.y
-        }
-        .pointerInput(state, key, horizontal, axisSign) {
-            var last = 0f
-            fun along(at: Offset) = (if (horizontal) at.x else at.y) + rootStart[0]
-            detectDragGesturesAfterLongPress(
-                onDragStart = { at ->
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    last = along(at)
-                    state.start(key)
-                },
-                onDragEnd = state::end,
-                onDragCancel = state::end,
-            ) { change, _ ->
-                change.consume()
-                val now = along(change.position)
-                state.drag((now - last) * axisSign)
-                last = now
-            }
-        }
+        .kCustomActions(actions)
+        .then(if (enabled) Modifier.reorderInput(state, key, axis, haptic, rootStart) else Modifier)
         .graphicsLayer {
             val level = state.liftOf(key)
             val offset = state.offsetOf(key) * axisSign
@@ -293,6 +335,95 @@ public fun Modifier.reorderable(state: ReorderableListState, key: Any, shape: Sh
             shadowElevation = LIFT_SHADOW.toPx() * level
             this.shape = shape
         }
+}
+
+/** 목록 방향. [sign]은 목록 안 offset을 화면 좌표로 바꾸는 부호다. */
+private class ReorderAxis(val horizontal: Boolean, val rtl: Boolean, val sign: Float)
+
+/** Alt+방향키와 길게 눌러 끌기. [rootStart]에는 이 노드의 루트 좌표 시작 위치를 담는다. */
+private fun Modifier.reorderInput(
+    state: ReorderableListState,
+    key: Any,
+    axis: ReorderAxis,
+    haptic: HapticFeedback,
+    rootStart: FloatArray,
+): Modifier = this
+    .onKeyEvent { event ->
+        val step = reorderKeyStep(event.key, axis.horizontal, axis.rtl)
+        event.type == KeyEventType.KeyDown && event.isAltPressed && step != 0 &&
+            state.moveBy(key, step, KReorderSource.Keyboard)
+    }
+    // 항목이 자리를 바꾸면 이 노드도 옮겨 가므로, 손가락 위치를 루트 좌표로 바꿔 이동 거리를 잰다.
+    .onGloballyPositioned {
+        val root = it.positionInRoot()
+        rootStart[0] = if (axis.horizontal) root.x else root.y
+    }
+    .pointerInput(state, key, axis.horizontal, axis.sign) {
+        var last = 0f
+        fun along(at: Offset) = (if (axis.horizontal) at.x else at.y) + rootStart[0]
+        detectDragGesturesAfterLongPress(
+            onDragStart = { at ->
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                last = along(at)
+                state.start(key)
+            },
+            onDragEnd = state::end,
+            onDragCancel = state::end,
+        ) { change, _ ->
+            change.consume()
+            val now = along(change.position)
+            state.drag((now - last) * axis.sign)
+            last = now
+        }
+    }
+
+/** 1.0.0-alpha07까지의 시그니처. 컴파일된 호출자를 위해 남긴다. */
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun Modifier.reorderable(state: ReorderableListState, key: Any, shape: Shape = RoundedCornerShape(16.dp)): Modifier =
+    reorderable(state, key, shape, enabled = true, accessibilityActions = true)
+
+/**
+ * [key] 항목의 TalkBack 이동 동작을 이 노드에 단다. 세로 목록은 '위로 이동'과 '아래로 이동'이고, 가로 목록은 '앞으로 옮기기'와
+ * '뒤로 옮기기'다. 항목 루트의 [Modifier.reorderable]이나 [ReorderableItem]에서는 동작을 끄고, 항목 안의 선택이나 클릭 노드에
+ * 이 수정자를 걸면 TalkBack이 한 노드에서 고르기와 옮기기를 함께 제공한다. 한 노드에 사용자 지정 동작을 두 번 따로 달면 뒤의 것만
+ * 남으므로, 그 노드의 다른 동작은 [extraActions]로 함께 넘긴다. 이동 동작이 앞에 오고, 합친 목록은
+ * [KAccessibilityActions.MAX_PER_NODE]개까지만 쓴다.
+ *
+ * ```kotlin
+ * ReorderableItem(reorder, photo.id, contentActions = true) {
+ *     PhotoTile(photo, Modifier.selectable(selected, onClick = toggle).kReorderableActions(reorder, photo.id))
+ * }
+ * ```
+ *
+ * @param key 이 항목의 `LazyColumn`이나 `LazyRow` key와 같은 값. 같은 항목에 [Modifier.reorderable]이 있어야 옮길 수 있다.
+ * @param enabled `false`면 이동 동작은 빼고 [extraActions]만 단다.
+ * @param extraActions 이 노드에 함께 달 다른 사용자 지정 동작
+ */
+@Composable
+public fun Modifier.kReorderableActions(
+    state: ReorderableListState,
+    key: Any,
+    enabled: Boolean = true,
+    extraActions: List<CustomAccessibilityAction> = emptyList(),
+): Modifier {
+    val horizontal by remember(state) {
+        derivedStateOf { state.listState.layoutInfo.orientation == Orientation.Horizontal }
+    }
+    return kCustomActions(moveActions(state, key, horizontal, enabled) + extraActions)
+}
+
+@Composable
+private fun moveActions(state: ReorderableListState, key: Any, horizontal: Boolean, enabled: Boolean): List<CustomAccessibilityAction> {
+    val backLabel = stringResource(if (horizontal) R.string.kinetica_ui_move_earlier else R.string.kinetica_ui_move_up)
+    val forwardLabel = stringResource(if (horizontal) R.string.kinetica_ui_move_later else R.string.kinetica_ui_move_down)
+    val actions = remember(state, key, backLabel, forwardLabel) {
+        listOf(
+            CustomAccessibilityAction(backLabel) { state.moveBy(key, -1, KReorderSource.Accessibility) },
+            CustomAccessibilityAction(forwardLabel) { state.moveBy(key, 1, KReorderSource.Accessibility) },
+        )
+    }
+    return if (enabled) actions else emptyList()
 }
 
 /** 순서 바꾸기 방향키(Alt와 함께)를 옮길 칸 수로 바꾼다. 가로 목록은 RTL에서 왼쪽이 뒤다. 목록 방향과 맞지 않는 키면 0이다. */
@@ -314,7 +445,31 @@ private fun reorderKeyStep(key: Key, horizontal: Boolean, rtl: Boolean): Int = w
  * ```
  *
  * @param key 이 항목의 `LazyColumn`이나 `LazyRow` key와 같은 값
+ * @param enabled `false`면 끌 수 없고 TalkBack 동작과 Alt+방향키도 없다. [Modifier.reorderable]의 `enabled`와 같다.
+ * @param contentActions `true`면 바깥 상자에 TalkBack 이동 동작을 달지 않는다. [content] 안의 선택이나 클릭 노드에
+ *   [Modifier.kReorderableActions]를 걸어 한 노드에서 고르기와 옮기기를 함께 제공할 때 쓴다.
  */
+@Composable
+public fun LazyItemScope.ReorderableItem(
+    state: ReorderableListState,
+    key: Any,
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(16.dp),
+    enabled: Boolean = true,
+    contentActions: Boolean = false,
+    content: @Composable (isDragging: Boolean) -> Unit,
+) {
+    val dragging = state.draggingKey == key
+    val held = dragging || state.droppedKey == key
+    Box(
+        modifier
+            .animateItem(placementSpec = if (held) null else PLACEMENT_SPEC)
+            .reorderable(state, key, shape, enabled, accessibilityActions = !contentActions),
+    ) { content(dragging) }
+}
+
+/** 1.0.0-alpha07까지의 시그니처. 컴파일된 호출자를 위해 남긴다. */
+@Deprecated("바이너리 호환용", level = DeprecationLevel.HIDDEN)
 @Composable
 public fun LazyItemScope.ReorderableItem(
     state: ReorderableListState,
@@ -323,13 +478,7 @@ public fun LazyItemScope.ReorderableItem(
     shape: Shape = RoundedCornerShape(16.dp),
     content: @Composable (isDragging: Boolean) -> Unit,
 ) {
-    val dragging = state.draggingKey == key
-    val held = dragging || state.droppedKey == key
-    Box(
-        modifier
-            .animateItem(placementSpec = if (held) null else PLACEMENT_SPEC)
-            .reorderable(state, key, shape),
-    ) { content(dragging) }
+    ReorderableItem(state, key, modifier, shape, enabled = true, contentActions = false, content = content)
 }
 
 private val PLACEMENT_SPEC = spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold)
