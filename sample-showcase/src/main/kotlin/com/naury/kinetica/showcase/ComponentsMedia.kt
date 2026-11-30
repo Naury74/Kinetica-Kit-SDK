@@ -55,7 +55,7 @@ import com.naury.kinetica.ui.rememberKImageViewerState
 
 private const val DEMO_SOURCE = "ComponentsMedia.kt"
 
-/** 미디어 탭: 사진 뷰어, 전후 비교, 자르기·스캐너·탐색 막대, 편집기 도구 줄, 온보딩, 빈 화면. [onOnboarding]은 온보딩을 전체 화면으로 다시 띄운다. */
+/** 미디어 탭: 사진 뷰어, 사진 고르기 격자와 필름 줄, 전후 비교, 자르기·스캐너·탐색 막대, 레이어 편집, 편집기 도구 줄, 온보딩, 빈 화면. [onOnboarding]은 온보딩을 전체 화면으로 다시 띄운다. */
 @Composable
 internal fun MediaTab(padding: PaddingValues, connection: NestedScrollConnection, onOnboarding: () -> Unit) {
     val viewer = rememberKImageViewerState()
@@ -63,6 +63,7 @@ internal fun MediaTab(padding: PaddingValues, connection: NestedScrollConnection
     ComponentTabList(padding, connection) {
         item { PhotoGridCard(viewer, photos) }
         item { PhotoPickerCard() }
+        mediaPickerDemos()
         item { CompareCard() }
         mediaEditDemos()
         layerEditDemos()
