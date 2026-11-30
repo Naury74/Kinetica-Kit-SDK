@@ -1,5 +1,8 @@
 package com.naury.kinetica.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -43,6 +46,7 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -75,6 +79,33 @@ public enum class KHoldRecordPhase {
     Locked,
 }
 
+/** 누른 채 녹음하는 동안 터치를 빼앗겼을 때 [KHoldToRecordButton]이 할 일. */
+public enum class KHoldInterruption {
+    /** 녹음을 버리고 onCancel에 [KHoldCancelReason.Interrupted]를 넘긴다. */
+    Cancel,
+
+    /** 손가락을 뗀 것처럼 그때까지 녹음한 것을 onSend로 보낸다. */
+    Send,
+}
+
+/** [KHoldToRecordButton]이 녹음을 버린 까닭. onCancel이 받는다. */
+public enum class KHoldCancelReason {
+    /** 사용자가 시작 쪽으로 밀어 취소했다. */
+    Slide,
+
+    /** 시스템 제스처, 알림 창, 다른 창이 가린 화면, 부모 스크롤 같은 것이 터치를 가져갔다. */
+    Interrupted,
+
+    /** 녹음 중에 버튼이 화면에서 빠졌거나 enabled가 false가 되었다. */
+    Removed,
+
+    /** 회전 같은 설정 변경으로 액티비티를 다시 만드느라 버튼이 빠졌다. 액티비티를 찾을 수 없으면 [Removed]로 넘어간다. */
+    ConfigurationChange,
+
+    /** TalkBack이나 키보드의 취소 동작, 또는 호스트가 [KHoldToRecordState.cancel]을 불렀다. */
+    Action,
+}
+
 /**
  * [KHoldToRecordButton]의 녹음 단계와 시간, 손가락이 민 정도. 실제 녹음은 하지 않고 단계가 바뀔 때 버튼에 넘긴 콜백만 부른다.
  * 호스트 화면의 취소 버튼이나 보내기 버튼은 [cancel]과 [send]를 부른다. 메인 스레드에서 쓴다.
@@ -92,6 +123,8 @@ public class KHoldToRecordState internal constructor(private val clock: () -> Lo
 
     private var startedAt = 0L
     internal var callbacks: HoldCallbacks = HoldCallbacks.None
+    internal var interruption: KHoldInterruption = KHoldInterruption.Cancel
+    internal var changingConfigurations: () -> Boolean = { false }
 
     // 손가락이 시작 쪽과 위쪽으로 민 거리(px). 그리기 단계에서만 읽는다.
     internal val slide = SettleOffset()
@@ -108,11 +141,12 @@ public class KHoldToRecordState internal constructor(private val clock: () -> Lo
     /** 잠금 쪽으로 민 몫(0..1). 1이 되면 잠근다. 누른 채 녹음 중이 아니면 0. 그리기 단계에서 읽는다. */
     public fun lockProgress(): Float = if (phase == KHoldRecordPhase.Holding) (lift.value / lockDistance).coerceIn(0f, 1f) else 0f
 
+    /** 호스트의 onStart가 false를 돌려주면 녹음에 들어가지 않고 Idle에 남는다. */
     internal fun start(): Boolean {
         if (phase != KHoldRecordPhase.Idle) return false
+        if (!callbacks.onStart()) return false
         startedAt = clock()
         phase = KHoldRecordPhase.Holding
-        callbacks.onStart()
         return true
     }
 
@@ -122,11 +156,30 @@ public class KHoldToRecordState internal constructor(private val clock: () -> Lo
         callbacks.onLock()
     }
 
-    /** 녹음을 버린다. 녹음 중이 아니면 아무것도 하지 않는다. 버튼의 onCancel을 부른다. */
+    /** 녹음을 버린다. 녹음 중이 아니면 아무것도 하지 않는다. 버튼의 onCancel에 [KHoldCancelReason.Action]을 넘긴다. */
     public fun cancel() {
+        cancel(KHoldCancelReason.Action)
+    }
+
+    internal fun cancel(reason: KHoldCancelReason) {
         if (!isActive) return
         phase = KHoldRecordPhase.Idle
-        callbacks.onCancel()
+        callbacks.onCancel(reason)
+    }
+
+    /** 버튼이 빠질 때. 설정 변경 중이면 그 까닭을 따로 알린다. */
+    internal fun remove() {
+        cancel(if (changingConfigurations()) KHoldCancelReason.ConfigurationChange else KHoldCancelReason.Removed)
+    }
+
+    /** 누른 채 녹음하다 터치를 빼앗겼을 때. 설정 변경 중이면 보내지 않고 그 까닭으로 버린다. */
+    internal fun interrupt() {
+        if (!isActive) return
+        when {
+            changingConfigurations() -> cancel(KHoldCancelReason.ConfigurationChange)
+            interruption == KHoldInterruption.Send -> send()
+            else -> cancel(KHoldCancelReason.Interrupted)
+        }
     }
 
     /** 녹음을 끝내고 보낸다. 녹음 중이 아니면 아무것도 하지 않는다. 버튼의 onSend에 흐른 시간(ms)을 넘긴다. */
@@ -139,9 +192,14 @@ public class KHoldToRecordState internal constructor(private val clock: () -> Lo
 }
 
 /** 버튼이 넘긴 콜백 묶음. */
-internal class HoldCallbacks(val onStart: () -> Unit, val onLock: () -> Unit, val onCancel: () -> Unit, val onSend: (Long) -> Unit) {
+internal class HoldCallbacks(
+    val onStart: () -> Boolean,
+    val onLock: () -> Unit,
+    val onCancel: (KHoldCancelReason) -> Unit,
+    val onSend: (Long) -> Unit,
+) {
     companion object {
-        val None = HoldCallbacks({}, {}, {}, {})
+        val None = HoldCallbacks({ true }, {}, {}, {})
     }
 }
 
@@ -153,7 +211,11 @@ public fun rememberKHoldToRecordState(): KHoldToRecordState = remember { KHoldTo
  * 누르고 있는 동안 녹음하는 버튼(무전기식). 누르자마자 녹음을 시작하고, 떼면 보낸다. 누른 채 위로 밀면 잠가서 손을 떼도 이어 녹음하고,
  * 잠긴 뒤 버튼을 다시 누르면 보낸다. 시작 쪽으로 밀면 취소한다. RTL에서는 오른쪽이 시작 쪽이다. 잠그거나 취소한 뒤에는 같은 손가락을
  * 계속 대고 있어도 다시 녹음하지 않고, 모든 손가락을 뗀 다음 누르기부터 받는다. 부모가 스크롤로 터치를 가져가거나 시스템이 제스처를
- * 가져가면 취소로 본다.
+ * 가져가면 [interruption]에 따라 버리거나 보낸다.
+ *
+ * 녹음 중에 회전 같은 설정 변경이 일어나면 버튼이 화면에서 빠지므로 녹음을 버리고 onCancel에 [KHoldCancelReason.ConfigurationChange]를
+ * 넘긴다. 이때는 [interruption]이 [KHoldInterruption.Send]여도 보내지 않으니, 녹음을 살리려면 호스트가 이 까닭을 보고 직접 마무리한다.
+ * 버튼이 액티비티를 찾지 못하는 곳에 있으면 같은 경우가 [KHoldCancelReason.Removed]로 온다.
  *
  * 누르는 동안 버튼 위에 잠금 레일이, 시작 쪽에 '밀어서 취소' 안내가 나온다. 둘 다 버튼 크기 밖에 그리므로 위쪽과 시작 쪽에 자리를 둔다.
  * [level]은 그리기 단계에서만 읽어 소리 크기만큼 버튼 둘레를 부풀린다. '애니메이션 삭제' 설정에서는 둘레가 부풀지 않는다.
@@ -165,42 +227,54 @@ public fun rememberKHoldToRecordState(): KHoldToRecordState = remember { KHoldTo
  * ```kotlin
  * val hold = rememberKHoldToRecordState()
  * KHoldToRecordButton(
- *     onStart = mic::start,
+ *     onStart = mic::tryStart,
  *     onSend = { ms -> mic.finish(ms) },
- *     onCancel = mic::discard,
+ *     onCancel = { reason -> if (reason == KHoldCancelReason.ConfigurationChange) mic.keepForRestore() else mic.discard() },
+ *     interruption = KHoldInterruption.Send,
  *     level = mic::level,
  *     state = hold,
  * )
  * ```
  *
- * @param onStart 녹음을 시작할 때
+ * @param onStart 녹음을 시작하려 할 때. 권한이 없거나 마이크를 쓸 수 없어 시작하지 못했으면 false를 돌려준다. 그러면 녹음 단계로
+ * 들어가지 않고 진동도 없으며, 그 누르기는 손가락을 뗄 때까지 아무것도 하지 않는다.
  * @param onSend 녹음을 끝내고 보낼 때. 녹음 시간(ms)을 받는다.
  * @param onLock 위로 밀어 잠갔을 때. TalkBack이나 키보드로 시작하면 [onStart] 바로 뒤에 부른다.
- * @param onCancel 시작 쪽으로 밀었거나, 터치를 빼앗겼거나, [KHoldToRecordState.cancel]을 불렀을 때. 녹음 중에 버튼이 화면에서 빠지거나
- * [enabled]가 false가 되어도 부른다.
+ * @param onCancel 녹음을 버렸을 때. 까닭은 [KHoldCancelReason]으로 받는다.
+ * @param interruption 누른 채 녹음하다 터치를 빼앗겼을 때 할 일. 잠긴 녹음은 손가락을 따라가지 않으므로 영향을 받지 않는다.
  * @param level 지금 소리 크기(0..1). 범위를 넘으면 잘라 쓴다.
  * @param label TalkBack 이름. null이면 '녹음'이다.
  * @param accent 녹음 중 버튼 색. 지정하지 않으면 테마 강조색이다.
  */
 @Composable
 public fun KHoldToRecordButton(
-    onStart: () -> Unit,
+    onStart: () -> Boolean,
     onSend: (durationMillis: Long) -> Unit,
     modifier: Modifier = Modifier,
     onLock: () -> Unit = {},
-    onCancel: () -> Unit = {},
+    onCancel: (reason: KHoldCancelReason) -> Unit = {},
     level: () -> Float = { 0f },
     state: KHoldToRecordState = rememberKHoldToRecordState(),
     enabled: Boolean = true,
     label: String? = null,
     surface: SurfaceStyle = KineticaTheme.surface,
     accent: Color = Color.Unspecified,
+    interruption: KHoldInterruption = KHoldInterruption.Cancel,
 ) {
     val callbacks = HoldCallbacks(onStart, onLock, onCancel, onSend)
-    SideEffect { state.callbacks = callbacks }
-    DisposableEffect(state) { onDispose { state.cancel() } }
+    val context = LocalContext.current
+    SideEffect {
+        state.callbacks = callbacks
+        state.interruption = interruption
+    }
+    DisposableEffect(state, context) {
+        // 회전으로 다시 만들 때도 버튼이 빠지는 시점에는 isChangingConfigurations가 이미 true다.
+        val activity = context.findActivity()
+        state.changingConfigurations = { activity?.isChangingConfigurations == true }
+        onDispose { state.remove() }
+    }
     // 꺼지면 누르기 수정자가 빠져 손가락 추적이 끊기므로, 남은 녹음은 여기서 버린다.
-    if (!enabled) SideEffect { state.cancel() }
+    if (!enabled) SideEffect { state.cancel(KHoldCancelReason.Removed) }
     val density = LocalDensity.current
     state.cancelDistance = with(density) { HOLD_CANCEL_DISTANCE.toPx() }
     state.lockDistance = with(density) { HOLD_LOCK_DISTANCE.toPx() }
@@ -340,7 +414,7 @@ private fun holdActions(state: KHoldToRecordState, labels: HoldLabels, phase: KH
         true
     }
     val send = action(labels.stopSend, state::send)
-    val cancel = action(labels.cancel, state::cancel)
+    val cancel = action(labels.cancel) { state.cancel(KHoldCancelReason.Action) }
     return when (phase) {
         KHoldRecordPhase.Idle -> listOf(action(labels.start) { state.toggle() })
         KHoldRecordPhase.Holding -> listOf(action(labels.lock, state::lock), send, cancel)
@@ -422,7 +496,7 @@ private suspend fun AwaitPointerEventScope.trackHold(
     while (change != null && change.pressed) {
         // 앞 단계(Initial)에서 부모가 먼저 소비했으면 터치를 빼앗긴 것이다.
         if (!decided && change.isConsumed) {
-            state.cancel()
+            state.interrupt()
             decided = true
         }
         change.consume()
@@ -432,7 +506,7 @@ private suspend fun AwaitPointerEventScope.trackHold(
     if (decided || state.phase != KHoldRecordPhase.Holding) return
     // 부모가 터치를 가로채거나 시스템이 제스처를 가져가면 Compose는 이미 소비된 놓기 사건을 보낸다. 손가락을 뗀 것이 아니므로 버린다.
     if (change == null || change.isConsumed) {
-        state.cancel()
+        state.interrupt()
     } else {
         change.consume()
         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -450,7 +524,7 @@ private fun followHold(state: KHoldToRecordState, moved: Offset, rtl: Boolean, h
     return when {
         state.slide.value >= state.cancelDistance -> {
             haptic.performHapticFeedback(HapticFeedbackType.Reject)
-            state.cancel()
+            state.cancel(KHoldCancelReason.Slide)
             true
         }
 
@@ -462,6 +536,12 @@ private fun followHold(state: KHoldToRecordState, moved: Offset, rtl: Boolean, h
 
         else -> false
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 private val HOLD_SIZE = 56.dp

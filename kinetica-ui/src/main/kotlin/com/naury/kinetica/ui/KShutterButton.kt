@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
@@ -58,6 +59,9 @@ public enum class KShutterPhase {
 
     /** 찍는 중이다. 누르기를 받지 않는다. */
     Capturing,
+
+    /** 찍은 것을 다듬는 중이다. 문서를 펴거나 저장하는 동안처럼 셔터는 끝났지만 아직 다음 촬영을 받지 않는다. 누르기를 받지 않는다. */
+    Processing,
 
     /** 누를 수 없다. */
     Disabled,
@@ -141,14 +145,15 @@ public fun rememberKShutterCountdown(onFinish: () -> Unit): KShutterCountdownSta
 
 /**
  * 카메라 셔터 버튼. 바깥 링 안에 둥근 판이 있고, 누르면 판이 살짝 줄어든다. [KShutterPhase.Countdown]이면 링에 [progress]만큼 진행 호를
- * 그려 자동 촬영까지 남은 몫을 보이고, [KShutterPhase.Capturing]이면 판을 줄이고 링에 도는 호를 그린다. '애니메이션 삭제' 설정에서는
- * 눌림이 바로 바뀌고 호가 돌지 않는다. 기본 크기는 72dp이고 [modifier]의 크기가 우선한다. 카메라 미리보기 위에 올리는 것을 생각해
+ * 그려 자동 촬영까지 남은 몫을 보이고, [KShutterPhase.Capturing]이면 판을 줄이고 링에 도는 호를 그린다. [KShutterPhase.Processing]이면
+ * 판을 더 작고 흐리게 하고 링에 늘었다 줄었다 하며 도는 호를 그린다. '애니메이션 삭제' 설정에서는 눌림이 바로 바뀌고 호가 돌지 않는다. 기본 크기는 72dp이고 [modifier]의 크기가 우선한다. 카메라 미리보기 위에 올리는 것을 생각해
  * 기본 색은 흰색이다.
  *
  * 진행은 그리기 단계에서만 읽는다. 카운트다운을 직접 재지 않으려면 [rememberKShutterCountdown]을 쓴다.
  *
  * TalkBack에는 [label]을 이름으로 내보낸다. 카운트다운 중에는 진행 범위와 함께 '자동 촬영 3초 전' 같은 상태를 알린다(정중한 live region).
  * 알림은 남은 초가 바뀔 때만, [remainingMillis]가 없으면 진행이 25%씩 넘어갈 때만 바꾸고, 그래도 1초에 한 번을 넘지 않는다.
+ * 찍는 중에는 '촬영 중', 다듬는 중에는 '처리 중'으로 읽으며, [stateDescription]을 주면 어느 단계에서든 그 문구로 바꿔 읽는다.
  *
  * ```kotlin
  * val countdown = rememberKShutterCountdown(onFinish = camera::capture)
@@ -164,13 +169,15 @@ public fun rememberKShutterCountdown(onFinish: () -> Unit): KShutterCountdownSta
  * )
  * ```
  *
- * @param onClick 누를 때. [KShutterPhase.Capturing]과 [KShutterPhase.Disabled]에서는 부르지 않는다.
+ * @param onClick 누를 때. [KShutterPhase.Capturing], [KShutterPhase.Processing], [KShutterPhase.Disabled]에서는 부르지 않는다.
  * @param phase 지금 단계
  * @param progress 자동 촬영까지 찬 몫(0..1). 범위를 넘으면 잘라 쓴다. [KShutterPhase.Countdown]에서만 그린다.
  * @param remainingMillis 자동 촬영까지 남은 시간(ms). 주면 TalkBack이 남은 초를 알리고, null이면 진행 백분율을 알린다.
  * @param label TalkBack 이름. null이면 '사진 찍기'다.
  * @param color 링과 판의 색
  * @param progressColor 진행 호 색. 지정하지 않으면 테마 강조색이다.
+ * @param stateDescription TalkBack이 읽을 상태 문구. null이면 단계에 맞는 기본 문구를 쓴다. 카운트다운 중에 주면 진행 범위와 live region은
+ * 그대로 두고 문구만 바꾸므로, 문구가 바뀔 때만 다시 알린다.
  */
 @Composable
 public fun KShutterButton(
@@ -182,6 +189,7 @@ public fun KShutterButton(
     label: String? = null,
     color: Color = Color.White,
     progressColor: Color = Color.Unspecified,
+    stateDescription: String? = null,
 ) {
     val arc = if (progressColor.isSpecified) progressColor else KineticaTheme.colors.accent
     val still = reducedMotion()
@@ -191,13 +199,15 @@ public fun KShutterButton(
     val squeeze = remember { Animatable(1f) }
     val target = when {
         phase == KShutterPhase.Capturing -> CAPTURE_SCALE
+        phase == KShutterPhase.Processing -> PROCESS_SCALE
         pressed && pressable -> PRESS_SCALE
         else -> 1f
     }
     LaunchedEffect(target, still) {
         if (still) squeeze.snapTo(target) else squeeze.animateTo(target, spring(PRESS_DAMPING, Spring.StiffnessMedium))
     }
-    val clock = rememberLoopClock(running = phase == KShutterPhase.Capturing && !still)
+    val spinning = phase == KShutterPhase.Capturing || phase == KShutterPhase.Processing
+    val clock = rememberLoopClock(running = spinning && !still)
     val haptic = kHapticFeedback()
     val latestClick by rememberUpdatedState(onClick)
     val click = remember(haptic) {
@@ -213,7 +223,7 @@ public fun KShutterButton(
             .size(SHUTTER_SIZE)
             .loopVisibility(clock)
             // 이름과 누르기 동작은 호스트가 넘긴 수정자와 같은 노드에 둔다. clickable이 내보내는 동작은 지우고 단계에 맞게 다시 단다.
-            .shutterSemantics(phase, label, announce, if (pressable) click else null)
+            .shutterSemantics(phase, label, stateDescription, announce, if (pressable) click else null)
             .clickable(interaction, indication = null, enabled = pressable, role = Role.Button, onClick = click)
             .graphicsLayer { alpha = if (phase == KShutterPhase.Disabled) DISABLED_ALPHA else 1f }
             .drawBehind { drawShutter(phase, look, progress, clock, squeeze.value) },
@@ -227,11 +237,13 @@ private class ShutterLook(val color: Color, val arc: Color, val still: Boolean)
 private fun Modifier.shutterSemantics(
     phase: KShutterPhase,
     label: String?,
+    override: String?,
     announce: ShutterAnnouncement?,
     click: (() -> Unit)?,
 ): Modifier {
     val name = label ?: stringResource(R.string.kinetica_ui_shutter)
     val capturing = stringResource(R.string.kinetica_ui_shutter_capturing)
+    val processing = stringResource(R.string.kinetica_ui_shutter_processing)
     return clearAndSetSemantics {
         role = Role.Button
         contentDescription = name
@@ -244,10 +256,13 @@ private fun Modifier.shutterSemantics(
 
             KShutterPhase.Capturing -> stateDescription = capturing
 
+            KShutterPhase.Processing -> stateDescription = processing
+
             KShutterPhase.Disabled -> disabled()
 
             KShutterPhase.Idle -> Unit
         }
+        if (override != null) stateDescription = override
         if (click != null) {
             onClick {
                 click()
@@ -260,7 +275,7 @@ private fun Modifier.shutterSemantics(
 private fun DrawScope.drawShutter(phase: KShutterPhase, look: ShutterLook, progress: () -> Float, clock: LoopClock, squeeze: Float) {
     val ring = size.minDimension * RING_FRACTION
     val outer = size.minDimension / 2f - ring / 2f
-    val busy = phase == KShutterPhase.Countdown || phase == KShutterPhase.Capturing
+    val busy = phase != KShutterPhase.Idle && phase != KShutterPhase.Disabled
     val color = look.color
     drawCircle(color.copy(alpha = color.alpha * if (busy) TRACK_ALPHA else 1f), outer, style = Stroke(ring))
     val box = Size(outer * 2f, outer * 2f)
@@ -274,7 +289,16 @@ private fun DrawScope.drawShutter(phase: KShutterPhase, look: ShutterLook, progr
         val turn = if (look.still) 0f else clock.seconds * FULL_TURN
         drawArc(look.arc, turn + TOP_ANGLE, SPIN_SWEEP, false, topLeft, box, style = stroke)
     }
-    drawCircle(color, (size.minDimension / 2f - ring - size.minDimension * GAP_FRACTION) * squeeze)
+    val plate = (size.minDimension / 2f - ring - size.minDimension * GAP_FRACTION) * squeeze
+    if (phase == KShutterPhase.Processing) {
+        // 찍는 중과 구별되게 호가 늘었다 줄었다 하며 더 천천히 돈다.
+        val t = if (look.still) 0f else clock.seconds
+        val sweep = PROCESS_MIN_SWEEP + (PROCESS_MAX_SWEEP - PROCESS_MIN_SWEEP) * (1f - cos(t * PROCESS_BREATH)) / 2f
+        drawArc(look.arc, t * PROCESS_TURN + TOP_ANGLE, sweep, false, topLeft, box, style = stroke)
+        drawCircle(color.copy(alpha = color.alpha * PROCESS_PLATE_ALPHA), plate)
+        return
+    }
+    drawCircle(color, plate)
 }
 
 /** TalkBack에 알릴 카운트다운 상태. */
@@ -332,6 +356,12 @@ private const val PRESS_DAMPING = 0.6f
 private const val FULL_TURN = 360f
 private const val TOP_ANGLE = -90f
 private const val SPIN_SWEEP = 90f
+private const val PROCESS_SCALE = 0.6f
+private const val PROCESS_PLATE_ALPHA = 0.5f
+private const val PROCESS_MIN_SWEEP = 30f
+private const val PROCESS_MAX_SWEEP = 270f
+private const val PROCESS_TURN = 240f
+private const val PROCESS_BREATH = 3f
 private const val PERCENT_STEPS = 4
 private const val PERCENT = 100f
 private const val MILLIS_PER_SECOND = 1_000L

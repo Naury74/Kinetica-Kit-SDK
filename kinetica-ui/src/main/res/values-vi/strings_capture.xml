@@ -3,8 +3,10 @@
     <string name="kinetica_ui_shutter">Chụp ảnh</string>
     <string name="kinetica_ui_shutter_ready">Chụp tự động đã sẵn sàng %d%%</string>
     <string name="kinetica_ui_shutter_capturing">Đang chụp</string>
+    <string name="kinetica_ui_shutter_processing">Đang xử lý</string>
     <string name="kinetica_ui_record">Ghi âm</string>
     <string name="kinetica_ui_record_off">Không ghi âm</string>
+    <string name="kinetica_ui_record_paused">Đã tạm dừng</string>
     <string name="kinetica_ui_record_locked">Đang ghi âm, đã khóa</string>
     <string name="kinetica_ui_record_stop_send">Dừng và gửi</string>
     <string name="kinetica_ui_record_lock">Khóa ghi âm</string>

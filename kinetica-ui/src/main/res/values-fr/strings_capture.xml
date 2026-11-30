@@ -3,8 +3,10 @@
     <string name="kinetica_ui_shutter">Prendre une photo</string>
     <string name="kinetica_ui_shutter_ready">Capture automatique prête à %d%%</string>
     <string name="kinetica_ui_shutter_capturing">Capture en cours</string>
+    <string name="kinetica_ui_shutter_processing">Traitement en cours</string>
     <string name="kinetica_ui_record">Enregistrer</string>
     <string name="kinetica_ui_record_off">Pas d’enregistrement</string>
+    <string name="kinetica_ui_record_paused">En pause</string>
     <string name="kinetica_ui_record_locked">Enregistrement verrouillé</string>
     <string name="kinetica_ui_record_stop_send">Arrêter et envoyer</string>
     <string name="kinetica_ui_record_lock">Verrouiller l’enregistrement</string>

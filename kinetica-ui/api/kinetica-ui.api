@@ -2131,6 +2131,25 @@ public final class com/naury/kinetica/ui/KHeatmapKt {
 	public static final fun KHeatmap-zadm560 (Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/util/List;Ljava/util/List;Ljava/util/List;FZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/naury/kinetica/ui/KHoldCancelReason : java/lang/Enum {
+	public static final field Action Lcom/naury/kinetica/ui/KHoldCancelReason;
+	public static final field ConfigurationChange Lcom/naury/kinetica/ui/KHoldCancelReason;
+	public static final field Interrupted Lcom/naury/kinetica/ui/KHoldCancelReason;
+	public static final field Removed Lcom/naury/kinetica/ui/KHoldCancelReason;
+	public static final field Slide Lcom/naury/kinetica/ui/KHoldCancelReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KHoldCancelReason;
+	public static fun values ()[Lcom/naury/kinetica/ui/KHoldCancelReason;
+}
+
+public final class com/naury/kinetica/ui/KHoldInterruption : java/lang/Enum {
+	public static final field Cancel Lcom/naury/kinetica/ui/KHoldInterruption;
+	public static final field Send Lcom/naury/kinetica/ui/KHoldInterruption;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KHoldInterruption;
+	public static fun values ()[Lcom/naury/kinetica/ui/KHoldInterruption;
+}
+
 public final class com/naury/kinetica/ui/KHoldRecordPhase : java/lang/Enum {
 	public static final field Holding Lcom/naury/kinetica/ui/KHoldRecordPhase;
 	public static final field Idle Lcom/naury/kinetica/ui/KHoldRecordPhase;
@@ -2141,7 +2160,7 @@ public final class com/naury/kinetica/ui/KHoldRecordPhase : java/lang/Enum {
 }
 
 public final class com/naury/kinetica/ui/KHoldToRecordButtonKt {
-	public static final fun KHoldToRecordButton-GZm5OLo (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/naury/kinetica/ui/KHoldToRecordState;ZLjava/lang/String;Lcom/naury/kinetica/ui/SurfaceStyle;JLandroidx/compose/runtime/Composer;III)V
+	public static final fun KHoldToRecordButton-ygcbOzY (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lcom/naury/kinetica/ui/KHoldToRecordState;ZLjava/lang/String;Lcom/naury/kinetica/ui/SurfaceStyle;JLcom/naury/kinetica/ui/KHoldInterruption;Landroidx/compose/runtime/Composer;III)V
 	public static final fun rememberKHoldToRecordState (Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/KHoldToRecordState;
 }
 
@@ -3269,7 +3288,7 @@ public final class com/naury/kinetica/ui/KPermissionPromptDefaults {
 }
 
 public final class com/naury/kinetica/ui/KPermissionPromptKt {
-	public static final fun KPermissionPrompt (Lcom/naury/kinetica/ui/KPermissionStatus;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Lcom/naury/kinetica/ui/SurfaceStyle;Landroidx/compose/runtime/Composer;III)V
+	public static final fun KPermissionPrompt (Lcom/naury/kinetica/ui/KPermissionStatus;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Lcom/naury/kinetica/ui/SurfaceStyle;ZLandroidx/compose/runtime/Composer;III)V
 	public static final fun kAppSettingsIntent (Ljava/lang/String;)Landroid/content/Intent;
 	public static final fun kOpenAppSettings (Landroid/content/Context;)Z
 }
@@ -3562,7 +3581,7 @@ public final class com/naury/kinetica/ui/KReactionState$Companion {
 }
 
 public final class com/naury/kinetica/ui/KRecordButtonKt {
-	public static final fun KRecordButton-VRxQTpk (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ZLjava/lang/String;Lcom/naury/kinetica/ui/SurfaceStyle;JLandroidx/compose/runtime/Composer;II)V
+	public static final fun KRecordButton-FItCLgY (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ZLjava/lang/String;Lcom/naury/kinetica/ui/SurfaceStyle;JZLandroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/naury/kinetica/ui/KRefreshIndicator : java/lang/Enum {
@@ -3820,7 +3839,7 @@ public final class com/naury/kinetica/ui/KShineButtonKt {
 }
 
 public final class com/naury/kinetica/ui/KShutterButtonKt {
-	public static final fun KShutterButton-SxpAMN0 (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KShutterPhase;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/lang/String;JJLandroidx/compose/runtime/Composer;II)V
+	public static final fun KShutterButton-wqdebIU (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/naury/kinetica/ui/KShutterPhase;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/lang/String;JJLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 	public static final fun rememberKShutterCountdown (Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Lcom/naury/kinetica/ui/KShutterCountdownState;
 }
 
@@ -3839,6 +3858,7 @@ public final class com/naury/kinetica/ui/KShutterPhase : java/lang/Enum {
 	public static final field Countdown Lcom/naury/kinetica/ui/KShutterPhase;
 	public static final field Disabled Lcom/naury/kinetica/ui/KShutterPhase;
 	public static final field Idle Lcom/naury/kinetica/ui/KShutterPhase;
+	public static final field Processing Lcom/naury/kinetica/ui/KShutterPhase;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/naury/kinetica/ui/KShutterPhase;
 	public static fun values ()[Lcom/naury/kinetica/ui/KShutterPhase;

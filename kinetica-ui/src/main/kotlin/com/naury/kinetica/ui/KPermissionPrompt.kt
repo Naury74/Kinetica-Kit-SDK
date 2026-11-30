@@ -8,13 +8,24 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /** 권한 하나의 지금 상태. [KPermissionPrompt]가 이 값에 맞는 문구와 버튼을 고른다. */
 public enum class KPermissionStatus {
@@ -73,6 +84,9 @@ public enum class KPermissionStatus {
  * [alternativeLabel]을 주면 권한 없이 할 수 있는 길을 글자 버튼으로 맨 아래에 둔다. 사진 권한이라면 시스템 사진 선택기로
  * '사진 하나만 고르기' 같은 길이다.
  *
+ * 가로 화면의 낮은 시트처럼 세로 자리가 좁으면 [compact]를 켠다. 그림을 그리지 않고 글자와 간격을 줄이며, 버튼이 한 줄에 다 들어가면
+ * 가로로 나란히 놓는다. 이때 주 버튼이 끝 쪽에 온다. 다 들어가지 않으면 보통 크기처럼 세로로 쌓는다.
+ *
  * 문구를 직접 줄 때는 이렇게 쓰면 읽기 쉽다. 제목은 무엇을 할 수 있게 되는지 한 줄로, 설명은 왜 필요한지와 어디에 쓰는지
  * 한두 문장으로 쓴다. 버튼은 누르면 일어날 일을 동사로 쓴다. 거절한 사용자를 탓하는 말이나 겁주는 말은 피한다.
  * 기본 문구는 권한 종류를 모르는 일반 문장이므로, '사진'이나 '카메라'처럼 무엇인지 넣은 문구로 바꾸는 편이 좋다.
@@ -96,7 +110,8 @@ public enum class KPermissionStatus {
  * @param settingsLabel 설정 열기 버튼 이름
  * @param alternativeLabel 권한 없이 가는 길의 버튼 이름. `null`이면 두지 않는다.
  * @param onAlternative [alternativeLabel] 버튼을 눌렀을 때
- * @param art 원판 안 그림. 기본값은 자물쇠 그림이다.
+ * @param art 원판 안 그림. 기본값은 자물쇠 그림이다. [compact]면 그리지 않는다.
+ * @param compact 좁은 자리에 맞춘 작은 배치를 쓸지
  */
 @Composable
 public fun KPermissionPrompt(
@@ -112,10 +127,27 @@ public fun KPermissionPrompt(
     onAlternative: () -> Unit = {},
     art: @Composable () -> Unit = { KEmptyIcon(KEmptyIconKind.NoPermission) },
     surface: SurfaceStyle = KineticaTheme.surface,
+    compact: Boolean = false,
 ) {
     if (status == KPermissionStatus.Granted) return
     val context = LocalContext.current
     val openSettings: () -> Unit = onOpenSettings ?: { context.kOpenAppSettings() }
+    if (compact) {
+        CompactPrompt(title, message, modifier, surface) {
+            when (status) {
+                KPermissionStatus.PermanentlyDenied -> KButton(settingsLabel, openSettings, surface = surface)
+
+                KPermissionStatus.Partial -> {
+                    KButton(requestLabel, onRequest, surface = surface)
+                    KButton(settingsLabel, openSettings, variant = KVariant.Tonal, surface = surface)
+                }
+
+                else -> KButton(requestLabel, onRequest, surface = surface)
+            }
+            alternativeLabel?.let { KButton(it, onAlternative, variant = KVariant.Text, surface = surface) }
+        }
+        return
+    }
     KEmptyState(title, modifier, message, art, surface = surface, action = {
         Column(
             Modifier.widthIn(min = BUTTON_MIN_WIDTH),
@@ -137,6 +169,79 @@ public fun KPermissionPrompt(
             }
         }
     })
+}
+
+/** 그림 없이 제목, 설명, 버튼만 촘촘히 놓는 [KPermissionPrompt]의 작은 배치. [buttons]는 중요한 것부터 넣는다. */
+@Composable
+private fun CompactPrompt(title: String, message: String?, modifier: Modifier, surface: SurfaceStyle, buttons: @Composable () -> Unit) {
+    val ink = surface.contentColor
+    Column(
+        modifier.padding(horizontal = COMPACT_PADDING_H, vertical = COMPACT_PADDING_V).widthIn(max = COMPACT_MAX_WIDTH),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        ThemedText(
+            title,
+            Modifier.semantics { heading() },
+            style = TextStyle(
+                color = ink,
+                fontSize = 17.sp,
+                fontWeight = KineticaTheme.design.title(FontWeight.SemiBold),
+                textAlign = TextAlign.Center,
+                lineBreak = PhraseBreak,
+            ),
+        )
+        message?.let {
+            Spacer(Modifier.height(COMPACT_TEXT_GAP))
+            ThemedText(
+                it,
+                style = TextStyle(
+                    color = surface.muted(COMPACT_MESSAGE_MUTED),
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp,
+                    textAlign = TextAlign.Center,
+                ),
+            )
+        }
+        Spacer(Modifier.height(COMPACT_ACTION_GAP))
+        CompactButtons(buttons)
+    }
+}
+
+/**
+ * 버튼이 한 줄에 다 들어가면 가로로 나란히, 아니면 같은 폭으로 세로로 쌓는다. 가로일 때는 첫 버튼(주 버튼)을 끝 쪽에 둔다.
+ * 다 들어가는지는 버튼의 최대 고유 폭으로 정해서 한 번만 잰다.
+ */
+@Composable
+private fun CompactButtons(buttons: @Composable () -> Unit) {
+    Layout(buttons) { measurables, constraints ->
+        val gap = BUTTON_GAP.roundToPx()
+        val wants = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight) }
+        val total = wants.sum() + gap * (measurables.size - 1).coerceAtLeast(0)
+        if (total <= constraints.maxWidth) {
+            val placeables = measurables.mapIndexed { i, m -> m.measure(Constraints.fixedWidth(wants[i])) }
+            val height = placeables.maxOfOrNull { it.height } ?: 0
+            val width = total.coerceAtLeast(constraints.minWidth)
+            layout(width, height) {
+                var x = (width - total) / 2
+                placeables.asReversed().forEach {
+                    it.placeRelative(x, (height - it.height) / 2)
+                    x += it.width + gap
+                }
+            }
+        } else {
+            val column = (wants.maxOrNull() ?: 0).coerceAtLeast(BUTTON_MIN_WIDTH.roundToPx()).coerceAtMost(constraints.maxWidth)
+            val placeables = measurables.map { it.measure(Constraints.fixedWidth(column)) }
+            val height = placeables.sumOf { it.height } + gap * (placeables.size - 1).coerceAtLeast(0)
+            val width = column.coerceAtLeast(constraints.minWidth)
+            layout(width, height) {
+                var y = 0
+                placeables.forEach {
+                    it.placeRelative((width - it.width) / 2, y)
+                    y += it.height + gap
+                }
+            }
+        }
+    }
 }
 
 /** [KPermissionPrompt]의 기본 문구. 기기 언어를 따르며, 권한 종류를 모르는 일반 문장이다. */
@@ -209,3 +314,9 @@ private tailrec fun Context.findActivity(): android.app.Activity? = when (this) 
 
 private val BUTTON_MIN_WIDTH = 200.dp
 private val BUTTON_GAP = 8.dp
+private val COMPACT_PADDING_H = 20.dp
+private val COMPACT_PADDING_V = 12.dp
+private val COMPACT_MAX_WIDTH = 560.dp
+private val COMPACT_TEXT_GAP = 4.dp
+private val COMPACT_ACTION_GAP = 12.dp
+private const val COMPACT_MESSAGE_MUTED = 0.68f

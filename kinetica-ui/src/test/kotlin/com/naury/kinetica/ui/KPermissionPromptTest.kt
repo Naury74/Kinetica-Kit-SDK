@@ -4,13 +4,20 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -86,6 +93,50 @@ class KPermissionPromptTest {
         compose.onNodeWithText("사진 권한 허용").assertIsDisplayed()
         compose.onNodeWithText("사진 하나만 고르기").performClick()
         assertThat(alternative).isEqualTo(1)
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h320dp-mdpi")
+    fun `작은 배치는 그림 없이 들어가는 버튼을 한 줄에 놓고 주 버튼을 끝 쪽에 둔다`() {
+        var requested = 0
+        var opened = 0
+        compose.setContent {
+            KPermissionPrompt(
+                KPermissionStatus.Partial,
+                onRequest = { requested++ },
+                onOpenSettings = { opened++ },
+                compact = true,
+                art = { Box(Modifier.size(10.dp).testTag("art")) },
+            )
+        }
+        compose.onNodeWithTag("art").assertDoesNotExist()
+        compose.onNodeWithText("Only some access is allowed").assertIsDisplayed()
+        val more = compose.onNodeWithText("Allow more").getUnclippedBoundsInRoot()
+        val settings = compose.onNodeWithText("Open settings").getUnclippedBoundsInRoot()
+        assertThat(more.top).isEqualTo(settings.top)
+        assertThat(more.left).isGreaterThan(settings.left)
+        compose.onNodeWithText("Allow more").performClick()
+        compose.onNodeWithText("Open settings").performClick()
+        assertThat(requested to opened).isEqualTo(1 to 1)
+    }
+
+    @Test
+    @Config(qualifiers = "w240dp-h320dp-mdpi")
+    fun `작은 배치도 한 줄에 다 들어가지 않으면 세로로 쌓는다`() {
+        compose.setContent {
+            KPermissionPrompt(
+                KPermissionStatus.Partial,
+                onRequest = {},
+                onOpenSettings = {},
+                compact = true,
+                alternativeLabel = "Pick one photo",
+            )
+        }
+        val more = compose.onNodeWithText("Allow more").getUnclippedBoundsInRoot()
+        val settings = compose.onNodeWithText("Open settings").getUnclippedBoundsInRoot()
+        val other = compose.onNodeWithText("Pick one photo").getUnclippedBoundsInRoot()
+        assertThat(settings.top).isGreaterThan(more.bottom)
+        assertThat(other.top).isGreaterThan(settings.bottom)
     }
 
     @Test

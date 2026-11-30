@@ -921,9 +921,9 @@ private object DocRecorder {
 }
 
 private object DocMic {
-    fun start() = Unit
+    fun tryStart(): Boolean = true
     fun finish(durationMillis: Long) = Unit
-    fun discard() = Unit
+    fun discard(reason: KHoldCancelReason) = Unit
     fun level(): Float = 0.3f
 }
 
@@ -945,7 +945,7 @@ private fun BlockCapture() {
             remainingMillis = countdown::remainingMillis,
         )
         KRecordButton(recorder.isRecording, { if (it) recorder.start() else recorder.stop() }, level = recorder::level, elapsedMillis = recorder::elapsedMillis)
-        KHoldToRecordButton(onStart = mic::start, onSend = { ms -> mic.finish(ms) }, onCancel = mic::discard, level = mic::level)
+        KHoldToRecordButton(onStart = mic::tryStart, onSend = { ms -> mic.finish(ms) }, onCancel = mic::discard, level = mic::level)
     }
 }
 

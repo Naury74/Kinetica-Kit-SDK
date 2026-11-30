@@ -77,6 +77,36 @@ class CaptureButtonsTest {
     }
 
     @Test
+    fun `처리 중에는 누를 수 없고 처리 중으로 읽으며 상태 문구는 바꿀 수 있다`() {
+        var phase by mutableStateOf(KShutterPhase.Processing)
+        var described by mutableStateOf<String?>(null)
+        compose.setContent {
+            KShutterButton({ events += "shot" }, Modifier.testTag("shutter"), phase = phase, stateDescription = described)
+        }
+        val processing = compose.onNodeWithTag("shutter").fetchSemanticsNode().config
+        assertThat(processing.contains(SemanticsActions.OnClick)).isFalse()
+        assertThat(processing[SemanticsProperties.StateDescription]).isEqualTo("Processing")
+        compose.onNodeWithTag("shutter").performTouchInput { click() }
+        compose.waitForIdle()
+        assertThat(events).isEmpty()
+
+        described = "Flattening page"
+        compose.waitForIdle()
+        assertThat(stateOf("shutter")).isEqualTo("Flattening page")
+
+        phase = KShutterPhase.Capturing
+        compose.waitForIdle()
+        assertThat(stateOf("shutter")).isEqualTo("Flattening page")
+
+        phase = KShutterPhase.Idle
+        described = null
+        compose.waitForIdle()
+        assertThat(stateOf("shutter")).isNull()
+        compose.onNodeWithTag("shutter").performClick()
+        assertThat(events).containsExactly("shot")
+    }
+
+    @Test
     fun `카운트다운 도우미는 남은 초를 알리고 다 되면 한 번 끝 콜백을 부른다`() {
         lateinit var countdown: KShutterCountdownState
         compose.mainClock.autoAdvance = false
@@ -169,18 +199,55 @@ class CaptureButtonsTest {
             .assert(hasText("00:12"))
     }
 
-    private fun setUpHold(state: KHoldToRecordState, rtl: Boolean = false) {
+    @Test
+    fun `녹음 버튼은 일시 정지 상태를 읽고 녹음 중이 아니면 무시한다`() {
+        var recording by mutableStateOf(true)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            KRecordButton(recording, { events += "change:$it" }, Modifier.testTag("rec"), paused = true, elapsedMillis = { 3_000L })
+        }
+        compose.mainClock.advanceTimeBy(50)
+        compose.onNodeWithTag("rec")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Paused"))
+            .assert(hasText("00:03"))
+            .performSemanticsAction(SemanticsActions.OnClick)
+        // 멈춘 동안 눌러도 녹음을 끝낸다.
+        assertThat(events).containsExactly("change:false")
+
+        recording = false
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(50)
+        assertThat(stateOf("rec")).isEqualTo("Not recording")
+    }
+
+    private fun setUpHold(
+        state: KHoldToRecordState,
+        rtl: Boolean = false,
+        interruption: KHoldInterruption = KHoldInterruption.Cancel,
+        canStart: () -> Boolean = { true },
+        shown: () -> Boolean = { true },
+        enabled: () -> Boolean = { true },
+    ) {
         compose.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                 Box(Modifier.fillMaxSize().padding(top = 200.dp), contentAlignment = Alignment.Center) {
-                    KHoldToRecordButton(
-                        onStart = { events += "start" },
-                        onSend = { events += "send:$it" },
-                        onLock = { events += "lock" },
-                        onCancel = { events += "cancel" },
-                        state = state,
-                        modifier = Modifier.testTag("hold"),
-                    )
+                    if (shown()) {
+                        KHoldToRecordButton(
+                            onStart = {
+                                val ok = canStart()
+                                events += if (ok) "start" else "refused"
+                                ok
+                            },
+                            onSend = { events += "send:$it" },
+                            onLock = { events += "lock" },
+                            onCancel = { events += "cancel:$it" },
+                            state = state,
+                            enabled = enabled(),
+                            interruption = interruption,
+                            modifier = Modifier.testTag("hold"),
+                        )
+                    }
                 }
             }
         }
@@ -241,15 +308,15 @@ class CaptureButtonsTest {
             moveBy(Offset(-towardStart * 140.dp.toPx(), 0f))
         }
         compose.waitForIdle()
-        assertThat(events).containsExactly("start", "cancel").inOrder()
+        assertThat(events).containsExactly("start", "cancel:Slide").inOrder()
         assertThat(state.isActive).isFalse()
         compose.onNodeWithTag("hold").performTouchInput { up() }
         compose.waitForIdle()
-        assertThat(events).containsExactly("start", "cancel").inOrder()
+        assertThat(events).containsExactly("start", "cancel:Slide").inOrder()
     }
 
     @Test
-    fun `터치를 빼앗기면 보내지 않고 취소한다`() {
+    fun `터치를 빼앗기면 기본으로 보내지 않고 까닭과 함께 취소한다`() {
         val state = KHoldToRecordState { now }
         setUpHold(state)
         compose.onNodeWithTag("hold").performTouchInput {
@@ -258,7 +325,92 @@ class CaptureButtonsTest {
             cancel()
         }
         compose.waitForIdle()
-        assertThat(events).containsExactly("start", "cancel").inOrder()
+        assertThat(events).containsExactly("start", "cancel:Interrupted").inOrder()
+    }
+
+    @Test
+    fun `빼앗겼을 때 보내기를 고르면 그때까지 녹음한 시간으로 보낸다`() {
+        val state = KHoldToRecordState { now }
+        setUpHold(state, interruption = KHoldInterruption.Send)
+        compose.onNodeWithTag("hold").performTouchInput {
+            down(center)
+            moveBy(Offset(0f, -10f))
+        }
+        compose.waitForIdle()
+        now += 1_500
+        compose.onNodeWithTag("hold").performTouchInput { cancel() }
+        compose.waitForIdle()
+        assertThat(events).containsExactly("start", "send:1500").inOrder()
+        assertThat(state.isActive).isFalse()
+    }
+
+    @Test
+    fun `onStart가 false면 녹음에 들어가지 않고 그 손가락으로는 아무것도 하지 않는다`() {
+        val state = KHoldToRecordState { now }
+        var allowed = false
+        setUpHold(state, canStart = { allowed })
+        compose.onNodeWithTag("hold").performTouchInput {
+            down(center)
+            moveBy(Offset(0f, -100.dp.toPx()))
+            up()
+        }
+        compose.waitForIdle()
+        assertThat(events).containsExactly("refused")
+        assertThat(state.phase).isEqualTo(KHoldRecordPhase.Idle)
+
+        // TalkBack 두 번 탭도 잠그지 않는다.
+        compose.onNodeWithTag("hold").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        assertThat(events).containsExactly("refused", "refused")
+        assertThat(state.phase).isEqualTo(KHoldRecordPhase.Idle)
+
+        allowed = true
+        compose.onNodeWithTag("hold").performTouchInput { down(center) }
+        compose.waitForIdle()
+        assertThat(state.phase).isEqualTo(KHoldRecordPhase.Holding)
+    }
+
+    @Test
+    fun `버튼이 빠지거나 꺼지면 Removed, 호스트가 취소하면 Action으로 알린다`() {
+        val state = KHoldToRecordState { now }
+        var shown by mutableStateOf(true)
+        var enabled by mutableStateOf(true)
+        setUpHold(state, shown = { shown }, enabled = { enabled })
+        compose.onNodeWithTag("hold").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        enabled = false
+        compose.waitForIdle()
+        assertThat(events.last()).isEqualTo("cancel:Removed")
+
+        enabled = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("hold").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        shown = false
+        compose.waitForIdle()
+        // 테스트 액티비티는 설정을 바꾸는 중이 아니므로 그냥 빠진 것이다.
+        assertThat(events.last()).isEqualTo("cancel:Removed")
+
+        shown = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("hold").performSemanticsAction(SemanticsActions.OnClick)
+        compose.runOnIdle { state.cancel() }
+        assertThat(events.last()).isEqualTo("cancel:Action")
+    }
+
+    @Test
+    fun `설정을 바꾸는 중이면 ConfigurationChange로 알리고 보내기를 골랐어도 보내지 않는다`() {
+        val state = KHoldToRecordState { now }
+        state.callbacks = HoldCallbacks({ true }, {}, { events += "cancel:$it" }, { events += "send:$it" })
+        state.interruption = KHoldInterruption.Send
+        state.changingConfigurations = { true }
+        assertThat(state.start()).isTrue()
+        state.interrupt()
+        assertThat(events).containsExactly("cancel:ConfigurationChange")
+
+        assertThat(state.start()).isTrue()
+        state.remove()
+        assertThat(events).containsExactly("cancel:ConfigurationChange", "cancel:ConfigurationChange")
     }
 
     @Test
@@ -277,7 +429,7 @@ class CaptureButtonsTest {
         assertThat(locked[SemanticsActions.CustomActions].map { it.label }).containsExactly("Stop and send", "Cancel recording").inOrder()
 
         compose.runOnIdle { locked[SemanticsActions.CustomActions].first { it.label == "Cancel recording" }.action() }
-        assertThat(events.last()).isEqualTo("cancel")
+        assertThat(events.last()).isEqualTo("cancel:Action")
 
         // 누른 채 녹음 중에는 잠그기 동작이 있다.
         compose.onNodeWithTag("hold").performTouchInput { down(center) }

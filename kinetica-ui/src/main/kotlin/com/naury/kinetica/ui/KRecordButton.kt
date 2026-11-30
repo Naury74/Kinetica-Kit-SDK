@@ -48,7 +48,11 @@ import kotlinx.coroutines.delay
  * [elapsedMillis]를 주면 버튼 아래에 흐른 시간을 'MM:SS'로 보인다. 실제 녹음은 하지 않고 상태만 그린다.
  * '애니메이션 삭제' 설정에서는 모양이 바로 바뀌고 링이 번지지 않는다. 기본 크기는 72dp이고 [modifier]의 크기가 우선한다.
  *
- * TalkBack에는 켜고 끄는 버튼으로 내보내고, 상태는 '녹음 중'과 '녹음 안 함'으로 읽는다. 흐른 시간은 이름 뒤에 함께 읽지만 바뀔 때마다 알리지는 않는다.
+ * [paused]가 true면 녹음 중이어도 원이 흐려지고 정지 사각형 대신 일시 정지 막대를 그리며, 소리 크기 링이 멈춘다. 누르면 여전히
+ * [onRecordingChange]에 false를 넘겨 녹음을 끝낸다. 멈춘 동안 흐른 시간이 늘지 않게 하는 것은 [elapsedMillis]를 주는 호스트 몫이다.
+ *
+ * TalkBack에는 켜고 끄는 버튼으로 내보내고, 상태는 '녹음 중', '일시 정지됨', '녹음 안 함'으로 읽는다. 흐른 시간은 이름 뒤에 함께 읽지만
+ * 바뀔 때마다 알리지는 않는다.
  *
  * ```kotlin
  * KRecordButton(
@@ -62,6 +66,7 @@ import kotlinx.coroutines.delay
  * @param recording 지금 녹음 중인지
  * @param onRecordingChange 누를 때 바뀔 값을 받는다. 호스트가 [recording]을 바꿔야 모양이 바뀐다.
  * @param level 지금 소리 크기(0..1). 범위를 넘으면 잘라 쓴다. 그리기 단계에서만 읽는다.
+ * @param paused 녹음을 잠시 멈췄는지. [recording]이 true일 때만 뜻이 있고, false일 때는 무시한다.
  * @param elapsedMillis 녹음을 시작한 뒤 흐른 시간(ms). null이면 시간을 보이지 않는다. 1초마다 읽는다.
  * @param label TalkBack 이름. null이면 '녹음'이다.
  * @param color 녹음 색. 지정하지 않으면 테마의 destructive 색이다.
@@ -77,40 +82,52 @@ public fun KRecordButton(
     label: String? = null,
     surface: SurfaceStyle = KineticaTheme.surface,
     color: Color = Color.Unspecified,
+    paused: Boolean = false,
 ) {
     val red = if (color.isSpecified) color else KineticaTheme.colors.destructive
     val onRed = if (color.isSpecified) Color.White else KineticaTheme.colors.onDestructive
     val still = reducedMotion()
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val on = remember { Animatable(if (recording) 1f else 0f) }
+    val holding = recording && paused
+    val on = rememberMorph(recording, still)
+    val rest = rememberMorph(holding, still)
     val squeeze = remember { Animatable(1f) }
-    LaunchedEffect(recording, still) {
-        val target = if (recording) 1f else 0f
-        if (still) on.snapTo(target) else on.animateTo(target, spring(MORPH_DAMPING, Spring.StiffnessMediumLow))
-    }
     LaunchedEffect(pressed, still) {
         val target = if (pressed && enabled) RECORD_PRESS_SCALE else 1f
         if (still) squeeze.snapTo(target) else squeeze.animateTo(target, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
     }
     Column(
         modifier
-            .recordToggle(recording, enabled, label, interaction, onRecordingChange)
+            .recordToggle(recording, holding, enabled, label, interaction, onRecordingChange)
             .graphicsLayer { alpha = if (enabled) 1f else RECORD_DISABLED_ALPHA },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(TIME_GAP),
     ) {
-        RecordDisc(surface, red, onRed, on, squeeze, recording && !still, level)
-        if (elapsedMillis != null) ElapsedLabel(recording, elapsedMillis, surface)
+        RecordDisc(RecordLook(surface, red, onRed), on, rest, squeeze, recording && !holding && !still, level)
+        if (elapsedMillis != null) ElapsedLabel(recording, holding, elapsedMillis, surface)
     }
+}
+
+/** 녹음 버튼 색. */
+private class RecordLook(val surface: SurfaceStyle, val red: Color, val onRed: Color)
+
+/** [flag]가 켜지면 1로, 꺼지면 0으로 모양을 바꾸는 값. '애니메이션 삭제'면 바로 바뀐다. */
+@Composable
+private fun rememberMorph(flag: Boolean, still: Boolean): Animatable<Float, *> {
+    val value = remember { Animatable(if (flag) 1f else 0f) }
+    LaunchedEffect(flag, still) {
+        val target = if (flag) 1f else 0f
+        if (still) value.snapTo(target) else value.animateTo(target, spring(MORPH_DAMPING, Spring.StiffnessMediumLow))
+    }
+    return value
 }
 
 @Composable
 private fun RecordDisc(
-    surface: SurfaceStyle,
-    red: Color,
-    onRed: Color,
+    look: RecordLook,
     on: Animatable<Float, *>,
+    rest: Animatable<Float, *>,
     squeeze: Animatable<Float, *>,
     swelling: Boolean,
     level: () -> Float,
@@ -118,6 +135,7 @@ private fun RecordDisc(
     val clock = rememberLoopClock(running = swelling)
     val smoother = remember { LevelSmoother() }
     val latestLevel by rememberUpdatedState(level)
+    val red = look.red
     Box(
         Modifier
             .size(RECORD_SIZE)
@@ -136,11 +154,12 @@ private fun RecordDisc(
                     smoother.reset()
                 }
             }
-            .kSurface(surface, CircleShape, intensity = 1f - on.value.coerceIn(0f, 1f))
+            .kSurface(look.surface, CircleShape, intensity = 1f - on.value.coerceIn(0f, 1f))
             .drawBehind {
                 val p = on.value.coerceIn(0f, 1f)
-                if (p > 0f) drawCircle(red.copy(alpha = red.alpha * p), size.minDimension / 2f)
-                drawRecordGlyph(red, onRed, p)
+                val r = rest.value.coerceIn(0f, 1f) * p
+                if (p > 0f) drawCircle(red.copy(alpha = red.alpha * p * (1f - (1f - PAUSED_ALPHA) * r)), size.minDimension / 2f)
+                drawRecordGlyph(red, look.onRed, p, r)
             },
     )
 }
@@ -148,6 +167,7 @@ private fun RecordDisc(
 @Composable
 private fun Modifier.recordToggle(
     recording: Boolean,
+    paused: Boolean,
     enabled: Boolean,
     label: String?,
     interaction: MutableInteractionSource,
@@ -156,7 +176,13 @@ private fun Modifier.recordToggle(
     val haptic = kHapticFeedback()
     val latestChange by rememberUpdatedState(onRecordingChange)
     val name = label ?: stringResource(R.string.kinetica_ui_record)
-    val state = stringResource(if (recording) R.string.kinetica_ui_voice_recording else R.string.kinetica_ui_record_off)
+    val state = stringResource(
+        when {
+            paused -> R.string.kinetica_ui_record_paused
+            recording -> R.string.kinetica_ui_voice_recording
+            else -> R.string.kinetica_ui_record_off
+        },
+    )
     return semantics {
         contentDescription = name
         stateDescription = state
@@ -166,18 +192,27 @@ private fun Modifier.recordToggle(
     }
 }
 
-/** 꺼진 쪽은 빨간 점, 켜진 쪽은 정지 사각형. 점이 모서리를 잃으며 사각형으로 바뀐다. */
-private fun DrawScope.drawRecordGlyph(red: Color, onRed: Color, p: Float) {
+/**
+ * 꺼진 쪽은 빨간 점, 켜진 쪽은 정지 사각형. 점이 모서리를 잃으며 사각형으로 바뀐다. 멈춘 몫 [rest]만큼 사각형이 가운데에서 갈라져
+ * 일시 정지 막대 둘이 된다.
+ */
+private fun DrawScope.drawRecordGlyph(red: Color, onRed: Color, p: Float, rest: Float) {
     val dot = size.minDimension * DOT_FRACTION
     val square = size.minDimension * SQUARE_FRACTION
     val side = dot + (square - dot) * p
     val corner = side / 2f + (side * SQUARE_CORNER - side / 2f) * p
-    drawRoundRect(
-        lerp(red, onRed, p),
-        Offset(center.x - side / 2f, center.y - side / 2f),
-        Size(side, side),
-        CornerRadius(corner, corner),
-    )
+    val ink = lerp(red, onRed, p)
+    if (rest <= 0f) {
+        drawRoundRect(ink, Offset(center.x - side / 2f, center.y - side / 2f), Size(side, side), CornerRadius(corner, corner))
+    } else {
+        // 사각형 가운데를 비워 두 막대로 나눈다. 막대 모서리는 폭에 맞춰 둥글게 한다.
+        val split = side * PAUSE_SPLIT * rest
+        val bar = (side - split) / 2f
+        val round = (corner + (bar / 2f - corner) * rest).coerceAtMost(bar / 2f)
+        val top = center.y - side / 2f
+        drawRoundRect(ink, Offset(center.x - side / 2f, top), Size(bar, side), CornerRadius(round, round))
+        drawRoundRect(ink, Offset(center.x + split / 2f, top), Size(bar, side), CornerRadius(round, round))
+    }
     if (p < 1f) {
         val radius = size.minDimension / 2f - RING_OUTLINE_INSET.toPx()
         drawCircle(red.copy(alpha = RING_OUTLINE_ALPHA * (1f - p)), radius, style = Stroke(RING_OUTLINE.toPx()))
@@ -185,7 +220,7 @@ private fun DrawScope.drawRecordGlyph(red: Color, onRed: Color, p: Float) {
 }
 
 @Composable
-private fun ElapsedLabel(recording: Boolean, elapsedMillis: () -> Long, surface: SurfaceStyle) {
+private fun ElapsedLabel(recording: Boolean, paused: Boolean, elapsedMillis: () -> Long, surface: SurfaceStyle) {
     val latest by rememberUpdatedState(elapsedMillis)
     val shown = remember { mutableLongStateOf(0L) }
     LaunchedEffect(recording) {
@@ -202,7 +237,7 @@ private fun ElapsedLabel(recording: Boolean, elapsedMillis: () -> Long, surface:
     ThemedText(
         elapsedText(shown.longValue),
         style = TextStyle(
-            color = if (recording) surface.contentColor else surface.muted(ELAPSED_MUTED),
+            color = if (recording && !paused) surface.contentColor else surface.muted(ELAPSED_MUTED),
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             fontFeatureSettings = "tnum",
@@ -251,6 +286,8 @@ private const val SQUARE_FRACTION = 0.32f
 private const val SQUARE_CORNER = 0.2f
 private const val RING_OUTLINE_ALPHA = 0.35f
 private const val ELAPSED_MUTED = 0.6f
+private const val PAUSED_ALPHA = 0.6f
+private const val PAUSE_SPLIT = 0.3f
 private const val TICK_MILLIS = 1_000L
 private const val ATTACK_SECONDS = 0.05f
 private const val RELEASE_SECONDS = 0.25f
