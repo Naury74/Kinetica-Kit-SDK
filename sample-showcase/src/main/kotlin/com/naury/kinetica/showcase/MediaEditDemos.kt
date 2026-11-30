@@ -51,8 +51,10 @@ import com.naury.kinetica.ui.KScannerOverlay
 import com.naury.kinetica.ui.KSeekBar
 import com.naury.kinetica.ui.KSeekChapter
 import com.naury.kinetica.ui.KVariant
+import com.naury.kinetica.ui.KZoomCanvas
 import com.naury.kinetica.ui.LocalKineticaContentColor
 import com.naury.kinetica.ui.rememberKCropState
+import com.naury.kinetica.ui.rememberKZoomCanvasState
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -205,18 +207,35 @@ private fun paperQuad(time: Float, shake: Float): KQuad {
 private fun QuadEditorCard() {
     val photo = remember { DeskPhoto() }
     var quad by remember { mutableStateOf(KQuad(Offset(0.24f, 0.2f), Offset(0.76f, 0.24f), Offset(0.8f, 0.82f), Offset(0.2f, 0.78f))) }
+    val zoom = rememberKZoomCanvasState(maxScale = 4f)
     DemoCard(
         DEMO_SOURCE,
         "꼭짓점 맞추기",
-        "찍은 뒤 자동으로 찾은 꼭짓점이 어긋나면 손잡이를 끌어 맞춥니다. 끄는 동안 손가락 위 돋보기로 꼭짓점 아래를 크게 봅니다. 꼬이는 모양은 받지 않습니다.",
+        "찍은 뒤 자동으로 찾은 꼭짓점이 어긋나면 손잡이를 끌어 맞춥니다. 끄는 동안 손가락 위 돋보기로 꼭짓점 아래를 크게 봅니다. " +
+            "두 손가락으로 벌려 확대해도 손잡이와 돋보기는 같은 크기입니다. 꼬이는 모양은 받지 않지만, 처음부터 잘못 찾은 모양은 끌어서 바로잡을 수 있습니다.",
     ) {
-        KQuadEditor(photo, quad, { quad = it }, Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(innerShape).background(Color(0xFF101014)))
-        KButton(
-            "종이 모서리에 맞추기",
-            { quad = KQuad(Offset(0.2f, 0.18f), Offset(0.8f, 0.22f), Offset(0.84f, 0.8f), Offset(0.16f, 0.76f)) },
-            variant = KVariant.Tonal,
-            size = KButtonSize.Small,
-        )
+        KZoomCanvas(
+            zoom,
+            Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(innerShape).background(Color(0xFF101014)),
+            doubleTapScale = 2f,
+        ) {
+            KQuadEditor(photo, quad, { quad = it }, Modifier.fillMaxSize())
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            KButton(
+                "종이 모서리에 맞추기",
+                { quad = KQuad(Offset(0.2f, 0.18f), Offset(0.8f, 0.22f), Offset(0.84f, 0.8f), Offset(0.16f, 0.76f)) },
+                variant = KVariant.Tonal,
+                size = KButtonSize.Small,
+            )
+            // 인식이 꼭짓점 하나를 안쪽에 잘못 찍은 경우. 오목한 모양이지만 그 꼭짓점을 끌어 고칠 수 있다.
+            KButton(
+                "잘못 찾은 모양",
+                { quad = KQuad(Offset(0.2f, 0.18f), Offset(0.8f, 0.22f), Offset(0.45f, 0.4f), Offset(0.16f, 0.76f)) },
+                variant = KVariant.Tonal,
+                size = KButtonSize.Small,
+            )
+        }
     }
 }
 
