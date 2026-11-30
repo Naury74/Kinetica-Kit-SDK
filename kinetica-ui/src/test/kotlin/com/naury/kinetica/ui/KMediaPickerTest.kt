@@ -348,4 +348,32 @@ class KMediaPickerTest {
         compose.onNode(androidx.compose.ui.test.hasContentDescription("사진 12")).assertIsDisplayed()
         assertThat(list.firstVisibleItemIndex).isGreaterThan(0)
     }
+
+    @Test
+    fun `선택 상태는 화면을 다시 만들어도 고른 순서를 되살린다`() {
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        var state: KMediaSelectionState<Int>? = null
+        restore.setContent { state = rememberKMediaSelectionState(limit = 3) }
+        state!!.toggle(7)
+        state!!.toggle(2)
+
+        state = null
+        restore.emulateSavedInstanceStateRestore()
+
+        assertThat(state?.keys).containsExactly(7, 2).inOrder()
+        assertThat(state?.limit).isEqualTo(3)
+    }
+
+    @Test
+    fun `저장할 수 없는 키면 선택 상태를 저장하지 않는다`() {
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        var state: KMediaSelectionState<Any>? = null
+        restore.setContent { state = rememberKMediaSelectionState() }
+        state!!.toggle(object {})
+
+        state = null
+        restore.emulateSavedInstanceStateRestore()
+
+        assertThat(state?.keys).isEmpty()
+    }
 }

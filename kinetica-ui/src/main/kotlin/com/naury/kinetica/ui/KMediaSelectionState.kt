@@ -3,14 +3,15 @@ package com.naury.kinetica.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /**
  * 고른 순서를 지키는 사진 선택 상태. [KMediaGridCell]의 순서 번호와 [KMediaGrid]의 끌어 고르기에 그대로 쓸 수 있다.
  * 키는 사진 id처럼 항목마다 다르고 바뀌지 않는 값이어야 한다.
  *
- * [rememberKMediaSelectionState]로 만든 상태는 화면이 다시 만들어지면 사라진다. 회전이나 접고 펴기 뒤에도 남기려면
- * 이 클래스를 ViewModel 같은 곳에 직접 만들어 둔다.
+ * [rememberKMediaSelectionState]는 키가 Bundle에 넣을 수 있는 값(문자열, 숫자, Parcelable 등)이면 회전이나 접고 펴기 뒤에도
+ * 고른 순서를 지킨다. 그렇지 않은 키라면 이 클래스를 ViewModel 같은 곳에 직접 만들어 둔다.
  *
  * @param limit 고를 수 있는 최대 수. 1보다 작으면 [IllegalArgumentException]을 던진다.
  * @param initial 처음 고른 키. 순서대로 번호가 붙고, 겹친 키는 한 번만, [limit]을 넘는 키는 버린다.
@@ -72,9 +73,18 @@ public class KMediaSelectionState<K : Any>(public val limit: Int = Int.MAX_VALUE
 
 /**
  * 구성 안에 [KMediaSelectionState]를 기억한다. [limit]이 바뀌면 새 상태를 만든다.
+ * 키를 모두 저장할 수 있으면 화면이 다시 만들어져도 고른 순서를 되살리고, 하나라도 저장할 수 없으면 저장하지 않는다.
  *
  * @param limit 고를 수 있는 최대 수. 1보다 작으면 [IllegalArgumentException]을 던진다.
  */
 @Composable
 public fun <K : Any> rememberKMediaSelectionState(limit: Int = Int.MAX_VALUE): KMediaSelectionState<K> =
-    remember(limit) { KMediaSelectionState(limit) }
+    rememberSaveable(limit, saver = selectionSaver(limit)) { KMediaSelectionState(limit) }
+
+private fun <K : Any> selectionSaver(limit: Int): Saver<KMediaSelectionState<K>, Any> = Saver(
+    save = { state -> state.keys.toList().takeIf { keys -> keys.all { canBeSaved(it) } }?.let { ArrayList<Any>(it) } },
+    restore = { saved ->
+        @Suppress("UNCHECKED_CAST")
+        KMediaSelectionState(limit, saved as List<K>)
+    },
+)
