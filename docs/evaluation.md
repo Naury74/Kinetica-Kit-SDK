@@ -7,7 +7,7 @@ Kinetica가 무엇을 하는지, SDK로 쓸 만한지 직접 확인하는 순서
 
 ```bash
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-./gradlew check                                   # 테스트 1,600여 개, lint, 코드 형식, 공개 API 검사
+./gradlew check                                   # 테스트 2,000여 개, lint, 코드 형식, 공개 API 검사
 ./gradlew :sample-showcase:installDebug
 ```
 
@@ -164,7 +164,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 | Material 3 없는 앱 | 아래 명령 | `:nomaterial` 앱은 Material 3 없이 `kinetica-ui`를 R8 release로 빌드하고, 런타임 클래스패스에 Material 3가 없는지 봅니다. `kinetica-presets`를 일부러 옛 판(1.0.0-alpha06)으로 적어 두어 `kinetica-bom`이 모든 Kinetica 모듈을 한 버전으로 맞추는지도 확인합니다 |
 | 설계 문서 | [architecture.md](architecture.md), [integration.md](integration.md), [adr/](adr) | 모듈 경계, 좌표계, 데이터 흐름, 설계 결정 이유 |
 | 공개 API 관리 | `<모듈>/api/*.api` | 배포 라이브러리 16개(JVM 7개, Android 9개) 모두 `check`가 dump와 비교합니다. 코드가 없는 `kinetica-bom`은 dump가 없습니다([ADR-0005](adr/0005-abi-dumps.md)) |
-| 안정성 | `./gradlew check` | 단위 테스트, Robolectric 화면 테스트, 적대적 입력 fuzz 테스트를 합쳐 1,600여 개 |
+| 안정성 | `./gradlew check` | 단위 테스트, Robolectric 화면 테스트, 적대적 입력 fuzz 테스트를 합쳐 2,000여 개 |
 | 안전 | [SECURITY.md](../SECURITY.md) | SDK는 네트워크를 직접 쓰지 않고, 서버 화면도 호스트가 받아 옵니다. 외부 문서는 크기 상한과 검증을 거치고, 웹 URL과 파일 URI 이미지는 열지 않습니다 |
 | 성능 | [performance.md](performance.md), [docs 35 성능](35-ui-kit.md#성능), [아래 Baseline Profile](#시작-시간과-baseline-profile) | 실기기 쇼케이스 스크롤 끊김 0.5% 미만, 보드 스크롤 p50 5 ms, JVM에서 노드 2,000개 장면의 명령 처리 p95 약 0.4 ms. Android 모듈 aar에 Baseline Profile이 들어 있습니다 |
 | Java | [integration.md#java](integration.md#java) | `kinetica-java`의 정적 진입점과 Java 테스트가 있습니다 |

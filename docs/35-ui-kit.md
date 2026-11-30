@@ -450,9 +450,9 @@ Box(Modifier.kToggleable(checked, shape, role = Role.Checkbox) { checked = it })
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
 | `KButton` | 누르면 젤리처럼 눌린다. `loading`이면 폭을 유지한 채 링이 돌고, `success`가 되면 원으로 줄며 체크 표시가 그려진다 | `variant`, `tone`, `size`(`Small`, `Medium`, `Large`), `icon`, `trailingIcon`, `loading`, `success`, `fullWidth`, `enabled` |
-| `KIconButton` | 아이콘만 있는 버튼. 기본 지름 44dp 원 안에 22dp 아이콘을 그린다 | `contentDescription`, `variant`, `tone`, `size`(`KIconButtonSizes.Small` 36dp, `Medium` 44dp, `Large` 56dp), `shape` |
-| `KLabeledIconButton` | 아이콘이 위, 이름이 아래인 작은 동작 버튼. 편집기 하단 도구 줄처럼 동작 여럿을 나란히 놓는다. 바탕 없이 눌림 표시만 덮이고, TalkBack은 이름을 읽는다. `ImageVector`와 `Painter` 아이콘을 받는다 | `tint`(항목마다 색), `enabled`, `iconSize`, `shape` |
-| `KIconToggleButton` | 켜질 때 색이 가운데에서 퍼지고 아이콘이 `checkedIcon`으로 바뀐다 | `checked`, `onCheckedChange`, `checkedIcon` |
+| `KIconButton` | 아이콘만 있는 버튼. 기본 지름 44dp 원 안에 22dp 아이콘을 그린다. 아이콘 대신 직접 그린 내용을 받는 `content` 슬롯 오버로드도 있다 | `contentDescription`, `variant`, `tone`, `size`(`KIconButtonSizes.Small` 36dp, `Medium` 44dp, `Large` 56dp), `shape`, `checked` |
+| `KLabeledIconButton` | 아이콘이 위, 이름이 아래인 작은 동작 버튼. 편집기 하단 도구 줄처럼 동작 여럿을 나란히 놓는다. 바탕 없이 눌림 표시만 덮이고, TalkBack은 이름을 읽는다. `ImageVector`와 `Painter` 아이콘을 받는다 | `tint`(항목마다 색), `enabled`, `iconSize`, `shape`, `checked` |
+| `KIconToggleButton` | 켜질 때 색이 가운데에서 퍼지고 아이콘이 `checkedIcon`으로 바뀐다. `ImageVector`와 `Painter` 아이콘을 받는다 | `checked`, `onCheckedChange`, `checkedIcon` |
 | `KShapeMorphButton` | 누르는 동안 원이 둥근 사각형이나 쿠키 모양으로 이어서 바뀌는 아이콘 버튼 | `icon`, `contentDescription`, `onClick`, `shape`, `pressedShape`, `tone`, `size` |
 | `KShapeToggle` | 켜면 색과 모양이 함께 바뀌는 토글. 모양은 `KMorphShape`(Circle, Square, Cookie4, Cookie6, Cookie9, Clover, Flower, `squircle()`, `cookie()`) | `checked`, `onCheckedChange`, `icon`, `checkedIcon`, `uncheckedShape`, `checkedShape` |
 | `KFab`, `KExtendedFab` | 떠 있는 주 동작 버튼. 확장형에 `expanded = rememberFabExpanded(listState)`를 넘기면 목록을 내릴 때 아이콘만 남기고 접힌다 | `KFab`의 `size`(`KFabSize.Small`, `Regular`, `Large`), `KExtendedFab`의 `expanded` |
@@ -468,6 +468,17 @@ KToggleGroup(listOf(KGroupItem("일"), KGroupItem("주"), KGroupItem("월")), se
 KLabeledIconButton(KIcons.Trash, "삭제", onClick = ::delete, tint = KineticaTheme.colors.destructive)
 ```
 
+1.0.0-alpha08부터(미공개) `KIconButton`과 `KLabeledIconButton`은 `checked: Boolean?`를 받는다. null이 아니면 TalkBack이 켜고 끄는 버튼으로 읽어 '선택됨'이나 '선택 안 됨'을 붙이고, 누르면 다음 상태를 정하지 않고 그대로 `onClick`을 부른다. 모양은 바꾸지 않으므로 켜진 상태는 `tint`, `contentColor`, 아이콘으로 호스트가 보여 준다. 켜질 때 색이 차오르는 모양까지 원하면 `KIconToggleButton`을 쓴다. `KIconToggleButton`에는 `painterResource`로 읽은 drawable을 받는 `Painter` 오버로드가 생겼다.
+
+`content` 슬롯 오버로드는 모양이 바뀌는 재생 아이콘처럼 직접 그리는 아이콘에 쓴다. 지름, 터치 영역, 눌림 표시, `checked` 규칙은 아이콘 버전과 같고 아이콘 색은 `LocalKineticaContentColor`로 받는다. 안쪽 내용은 TalkBack에 내보내지 않으므로 이름은 `contentDescription`으로 준다. 지름의 절반 크기로 그리면 다른 아이콘 버튼과 크기가 맞는다.
+
+```kotlin
+KIconButton(if (muted) KIcons.MicOff else KIcons.Mic, "음소거", onClick = { muted = !muted }, checked = muted)
+KIconButton(if (playing) "일시 정지" else "재생", onClick = { playing = !playing }, size = 48.dp) {
+    PlayPauseIcon(playing, Modifier.size(24.dp))
+}
+```
+
 '애니메이션 삭제' 설정에서는 성공 표시, 토글 채우기, 선택 카드 체크, 확장 FAB 접기가 바로 끝나고 버튼 묶음은 비켜 주지 않는다.
 
 ### 선택 컨트롤
@@ -480,9 +491,10 @@ KLabeledIconButton(KIcons.Trash, "삭제", onClick = ::delete, tint = KineticaTh
 | `KRadio`, `KRadioGroup` | 선택되면 가운데 점이 살짝 튀며 커진다. 묶음은 행 전체를 누를 수 있고 TalkBack이 한 묶음으로 읽는다 | `options`, `selectedIndex` |
 | `KSegmentedControl` | 선택한 칸의 인디케이터가 늘어났다 줄어들며 이동한다. `KSegment`로 아이콘 칸을 만든다. `selected: Set<Int>`를 받는 오버로드는 여러 칸을 함께 켜고, 켠 칸에는 체크 표시가 밀려 들어온다. `lens = true`면 선택 인디케이터를 잡아 끌 수 있고, 끄는 동안 유리 렌즈가 되며 떼면 가까운 칸을 고른다 | `tone`(`Neutral`은 옅은 표면 글자 색, 나머지는 그 색으로 채움), `role`(기본 `Role.RadioButton`, 탭처럼 쓰면 `Role.Tab`), `maxLines`(기본 2), `sizing`(`KSegmentSizing.Proportional`이면 이름 길이에 비례), `requireSelection` |
 | `KFilterChip`, `KInputChip`, `KAssistChip`, `KSuggestionChip` | 필터 칩은 켜면 체크가 그려지고, 입력 칩은 아바타와 지우기 버튼이 있다. 동작 칩은 앞 아이콘을 강조색으로, 제안 칩은 글자만 쓴다 | `variant`, `tone`, `leadingIcon` |
+| `KToggleChip` | 기능 하나를 켜고 끄는 글자 칩. 스캐너의 '자동 촬영', '손전등'처럼 아이콘 없이 이름만 둔다. 체크 표시가 없는 대신 켜지면 `tone` 색으로 꽉 차고, 켜고 꺼도 칩 폭은 그대로다. 여러 값 가운데 고르는 필터에는 `KFilterChip`을 쓴다 | `checked`, `onCheckedChange`, `variant`, `tone`, `colors` |
 | `KChipRow`, `KChipGroup` | `KChipRow`는 칩을 한 줄에 놓고 가로로 스크롤한다. `KChipGroup`은 이름 목록으로 필터 칩 묶음을 만든다. 고르면 체크가 그려지며 폭이 부드럽게 늘어난다 | `selection`(`KChipSelection.Single`, `Multiple`), `wrap`(`false`면 한 줄), `variant`(`Glass`, `Tonal`, `Outlined`), `colors`(`KChipColors`로 선택과 미선택 칩 색을 직접 지정), `scrollState`와 `fadeEdges`(한 줄일 때 스크롤 상태와 끝 흐림), `minTouchTarget`(칩마다 높이 48dp 이상), `shadowRoom`(한 줄일 때 그림자가 잘리지 않게 위아래에 6dp씩 두는 여유. 그림자 없는 칩이나 `minTouchTarget`과 함께 쓸 때 `false`로 끄면 줄 높이가 칩 높이와 같다. 줄을 넘기는 묶음에는 이 여유가 없다) |
 | `KSlider` | 잡으면 트랙이 굵어지고 손잡이가 투명하게 커진다. 끝을 넘어 끌면 고무줄처럼 늘어났다가 튕겨 돌아온다. 가로로 움직여야 드래그로 보므로 세로 목록 스크롤을 막지 않는다. 방향키와 TalkBack으로도 조절한다. `snap = KSliderSnap(기준값, 거리)`를 주면 손으로 끈 값이 거리 안에서 기준값에 붙고 붙는 순간 햅틱이 한 번 난다. 두 번 탭하거나 TalkBack의 '초기화' 동작을 고르면 `resetValue`(없으면 스냅 기준값)로 돌아간다. `label`은 TalkBack 이름이고, `stateDescription`을 주면 퍼센트 대신 그 글자를 읽는다. 범위가 비었거나 유한하지 않으면 예외 없이 흐리게 그리고 입력을 받지 않는다. `lens = true`면 잡는 동안 손잡이가 아래 트랙을 확대하는 유리 렌즈로 부푼다. 쉬는 동안 원래 손잡이 모양을 두려면 `lensKeepsThumb = true` | `valueRange`, `steps`, `enabled`, `onValueChangeFinished`, `accent`, `snap`, `resetValue`, `valueBadge`와 `badgePosition`(`AboveThumb`, `End`, `Top`은 트랙 위 한 줄에 시작 쪽 `label`과 끝 쪽 배지), `inactiveTrackColor`, `excludeSystemGestures`(가장자리 뒤로 가기와 겹치지 않게), `rubberBand`(`false`면 끝에서 늘어나지 않음), `label`, `stateDescription`, `minHeight`(기본 44dp), `trackThickness`(기본 6dp), `labelTextStyle`(`Top` 줄 이름 글자, 기본 16sp SemiBold 위에 덮어씀), `labelSpacing`(`Top` 줄과 트랙 사이, 기본 4dp) |
-| `KRangeSlider` | 손잡이 두 개짜리 범위 슬라이더. 잡으면 값 말풍선이 뜬다 | `valueRange`, `steps`, `valueLabel` |
+| `KRangeSlider` | 손잡이 두 개짜리 범위 슬라이더. 잡으면 값 말풍선이 뜬다. `minRange`를 주면 두 손잡이가 그 간격보다 가까워지지 않는다 | `valueRange`, `steps`, `valueLabel`, `minRange` |
 | `KDialSlider` | 사진 앱 보정처럼 가운데 기준선은 고정되고 눈금이 손가락을 따라 움직인다. 기준값부터 현재 값까지 강조색으로 칠하고, 세게 밀면 관성으로 미끄러진다. 눈금마다 톱니 햅틱이 나고, 기준값 근처에서 놓으면 붙고, 두 번 탭하면 기준값으로 돌아간다. `onValueChangeFinished`는 미끄러짐까지 끝난 뒤 한 번 불린다. 범위가 비었거나 유한하지 않거나 기준값이 범위 밖이면 예외 없이 흐리게 그리고 입력을 받지 않는다 | `label`, `resetValue`, `spacing`(값 1당 눈금 간격), `tickEvery`, `majorEvery`, `snapThreshold`, `formatValue`, `changedThreshold`(기준값에서 이만큼 벗어나야 강조색, 반올림해 보여 주면 0.5), `valueTextStyle`, `coerceResetValue`(`true`면 범위 밖 기준값을 가까운 끝값으로 맞춰 막지 않음) |
 | `KCircularSlider` | 원형 트랙 위 손잡이 하나로 값을 고른다. 가운데에 큰 값을 두고, 눈금을 넘을 때 햅틱이 나며 끝에서 넘어가지 않는다. 방향키와 TalkBack으로도 조절한다. 시계 방향 고정이라 RTL에서도 뒤집지 않는다 | `value`, `onValueChange`, `label`, `valueRange`, `step`, `ticks`, `startAngle`, `sweepAngle`, `trackColors`(위치별 트랙 색, 색상환), `thumbShowsValueColor`, `content` |
 | `KCircularRangeSlider` | 손잡이 둘로 시작과 끝을 고르는 원형 범위. 자정을 넘는 수면 시간도 고르고, 두 손잡이 사이 원호를 끌면 함께 옮겨 간다. TalkBack은 손잡이마다 따로 읽는다 | `start`, `end`, `onValueChange`, `startLabel`, `endLabel`, `step`, `ticks`, `startIcon`, `endIcon` |
@@ -503,9 +515,13 @@ KSlider(
     valueBadge = { Text("%+.1f".format(it)) }, badgePosition = KSliderBadgePosition.Top, minHeight = 48.dp,
 )
 KRangeSlider(price, { price = it }, valueRange = 0f..100f)
+KRangeSlider(price, { price = it }, valueRange = 0f..100f, steps = 19, minRange = 10f)
+KToggleChip("손전등", torch, { torch = it })
 KDialSlider(exposure, { exposure = it }, label = "노출", onValueChangeFinished = ::commitExposure)
 KQuantityStepper(count, { count = it }, style = KQuantityStyle.Collapsible)
 ```
+
+1.0.0-alpha08부터(미공개) `KRangeSlider`의 `minRange`와 `KToggleChip`이 들어간다. `minRange`는 `valueRange`와 같은 값 단위이고 끌기, 탭, 키보드, TalkBack 값 설정 모두 이 간격에서 멈춘다. `steps`가 있으면 눈금 칸 수로 올림하므로 눈금 간격이 5일 때 7을 주면 10으로 본다. 범위 전체보다 크면 범위 전체로 줄어 두 손잡이가 양 끝에 고정되고, 음수나 NaN이면 `IllegalArgumentException`을 던진다. 움직인 손잡이가 범위 끝에 막혀 물러날 수 없으면 반대쪽 손잡이를 민다. `KToggleChip`은 보이는 칩 높이는 다른 칩과 같고 누르는 영역은 가로세로 48dp 이상이며, TalkBack은 스위치로 읽는다.
 
 ### 글자 입력
 
@@ -536,6 +552,12 @@ KTextField(price, { price = it }, "가격", variant = KTextFieldVariant.Outlined
 KPasswordField(password, { password = it }, "비밀번호", showChecklist = true)
 KCodeInput(code, { code = it }, onComplete = ::verify)
 KAmountInput(amount, { amount = it }, Currency.getInstance("KRW"), label = "보낼 금액")
+```
+
+1.0.0-alpha08부터(미공개) `KTextField`의 `label`은 생략할 수 있고 `isError`가 생겼다. `label`을 주지 않으면 라벨 없이 `placeholder`가 이름이 되는 입력란이다. 안내 글은 비어 있는 동안 포커스와 상관없이 보이고, 글자는 입력란 세로 가운데에 놓이며, TalkBack은 글을 쓴 뒤에도 안내 글을 이름으로 읽는다. `label`과 `placeholder`가 모두 없으면 `IllegalArgumentException`을 던진다. 오류 문구를 화면 다른 곳에 따로 보여 준다면 `error` 대신 `isError = true`만 준다. 테두리와 라벨이 빨개지고 흔들리지만 아래 문구는 없고, TalkBack은 오류를 일반 문구('입력 오류')로 읽는다. `error`가 있으면 `isError`와 상관없이 오류 상태다.
+
+```kotlin
+KTextField(layerName, { layerName = it }, placeholder = "레이어 이름", isError = duplicated)
 ```
 
 `KSearchBar`, `KSearchView`, `KTagInput`, `KChatInput`은 TalkBack이 읽을 입력란 이름을 편집 노드의 contentDescription이 아니라 입력란 안 글자로 내보낸다. 비어 있을 때는 안내 글로 보이고, 글을 쓰기 시작하면 투명하게 남아 TalkBack이 계속 이름으로 읽는다.
@@ -640,7 +662,7 @@ XML 화면의 `NestedScrollView`, `ViewPager2`, `RecyclerView` 안에 `ComposeVi
 | `KSwitchRow`, `KCheckboxRow`, `KRadioRow`, `KValueRow`, `KDisclosureRow` | 설정 화면 행 프리셋. `KListItem` 위에 얹은 것이라 섹션 안에서 구분선과 모서리가 맞는다 | `subtitle`, `leading` |
 | `KDivider`, `KVerticalDivider` | 기본 두께는 화면 픽셀 하나다 | `startInset`, `endInset` |
 | `SwipeActionsRow` | 행을 밀면 뒤에서 동작 버튼(`SwipeAction`)이 드러나고, 끝까지 밀면 첫 동작이 바로 실행된다. `removesRow`면 행이 줄어들며 사라진다 | `endActions`, `startActions`, `fullSwipe`, `state = rememberSwipeActionsState(rememberSwipeActionsGroup())`(한 번에 한 행만 열기), `shape`(둥근 카드 행이면 같은 모양) |
-| `ReorderableItem`, `Modifier.reorderable` | `LazyColumn`에서 길게 누르면 항목이 떠오르고 끌어서 순서를 바꾼다. 다른 항목은 비켜 주고 가장자리에서는 자동으로 스크롤한다. TalkBack에서는 '위로 이동', '아래로 이동' 동작으로, 키보드에서는 Alt+위/아래로 옮긴다 | `rememberReorderableListState(listState, onMove)`, `key` |
+| `ReorderableItem`, `Modifier.reorderable` | `LazyColumn`이나 `LazyRow`에서 길게 누르면 항목이 떠오르고 끌어서 순서를 바꾼다. 다른 항목은 비켜 주고 가장자리에서는 자동으로 스크롤한다. 세로 목록은 TalkBack의 '위로 이동', '아래로 이동' 동작과 Alt+위/아래로, 가로 목록은 '앞으로 옮기기', '뒤로 옮기기' 동작과 Alt+왼쪽/오른쪽으로 옮긴다 | `rememberReorderableListState(listState, onMove)`, `key` |
 | `KExpandable`, `KExpandableGroup` | 아코디언. 화살표가 돌고 내용 높이가 용수철로 펼쳐진다. 그룹은 `singleOpen`이면 한 번에 하나만 펼친다 | `rememberKExpandableGroupState(singleOpen)` |
 
 ```kotlin
@@ -660,6 +682,16 @@ LazyColumn {
 val reorder = rememberReorderableListState(listState) { from, to -> todos = todos.toMutableList().apply { add(to, removeAt(from)) } }
 LazyColumn(state = listState) {
     items(todos, key = { it }) { todo -> ReorderableItem(reorder, key = todo) { dragging -> KListItem(todo) } }
+}
+```
+
+1.0.0-alpha08부터(미공개) 같은 상태와 항목을 `LazyRow`에도 쓴다. 방향은 `listState`의 배치 방향으로 정하므로 따로 넘길 것이 없고, `reverseLayout`을 켠 목록은 지원하지 않는다. 가로 목록의 앞과 뒤는 읽는 순서를 따르므로 RTL에서는 '앞으로 옮기기'와 Alt+왼쪽이 항목을 오른쪽으로 옮긴다.
+
+```kotlin
+val rowState = rememberLazyListState()
+val reorderRow = rememberReorderableListState(rowState) { from, to -> layers = layers.toMutableList().apply { add(to, removeAt(from)) } }
+LazyRow(state = rowState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    items(layers, key = { it }) { layer -> ReorderableItem(reorderRow, key = layer) { KCard { Text(layer) } } }
 }
 ```
 
@@ -1067,6 +1099,20 @@ KineticaScaffold { padding ->
 
 `KineticaScaffold` 안이면 스낵바가 `bottomBar` 위에 저절로 뜬다. 밖에서 Material `NavigationBar`처럼 하단 막대가 있으면 `KSnackbarHost(state, bottomOffset = 80.dp)`로 그 높이를 준다.
 
+1.0.0-alpha08부터(미공개) 스낵바를 화면 아래 끝이 아닌 곳에 띄울 수 있다. `KSnackbarHost(inline = true)`는 창이나 오버레이에 올리지 않고 호출한 자리에 그린다. 이때 `modifier`는 스낵바를 놓을 영역에 붙고, 스낵바는 그 영역 아래 가운데에서 솟아오르며 영역 밖으로는 그리지 않아 아래 패널을 덮지 않는다. 내비게이션 바와 키보드는 피하지 않고 가로 안전 영역만 피하므로, 영역이 화면 아래 끝에 닿으면 호스트가 `windowInsetsPadding`으로 여백을 준다. 보이는 스낵바가 없을 때 영역은 터치를 받지 않는다.
+
+Material 3의 `SnackbarHostState`를 이미 쓰는 앱은 `KMaterialSnackbarHost(hostState)`를 Material `SnackbarHost` 자리에 둔다. 호스트 코드는 그대로 `showSnackbar`를 부르고 `SnackbarResult`를 받는다. 표시 시간은 `Short`가 4초, `Long`이 10초, `Indefinite`는 닫을 때까지이고 '조치를 취할 시간' 설정이 더 길면 그 값을 따른다. 닫기 링이 늘 있어 `withDismissAction`은 보지 않는다. 상태 아이콘은 `statusOf`로 고르고, 직접 띄운 `KSnackbarState`의 결과는 `KSnackbarResult.toSnackbarResult()`로 Material 값으로 바꾼다. 이 두 함수를 부르려면 앱이 `material3`에 의존해야 한다.
+
+```kotlin
+Box(Modifier.fillMaxSize()) {
+    EditorCanvas(Modifier.fillMaxSize())
+    KSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = toolPanelHeight), inline = true)
+}
+
+val hostState = remember { SnackbarHostState() }
+Scaffold(snackbarHost = { KMaterialSnackbarHost(hostState) }) { padding -> Content(padding) }
+```
+
 TalkBack은 토스트, 스낵바, 배너, 아일랜드가 나타나거나 내용이 바뀌면 읽어 준다. `KStatus.Error`는 읽던 것을 끊고 바로 읽고(assertive), 나머지는 읽던 것이 끝난 뒤 읽는다(polite).
 토스트의 표시 시간은 접근성 설정의 '조치를 취할 시간'이 더 길면 그 값을 따른다. 펼친 토스트는 실제 높이로 늘어놓으므로 글자 2배와 RTL에서도 겹치지 않는다.
 
@@ -1169,6 +1215,7 @@ KCard(Modifier.borderSpinner(active = syncing, shape = RoundedCornerShape(24.dp)
 | --- | --- | --- |
 | `KResultMark`, `KResultDialog` | `KResult.Loading`이면 링이 돌고, 결과로 바뀌면 원이 닫힌 뒤 체크, ×, 느낌표가 획 순서대로 그려진다. 성공이면 파티클이 튄다 | `state`(`Loading`, `Success`, `Failure`, `Warning`) |
 | `KEmptyState`, `KEmptyIcon` | 빈 목록, 오프라인, 오류 화면. 원판 위 그림이 천천히 떠 있다 | `art = { KEmptyIcon(KEmptyIconKind.Offline) }`(`NoResults`, `Offline`, `EmptyInbox`, `Error`, `NoPermission`, `Search`, `Success`, `Maintenance`), `action` |
+| `KPermissionPrompt` | 권한이 없어 기능을 쓸 수 없는 자리에 놓는 안내. `KEmptyState` 위에 상태에 맞는 문구와 버튼을 얹는다. 권한을 직접 요청하지 않고 버튼만 호스트에 알린다 | `status`(`KPermissionStatus`), `onRequest`, `onOpenSettings`, `title`, `message`, `alternativeLabel`, `onAlternative` |
 | `KHaptics`, `rememberKHaptics()` | 키트와 같은 규칙의 햅틱. 새 상수가 없는 옛 기기에서는 느낌이 비슷한 상수로 바꿔 낸다. `LocalKineticaHaptics provides false`로 앱 전체에서 끈다 | `perform(KHapticType.Selection, Tick, Success, Warning, Error, Edge, LongPress)` |
 
 ```kotlin
@@ -1176,6 +1223,19 @@ KResultDialog(paid, KResult.Success, "결제했어요", onDismissRequest = { pai
 KEmptyState("검색 결과가 없어요", message = "다른 단어로 찾아보세요", art = { KEmptyIcon(KEmptyIconKind.Search) })
 val haptics = rememberKHaptics()
 KButton("완료", onClick = { haptics.perform(KHapticType.Success) })
+```
+
+1.0.0-alpha08부터(미공개) `KPermissionPrompt`가 들어간다. 버튼은 상태마다 다르다. `NotRequested`와 `Denied`는 요청 버튼 하나, 시스템 창이 더는 뜨지 않는 `PermanentlyDenied`는 앱 설정 열기 버튼 하나, Android 14의 '선택한 사진만 허용' 같은 `Partial`은 요청과 설정 버튼 둘이고, `Granted`면 아무것도 그리지 않는다. 상태는 `KPermissionStatus.of(granted, requestedBefore, shouldShowRationale)`로 고른다. 요청한 적이 있는데 `shouldShowRationale`이 false면 `PermanentlyDenied`로 보므로, `requestedBefore`는 권한 창에서 실제로 거절 결과를 받았을 때만 true로 기록한다. 뒤로 가기로 창을 닫아도 rationale이 false로 올 수 있기 때문이다. `onOpenSettings`를 주지 않으면 `Context.kOpenAppSettings()`가 이 앱의 '앱 정보' 화면을 열고, 그 화면이 없는 기기에서는 시스템 설정 첫 화면을 연다. 둘 다 열지 못하면 false를 돌려준다. 인텐트만 필요하면 `kAppSettingsIntent(packageName)`을 쓴다. 기본 문구는 권한 종류를 모르는 일반 문장이라 '카메라'처럼 무엇인지 넣은 문구로 바꾸는 편이 좋다.
+
+```kotlin
+KPermissionPrompt(
+    status = cameraStatus,
+    onRequest = { launcher.launch(Manifest.permission.CAMERA) },
+    title = "사진을 찍으려면 카메라가 필요해요",
+    message = "문서를 찍어 바로 스캔해요. 찍은 사진은 기기에만 저장돼요.",
+    alternativeLabel = "갤러리에서 고르기",
+    onAlternative = ::pickFromGallery,
+)
 ```
 
 '애니메이션 삭제' 설정에서는 토스트와 배너가 바로 나타나고 사라지며, 로딩 표시는 멈춘 아이콘과 글자로, 테두리 로딩은 고르게 칠한 테두리로 바뀐다.
@@ -1351,6 +1411,44 @@ Box(Modifier.fillMaxSize()) {
 }
 ```
 
+### 사진 고르기 격자
+
+> 1.0.0-alpha08부터 들어간다(미공개).
+
+| 컴포넌트 | 하는 일 | 주요 파라미터 |
+| --- | --- | --- |
+| `KMediaGridCell` | 정사각형 썸네일 칸. 그림은 `thumbnail` 슬롯에 호스트가 그리므로 이미지 라이브러리에 기대지 않는다. 고르는 화면에서는 칸 전체가 체크박스가 되어 구석에 순서 번호나 체크를 그리고, 고르면 그림이 살짝 안으로 줄어든다 | `selected`, `order`, `selectionMode`, `blockedReason`, `onBlockedClick`, `onLongClick`, `blurred`, `durationMillis`, `favorite`, `typeIcon`, `typeLabel` |
+| `KMediaGrid` | 날짜 머리글로 나눈 사진 격자. 열 수는 폭에 `minCellWidth` 칸이 들어가는 만큼이고 `minColumns`~`maxColumns`로 맞춰, 폰 세로는 3열이고 펼친 폴더블과 태블릿은 더 많다. 머리글은 위에 붙고, 고르기를 켜면 길게 누른 채 끌어 여러 칸을 한꺼번에 고른다 | `sections`, `key`, `isSelected`, `onSelectedChange`, `stickyHeaders`, `header`, `minCellWidth`, `minColumns`, `maxColumns` |
+| `KMediaSection` | 격자의 한 묶음. `byDay`, `byMonth`가 찍은 시각으로 묶고, 머리글은 '오늘', '어제', '11월 28일 금요일', '2026년 11월'처럼 기기 언어로 만든다 | `key`, `items`, `dateMillis`, `dateUnit`(`KMediaDateUnit.Day`, `Month`), `title` |
+| `KFilmStrip` | 크게 보는 화면 아래의 가로 썸네일 줄. 지금 항목을 테두리로 강조하고, `currentIndex`가 바뀌면 그 항목을 줄 가운데로 스크롤한다. RTL에서는 첫 항목이 오른쪽이다 | `count`, `currentIndex`, `onIndexClick`, `selectionOrder`, `isSelected`, `key`, `itemSize` |
+| `KMediaSelectionState`, `rememberKMediaSelectionState` | 고른 순서를 지키는 선택 상태. 푼 항목 뒤의 번호는 하나씩 당겨진다 | `limit`, `toggle`, `setSelected`, `orderOf`, `isFull`, `keys` |
+
+```kotlin
+val selection = rememberKMediaSelectionState<Long>(limit = 10)
+KMediaGrid(
+    KMediaSection.byDay(photos) { it.takenMillis },
+    key = { it.id },
+    isSelected = { selection.isSelected(it.id) },
+    onSelectedChange = { photo, on -> selection.setSelected(photo.id, on) },
+) { photo ->
+    KMediaGridCell(
+        { selection.toggle(photo.id) },
+        photo.label,
+        selected = selection.isSelected(photo.id),
+        order = selection.orderOf(photo.id),
+        durationMillis = photo.videoMillis,
+        blockedReason = if (selection.isFull) "10장까지 고를 수 있어요" else null,
+    ) {
+        Image(photo.thumb, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    }
+}
+```
+
+- 끌어 고르기는 누른 칸부터 손가락 아래 칸까지를 고르고, 누른 칸이 이미 골라져 있으면 한꺼번에 푼다. 끌다 되돌아오면 지나쳤던 칸은 원래대로 돌아가고, 격자 위아래 끝에서는 저절로 스크롤한다. 머리글에는 그 묶음 전체를 고르고 푸는 표시가 붙는다. 길게 누르기를 격자가 쓰므로 고르기를 켠 격자의 칸에는 `onLongClick`을 주지 않는다. 다 채워 더 고를 수 없을 때는 `onSelectedChange`에서 무시하면 되고, `KMediaSelectionState.setSelected`는 이때 바꾸지 않고 false를 돌려준다.
+- `blockedReason`은 고르지 않은 칸만 흐리게 막고 TalkBack이 선택 상태 뒤에 그 까닭을 읽는다. 이미 고른 칸은 막지 않아 다 채운 뒤에도 풀 수 있다. `onBlockedClick`이 null이면 막힌 칸은 누를 수 없다. `blurred`는 Android 12 이상에서 블러로, 그 아래에서는 어두운 덮개로 내용을 가린다. `durationMillis`는 한 시간 미만이면 "1:05", 넘으면 "1:02:03"으로 쓴다.
+- TalkBack은 칸을 `contentDescription` 뒤에 '선택됨, 2번째'나 '선택 안 됨'으로, 필름 줄 항목은 '12개 중 3번째'와 지금 보는 항목인지까지 읽는다. `selectionMode = false`면 칸은 보통 버튼으로 읽힌다.
+- 항목 키, 묶음 키, `rememberKMediaSelectionState`의 키는 문자열이나 숫자처럼 Bundle에 담을 수 있는 값이어야 한다. 그러면 회전이나 접고 펴기 뒤에도 고른 순서가 남는다. 담을 수 없는 키라면 `KMediaSelectionState`를 ViewModel 같은 곳에 직접 만들어 둔다. `limit`이 1보다 작으면 `IllegalArgumentException`을 던진다.
+
 ### 사진 편집, 문서 스캐너, 탐색 막대
 
 > 1.0.0-alpha08부터 들어간다(미공개).
@@ -1393,6 +1491,73 @@ KSeekBar(
     thumbnail = { ms -> Image(frameAt(ms), null, Modifier.size(96.dp, 54.dp)) },
 )
 ```
+
+### 레이어 편집 캔버스와 도구 줄
+
+> 1.0.0-alpha08부터 들어간다(미공개).
+
+| 컴포넌트 | 하는 일 | 주요 파라미터 |
+| --- | --- | --- |
+| `KZoomCanvas` + `rememberKZoomCanvasState` | 편집 화면을 두 손가락으로 확대하고 옮기는 캔버스. 내용은 `contentSize`로 배치해 여백 안에 꼭 맞춰 그리고 그 위에서 확대한다. 두 번 탭하면 `doubleTapScale`배로 커지거나 맞춘 크기로 돌아온다. 맞춘 크기에서 한 손가락 끌기는 바깥 스크롤에 넘긴다 | `contentSize`, `contentPadding`, `doubleTapScale`, `onTap`, `overlay`, `enabled` |
+| `KTransformBox`, `KTransform` | 스티커, 글자, 이미지 층 하나의 변환 상자. 몸체를 끌면 옮기고 두 손가락으로 크기와 회전을 함께 바꾸며, 돌릴 때 90도 배수 가까이에서 멈춘다. 선택되면 틀과 손잡이 넷(시작 쪽 위 지우기, 끝 쪽 위 돌리기, 끝 쪽 아래 크기, 시작 쪽 아래 복제)을 띄운다 | `transform`, `onTransform`, `selected`, `onSelect`, `onTransformFinished`, `onDelete`, `onDuplicate`, `resizable`, `rotatable`, `minScale`, `maxScale` |
+| `KToolStrip`, `KToolItem` | 사진, 영상 편집기 아래 도구 줄. 아이콘이 위, 이름이 아래인 버튼을 늘어놓는다. 좁으면 한 줄로 가로 스크롤하며 가려진 쪽 끝을 흐리고 화살표를 띄우고, 넓으면 같은 폭 칸으로 줄을 넘긴다 | `items`, `onItemClick`, `selectedKey`, `layout`(`KToolStripLayout.Auto`, `Scroll`, `Wrap`), `selectedColor` |
+
+```kotlin
+val zoom = rememberKZoomCanvasState(maxScale = 6f)
+var sticker by rememberSaveable(stateSaver = KTransform.Saver) { mutableStateOf(KTransform(Offset(300f, 400f))) }
+Column {
+    KZoomCanvas(zoom, Modifier.fillMaxWidth().weight(1f), contentSize = DpSize(360.dp, 480.dp), onTap = { selected = false }) {
+        Image(photo, null, Modifier.fillMaxSize())
+        KTransformBox(sticker, { sticker = it }, "하트 스티커", Modifier.fillMaxSize(), selected = selected, onSelect = { selected = true }) {
+            Image(heart, null, Modifier.size(96.dp))
+        }
+    }
+    KToolStrip(
+        listOf(KToolItem("crop", "자르기", KIcons.Crop), KToolItem("rotate", "회전", KIcons.Rotate), KToolItem("delete", "삭제", KIcons.Trash, tint = KineticaTheme.colors.destructive)),
+        onItemClick = { openTool = it.key },
+        selectedKey = openTool,
+    )
+}
+```
+
+- 좌표는 두 가지다. 내용 좌표는 확대하기 전 내용의 왼쪽 위를 원점으로 한 px이고, `KTransform.offset`(항목 가운데)은 이 좌표로 둔다. 화면 좌표는 캔버스 왼쪽 위 기준 px다. `contentToScreen`, `screenToContent`가 둘을 바꾸고, `canvasScale`은 화면 px 대 내용 px 비율이다. `scale`은 맞춘 크기를 1로 본 배율이라 접고 펴거나 회전해도 배율과 보던 곳이 그대로 남는다.
+- `KZoomCanvasState`의 `minScale`이 0 이하이거나 `maxScale`이 `minScale`보다 작으면 `IllegalArgumentException`을 던진다. `KTransformBox`의 `minScale`, `maxScale`도 같은 조건이고 기본은 0.1~10배, `onTransform`이 받는 회전은 -180 이상 180 미만이다.
+- 캔버스는 안쪽 편집 제스처에 손을 양보한다. `KTransformBox`는 끄는 동안 캔버스가 움직이지 않게 저절로 손을 잡고, 직접 만든 편집 요소는 `childGestureStarted`, `childGestureEnded`를 짝지어 부른다. 상자의 손잡이, 선 굵기, 누르는 자리(48dp)는 캔버스 배율로 나눠 그려 확대와 상관없이 화면에서 같은 크기다. 확대되지 않아야 하는 돋보기나 배지는 `overlay` 층에 두고 자리를 `contentToScreen`으로 잡는다.
+- 상자는 부모를 다 차지하지만 손을 받는 곳은 항목과 손잡이뿐이라 빈 곳 터치는 아래 항목이나 캔버스로 간다. 겹친 항목은 위에 그린 것이 먼저 받는다. `content`는 본래 크기로 재므로 `Modifier.size`처럼 스스로 크기를 정해야 한다. 내보낼 때는 `KTransform.toMatrix(itemSize)`로 같은 변환을 쓴다.
+- 키보드로 캔버스는 +, - 키로 확대와 축소, 0 키로 맞춘 크기, 방향키로 옮긴다. 상자는 방향키로 옮기고(Shift는 10배) +, - 키로 크기, [ ] 키로 돌리기, Delete로 지우기, Ctrl+D로 복제한다. TalkBack은 같은 일을 사용자 정의 동작으로 한다.
+- `KToolStrip`의 `Auto`는 창 폭이 600dp 이상이고 줄 폭도 480dp 이상이면 `Wrap`, 아니면 `Scroll`이다. 도구는 탭이 아니라 버튼이라 TalkBack은 '버튼'으로 읽고 열린 도구에 '선택됨'을 붙인다. `KToolItem`에는 `icon`이나 `painter` 중 하나가 있어야 하고, `items`의 `key`가 겹치면 `IllegalArgumentException`을 던진다. `badge`는 숫자, `dot`은 점 배지다.
+
+### 셔터와 녹음 버튼
+
+> 1.0.0-alpha08부터 들어간다(미공개).
+
+| 컴포넌트 | 하는 일 | 주요 파라미터 |
+| --- | --- | --- |
+| `KShutterButton` + `rememberKShutterCountdown` | 카메라 셔터. 링 안의 판이 누르면 살짝 줄어든다. `Countdown` 단계면 링에 자동 촬영까지 찬 몫을 그리고, `Capturing`이면 판이 줄고 링에 도는 호를 그린다. 기본 72dp이고 미리 보기 위에 올리는 것을 생각해 기본 색은 흰색이다 | `phase`(`KShutterPhase.Idle`, `Countdown`, `Capturing`, `Disabled`), `progress`, `remainingMillis`, `label`, `color`, `progressColor` |
+| `KRecordButton` | 눌러서 켜고 다시 눌러 끄는 녹음 토글. 꺼지면 빨간 점, 켜지면 빨간 원 안 정지 사각형이고, 녹음 중에는 소리 크기 링이 둘레로 번진다. `elapsedMillis`를 주면 아래에 'MM:SS'를 보인다. 기본 72dp | `recording`, `onRecordingChange`, `level`, `elapsedMillis`, `label`, `color` |
+| `KHoldToRecordButton` + `rememberKHoldToRecordState` | 누르는 동안 녹음하는 무전기식 버튼. 누르자마자 시작하고 떼면 보낸다. 위로 밀면 잠가 손을 떼도 이어지고, 시작 쪽으로 밀면 취소한다. 기본 56dp | `onStart`, `onSend(durationMillis)`, `onLock`, `onCancel`, `level`, `state` |
+
+```kotlin
+val countdown = rememberKShutterCountdown(onFinish = camera::capture)
+KShutterButton(
+    onClick = { countdown.cancel(); camera.capture() },
+    phase = when {
+        camera.busy -> KShutterPhase.Capturing
+        countdown.isRunning -> KShutterPhase.Countdown
+        else -> KShutterPhase.Idle
+    },
+    progress = countdown::progress,
+    remainingMillis = countdown::remainingMillis,
+)
+KRecordButton(recorder.isRecording, { if (it) recorder.start() else recorder.stop() }, level = recorder::level, elapsedMillis = recorder::elapsedMillis)
+KHoldToRecordButton(onStart = mic::start, onSend = { ms -> mic.finish(ms) }, onCancel = mic::discard, level = mic::level)
+```
+
+- 셋 모두 실제 촬영이나 녹음은 하지 않고 상태만 그린다. `progress`, `level`은 0..1이고 넘으면 잘라 쓰며 그리기 단계에서만 읽는다. 시간은 모두 밀리초다. '애니메이션 삭제'면 모양이 바로 바뀌고 호가 돌거나 링이 번지지 않는다.
+- `rememberKShutterCountdown`의 `start(durationMillis)`는 0 이하면 `IllegalArgumentException`을 던진다. 돌고 있으면 처음부터 다시 세고, `cancel`로 멈추면 `onFinish`를 부르지 않는다. 시간은 프레임 시각으로 재고 카운트다운을 부른 컴포저블이 화면에 있는 동안만 돈다. 회전 같은 설정 변경에서는 지키지 않는다. 셔터는 `Capturing`과 `Disabled`에서 `onClick`을 부르지 않는다.
+- `KRecordButton`은 링을, `KHoldToRecordButton`은 위쪽 잠금 레일과 시작 쪽 '밀어서 취소' 안내를 버튼 크기 밖에 그리므로 그쪽에 자리를 둔다. RTL에서는 오른쪽이 시작 쪽이다.
+- `KHoldToRecordButton`은 잠그거나 취소한 뒤 같은 손가락을 계속 대고 있어도 다시 녹음하지 않고, 모든 손가락을 뗀 다음 누르기부터 받는다. 부모 스크롤이나 시스템 제스처가 터치를 가져가거나, 녹음 중에 버튼이 화면에서 빠지거나 `enabled`가 false가 되면 `onCancel`을 부른다. 호스트 화면의 취소, 보내기 버튼은 `state.cancel()`, `state.send()`를 부르고, 흐른 시간은 `state.elapsedMillis()`로 읽는다. 길게 눌러야 시작하는 메신저식 버튼이 필요하면 `KVoiceRecorderButton`을 쓴다.
+- TalkBack에서 셔터는 카운트다운 중에 '자동 촬영 3초 전' 같은 상태를 정중한 live region으로 알린다. 남은 초가 바뀔 때만, `remainingMillis`가 없으면 진행이 25%씩 넘어갈 때만 바꾸고 1초에 한 번을 넘지 않는다. `KRecordButton`은 켜고 끄는 버튼으로 '녹음 중', '녹음 안 함'을 읽는다. `KHoldToRecordButton`은 누르고 있을 수 없는 TalkBack 사용자를 위해 두 번 탭으로 잠긴 녹음을 시작하고 다시 두 번 탭으로 보내며, 시작, 잠그기, 멈추고 보내기, 취소를 단계에 맞는 사용자 정의 동작으로 내보낸다. 키보드 Enter와 Space도 두 번 탭과 같다.
 
 ### 채팅과 소셜
 
@@ -1792,6 +1957,16 @@ SurfaceView(지도, 영상, 카메라)는 창과 다른 표면에 그려져 기�
 - 사진 뷰어, 펼친 미니 플레이어, 온보딩은 떠 있는 동안 아이콘을 바꾸고 닫으면 되돌린다. 별도 창으로 뜨면 그 창에 적용한다. 배경을 호스트가 정하는 화면(`KExpandHost` 상세 등)에는 `KSystemBarIcons(light = true)`를 둔다.
 - 요청이 걸려 있는 동안 호스트가 창의 아이콘 설정을 직접 바꾸면, 요청이 빠질 때 처음 기억한 값으로 덮어쓰지 않고 호스트 값을 둔다.
 - 삼성 같은 일부 기기에서는 기본 `enableEdgeToEdge()`가 제스처 내비게이션에서도 반투명 막을 깔아 화면 아래에 흰 띠가 보인다. `enableEdgeToEdge(navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT))`로 부르고 API 29 이상에서 `window.isNavigationBarContrastEnforced = false`로 둔다.
+
+### TalkBack 사용자 정의 동작
+
+> 1.0.0-alpha08부터 들어간다(미공개).
+
+Android는 노드 하나에 사용자 정의 동작을 `KAccessibilityActions.MAX_PER_NODE`(32)개까지만 받고, 넘기면 Compose가 TalkBack 노드 정보를 만들다 앱이 멈춘다. 데이터 수만큼 동작을 만드는 화면에서는 `Modifier.kCustomActions(actions)`로 붙이거나 목록에 `kFitted()`를 불러 앞에서부터 32개만 남긴다. 넘친 동작은 버려지므로 자주 쓰는 동작을 앞에 두고, 잘릴 수 있는 동작은 화면의 버튼이나 메뉴로도 할 수 있게 한다. 빈 목록이면 아무것도 달지 않는다.
+
+```kotlin
+Row(Modifier.kCustomActions(listOf(CustomAccessibilityAction("삭제") { delete(); true }) + moveActions)) { Text("항목") }
+```
 
 ### XML(View) 화면
 

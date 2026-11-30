@@ -23,7 +23,21 @@
 - `KAdaptiveSurface`, `KAdaptiveSurfaces`: 밝은 판과 어두운 판을 짝지은 표면. `KineticaTheme(surface = KAdaptiveSurfaces.Clean)`이면 다크 모드에 따라 `CleanLight`나 `CleanDark`를 씁니다. `KineticaTheme.isDarkTheme`으로 테마 밝기를 읽습니다.
 - `KineticaTheme(textScale)`과 `KineticaTheme.resolve(style)`: 키트 글자 크기에 곱하는 배율. 글꼴은 전처럼 `textStyle`로 바꿉니다. 단계별 크기 덮어쓰기는 다음 판에서 합니다.
 - Android Studio 미리보기 지원: `LocalInspectionMode`에서는 글래스가 배경을 기록하지 않고 반투명 대체 색을 칠하고, 셰이더와 블러 효과는 대체 모양으로, 반복 애니메이션은 첫 프레임에서 멈추며, 센서와 접힘 정보는 쓰지 않습니다([docs/35](docs/35-ui-kit.md#미리보기에서의-모습)).
-- 바뀐 함수(`KCircularSlider`, `KSlider`, `KineticaTheme`)의 1.0.0-alpha07 시그니처는 바이너리 호환을 위해 숨긴 오버로드로 남깁니다.
+- `KIconButton`, `KLabeledIconButton`의 `checked`: null이 아니면 TalkBack이 켜고 끄는 버튼으로 읽고 누르면 그대로 `onClick`을 부릅니다. `KIconButton`에는 아이콘 대신 직접 그린 내용을 받는 `content` 슬롯 오버로드가, `KIconToggleButton`에는 `Painter` 오버로드가 생겼습니다.
+- `KRangeSlider`의 `minRange`: 두 손잡이 사이 최소 간격(값 단위). 끌기, 탭, 키보드, TalkBack 모두 그 간격에서 멈추고, 눈금이 있으면 칸 수로 올림합니다.
+- `KAccessibilityActions.MAX_PER_NODE`, `kFitted()`, `Modifier.kCustomActions`: TalkBack 사용자 정의 동작을 노드 하나에 32개까지만 남겨, 데이터 수만큼 동작을 만들어도 앱이 멈추지 않게 합니다.
+- `ReorderableItem`과 `Modifier.reorderable`을 `LazyRow`에서도 씁니다. 가로 목록은 '앞으로 옮기기', '뒤로 옮기기' 동작과 Alt+왼쪽/오른쪽으로 옮기고, RTL에서는 앞과 뒤가 읽는 순서를 따릅니다.
+- `KZoomCanvas`, `rememberKZoomCanvasState`: 편집 화면을 두 손가락으로 확대하고 옮기는 캔버스. 접고 펴도 배율과 보던 곳을 지키고, 안쪽 편집 제스처에 손을 양보하며, 확대되지 않는 `overlay` 층이 있습니다.
+- `KTransformBox`, `KTransform`: 스티커와 글자 층을 옮기고 크기와 회전을 바꾸는 변환 상자. 지우기, 돌리기, 크기, 복제 손잡이는 캔버스를 확대해도 화면에서 같은 크기이고, 키보드와 TalkBack 동작으로도 할 수 있습니다.
+- `KToolStrip`, `KToolItem`, `KToolStripLayout`: 편집기 아래 도구 줄. 좁은 화면에서는 가로로 스크롤하며 가려진 끝을 흐리고, 넓은 화면에서는 줄을 넘깁니다.
+- `KPermissionPrompt`, `KPermissionStatus`, `KPermissionPromptDefaults`, `kAppSettingsIntent`, `kOpenAppSettings`: 권한 상태(처음, 거절, 영구 거절, 일부 허용)마다 맞는 문구와 버튼을 보이는 안내와 앱 설정 화면 열기. 권한 요청은 호스트가 합니다.
+- `KMediaGridCell`, `KMediaGrid`, `KMediaSection`(`byDay`, `byMonth`), `KMediaDateUnit`, `KFilmStrip`, `KMediaSelectionState`: 날짜 머리글과 끌어 고르기가 있는 사진 격자, 순서 번호를 그리는 썸네일 칸, 필름 줄, 고른 순서를 지키는 선택 상태. `rememberKMediaSelectionState`는 키가 Bundle에 담기는 값이면 회전과 접고 펴기 뒤에도 순서를 되살립니다.
+- `KShutterButton`, `KShutterPhase`, `rememberKShutterCountdown`: 자동 촬영 카운트다운 링이 있는 셔터. TalkBack은 남은 초를 정중한 live region으로 알립니다.
+- `KRecordButton`(눌러서 켜고 끄는 녹음 토글)과 `KHoldToRecordButton`, `KHoldToRecordState`, `KHoldRecordPhase`(누르는 동안 녹음하고 위로 밀어 잠그는 버튼). TalkBack에서는 두 번 탭으로 잠긴 녹음을 시작하고 보냅니다.
+- `KSnackbarHost(inline)`로 화면 아래 끝이 아닌 영역 안에 스낵바를 띄우고, `KMaterialSnackbarHost`로 Material 3 `SnackbarHostState`의 스낵바를 키트 모양으로 보입니다. `KSnackbarResult.toSnackbarResult()`는 결과를 Material 값으로 바꿉니다.
+- `KTextField`의 `label`을 생략하면 `placeholder`가 이름인 라벨 없는 입력란이 되고, `isError`는 문구 없이 오류 상태만 보입니다.
+- `KToggleChip`: 체크 표시 없이 켜지면 꽉 채워지는 글자 칩. 켜고 꺼도 폭이 그대로이고 TalkBack은 스위치로 읽습니다.
+- 바뀐 함수(`KCircularSlider`, `KSlider`, `KineticaTheme`, `KIconButton`, `KLabeledIconButton`, `KRangeSlider`, `KSnackbarHost`, `KTextField`)의 예전 시그니처는 바이너리 호환을 위해 숨긴 오버로드로 남깁니다.
 - 새 모듈 `kinetica-bom`: 모든 Kinetica 모듈의 버전을 한 곳에 적는 BOM. `implementation(platform("com.naurylab:kinetica-bom:<버전>"))` 뒤로는 버전 없이 모듈을 적습니다. 각 모듈도 이 BOM을 품고 있어서, 의존성 그래프에 서로 다른 Kinetica 모듈 버전이 섞이면 Gradle이 모두 높은 쪽으로 맞춥니다. 이 판의 배포 모듈은 `kinetica-ui-testing`과 `kinetica-ui-notifications`를 더한 라이브러리 16개와 BOM 하나입니다([docs/36](docs/36-quick-start.md#1-의존성)).
 - Baseline Profile: `kinetica-ui` 등 Android 모듈의 aar에 `baseline-prof.txt`가 들어갑니다. 호스트 앱을 빌드하면 앱 프로파일에 합쳐져 첫 실행과 첫 스크롤에서 JIT 대신 미리 컴파일된 코드를 씁니다(갱신 방법은 [docs/evaluation.md](docs/evaluation.md#시작-시간과-baseline-profile)).
 

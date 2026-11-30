@@ -3,6 +3,12 @@
 package com.naury.kinetica.ui
 
 import android.os.Build
+import android.Manifest
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -91,7 +97,7 @@ class UiKitDocExamplesTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val blocks: List<@Composable () -> Unit> = listOf({ Block01() }, { Block02() }, { BlockMaterial() }, { Block03() }, { Block04() }, { Block05() }, { Block06() }, { Block07() }, { Block08() }, { Block09() }, { Block10() }, { Block11() }, { Block12() }, { Block13() }, { Block14() }, { Block15() }, { Block15Transitions() }, { Block15NavHost() }, { Block16() }, { Block17() }, { Block18() }, { Block19() }, { Block20() }, { Block21() }, { Block22() }, { Block23() }, { Block24() }, { Block25() }, { Block26() }, { Block27() }, { BlockDesign() }, { BlockCall() }, { BlockCallComposed() }, { BlockForm() }, { BlockLoadMore() }, { Block28() })
+    private val blocks: List<@Composable () -> Unit> = listOf({ Block01() }, { Block02() }, { BlockMaterial() }, { Block03() }, { Block04() }, { Block05() }, { Block06() }, { Block07() }, { Block08() }, { Block09() }, { Block10() }, { Block11() }, { Block12() }, { Block13() }, { Block14() }, { Block15() }, { Block15Transitions() }, { Block15NavHost() }, { Block16() }, { Block17() }, { Block18() }, { Block19() }, { Block20() }, { Block21() }, { Block22() }, { Block23() }, { Block24() }, { Block25() }, { Block26() }, { Block27() }, { BlockDesign() }, { BlockCall() }, { BlockCallComposed() }, { BlockForm() }, { BlockLoadMore() }, { BlockButtons08() }, { BlockSelection08() }, { BlockTextField08() }, { BlockReorderRow() }, { BlockSnackbar08() }, { BlockPermission() }, { BlockMediaGrid() }, { BlockLayerCanvas() }, { BlockCapture() }, { BlockCustomActions() }, { Block28() })
 
     @Test
     fun `UI 키트 문서의 예가 모두 그려진다`() {
@@ -771,3 +777,181 @@ private fun reload() = Unit
 private fun pickFile() = Unit
 private fun record() = Unit
 private fun buy() = Unit
+
+// 1.0.0-alpha08 예. 본문은 docs/35-ui-kit.md 예를 그대로 옮기고, 앞 몇 줄만 예에서 쓰는 변수를 마련한다.
+
+@Composable
+private fun BlockButtons08() {
+    var muted by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf(false) }
+    Column {
+        KIconButton(if (muted) KIcons.MicOff else KIcons.Mic, "음소거", onClick = { muted = !muted }, checked = muted)
+        KIconButton(if (playing) "일시 정지" else "재생", onClick = { playing = !playing }, size = 48.dp) {
+            PlayPauseIcon(playing, Modifier.size(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun BlockSelection08() {
+    var price by remember { mutableStateOf(20f..80f) }
+    var torch by remember { mutableStateOf(false) }
+    Column {
+        KRangeSlider(price, { price = it }, valueRange = 0f..100f, steps = 19, minRange = 10f)
+        KToggleChip("손전등", torch, { torch = it })
+    }
+}
+
+@Composable
+private fun BlockTextField08() {
+    var layerName by remember { mutableStateOf("") }
+    val duplicated = true
+    KTextField(layerName, { layerName = it }, placeholder = "레이어 이름", isError = duplicated)
+}
+
+@Composable
+private fun BlockReorderRow() {
+    var layers by remember { mutableStateOf(listOf("배경", "사진", "글자")) }
+    val rowState = rememberLazyListState()
+    val reorderRow = rememberReorderableListState(rowState) { from, to -> layers = layers.toMutableList().apply { add(to, removeAt(from)) } }
+    LazyRow(state = rowState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(layers, key = { it }) { layer -> ReorderableItem(reorderRow, key = layer) { KCard { Text(layer) } } }
+    }
+}
+
+@Composable
+private fun BlockSnackbar08() {
+    val snackbar = rememberKSnackbarState()
+    val toolPanelHeight = 96.dp
+    @Composable fun EditorCanvas(modifier: Modifier) = Box(modifier)
+    @Composable fun Content(padding: PaddingValues) = Text("본문", Modifier.padding(padding))
+    Column {
+        Box(Modifier.fillMaxSize().weight(1f)) {
+            EditorCanvas(Modifier.fillMaxSize())
+            KSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = toolPanelHeight), inline = true)
+        }
+
+        val hostState = remember { SnackbarHostState() }
+        Box(Modifier.weight(1f)) {
+            Scaffold(snackbarHost = { KMaterialSnackbarHost(hostState) }) { padding -> Content(padding) }
+        }
+    }
+    assertThat(KSnackbarResult.Action.toSnackbarResult()).isEqualTo(androidx.compose.material3.SnackbarResult.ActionPerformed)
+}
+
+private object DocLauncher {
+    fun launch(permission: String) = Unit
+}
+
+private fun pickFromGallery() = Unit
+
+@Composable
+private fun BlockPermission() {
+    val cameraStatus = KPermissionStatus.of(granted = false, requestedBefore = true, shouldShowRationale = false)
+    val launcher = DocLauncher
+    KPermissionPrompt(
+        status = cameraStatus,
+        onRequest = { launcher.launch(Manifest.permission.CAMERA) },
+        title = "사진을 찍으려면 카메라가 필요해요",
+        message = "문서를 찍어 바로 스캔해요. 찍은 사진은 기기에만 저장돼요.",
+        alternativeLabel = "갤러리에서 고르기",
+        onAlternative = ::pickFromGallery,
+    )
+}
+
+private class DocPhoto(val id: Long, val takenMillis: Long, val label: String, val videoMillis: Long?, val thumb: Painter)
+
+@Composable
+private fun BlockMediaGrid() {
+    val photos = List(12) { DocPhoto(it.toLong(), 1_764_000_000_000L - it * 43_200_000L, "사진 $it", if (it % 4 == 0) 65_000L else null, ColorPainter(Color.Gray)) }
+    val selection = rememberKMediaSelectionState<Long>(limit = 10)
+    KMediaGrid(
+        KMediaSection.byDay(photos) { it.takenMillis },
+        key = { it.id },
+        isSelected = { selection.isSelected(it.id) },
+        onSelectedChange = { photo, on -> selection.setSelected(photo.id, on) },
+    ) { photo ->
+        KMediaGridCell(
+            { selection.toggle(photo.id) },
+            photo.label,
+            selected = selection.isSelected(photo.id),
+            order = selection.orderOf(photo.id),
+            durationMillis = photo.videoMillis,
+            blockedReason = if (selection.isFull) "10장까지 고를 수 있어요" else null,
+        ) {
+            Image(photo.thumb, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        }
+    }
+}
+
+@Composable
+private fun BlockLayerCanvas() {
+    val photo = ColorPainter(Color.DarkGray)
+    val heart = ColorPainter(Color.Red)
+    var selected by remember { mutableStateOf(true) }
+    var openTool by remember { mutableStateOf<String?>(null) }
+    val zoom = rememberKZoomCanvasState(maxScale = 6f)
+    var sticker by rememberSaveable(stateSaver = KTransform.Saver) { mutableStateOf(KTransform(Offset(300f, 400f))) }
+    Column {
+        KZoomCanvas(zoom, Modifier.fillMaxWidth().weight(1f), contentSize = DpSize(360.dp, 480.dp), onTap = { selected = false }) {
+            Image(photo, null, Modifier.fillMaxSize())
+            KTransformBox(sticker, { sticker = it }, "하트 스티커", Modifier.fillMaxSize(), selected = selected, onSelect = { selected = true }) {
+                Image(heart, null, Modifier.size(96.dp))
+            }
+        }
+        KToolStrip(
+            listOf(KToolItem("crop", "자르기", KIcons.Crop), KToolItem("rotate", "회전", KIcons.Rotate), KToolItem("delete", "삭제", KIcons.Trash, tint = KineticaTheme.colors.destructive)),
+            onItemClick = { openTool = it.key },
+            selectedKey = openTool,
+        )
+    }
+}
+
+private object DocCamera {
+    var busy = false
+    fun capture() = Unit
+}
+
+private object DocRecorder {
+    var isRecording = false
+    fun start() = Unit
+    fun stop() = Unit
+    fun level(): Float = 0.4f
+    fun elapsedMillis(): Long = 12_000L
+}
+
+private object DocMic {
+    fun start() = Unit
+    fun finish(durationMillis: Long) = Unit
+    fun discard() = Unit
+    fun level(): Float = 0.3f
+}
+
+@Composable
+private fun BlockCapture() {
+    val camera = DocCamera
+    val recorder = DocRecorder
+    val mic = DocMic
+    Column {
+        val countdown = rememberKShutterCountdown(onFinish = camera::capture)
+        KShutterButton(
+            onClick = { countdown.cancel(); camera.capture() },
+            phase = when {
+                camera.busy -> KShutterPhase.Capturing
+                countdown.isRunning -> KShutterPhase.Countdown
+                else -> KShutterPhase.Idle
+            },
+            progress = countdown::progress,
+            remainingMillis = countdown::remainingMillis,
+        )
+        KRecordButton(recorder.isRecording, { if (it) recorder.start() else recorder.stop() }, level = recorder::level, elapsedMillis = recorder::elapsedMillis)
+        KHoldToRecordButton(onStart = mic::start, onSend = { ms -> mic.finish(ms) }, onCancel = mic::discard, level = mic::level)
+    }
+}
+
+@Composable
+private fun BlockCustomActions() {
+    val moveActions = List(40) { i -> CustomAccessibilityAction("${i + 1}번째로 옮기기") { true } }
+    Row(Modifier.kCustomActions(listOf(CustomAccessibilityAction("삭제") { delete(); true }) + moveActions)) { Text("항목") }
+    assertThat(moveActions.kFitted()).hasSize(KAccessibilityActions.MAX_PER_NODE)
+}

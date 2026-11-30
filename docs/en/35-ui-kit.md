@@ -128,7 +128,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 
 | Components | Description |
 | --- | --- |
-| `KButton`, `KIconButton`, `KLabeledIconButton`, `KIconToggleButton` | Text, icon, labeled icon, and toggle buttons in every variant and tone |
+| `KButton`, `KIconButton`, `KLabeledIconButton`, `KIconToggleButton` | Text, icon, labeled icon, and toggle buttons in every variant and tone. Icon and labeled icon buttons take `checked` so TalkBack reads them as toggles, `KIconButton` has a content slot overload, and `KIconToggleButton` takes a `Painter` (1.0.0-alpha08, unreleased) |
 | `KFab`, `KExtendedFab` | Floating action buttons |
 | `KSplitButton` | Main action joined with a chevron that opens a menu |
 | `KButtonGroup`, `KToggleGroup` | Connected button groups with single or multiple selection |
@@ -144,7 +144,8 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KSelectionBadge` | Numbered badge showing selection order |
 | `KSegmentedControl` | Segmented control with a draggable indicator and optional glass lens |
 | `KFilterChip`, `KInputChip`, `KAssistChip`, `KSuggestionChip`, `KChipRow`, `KChipGroup` | Chips and chip rows with single or multiple selection |
-| `KSlider`, `KRangeSlider`, `KDialSlider` | Sliders with snap, reset value, value badge, and a tick dial |
+| `KToggleChip` | Text chip that turns one feature on and off, filled when on (1.0.0-alpha08, unreleased) |
+| `KSlider`, `KRangeSlider`, `KDialSlider` | Sliders with snap, reset value, value badge, and a tick dial. `KRangeSlider(minRange)` keeps a minimum gap between the thumbs (1.0.0-alpha08, unreleased) |
 | `KCircularSlider`, `KCircularRangeSlider` | Circular sliders with color rings |
 | `KStepper`, `KQuantityStepper` | Numeric steppers |
 | `KRating` | Star rating |
@@ -154,7 +155,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 
 | Components | Description |
 | --- | --- |
-| `KTextField`, `KTextArea`, `KPasswordField` | Single-line, multi-line, and password fields |
+| `KTextField`, `KTextArea`, `KPasswordField` | Single-line, multi-line, and password fields. `KTextField` can drop the label and use the placeholder as its name, and `isError` shows the error state without a message (1.0.0-alpha08, unreleased) |
 | `KSearchBar`, `KSearchView` | Search bar and full-screen search |
 | `KSelect`, `KAutocomplete` | Dropdown select and autocomplete |
 | `KCodeInput`, `KPinDots`, `KKeypad` | One-time code input, PIN dots, and number keypad |
@@ -175,6 +176,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KSwitchRow`, `KCheckboxRow`, `KRadioRow`, `KValueRow`, `KDisclosureRow` | Rows with a control, value, or chevron |
 | `KDivider`, `KVerticalDivider` | Dividers |
 | `SwipeActionsRow` | Row that reveals actions when swiped |
+| `ReorderableItem`, `Modifier.reorderable` | Long-press drag to reorder in a `LazyColumn`, or in a `LazyRow` with RTL support (1.0.0-alpha08, unreleased) |
 | `KExpandable`, `KExpandableGroup` | Expandable sections and accordions |
 | `KCard`, `KSelectableCard`, `KMediaCard`, `KHorizontalCard` | Cards |
 | `KCarousel`, `KPageIndicator` | Carousel and page indicator |
@@ -215,7 +217,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | Components | Description |
 | --- | --- |
 | `KToastHost`, `KToaster` | Toast and stacked toasts |
-| `KSnackbarHost` | Snackbar with action |
+| `KSnackbarHost`, `KMaterialSnackbarHost` | Snackbar with action. `inline = true` draws it inside a given area, and `KMaterialSnackbarHost` shows Material 3 `SnackbarHostState` snackbars in the kit style (1.0.0-alpha08, unreleased) |
 | `KIslandHost` | Dynamic Island style notification |
 | `KLiveActivityHost`, `KCountdownPill`, `KTimePill` | Live activity capsule with countdown and elapsed-time pills; can be mirrored to system notifications with `kinetica-ui-notifications` (1.0.0-alpha08, unreleased) ([details](../35-ui-kit.md#라이브-활동을-시스템-알림으로도-보이기)) |
 | `KBanner`, `KAlert`, `KNoticeBar` | Banner, inline alert, and scrolling one-line notice |
@@ -224,6 +226,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KSkeletonText`, `KSkeletonListItem`, `KSkeletonCard`, `KSkeletonAvatar` | Skeleton placeholders |
 | `KRefreshBox` | Pull to refresh |
 | `KResultMark`, `KResultDialog`, `KEmptyState` | Animated success and failure marks, and empty states |
+| `KPermissionPrompt`, `KPermissionStatus`, `kOpenAppSettings` | Permission explainer with the right button for each status, and a helper that opens the app settings (1.0.0-alpha08, unreleased) |
 
 ### [Charts](../35-ui-kit.md#차트), [more charts](../35-ui-kit.md#차트-더-보기), [data blocks](../35-ui-kit.md#그-밖의-데이터-블록), [layout and tables](../35-ui-kit.md#화면-구성과-데이터-표), [productivity](../35-ui-kit.md#업무-도구)
 
@@ -240,7 +243,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KDataTable` | Data table with sortable columns, a pinned first column, and row selection |
 | `KTreeView`, `KKanbanBoard`, `KDayTimeline`, `KMentionInput` | Tree view, kanban board, day timeline, and @mention input (1.0.0-alpha08, unreleased) |
 
-### [Media](../35-ui-kit.md#미디어), [photo editing and scanner](../35-ui-kit.md#사진-편집-문서-스캐너-탐색-막대), [chat and social](../35-ui-kit.md#채팅과-소셜), [threads and emoji](../35-ui-kit.md#대화-목록과-이모지), [AI chat](../35-ui-kit.md#ai-채팅)
+### [Media](../35-ui-kit.md#미디어), [photo grid](../35-ui-kit.md#사진-고르기-격자), [photo editing and scanner](../35-ui-kit.md#사진-편집-문서-스캐너-탐색-막대), [layer canvas](../35-ui-kit.md#레이어-편집-캔버스와-도구-줄), [shutter and record](../35-ui-kit.md#셔터와-녹음-버튼), [chat and social](../35-ui-kit.md#채팅과-소셜), [threads and emoji](../35-ui-kit.md#대화-목록과-이모지), [AI chat](../35-ui-kit.md#ai-채팅)
 
 | Components | Description |
 | --- | --- |
@@ -249,6 +252,10 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KOnboarding` | Onboarding pager |
 | `KImageCropper`, `KScannerOverlay`, `KQuadEditor` | Image cropper, document scanner overlay, and corner editor (1.0.0-alpha08, unreleased) |
 | `KSeekBar` | Seek bar with chapters (1.0.0-alpha08, unreleased) |
+| `KMediaGrid`, `KMediaGridCell`, `KMediaSection`, `KFilmStrip`, `KMediaSelectionState` | Photo grid with date headers and drag selection, thumbnail cell with order badge, film strip, and an ordered selection that survives rotation (1.0.0-alpha08, unreleased) |
+| `KZoomCanvas`, `KTransformBox`, `KTransform` | Pinch-zoom editing canvas and a move, scale, rotate box for stickers and text layers (1.0.0-alpha08, unreleased) |
+| `KToolStrip`, `KToolItem` | Editor tool strip that scrolls on phones and wraps on wide screens (1.0.0-alpha08, unreleased) |
+| `KShutterButton`, `KRecordButton`, `KHoldToRecordButton` | Camera shutter with countdown ring, record toggle, and push-to-talk button (1.0.0-alpha08, unreleased) |
 | `KChatBubble`, `KChatThread`, `KTypingIndicator` | Chat bubbles, thread (1.0.0-alpha08, unreleased), and typing indicator |
 | `KVoiceRecorderButton`, `KWaveform`, `KLiveWaveform` | Voice recording button and waveforms |
 | `KStoryRing`, `KStoryViewer` | Story ring and story viewer |
@@ -295,6 +302,6 @@ The Korean guide covers these topics:
 - [Languages](../35-ui-kit.md#언어) (13 languages, `localeFilters`)
 - [Calling outside `KineticaScaffold`](../35-ui-kit.md#kineticascaffold-밖에서-부를-때) (dialogs and notifications in separate windows)
 - [Glass inside your own glass panel](../35-ui-kit.md#직접-만든-글래스-판-안에-글래스-놓기), [glass over video, maps, and host views](../35-ui-kit.md#영상-지도-호스트-view-위의-글래스)
-- [System bar icons](../35-ui-kit.md#시스템-바-아이콘), [XML (View) screens](../35-ui-kit.md#xmlview-화면)
+- [System bar icons](../35-ui-kit.md#시스템-바-아이콘), [TalkBack custom actions](../35-ui-kit.md#talkback-사용자-정의-동작) (`Modifier.kCustomActions` keeps at most 32 per node), [XML (View) screens](../35-ui-kit.md#xmlview-화면)
 - [Performance](../35-ui-kit.md#성능), [Modifier order](../35-ui-kit.md#수정자-순서), [When animations stop](../35-ui-kit.md#애니메이션을-멈추는-때)
 - [Try it in the showcase](../35-ui-kit.md#쇼케이스에서-확인하기)

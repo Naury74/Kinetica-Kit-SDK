@@ -37,7 +37,7 @@ Pick one surface style and the whole app follows it: see-through glass, clean so
 - **Surface styles**: glass, solid, or tonal; every component follows the choice
 - **Design languages**: Cupertino, Material, One UI, Fluent, Brutal, Soft
 - **Motion and transitions**: press effects, appear animations, push navigation, shared element transitions, 22 transitions in total
-- **Editing controls**: tick dial, slider that snaps to a reference value, selection order badges, lightweight glass without blur
+- **Editing controls**: tick dial, slider that snaps to a reference value, selection order badges, lightweight glass without blur, zoom canvas and transform box, photo grid, shutter and record buttons
 - **Widget board, screen editor, server-driven UI**: add only the modules you need
 - **Accessibility and localization**: TalkBack, keyboard, RTL, large fonts, the "Remove animations" setting, 13 languages
 - **Foldables, tablets, and XML (View) screens**
