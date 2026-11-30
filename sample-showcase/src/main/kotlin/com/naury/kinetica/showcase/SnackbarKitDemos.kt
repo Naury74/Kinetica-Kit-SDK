@@ -66,7 +66,7 @@ private fun InlineSnackbarCard() {
         DEMO_SOURCE,
         "영역 안 스낵바",
         "inline을 켜면 스낵바가 화면 맨 아래가 아니라 감싼 영역의 아래쪽에 뜹니다. 편집기라면 캔버스 아래, 도구 패널 바로 위입니다. " +
-            "솟아오르는 동안에도 영역 밖으로 그리지 않아 패널을 덮지 않습니다.",
+            "솟아오르는 동안에도 영역 밖으로 그리지 않아 패널을 덮지 않습니다. 여기서는 fillWidth로 영역 폭을 채우고 actionColor로 되돌리기 버튼에 색을 줬습니다.",
     ) {
         Box(
             Modifier
@@ -82,7 +82,8 @@ private fun InlineSnackbarCard() {
                 Modifier.align(Alignment.Center),
                 color = Color.White,
             )
-            KSnackbarHost(snackbar, Modifier.matchParentSize(), bottomOffset = 12.dp, inline = true)
+            val host = Modifier.matchParentSize()
+            KSnackbarHost(snackbar, host, bottomOffset = 12.dp, inline = true, fillWidth = true, actionColor = Color(0xFFFFD36E))
         }
         KToolStrip(
             tools,

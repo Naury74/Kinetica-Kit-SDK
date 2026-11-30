@@ -29,11 +29,16 @@ import com.naury.kinetica.ui.KPermissionStatus
 import com.naury.kinetica.ui.KSegmentedControl
 import com.naury.kinetica.ui.KToolItem
 import com.naury.kinetica.ui.KToolStrip
+import com.naury.kinetica.ui.KToolStripArrangement
 import com.naury.kinetica.ui.KToolStripLayout
 import com.naury.kinetica.ui.KVariant
 import com.naury.kinetica.ui.KineticaTheme
 
 private const val DEMO_SOURCE = "EditorToolsDemos.kt"
+
+// 배치 고르기의 마지막 칸은 칸 수를 정한 격자다.
+private const val GRID_CHOICE = 3
+private const val GRID_COLUMNS = 4
 
 /** 편집기 도구 줄. 미디어 탭의 편집 데모 뒤에 놓는다. */
 internal fun LazyListScope.toolStripDemos() {
@@ -47,14 +52,15 @@ internal fun LazyListScope.permissionPromptDemos() {
 
 @Composable
 private fun ToolStripCard() {
-    var open by rememberSaveable { mutableStateOf<String?>("adjust") }
-    var arrangement by rememberSaveable { mutableIntStateOf(0) }
+    var open by rememberSaveable { mutableStateOf<Any?>("adjust") }
+    var layout by rememberSaveable { mutableIntStateOf(0) }
+    var spread by rememberSaveable { mutableIntStateOf(0) }
     val destructive = KineticaTheme.colors.destructive
     val tools = listOf(
         KToolItem("crop", "자르기", KIcons.Crop),
         KToolItem("rotate", "회전", KIcons.Rotate),
         KToolItem("flip", "뒤집기", KIcons.Flip),
-        KToolItem("adjust", "보정", KIcons.Sun),
+        KToolItem("adjust", "밝기와 색 보정", KIcons.Sun),
         KToolItem("filter", "필터", KIcons.Filter, dot = true),
         KToolItem("text", "글자", KIcons.Edit),
         KToolItem("sticker", "스티커", KIcons.Star, badge = 3),
@@ -67,9 +73,11 @@ private fun ToolStripCard() {
         DEMO_SOURCE,
         "편집기 도구 줄",
         "좁은 화면에서는 한 줄로 스크롤하고, 가려진 쪽 끝이 흐려지며 작은 화살표가 뜹니다. 화살표를 누르면 한 쪽 넘어갑니다. " +
-            "펼친 폴더블이나 태블릿에서는 여러 줄로 늘어놓습니다. 도구는 버튼이라 TalkBack은 열린 도구에 '선택됨'을 붙여 읽습니다.",
+            "펼친 폴더블이나 태블릿에서는 여러 줄로 늘어놓고, 옆 패널처럼 칸 수를 정한 격자로도 놓을 수 있습니다. " +
+            "긴 이름은 두 줄까지 보이고 같은 줄 도구 높이는 같습니다. 도구는 버튼이라 TalkBack은 열린 도구에 '선택됨'을 붙여 읽습니다.",
     ) {
-        KSegmentedControl(listOf("자동", "스크롤", "여러 줄"), arrangement, { arrangement = it }, Modifier.fillMaxWidth())
+        KSegmentedControl(listOf("자동", "스크롤", "여러 줄", "4칸 격자"), layout, { layout = it }, Modifier.fillMaxWidth())
+        KSegmentedControl(listOf("시작", "가운데", "고르게"), spread, { spread = it }, Modifier.fillMaxWidth())
         Box(
             Modifier
                 .fillMaxWidth()
@@ -84,7 +92,10 @@ private fun ToolStripCard() {
             tools,
             onItemClick = { open = if (open == it.key) null else it.key },
             selectedKey = open,
-            layout = KToolStripLayout.entries[arrangement],
+            layout = if (layout == GRID_CHOICE) KToolStripLayout.Wrap else KToolStripLayout.entries[layout],
+            arrangement = KToolStripArrangement.entries[spread],
+            columns = if (layout == GRID_CHOICE) GRID_COLUMNS else null,
+            labelMaxLines = 2,
         )
     }
 }

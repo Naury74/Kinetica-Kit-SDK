@@ -24,6 +24,7 @@ import com.naury.kinetica.ui.KButton
 import com.naury.kinetica.ui.KButtonSize
 import com.naury.kinetica.ui.KIcons
 import com.naury.kinetica.ui.KRangeSlider
+import com.naury.kinetica.ui.KTextArea
 import com.naury.kinetica.ui.KTextField
 import com.naury.kinetica.ui.KVariant
 import com.naury.kinetica.ui.KineticaTheme
@@ -43,6 +44,8 @@ internal fun LazyListScope.fieldOptionDemos() {
 private fun BareFieldCard() {
     var memo by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("배경") }
+    var caption by rememberSaveable { mutableStateOf("") }
+    val captionLinks = Regex("https?://").findAll(caption).count()
     val trimmed = name.trim()
     val duplicated = trimmed in LAYER_NAMES && trimmed != "배경"
     val empty = trimmed.isEmpty()
@@ -55,7 +58,8 @@ private fun BareFieldCard() {
         DEMO_SOURCE,
         "라벨 없는 입력란",
         "label 없이 placeholder만 주면 안내 글이 비어 있는 동안 늘 보이고 글자는 세로 가운데에 놓입니다. " +
-            "아래 레이어 이름 칸은 isError만 켜고, 오류 문구와 이름 제안은 화면이 직접 그립니다. 다른 레이어 이름인 '그림자'나 '글자'를 넣어 보세요.",
+            "아래 레이어 이름 칸은 isError만 켜고, 오류 문구와 이름 제안은 화면이 직접 그립니다. 다른 레이어 이름인 '그림자'나 '글자'를 넣어 보세요. " +
+            "여러 줄 입력란인 KTextArea도 같은 규칙이라 사진 설명 칸은 라벨 없이 쓰고, 링크를 둘 넘게 붙이면 isError만 켭니다.",
     ) {
         KTextField(memo, { memo = it }, placeholder = "메모 검색", modifier = Modifier.fillMaxWidth())
         KTextField(
@@ -79,8 +83,22 @@ private fun BareFieldCard() {
         } else {
             Label("쓸 수 있는 이름이에요", 13, color = LocalKineticaContentColor.current.copy(alpha = 0.7f))
         }
+        KTextArea(
+            caption,
+            { caption = it },
+            placeholder = "사진 설명",
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 2,
+            maxLines = 4,
+            isError = captionLinks > MAX_CAPTION_LINKS,
+        )
+        if (captionLinks > MAX_CAPTION_LINKS) {
+            Label("링크는 ${MAX_CAPTION_LINKS}개까지 붙일 수 있어요", 13, color = KineticaTheme.colors.destructive)
+        }
     }
 }
+
+private const val MAX_CAPTION_LINKS = 2
 
 /** 겹치지 않는 새 레이어 이름. 비어 있으면 '레이어'에서 시작한다. */
 private fun suggest(base: String): String {
