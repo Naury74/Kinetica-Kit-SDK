@@ -71,7 +71,7 @@ import kotlinx.coroutines.launch
 
 private const val DEMO_SOURCE = "ComponentsFeedback.kt"
 
-/** 피드백·로딩 탭: 토스트와 스낵바, 배너와 알림 상자, 로딩 표시, 진행 막대, 스켈레톤, 빈 화면과 권한 안내, 새로 고침, 햅틱을 눌러 본다. */
+/** 피드백·로딩 탭: 토스트와 스낵바, 영역 안 스낵바와 Material 스낵바 연결, 배너와 알림 상자, 로딩 표시, 진행 막대, 스켈레톤, 빈 화면과 권한 안내, 새로 고침, 햅틱을 눌러 본다. */
 @Composable
 internal fun FeedbackTab(padding: PaddingValues, connection: NestedScrollConnection) {
     val toaster = rememberKToasterState()
@@ -82,6 +82,7 @@ internal fun FeedbackTab(padding: PaddingValues, connection: NestedScrollConnect
         ComponentTabList(padding, connection) {
             item { ToastCard(toaster, bottom, { bottom = it }, rich, { rich = it }) }
             item { SnackbarCard(snackbar) }
+            snackbarKitDemos()
             liveActivityDemos()
             captureButtonDemos()
             item { BannerCard() }

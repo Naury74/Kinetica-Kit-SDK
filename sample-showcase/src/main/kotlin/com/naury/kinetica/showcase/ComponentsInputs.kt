@@ -51,12 +51,13 @@ import kotlinx.coroutines.delay
 
 private const val DEMO_SOURCE = "ComponentsInputs.kt"
 
-/** 입력 탭: 폼 검증, 전화번호, 목록 끝 불러오기, 인증번호, 태그, 색 선택, 눈금 다이얼, 서명, 비밀번호. */
+/** 입력 탭: 폼 검증, 전화번호, 목록 끝 불러오기, 라벨 없는 입력란, 최소 간격 구간 슬라이더, 인증번호, 태그, 색 선택, 눈금 다이얼, 서명, 비밀번호. */
 @Composable
 internal fun InputTab(padding: PaddingValues, connection: NestedScrollConnection) {
     ComponentTabList(padding, connection) {
         formsAndLists()
         formKitDemos()
+        fieldOptionDemos()
         item { CodeCard() }
         item { TagCard() }
         item { ColorCard() }

@@ -1,3 +1,6 @@
+// 화면 모양 값(간격·크기·색)은 그 자리에서 읽는 편이 낫다.
+@file:Suppress("MagicNumber")
+
 package com.naury.kinetica.showcase
 
 import android.os.SystemClock

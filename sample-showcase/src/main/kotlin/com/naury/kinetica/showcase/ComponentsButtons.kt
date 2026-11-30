@@ -75,7 +75,7 @@ import kotlinx.coroutines.delay
 
 private const val DEMO_SOURCE = "ComponentsButtons.kt"
 
-/** 버튼, 칩, 카드 탭: 변형과 색 역할을 모두 보여 주고, 쇼핑과 프로필 화면에 실제로 놓아 본다. */
+/** 버튼, 칩, 카드 탭: 변형과 색 역할, 켜고 끄는 칩과 아이콘 버튼, 가로로 끌어 순서 바꾸기를 보여 주고, 쇼핑과 프로필 화면에 실제로 놓아 본다. */
 @Composable
 internal fun ButtonsChipsCardsTab(padding: PaddingValues, connection: NestedScrollConnection) {
     ComponentTabList(padding, connection) {
@@ -83,9 +83,11 @@ internal fun ButtonsChipsCardsTab(padding: PaddingValues, connection: NestedScro
         item { ProfileScene() }
         item { VariantMatrixCard() }
         item { IconButtonsCard() }
+        toggleKitDemos()
         item { LiteGlassCard() }
         item { SplitAndGroupCard() }
         item { ChipsCard() }
+        reorderRowDemos()
         item { CardsCard() }
         item { BadgesCard() }
     }

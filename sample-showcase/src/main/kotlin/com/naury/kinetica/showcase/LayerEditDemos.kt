@@ -75,7 +75,10 @@ private class DemoLayer(val id: Int, val kind: LayerKind, val transform: KTransf
 // 접고 펴면 화면이 다시 만들어지므로 층 배치를 숫자 목록으로 저장해 둔다.
 private val LayersSaver = listSaver<SnapshotStateList<DemoLayer>, Float>(
     save = { list ->
-        list.flatMap { l -> listOf(l.id.toFloat(), l.kind.ordinal.toFloat(), l.transform.offset.x, l.transform.offset.y, l.transform.scale, l.transform.rotation) }
+        list.flatMap { l ->
+            val t = l.transform
+            listOf(l.id.toFloat(), l.kind.ordinal.toFloat(), t.offset.x, t.offset.y, t.scale, t.rotation)
+        }
     },
     restore = { flat ->
         flat.chunked(LAYER_FIELDS).map { f ->
