@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
@@ -200,8 +201,13 @@ public fun <T> KMediaGrid(
                 if (section.items.isEmpty()) return@forEachIndexed
                 if (titles[index] != null) {
                     item(key = HEADER_KEY + section.key, span = { GridItemSpan(maxLineSpan) }, contentType = MEDIA_HEADER_TYPE) {
-                        // 붙은 머리글이 같은 묶음을 그리는 동안에는 TalkBack이 머리글을 두 번 읽지 않게 이쪽을 숨긴다.
-                        Box(if (pinned == index) Modifier.clearAndSetSemantics { } else Modifier) { headerContent(index) }
+                        // 붙은 머리글이 같은 묶음을 그리는 동안에는 이쪽을 숨긴다. 위 여백 쪽으로 밀려 올라간 머리글이
+                        // 반투명 상단 바 너머로 붙은 머리글 바로 위에 겹쳐 보이고, TalkBack도 두 번 읽기 때문이다.
+                        Box(
+                            Modifier
+                                .graphicsLayer { alpha = if (pinned == index) 0f else 1f }
+                                .then(if (pinned == index) Modifier.clearAndSetSemantics { } else Modifier),
+                        ) { headerContent(index) }
                     }
                 }
                 items(section.items.size, key = { key(section.items[it]) }, contentType = { MEDIA_CELL_TYPE }) { i ->
