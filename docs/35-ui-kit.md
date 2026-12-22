@@ -29,12 +29,12 @@
 ## 시작하기
 
 ```kotlin
-implementation("com.naurylab:kinetica-ui:1.0.0-alpha06")
+implementation("com.naurylab:kinetica-ui:1.0.0-alpha08")
 ```
 
 Compose foundation 위에 만들었고 Material 3에는 의존하지 않는다. Material 3 앱에 함께 넣어도 된다. 폴더블 정보를 읽으려고 `androidx.window`를 함께 가져온다.
 
-1.0.0-alpha07 이후에 넣은 기능은 1.0.0-alpha08이 공개되기 전까지 개발 판에만 있다(미공개). 이 문서에서는 그런 절 머리에 "1.0.0-alpha08부터 들어간다(미공개)"를 적었고, 전체 목록은 [CHANGELOG](../CHANGELOG.md)에 있다.
+1.0.0-alpha06 다음에 넣은 기능은 1.0.0-alpha08부터 들어간다. 이 문서에서는 그런 절 머리에 "1.0.0-alpha08부터 들어간다"를 적었고, 전체 목록은 [CHANGELOG](../CHANGELOG.md)에 있다.
 
 이름은 다음 규칙을 따른다.
 
@@ -112,7 +112,7 @@ KineticaScaffold(
 MaterialTheme(colorScheme = scheme) {
     KineticaTheme(
         darkTheme = dark,
-        surface = KAdaptiveSurfaces.Clean, // 밝으면 CleanLight, 어두우면 CleanDark (1.0.0-alpha08, 미공개)
+        surface = KAdaptiveSurfaces.Clean, // 밝으면 CleanLight, 어두우면 CleanDark (1.0.0-alpha08부터)
         colors = KineticaColors.from(MaterialTheme.colorScheme),
         textStyle = MaterialTheme.typography.bodyLarge,
     ) { App() }
@@ -124,10 +124,10 @@ MaterialTheme(colorScheme = scheme) {
 | 파라미터 | 뜻 |
 | --- | --- |
 | `darkTheme` | 기본값은 시스템 다크 모드. 앱이 다크 모드를 직접 정하면 그 값을 넘긴다. 안에서는 `KineticaTheme.isDarkTheme`으로 읽는다 |
-| `surface` | 기본 표면 스타일. 주지 않으면 `darkTheme`에 따라 `SurfaceStyles.Liquid`나 `LiquidDark`를 쓴다. `KAdaptiveSurfaces.Clean`처럼 밝기 짝을 넘기면 `darkTheme`에 맞는 쪽을 쓴다(밝기 짝은 1.0.0-alpha08, 미공개) |
+| `surface` | 기본 표면 스타일. 주지 않으면 `darkTheme`에 따라 `SurfaceStyles.Liquid`나 `LiquidDark`를 쓴다. `KAdaptiveSurfaces.Clean`처럼 밝기 짝을 넘기면 `darkTheme`에 맞는 쪽을 쓴다(밝기 짝은 1.0.0-alpha08부터) |
 | `colors` | `KineticaColors(accent, onAccent, positive, destructive, onPositive, onDestructive)` |
 | `textStyle` | 글꼴 관련 값(fontFamily 등)만 가져오고, 크기와 굵기, 줄 높이는 컴포넌트가 정한다 |
-| `textScale` | 키트 글자 크기에 곱하는 배율. 기본값 1. 시스템 글꼴 크기 설정 위에 한 번 더 곱한다(1.0.0-alpha08, 미공개) |
+| `textScale` | 키트 글자 크기에 곱하는 배율. 기본값 1. 시스템 글꼴 크기 설정 위에 한 번 더 곱한다(1.0.0-alpha08부터) |
 | `indication` | 안쪽 `LocalIndication`. 기본값은 `KIndication()`이고, `null`이면 호스트 값을 그대로 둔다 |
 | `design` | 컴포넌트 형태를 정하는 디자인 언어. [디자인 언어와 형태](#디자인-언어와-형태)에서 설명한다 |
 
@@ -172,7 +172,7 @@ BasicText("내 프로젝트", style = KineticaTheme.typography.title.copy(color 
 
 ### Material 테마와 함께 쓰기
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 Material 3 앱이면 색 체계(`ColorScheme`) 하나로 키트 색과 단색 표면을 만든다. 두 함수는 Material 3 타입을 받으므로 앱이 `androidx.compose.material3:material3`에 의존해야 하고, 키트 자체는 Material 3를 끌어오지 않는다.
 
@@ -213,7 +213,7 @@ MaterialTheme(colorScheme = scheme) {
 | `SurfaceStyle.Solid(color, contentColor, background, border, borderWidth, elevation, contentMuted, raised, sheen, borderEnd, shadowColor)` | 단색 표면. 테두리(`borderEnd`를 주면 위아래 두 색 그라디언트), 그림자(`shadowColor`로 색과 진하기), 위쪽 광택(`sheen`)을 줄 수 있다 | `SurfaceStyles.CleanLight`, `CleanDark`, `OneUi`, `OneUiDark`, `Material`, `MaterialDark`, `LiteGlass`, `LiteGlassDark` |
 | `SurfaceStyle.Tonal(accent, dark, elevation)` | 강조색을 옅게 섞은 표면. 톤 표면끼리 겹쳐도 경계가 보이도록 옅은 강조색 테두리를 두른다 | `SurfaceStyles.Tonal`, `TonalDark`, `SurfaceStyles.tonal(색, dark)` |
 
-단색과 톤 표면은 스스로 다크 모드를 따라가지 않는다. 다크 모드를 지원하는 앱은 밝은 판과 어두운 판을 짝지은 `KAdaptiveSurface`를 넘긴다(1.0.0-alpha08, 미공개).
+단색과 톤 표면은 스스로 다크 모드를 따라가지 않는다. 다크 모드를 지원하는 앱은 밝은 판과 어두운 판을 짝지은 `KAdaptiveSurface`를 넘긴다(1.0.0-alpha08부터).
 `KineticaTheme(surface = KAdaptiveSurfaces.Clean)`이면 `darkTheme`에 따라 `CleanLight`나 `CleanDark`를 쓴다.
 프리셋은 `Clean`, `OneUi`, `Material`, `LiteGlass`, `Tonal`, `Liquid`, `Acrylic`, `OneUiGlass`, `Mica`, `MaterialGlass`, `BarGlass`와 `KAdaptiveSurfaces.tonal(색)`이고,
 직접 짝지을 때는 `KAdaptiveSurface(light, dark)`를 쓴다. 컴포넌트 하나나 `KineticaScaffold`에 줄 때는 `KAdaptiveSurfaces.Clean.current`처럼 지금 테마 밝기로 고른 값을 넘긴다.
@@ -249,7 +249,7 @@ val pill = (SurfaceStyles.LiteGlass as SurfaceStyle.Solid).copy(shadowColor = Co
 
 ### 미리보기에서의 모습
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 Android Studio 미리보기(`@Preview`, `LocalInspectionMode`가 true)는 배경 기록, RenderEffect 블러, AGSL 셰이더, 센서, 접힘 정보를 흉내 내지 못한다. 그래서 키트는 미리보기에서 다르게 그린다.
 
@@ -468,7 +468,7 @@ KToggleGroup(listOf(KGroupItem("일"), KGroupItem("주"), KGroupItem("월")), se
 KLabeledIconButton(KIcons.Trash, "삭제", onClick = ::delete, tint = KineticaTheme.colors.destructive)
 ```
 
-1.0.0-alpha08부터(미공개) `KIconButton`과 `KLabeledIconButton`은 `checked: Boolean?`를 받는다. null이 아니면 TalkBack이 켜고 끄는 버튼으로 읽어 '선택됨'이나 '선택 안 됨'을 붙이고, 누르면 다음 상태를 정하지 않고 그대로 `onClick`을 부른다. 모양은 바꾸지 않으므로 켜진 상태는 `tint`, `contentColor`, 아이콘으로 호스트가 보여 준다. 켜질 때 색이 차오르는 모양까지 원하면 `KIconToggleButton`을 쓴다. `KIconToggleButton`에는 `painterResource`로 읽은 drawable을 받는 `Painter` 오버로드가 생겼다.
+1.0.0-alpha08부터 `KIconButton`과 `KLabeledIconButton`은 `checked: Boolean?`를 받는다. null이 아니면 TalkBack이 켜고 끄는 버튼으로 읽어 '선택됨'이나 '선택 안 됨'을 붙이고, 누르면 다음 상태를 정하지 않고 그대로 `onClick`을 부른다. 모양은 바꾸지 않으므로 켜진 상태는 `tint`, `contentColor`, 아이콘으로 호스트가 보여 준다. 켜질 때 색이 차오르는 모양까지 원하면 `KIconToggleButton`을 쓴다. `KIconToggleButton`에는 `painterResource`로 읽은 drawable을 받는 `Painter` 오버로드가 생겼다.
 
 `content` 슬롯 오버로드는 모양이 바뀌는 재생 아이콘처럼 직접 그리는 아이콘에 쓴다. 지름, 터치 영역, 눌림 표시, `checked` 규칙은 아이콘 버전과 같고 아이콘 색은 `LocalKineticaContentColor`로 받는다. 안쪽 내용은 TalkBack에 내보내지 않으므로 이름은 `contentDescription`으로 준다. 지름의 절반 크기로 그리면 다른 아이콘 버튼과 크기가 맞는다.
 
@@ -521,7 +521,7 @@ KDialSlider(exposure, { exposure = it }, label = "노출", onValueChangeFinished
 KQuantityStepper(count, { count = it }, style = KQuantityStyle.Collapsible)
 ```
 
-1.0.0-alpha08부터(미공개) `KRangeSlider`의 `minRange`와 `KToggleChip`이 들어간다. `minRange`는 `valueRange`와 같은 값 단위이고 끌기, 탭, 키보드, TalkBack 값 설정 모두 이 간격에서 멈춘다. `steps`가 있으면 눈금 칸 수로 올림하므로 눈금 간격이 5일 때 7을 주면 10으로 본다. 범위 전체보다 크면 범위 전체로 줄어 두 손잡이가 양 끝에 고정되고, 음수나 NaN이면 `IllegalArgumentException`을 던진다. 움직인 손잡이가 범위 끝에 막혀 물러날 수 없으면 반대쪽 손잡이를 민다.
+1.0.0-alpha08부터 `KRangeSlider`의 `minRange`와 `KToggleChip`이 들어간다. `minRange`는 `valueRange`와 같은 값 단위이고 끌기, 탭, 키보드, TalkBack 값 설정 모두 이 간격에서 멈춘다. `steps`가 있으면 눈금 칸 수로 올림하므로 눈금 간격이 5일 때 7을 주면 10으로 본다. 범위 전체보다 크면 범위 전체로 줄어 두 손잡이가 양 끝에 고정되고, 음수나 NaN이면 `IllegalArgumentException`을 던진다. 움직인 손잡이가 범위 끝에 막혀 물러날 수 없으면 반대쪽 손잡이를 민다.
 
 같은 판에서 `KRangeSlider`가 `KSlider`의 옵션을 같은 이름으로 받는다. `valueBadge`는 지금 구간을 받아 늘 보이고, 배지가 있거나 `lens`를 켜면 잡을 때 뜨는 말풍선은 그리지 않는다. `resetValue`는 범위, 눈금, `minRange`에 맞춘 뒤 쓰고, 끝이 NaN이나 무한대면 초기화가 없다.
 
@@ -567,7 +567,7 @@ KCodeInput(code, { code = it }, onComplete = ::verify)
 KAmountInput(amount, { amount = it }, Currency.getInstance("KRW"), label = "보낼 금액")
 ```
 
-1.0.0-alpha08부터(미공개) `KTextField`와 `KTextArea`의 `label`은 생략할 수 있고 `isError`가 생겼다. 두 입력란의 규칙은 같다. `label`을 주지 않으면 라벨 없이 `placeholder`가 이름이 되는 입력란이다. 안내 글은 비어 있는 동안 포커스와 상관없이 보이고, 글자는 입력란 세로 가운데에 놓이며, TalkBack은 글을 쓴 뒤에도 안내 글을 이름으로 읽는다. `label`과 `placeholder`가 모두 없으면 `IllegalArgumentException`을 던진다. 오류 문구를 화면 다른 곳에 따로 보여 준다면 `error` 대신 `isError = true`만 준다. 테두리와 라벨이 빨개지고 흔들리지만 아래 문구는 없고, TalkBack은 오류를 일반 문구('입력 오류')로 읽는다. `error`가 있으면 `isError`와 상관없이 오류 상태다.
+1.0.0-alpha08부터 `KTextField`와 `KTextArea`의 `label`은 생략할 수 있고 `isError`가 생겼다. 두 입력란의 규칙은 같다. `label`을 주지 않으면 라벨 없이 `placeholder`가 이름이 되는 입력란이다. 안내 글은 비어 있는 동안 포커스와 상관없이 보이고, 글자는 입력란 세로 가운데에 놓이며, TalkBack은 글을 쓴 뒤에도 안내 글을 이름으로 읽는다. `label`과 `placeholder`가 모두 없으면 `IllegalArgumentException`을 던진다. 오류 문구를 화면 다른 곳에 따로 보여 준다면 `error` 대신 `isError = true`만 준다. 테두리와 라벨이 빨개지고 흔들리지만 아래 문구는 없고, TalkBack은 오류를 일반 문구('입력 오류')로 읽는다. `error`가 있으면 `isError`와 상관없이 오류 상태다.
 
 ```kotlin
 KTextField(layerName, { layerName = it }, placeholder = "레이어 이름", isError = duplicated)
@@ -585,7 +585,7 @@ KChatInput(draft, onSend = { send(draft.text.toString()); draft.clearText() }, m
 
 ### 폼 검증
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 `rememberKFormState`는 필드를 이름으로 등록하고 규칙을 붙이는 입력 검증 상태다. 값과 오류는 기존 입력란의 `value`, `onValueChange`, `error`에 그대로 넘기고,
 `Modifier.kFormField(form, name)`을 붙여 포커스를 따라가게 한다. 입력 컴포넌트의 시그니처는 바뀌지 않는다.
@@ -624,7 +624,7 @@ KButton("가입", onClick = { form.submit { values -> signUp(values) } }, loadin
 
 ### 전화번호 입력
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 `KPhoneInput`은 국가 선택이 붙은 전화번호 입력란이다. 앞쪽의 국기와 국가 번호를 누르면 국가 이름, 영어 이름, 지역 코드, 국가 번호로 검색하는 시트가 열린다.
 값은 `KPhoneNumber`(국가와 국내 번호 숫자)이고, `e164`로 `+821012345678` 같은 값을 얻는다. 처음 국가는 `KPhoneNumber.empty()`가 기기 지역으로 정한다.
@@ -698,7 +698,7 @@ LazyColumn(state = listState) {
 }
 ```
 
-1.0.0-alpha08부터(미공개) 같은 상태와 항목을 `LazyRow`에도 쓴다. 방향은 `listState`의 배치 방향으로 정하므로 따로 넘길 것이 없고, `reverseLayout`을 켠 목록은 지원하지 않는다. 가로 목록의 앞과 뒤는 읽는 순서를 따르므로 RTL에서는 '앞으로 옮기기'와 Alt+왼쪽이 항목을 오른쪽으로 옮긴다.
+1.0.0-alpha08부터 같은 상태와 항목을 `LazyRow`에도 쓴다. 방향은 `listState`의 배치 방향으로 정하므로 따로 넘길 것이 없고, `reverseLayout`을 켠 목록은 지원하지 않는다. 가로 목록의 앞과 뒤는 읽는 순서를 따르므로 RTL에서는 '앞으로 옮기기'와 Alt+왼쪽이 항목을 오른쪽으로 옮긴다.
 
 ```kotlin
 val rowState = rememberLazyListState()
@@ -783,7 +783,7 @@ KStatusBadge("배송 중", KStatus.Info)
 
 ### 목록 끝 자동 불러오기
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 `rememberKLoadMoreState`는 `LazyColumn`, `LazyVerticalGrid`, `LazyVerticalStaggeredGrid`의 끝에서 `threshold`개 이하가 남으면 다음 쪽을 부른다. 목록 끝에는 `kLoadMoreFooter(state)`를 둔다.
 
@@ -1134,7 +1134,7 @@ KineticaScaffold { padding ->
 
 `KineticaScaffold` 안이면 스낵바가 `bottomBar` 위에 저절로 뜬다. 밖에서 Material `NavigationBar`처럼 하단 막대가 있으면 `KSnackbarHost(state, bottomOffset = 80.dp)`로 그 높이를 준다.
 
-1.0.0-alpha08부터(미공개) 스낵바를 화면 아래 끝이 아닌 곳에 띄울 수 있다. `KSnackbarHost(inline = true)`는 창이나 오버레이에 올리지 않고 호출한 자리에 그린다. 이때 `modifier`는 스낵바를 놓을 영역에 붙고, 스낵바는 그 영역 아래 가운데에서 솟아오르며 영역 밖으로는 그리지 않아 아래 패널을 덮지 않는다. 내비게이션 바와 키보드는 피하지 않고 가로 안전 영역만 피하므로, 영역이 화면 아래 끝에 닿으면 호스트가 `windowInsetsPadding`으로 여백을 준다. 보이는 스낵바가 없을 때 영역은 터치를 받지 않는다. 스낵바는 원래 내용 폭만큼만 차지하는데, `fillWidth = true`를 주면 양옆 16dp만 남기고 영역 폭을 채운다. 편집기 도구 패널처럼 폭이 정해진 자리에 맞출 때 쓰고, `inline`이 아니면 보지 않는다. 동작 버튼 글자색은 `actionColor`로 정하며 같은 색을 옅게 버튼 바탕에 깐다.
+1.0.0-alpha08부터 스낵바를 화면 아래 끝이 아닌 곳에 띄울 수 있다. `KSnackbarHost(inline = true)`는 창이나 오버레이에 올리지 않고 호출한 자리에 그린다. 이때 `modifier`는 스낵바를 놓을 영역에 붙고, 스낵바는 그 영역 아래 가운데에서 솟아오르며 영역 밖으로는 그리지 않아 아래 패널을 덮지 않는다. 내비게이션 바와 키보드는 피하지 않고 가로 안전 영역만 피하므로, 영역이 화면 아래 끝에 닿으면 호스트가 `windowInsetsPadding`으로 여백을 준다. 보이는 스낵바가 없을 때 영역은 터치를 받지 않는다. 스낵바는 원래 내용 폭만큼만 차지하는데, `fillWidth = true`를 주면 양옆 16dp만 남기고 영역 폭을 채운다. 편집기 도구 패널처럼 폭이 정해진 자리에 맞출 때 쓰고, `inline`이 아니면 보지 않는다. 동작 버튼 글자색은 `actionColor`로 정하며 같은 색을 옅게 버튼 바탕에 깐다.
 
 Material 3의 `SnackbarHostState`를 이미 쓰는 앱은 `KMaterialSnackbarHost(hostState)`를 Material `SnackbarHost` 자리에 둔다. 호스트 코드는 그대로 `showSnackbar`를 부르고 `SnackbarResult`를 받는다. 표시 시간은 `Short`가 4초, `Long`이 10초, `Indefinite`는 닫을 때까지이고 '조치를 취할 시간' 설정이 더 길면 그 값을 따른다. 닫기 링이 늘 있어 `withDismissAction`은 보지 않는다. `fillWidth`, `actionColor`도 `KSnackbarHost`와 같이 받는다. 상태 아이콘은 `statusOf`로 고르고, 직접 띄운 `KSnackbarState`의 결과는 `KSnackbarResult.toSnackbarResult()`로 Material 값으로 바꾼다. 이 두 함수를 부르려면 앱이 `material3`에 의존해야 한다.
 
@@ -1161,7 +1161,7 @@ island.show(KIslandContent("민지", message, compactText = "새 메시지", lea
 
 #### 라이브 활동을 시스템 알림으로도 보이기
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 시스템 알림은 별도 모듈 `kinetica-ui-notifications`에 있다. 패키지는 `com.naury.kinetica.ui.notifications`다.
 
@@ -1260,7 +1260,7 @@ val haptics = rememberKHaptics()
 KButton("완료", onClick = { haptics.perform(KHapticType.Success) })
 ```
 
-1.0.0-alpha08부터(미공개) `KPermissionPrompt`가 들어간다. 버튼은 상태마다 다르다. `NotRequested`와 `Denied`는 요청 버튼 하나, 시스템 창이 더는 뜨지 않는 `PermanentlyDenied`는 앱 설정 열기 버튼 하나, Android 14의 '선택한 사진만 허용' 같은 `Partial`은 요청과 설정 버튼 둘이고, `Granted`면 아무것도 그리지 않는다. 상태는 `KPermissionStatus.of(granted, requestedBefore, shouldShowRationale)`로 고른다. 요청한 적이 있는데 `shouldShowRationale`이 false면 `PermanentlyDenied`로 보므로, `requestedBefore`는 권한 창에서 실제로 거절 결과를 받았을 때만 true로 기록한다. 뒤로 가기로 창을 닫아도 rationale이 false로 올 수 있기 때문이다. `onOpenSettings`를 주지 않으면 `Context.kOpenAppSettings()`가 이 앱의 '앱 정보' 화면을 열고, 그 화면이 없는 기기에서는 시스템 설정 첫 화면을 연다. 둘 다 열지 못하면 false를 돌려준다. 인텐트만 필요하면 `kAppSettingsIntent(packageName)`을 쓴다. 기본 문구는 권한 종류를 모르는 일반 문장이라 '카메라'처럼 무엇인지 넣은 문구로 바꾸는 편이 좋다.
+1.0.0-alpha08부터 `KPermissionPrompt`가 들어간다. 버튼은 상태마다 다르다. `NotRequested`와 `Denied`는 요청 버튼 하나, 시스템 창이 더는 뜨지 않는 `PermanentlyDenied`는 앱 설정 열기 버튼 하나, Android 14의 '선택한 사진만 허용' 같은 `Partial`은 요청과 설정 버튼 둘이고, `Granted`면 아무것도 그리지 않는다. 상태는 `KPermissionStatus.of(granted, requestedBefore, shouldShowRationale)`로 고른다. 요청한 적이 있는데 `shouldShowRationale`이 false면 `PermanentlyDenied`로 보므로, `requestedBefore`는 권한 창에서 실제로 거절 결과를 받았을 때만 true로 기록한다. 뒤로 가기로 창을 닫아도 rationale이 false로 올 수 있기 때문이다. `onOpenSettings`를 주지 않으면 `Context.kOpenAppSettings()`가 이 앱의 '앱 정보' 화면을 열고, 그 화면이 없는 기기에서는 시스템 설정 첫 화면을 연다. 둘 다 열지 못하면 false를 돌려준다. 인텐트만 필요하면 `kAppSettingsIntent(packageName)`을 쓴다. 기본 문구는 권한 종류를 모르는 일반 문장이라 '카메라'처럼 무엇인지 넣은 문구로 바꾸는 편이 좋다.
 
 가로 화면의 낮은 시트처럼 세로 자리가 좁으면 `compact = true`를 준다. 그림을 빼고 글자와 간격을 줄이며, 버튼이 한 줄에 다 들어가면 주 버튼을 끝 쪽에 두고 나란히 놓는다. 다 들어가지 않으면 보통 크기처럼 세로로 쌓는다.
 
@@ -1326,7 +1326,7 @@ RTL에서의 방향은 다음과 같다.
 
 ### 차트 더 보기
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -1379,7 +1379,7 @@ KPricingCard("프로", "₩9,900", selected = plan == "pro", onSelect = { plan =
 
 ### 업무 도구
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -1450,7 +1450,7 @@ Box(Modifier.fillMaxSize()) {
 
 ### 사진 고르기 격자
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -1499,7 +1499,7 @@ KMediaGrid(
 
 ### 사진 편집, 문서 스캐너, 탐색 막대
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -1542,7 +1542,7 @@ KSeekBar(
 
 ### 레이어 편집 캔버스와 도구 줄
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -1587,7 +1587,7 @@ Column {
 
 ### 셔터와 녹음 버튼
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -1662,7 +1662,7 @@ KChatInput(draft, { draft = it }, onSend = { draft = "" }, placeholder = "메시
 
 ### 대화 목록과 이모지
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -1739,7 +1739,7 @@ KEmojiPicker(
 
 ### AI 채팅
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -1840,7 +1840,7 @@ Box(Modifier.glowBorder({ level }, RoundedCornerShape(24.dp)))
 
 ### 화면 연출
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 | 컴포넌트 | 하는 일 | 주요 파라미터 |
 | --- | --- | --- |
@@ -2037,7 +2037,7 @@ SurfaceView(지도, 영상, 카메라)는 창과 다른 표면에 그려져 기�
 
 ### TalkBack 사용자 정의 동작
 
-> 1.0.0-alpha08부터 들어간다(미공개).
+> 1.0.0-alpha08부터 들어간다.
 
 Android는 노드 하나에 사용자 정의 동작을 `KAccessibilityActions.MAX_PER_NODE`(32)개까지만 받고, 넘기면 Compose가 TalkBack 노드 정보를 만들다 앱이 멈춘다. 데이터 수만큼 동작을 만드는 화면에서는 `Modifier.kCustomActions(actions)`로 붙이거나 목록에 `kFitted()`를 불러 앞에서부터 32개만 남긴다. 넘친 동작은 버려지므로 자주 쓰는 동작을 앞에 두고, 잘릴 수 있는 동작은 화면의 버튼이나 메뉴로도 할 수 있게 한다. 빈 목록이면 아무것도 달지 않는다.
 

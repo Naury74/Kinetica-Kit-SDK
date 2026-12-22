@@ -14,7 +14,7 @@
 <p align="center"><a href="README.en.md">English</a> | <b>한국어</b></p>
 
 **Kinetica**는 Jetpack Compose용 UI 키트입니다.
-버튼과 다이얼로그 같은 기본 컴포넌트부터 차트, 채팅, 영상 통화 화면까지 240개가 넘는 컴포넌트를 담았고, 누르고 넘기고 화면을 옮기는 순간마다 자연스럽게 움직이도록 만들었습니다.
+버튼과 다이얼로그 같은 기본 컴포넌트부터 차트, 채팅, 영상 통화 화면까지 280개가 넘는 컴포넌트를 담았고, 누르고 넘기고 화면을 옮기는 순간마다 자연스럽게 움직이도록 만들었습니다.
 
 표면 스타일 하나만 고르면 앱 전체의 모양이 바뀝니다. 뒤가 비치는 글래스, 깔끔한 단색, 브랜드 색을 옅게 입힌 톤 가운데 앱에 맞는 것을 쓰면 됩니다.
 
@@ -29,7 +29,7 @@
 
 ## 기능
 
-- **컴포넌트**: 입력, 선택, 목록, 카드, 바텀 시트, 다이얼로그, 토스트, 알림, 라이브 활동, 데이터 표, 캔들 차트, 칸반 보드, 하루 일정, 사진 뷰어, 영상 통화 화면 등 240여 개
+- **컴포넌트**: 입력, 선택, 목록, 카드, 바텀 시트, 다이얼로그, 토스트, 알림, 라이브 활동, 데이터 표, 캔들 차트, 칸반 보드, 하루 일정, 사진 뷰어, 영상 통화 화면 등 280여 개
 - **글래스 효과**: 잡으면 유리 렌즈가 되는 손잡이, 액체처럼 녹아 붙는 글래스 판, 점진 블러, 칩이 그대로 메뉴로 바뀌는 메뉴
 - **AI 채팅 화면**: 스트리밍 마크다운, 구문 강조 코드 블록, 프롬프트 입력창, 생각 중 표시
 - **표면 스타일**: 글래스, 단색, 톤 중 하나를 고르면 모든 컴포넌트가 따릅니다
@@ -89,17 +89,17 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.naurylab:kinetica-ui:1.0.0-alpha06")
+    implementation("com.naurylab:kinetica-ui:1.0.0-alpha08")
 }
 ```
 
-UI 키트는 `kinetica-ui` 하나면 됩니다. 다른 기능은 필요한 모듈만 더합니다. 여러 모듈을 쓰면 BOM으로 버전을 한 번만 적습니다(1.0.0-alpha08부터, 아직 미공개): `implementation(platform("com.naurylab:kinetica-bom:1.0.0-alpha08"))` 뒤 버전 없이 `implementation("com.naurylab:kinetica-ui")`. 자세한 내용은 [빠른 시작](docs/36-quick-start.md#1-의존성)에 있습니다.
+UI 키트는 `kinetica-ui` 하나면 됩니다. 다른 기능은 필요한 모듈만 더합니다. 여러 모듈을 쓰면 BOM으로 버전을 한 번만 적습니다(1.0.0-alpha08부터): `implementation(platform("com.naurylab:kinetica-bom:1.0.0-alpha08"))` 뒤 버전 없이 `implementation("com.naurylab:kinetica-ui")`. 자세한 내용은 [빠른 시작](docs/36-quick-start.md#1-의존성)에 있습니다.
 
 | 모듈 | 용도 |
 | --- | --- |
 | `kinetica-ui` | 컴포넌트, 표면 스타일, 디자인 언어, 모션 |
-| `kinetica-ui-notifications` | 라이브 활동을 시스템 알림으로도 보이기. 알림 권한 선언이 앱 매니페스트에 함께 합쳐집니다. 1.0.0-alpha08부터, 아직 미공개 |
-| `kinetica-ui-testing` | 앱의 Compose 테스트에서 키트 컴포넌트를 찾고 조작하는 도우미. `testImplementation`이나 `androidTestImplementation`으로만 넣습니다. 1.0.0-alpha08부터, 아직 미공개 |
+| `kinetica-ui-notifications` | 라이브 활동을 시스템 알림으로도 보이기. 알림 권한 선언이 앱 매니페스트에 함께 합쳐집니다. 1.0.0-alpha08부터 |
+| `kinetica-ui-testing` | 앱의 Compose 테스트에서 키트 컴포넌트를 찾고 조작하는 도우미. `testImplementation`이나 `androidTestImplementation`으로만 넣습니다. 1.0.0-alpha08부터 |
 | `kinetica-render-compose`, `kinetica-presets` | 효과 수정자 `Modifier.kineticaEffects`와 프리셋 |
 | `kinetica-board-compose` | 위젯 보드 |
 | `kinetica-player-compose`, `kinetica-serialization` | 애니메이션 플레이어, 서버 드리븐 UI |

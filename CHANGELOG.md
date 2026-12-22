@@ -2,7 +2,9 @@
 
 장면 문서의 스키마 버전(`schemaVersion`)은 SDK 버전과 따로 올립니다. 지금 스키마 버전은 1입니다.
 
-## 1.0.0-alpha08 (개발 중)
+## 1.0.0-alpha08
+
+1.0.0-alpha07은 Maven Central에 공개하지 못해서, 그 판의 변경도 이 판에 함께 담았습니다.
 
 ### 새 기능
 
@@ -44,6 +46,22 @@
 - `KSnackbarHost(inline)`로 화면 아래 끝이 아닌 영역 안에 스낵바를 띄우고, `KMaterialSnackbarHost`로 Material 3 `SnackbarHostState`의 스낵바를 키트 모양으로 보입니다. `KSnackbarResult.toSnackbarResult()`는 결과를 Material 값으로 바꿉니다. 영역 안 스낵바는 `fillWidth`로 영역 폭을 채우고, 두 함수 모두 `actionColor`로 동작 버튼 색을 정합니다.
 - `KTextField`와 `KTextArea`의 `label`을 생략하면 `placeholder`가 이름인 라벨 없는 입력란이 되고, `isError`는 문구 없이 오류 상태만 보입니다.
 - `KToggleChip`: 체크 표시 없이 켜지면 꽉 채워지는 글자 칩. 켜고 꺼도 폭이 그대로이고 TalkBack은 스위치로 읽습니다.
+- `KMarkdownText`: AI 답변용 마크다운 렌더러. `streaming`일 때 닫히지 않은 코드 울타리와 강조를 끝까지 열린 것으로 그리고, 끝난 앞 블록은 다시 파싱하지 않습니다.
+- `KCodeBlock`: 언어 이름, 복사 버튼, 줄 번호, 가로 스크롤이나 줄 접기, Kotlin, Java, JS, TS, JSON, Python, Shell 구문 강조가 있는 코드 블록입니다.
+- `KPromptInput`: 첨부 칩과 모델 선택 슬롯이 있는 AI 프롬프트 입력창. 생성 중에는 보내기 버튼이 멈춤 버튼으로 모핑하고 테두리에 빛이 돕니다.
+- `KThinkingIndicator`: 반짝이는 '생각 중' 글자와 경과 시간, 펼치면 보이는 추론 단계 목록. 끝나면 생각한 시간으로 접힙니다.
+- `KTreeView`와 `rememberKTreeState`: 펼친 노드만 늘어놓는 계층 목록. 세 상태 체크박스, 들여쓰기 안내선, 방향키 탐색, TalkBack 수준과 펼침 동작을 지원합니다.
+- `KKanbanBoard`: 카드를 길게 눌러 열 안 순서를 바꾸거나 다른 열로 옮기는 칸반 보드. 가장자리 자동 스크롤과 TalkBack, 키보드 이동 동작이 있습니다.
+- `KDayTimeline`: 겹치는 일정을 나란히 놓는 하루 일정 보기. 1분마다 움직이는 지금 시각 선과 빈 시간 길게 눌러 새 일정 만들기를 지원합니다.
+- `KMentionInput`과 `rememberKMentionInputState`: @나 # 같은 트리거로 제안 팝업을 띄우고 고른 멘션을 지우기 한 번에 사라지는 토큰으로 넣는 입력란입니다.
+- `KRadarChart`, `KRadarSeries`: 여러 계열을 겹쳐 보는 방사형 차트. 축을 누르면 계열별 값을 보이고, TalkBack은 계열마다 요약을 읽습니다.
+- `KTreemap`, `KTreemapItem`: 값에 비례한 squarified 트리맵. 들어가는 칸에만 이름을 적고, 키로 선택을 강조합니다.
+- `KCandlestickChart`, `KCandle`, `KCandlestickState`: 거래량이 있는 캔들 차트. 옮기기, 두 손가락 확대, 길게 눌러 십자선을 지원하고 보이는 기간만 그립니다.
+- `KReviewSummary`: 평균 별점, 리뷰 수, 점수별 분포 막대를 보이고 막대를 눌러 점수로 거릅니다.
+- `KStretchyHeader`와 `KStretchyHeaderBar`: 당기면 늘어나 확대되고 올리면 패럴랙스로 사라지며 제목이 상단 바로 넘어가는 대표 이미지 헤더. `LazyListState`와 `ScrollState`를 모두 받습니다.
+- `KNotificationStack`: 같은 앱 알림을 겹쳐 쌓고, 눌러 펼치며, 밀어 지우는 잠금 화면식 알림 묶음. 카드 상태는 id에 묶이고 TalkBack 요약과 지우기 동작이 있습니다.
+- `KWordRotate`: 문장 속 한 단어가 주기적으로 올라오며 바뀌는 랜딩 머리글. 폭이 단어에 맞춰 부드럽게 변합니다.
+- `KShineButton`: 빛 띠가 지나가는 주 동작 버튼. `KButton`과 같은 크기, 톤, 불러오기와 완료 표시를 씁니다.
 - 바뀐 함수(`KCircularSlider`, `KSlider`, `KineticaTheme`, `KIconButton`, `KLabeledIconButton`, `KRangeSlider`, `KSnackbarHost`, `KTextArea`, `KTextField`, `Modifier.reorderable`, `ReorderableItem`)의 예전 시그니처는 바이너리 호환을 위해 숨긴 오버로드로 남깁니다.
 - 새 모듈 `kinetica-bom`: 모든 Kinetica 모듈의 버전을 한 곳에 적는 BOM. `implementation(platform("com.naurylab:kinetica-bom:<버전>"))` 뒤로는 버전 없이 모듈을 적습니다. 각 모듈도 이 BOM을 품고 있어서, 의존성 그래프에 서로 다른 Kinetica 모듈 버전이 섞이면 Gradle이 모두 높은 쪽으로 맞춥니다. 이 판의 배포 모듈은 `kinetica-ui-testing`과 `kinetica-ui-notifications`를 더한 라이브러리 16개와 BOM 하나입니다([docs/36](docs/36-quick-start.md#1-의존성)).
 - Baseline Profile: `kinetica-ui` 등 Android 모듈의 aar에 `baseline-prof.txt`가 들어갑니다. 호스트 앱을 빌드하면 앱 프로파일에 합쳐져 첫 실행과 첫 스크롤에서 JIT 대신 미리 컴파일된 코드를 씁니다(갱신 방법은 [docs/evaluation.md](docs/evaluation.md#시작-시간과-baseline-profile)).
@@ -55,6 +73,8 @@
 - `kinetica-serialization`이 `kotlinx-serialization-json`을 컴파일 의존(api)으로 내보냅니다. `SceneMigration.migrate(JsonObject)`처럼 공개 API가 JSON 트리 타입을 주고받기 때문입니다. 시그니처는 그대로입니다.
 - `kinetica-board-compose`가 `BoardStates.obtain(ViewModelStoreOwner, …)`에 쓰는 `lifecycle-viewmodel-compose`를, `kinetica-render-compose`와 `kinetica-export-android`가 공개 생성자에 쓰는 `kotlinx-coroutines-core`를 컴파일 의존으로 내보냅니다.
 - `kinetica-core` 배포물에 이 저장소 테스트용 test-fixtures jar와 junit 선택 의존이 더는 실리지 않습니다.
+- `KMorphMenu`: 메뉴 판이 칩 밑에 따로 뜨지 않고 칩 자리를 덮으며 칩의 시작 끝과 위 끝(위로 열면 아래 끝)을 그대로 둔 채 커집니다. 판은 칩 표면으로 시작해 팝업 표면으로 이어서 바뀌고, 칩보다 좁아지지 않습니다.
+- `KTopTabs`, `KTabBar`, `KFloatingTabBar`, `KSegmentedControl`, `KNavigationRail`: 누른 칸에 눌림 덮개를 칠하지 않습니다. 미끄러져 오는 선택 인디케이터와 같은 모양 두 개가 잠깐 겹쳐 보였습니다. 키보드 초점과 마우스 올림 표시는 그대로입니다.
 
 ### 고친 것
 
@@ -91,7 +111,7 @@
 
 - 앱이 Kinetica를 통해 Compose 1.12를 받고 있었다면, 이제는 앱이 정한 Compose 버전이 쓰입니다. 1.12의 API를 직접 쓰는 앱은 Compose BOM을 앱에 직접 적습니다. 모든 앱에 해당합니다.
 
-아래 세 가지는 Maven Central에 올린 적 없는 API의 변경이라, 개발 판(`1.0.0-alpha08-SNAPSHOT`)이나 mavenLocal의 1.0.0-alpha07을 쓰던 앱만 해당합니다. Central의 1.0.0-alpha06에서 올라오는 앱은 고칠 것이 없습니다.
+아래 세 가지는 Maven Central에 올린 적 없는 API의 변경이라, 공개 전에 개발 판(`1.0.0-alpha08-SNAPSHOT`)이나 mavenLocal에 올린 1.0.0-alpha07 빌드를 쓰던 앱만 해당합니다. Central의 1.0.0-alpha06에서 올라오는 앱은 고칠 것이 없습니다.
 
 - 라이브 활동 시스템 알림이 `kinetica-ui-notifications` 모듈로 옮겨 갔습니다. 의존성에 `com.naurylab:kinetica-ui-notifications`를 더하고, `KLiveActivityNotificationEffect`, `KLiveActivityNotifications`, `KLiveActivityNotification`의 import를 `com.naury.kinetica.ui`에서 `com.naury.kinetica.ui.notifications`로 바꿉니다. 매니페스트에 `POST_NOTIFICATIONS`도 선언해야 합니다.
 - `KFormMessages`는 data class가 아니므로 문구를 바꿀 때 이름 있는 인자 대신 블록을 씁니다. `messages.copy(required = "채워 주세요")`는 `messages.copy { required = "채워 주세요" }`로, 처음부터 만들 때는 `KFormDefaults.messages { ... }`로 씁니다.
@@ -109,34 +129,6 @@
 - 쇼케이스: 데모 카드마다 GitHub 소스 파일을 여는 '코드 보기' 버튼, 파일 하나만 복사하면 되는 시작 화면 네 가지(로그인, 설정, 목록과 상세, 결제 확인, 앱 화면 예 → 복사해서 시작하기). `ComponentsBatch*.kt` 파일은 담긴 데모에 맞는 이름으로 바꿨습니다.
 - 배포 전 검사 `verifyRelease`: 문서의 설치 버전, "미공개" 표시, CHANGELOG 제목, README와 POM 설명의 컴포넌트 수를 확인하고, Central 묶음은 이번 버전 경로만 담으며 예상하지 않은 classifier가 있으면 멈춥니다([docs/publishing.md](docs/publishing.md#배포-체크리스트)).
 - javadoc jar의 Dokka 레퍼런스는 Central 묶음에서만 만들고, `publishToMavenLocal`과 `publishDev`는 레퍼런스를 보는 방법을 적은 안내 파일을 담아 빨라졌습니다.
-
-## 1.0.0-alpha07
-
-Maven Central 월간 파일 수 한도에 걸려 Central에는 올라가지 않았습니다. 아래 변경은 모두 1.0.0-alpha08에 들어갑니다.
-
-### 새 기능
-
-- `KMarkdownText`: AI 답변용 마크다운 렌더러. `streaming`일 때 닫히지 않은 코드 울타리와 강조를 끝까지 열린 것으로 그리고, 끝난 앞 블록은 다시 파싱하지 않는다.
-- `KCodeBlock`: 언어 이름, 복사 버튼, 줄 번호, 가로 스크롤이나 줄 접기, Kotlin, Java, JS, TS, JSON, Python, Shell 구문 강조가 있는 코드 블록.
-- `KPromptInput`: 첨부 칩과 모델 선택 슬롯이 있는 AI 프롬프트 입력창. 생성 중에는 보내기 버튼이 멈춤 버튼으로 모핑하고 테두리에 빛이 돈다.
-- `KThinkingIndicator`: 반짝이는 '생각 중' 글자와 경과 시간, 펼치면 보이는 추론 단계 목록. 끝나면 생각한 시간으로 접힌다.
-- `KTreeView`와 `rememberKTreeState`: 펼친 노드만 늘어놓는 계층 목록. 세 상태 체크박스, 들여쓰기 안내선, 방향키 탐색, TalkBack 수준과 펼침 동작을 지원한다.
-- `KKanbanBoard`: 카드를 길게 눌러 열 안 순서를 바꾸거나 다른 열로 옮기는 칸반 보드. 가장자리 자동 스크롤과 TalkBack, 키보드 이동 동작이 있다.
-- `KDayTimeline`: 겹치는 일정을 나란히 놓는 하루 일정 보기. 1분마다 움직이는 지금 시각 선과 빈 시간 길게 눌러 새 일정 만들기를 지원한다.
-- `KMentionInput`과 `rememberKMentionInputState`: @나 # 같은 트리거로 제안 팝업을 띄우고 고른 멘션을 지우기 한 번에 사라지는 토큰으로 넣는 입력란.
-- `KRadarChart`, `KRadarSeries`: 여러 계열을 겹쳐 보는 방사형 차트. 축을 누르면 계열별 값을 보이고, TalkBack은 계열마다 요약을 읽는다.
-- `KTreemap`, `KTreemapItem`: 값에 비례한 squarified 트리맵. 들어가는 칸에만 이름을 적고, 키로 선택을 강조한다.
-- `KCandlestickChart`, `KCandle`, `KCandlestickState`: 거래량이 있는 캔들 차트. 옮기기, 두 손가락 확대, 길게 눌러 십자선을 지원하고 보이는 기간만 그린다.
-- `KReviewSummary`: 평균 별점, 리뷰 수, 점수별 분포 막대를 보이고 막대를 눌러 점수로 거른다.
-- `KStretchyHeader`와 `KStretchyHeaderBar`: 당기면 늘어나 확대되고 올리면 패럴랙스로 사라지며 제목이 상단 바로 넘어가는 대표 이미지 헤더. `LazyListState`와 `ScrollState`를 모두 받는다.
-- `KNotificationStack`: 같은 앱 알림을 겹쳐 쌓고, 눌러 펼치며, 밀어 지우는 잠금 화면식 알림 묶음. 카드 상태는 id에 묶이고 TalkBack 요약과 지우기 동작이 있다.
-- `KWordRotate`: 문장 속 한 단어가 주기적으로 올라오며 바뀌는 랜딩 머리글. 폭이 단어에 맞춰 부드럽게 변한다.
-- `KShineButton`: 빛 띠가 지나가는 주 동작 버튼. `KButton`과 같은 크기, 톤, 불러오기와 완료 표시를 쓴다.
-
-### 바뀐 것
-
-- `KMorphMenu`: 메뉴 판이 칩 밑에 따로 뜨지 않고 칩 자리를 덮으며 칩의 시작 끝과 위 끝(위로 열면 아래 끝)을 그대로 둔 채 커집니다. 판은 칩 표면으로 시작해 팝업 표면으로 이어서 바뀌고, 칩보다 좁아지지 않습니다.
-- `KTopTabs`, `KTabBar`, `KFloatingTabBar`, `KSegmentedControl`, `KNavigationRail`: 누른 칸에 눌림 덮개를 칠하지 않습니다. 미끄러져 오는 선택 인디케이터와 같은 모양 두 개가 잠깐 겹쳐 보였습니다. 키보드 초점과 마우스 올림 표시는 그대로입니다.
 
 ## 1.0.0-alpha06
 

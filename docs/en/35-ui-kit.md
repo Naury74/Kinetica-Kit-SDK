@@ -1,6 +1,6 @@
 # 35 — UI kit (`kinetica-ui`)
 
-> Summary of the Korean [35-ui-kit.md](../35-ui-kit.md) at commit `367a320` (2026-11-20). If the two differ, the Korean version is current.
+> Summary of the Korean [35-ui-kit.md](../35-ui-kit.md) at commit `212c78a` (2026-12-22). If the two differ, the Korean version is current.
 > This page covers the overview, installation, theme, surface styles, and a component index. Every option, parameter table, and caveat lives in the Korean guide; each section below links to it.
 
 Compose components and motion effects you can drop straight into app screens: buttons and text fields, dialogs, bottom sheets, toasts, charts, chat, photo viewer, and more.
@@ -12,12 +12,12 @@ If you are new, start with the [Quick start](36-quick-start.md) and come back he
 ## Installation
 
 ```kotlin
-implementation("com.naurylab:kinetica-ui:1.0.0-alpha06")
+implementation("com.naurylab:kinetica-ui:1.0.0-alpha08")
 ```
 
 Built on Compose foundation; it does not depend on Material 3 and works next to it. It brings in `androidx.window` to read foldable state.
 
-Features added after 1.0.0-alpha06 are only in the development build until 1.0.0-alpha08 is published (unreleased). They are marked "1.0.0-alpha08, unreleased" below; the full list is in the [CHANGELOG](../../CHANGELOG.md).
+Features added after 1.0.0-alpha06 arrive in 1.0.0-alpha08. They are marked "from 1.0.0-alpha08" below; the full list is in the [CHANGELOG](../../CHANGELOG.md).
 
 Naming rules:
 
@@ -54,7 +54,7 @@ Details: [Scaffold](../35-ui-kit.md#화면-골격-kineticascaffold).
 MaterialTheme(colorScheme = scheme) {
     KineticaTheme(
         darkTheme = dark,
-        surface = KAdaptiveSurfaces.Clean, // CleanLight when light, CleanDark when dark (1.0.0-alpha08, unreleased)
+        surface = KAdaptiveSurfaces.Clean, // CleanLight when light, CleanDark when dark (from 1.0.0-alpha08)
         colors = KineticaColors.from(MaterialTheme.colorScheme),
         textStyle = MaterialTheme.typography.bodyLarge,
     ) { App() }
@@ -66,10 +66,10 @@ When you set colors yourself, pass each color with its matching content color. M
 | Parameter | Meaning |
 | --- | --- |
 | `darkTheme` | Defaults to the system dark mode. Pass your own value if the app controls dark mode. Read it inside with `KineticaTheme.isDarkTheme` |
-| `surface` | Default surface style. Without it, `SurfaceStyles.Liquid` or `LiquidDark` depending on `darkTheme`. A light/dark pair such as `KAdaptiveSurfaces.Clean` uses the side that matches `darkTheme` (pairs are 1.0.0-alpha08, unreleased) |
+| `surface` | Default surface style. Without it, `SurfaceStyles.Liquid` or `LiquidDark` depending on `darkTheme`. A light/dark pair such as `KAdaptiveSurfaces.Clean` uses the side that matches `darkTheme` (pairs are from 1.0.0-alpha08) |
 | `colors` | `KineticaColors(accent, onAccent, positive, destructive, onPositive, onDestructive)` |
 | `textStyle` | Only font settings (fontFamily, …) are taken; components set size, weight, and line height |
-| `textScale` | Multiplier for kit text sizes. Defaults to 1 and applies on top of the system font scale (1.0.0-alpha08, unreleased) |
+| `textScale` | Multiplier for kit text sizes. Defaults to 1 and applies on top of the system font scale (from 1.0.0-alpha08) |
 | `indication` | The inner `LocalIndication`. Defaults to `KIndication()`; `null` keeps the host's value |
 | `design` | The design language that sets component form (see below) |
 
@@ -78,7 +78,7 @@ Details: [KineticaTheme](../35-ui-kit.md#kineticatheme).
 
 ### With Material themes
 
-(1.0.0-alpha08, unreleased)
+(from 1.0.0-alpha08)
 
 In a Material 3 app, one `ColorScheme` gives you both the kit colors and a solid surface. Both functions take Material 3 types, so the app must depend on `androidx.compose.material3:material3`; the kit itself does not pull in Material 3.
 
@@ -110,7 +110,7 @@ Box(Modifier.kSurface(shape = RoundedCornerShape(20.dp)).padding(16.dp)) { Text(
 - Dialogs and sheets use `surface.forPopup()`: stronger blur and denser tint for glass, a larger shadow for solid and tonal.
 - `LiteGlass` and `LiteGlassDark` are lightweight glass without blur: translucent fill, sheen, gradient border, and shadow only. They look the same from API 26 and cost the same as solid. Use them for small elements floating over a canvas or video.
 - `contentMuted` and `raised` on `SurfaceStyle.Solid` let you bring a host palette's secondary text color and raised surface color.
-- Solid and tonal surfaces do not follow dark mode by themselves. Pass a light/dark pair `KAdaptiveSurface` instead (1.0.0-alpha08, unreleased): `KineticaTheme(surface = KAdaptiveSurfaces.Clean)` uses `CleanLight` or `CleanDark` depending on `darkTheme`. Presets are `Clean`, `OneUi`, `Material`, `LiteGlass`, `Tonal`, `Liquid`, `Acrylic`, `OneUiGlass`, `Mica`, `MaterialGlass`, `BarGlass`, and `KAdaptiveSurfaces.tonal(color)`; build your own with `KAdaptiveSurface(light, dark)`. For a single component or `KineticaScaffold`, pass the side for the current theme, such as `KAdaptiveSurfaces.Clean.current`.
+- Solid and tonal surfaces do not follow dark mode by themselves. Pass a light/dark pair `KAdaptiveSurface` instead (from 1.0.0-alpha08): `KineticaTheme(surface = KAdaptiveSurfaces.Clean)` uses `CleanLight` or `CleanDark` depending on `darkTheme`. Presets are `Clean`, `OneUi`, `Material`, `LiteGlass`, `Tonal`, `Liquid`, `Acrylic`, `OneUiGlass`, `Mica`, `MaterialGlass`, `BarGlass`, and `KAdaptiveSurfaces.tonal(color)`; build your own with `KAdaptiveSurface(light, dark)`. For a single component or `KineticaScaffold`, pass the side for the current theme, such as `KAdaptiveSurfaces.Clean.current`.
 
 Details: [Surface styles](../35-ui-kit.md#표면-스타일-surfacestyle), [Glass over a specific image](../35-ui-kit.md#특정-이미지-위에-글래스-올리기), [Glass effects](../35-ui-kit.md#글래스-효과), [Dimensions](../35-ui-kit.md#치수-기준), [Icons](../35-ui-kit.md#아이콘-kicons).
 
@@ -128,13 +128,13 @@ Names grouped by section, with a one-line description. Each heading links to the
 
 | Components | Description |
 | --- | --- |
-| `KButton`, `KIconButton`, `KLabeledIconButton`, `KIconToggleButton` | Text, icon, labeled icon, and toggle buttons in every variant and tone. Icon and labeled icon buttons take `checked` so TalkBack reads them as toggles, `KIconButton` has a content slot overload, and `KIconToggleButton` takes a `Painter` (1.0.0-alpha08, unreleased) |
+| `KButton`, `KIconButton`, `KLabeledIconButton`, `KIconToggleButton` | Text, icon, labeled icon, and toggle buttons in every variant and tone. Icon and labeled icon buttons take `checked` so TalkBack reads them as toggles, `KIconButton` has a content slot overload, and `KIconToggleButton` takes a `Painter` (from 1.0.0-alpha08) |
 | `KFab`, `KExtendedFab` | Floating action buttons |
 | `KSplitButton` | Main action joined with a chevron that opens a menu |
 | `KButtonGroup`, `KToggleGroup` | Connected button groups with single or multiple selection |
 | `KShapeMorphButton`, `KShapeToggle` | Icon buttons whose shape morphs while pressed or when toggled |
 | `KBlobButton` | Liquid button that dents where pressed and wobbles back |
-| `KShineButton` | Button with a sweeping highlight (1.0.0-alpha08, unreleased) |
+| `KShineButton` | Button with a sweeping highlight (from 1.0.0-alpha08) |
 
 ### [Selection controls](../35-ui-kit.md#선택-컨트롤)
 
@@ -144,8 +144,8 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KSelectionBadge` | Numbered badge showing selection order |
 | `KSegmentedControl` | Segmented control with a draggable indicator and optional glass lens |
 | `KFilterChip`, `KInputChip`, `KAssistChip`, `KSuggestionChip`, `KChipRow`, `KChipGroup` | Chips and chip rows with single or multiple selection |
-| `KToggleChip` | Text chip that turns one feature on and off, filled when on (1.0.0-alpha08, unreleased) |
-| `KSlider`, `KRangeSlider`, `KDialSlider` | Sliders with snap, reset value, value badge, and a tick dial. `KRangeSlider(minRange)` keeps a minimum gap between the thumbs (1.0.0-alpha08, unreleased) |
+| `KToggleChip` | Text chip that turns one feature on and off, filled when on (from 1.0.0-alpha08) |
+| `KSlider`, `KRangeSlider`, `KDialSlider` | Sliders with snap, reset value, value badge, and a tick dial. `KRangeSlider(minRange)` keeps a minimum gap between the thumbs (from 1.0.0-alpha08) |
 | `KCircularSlider`, `KCircularRangeSlider` | Circular sliders with color rings |
 | `KStepper`, `KQuantityStepper` | Numeric steppers |
 | `KRating` | Star rating |
@@ -155,15 +155,15 @@ Names grouped by section, with a one-line description. Each heading links to the
 
 | Components | Description |
 | --- | --- |
-| `KTextField`, `KTextArea`, `KPasswordField` | Single-line, multi-line, and password fields. `KTextField` and `KTextArea` can drop the label and use the placeholder as its name, and `isError` shows the error state without a message (1.0.0-alpha08, unreleased) |
+| `KTextField`, `KTextArea`, `KPasswordField` | Single-line, multi-line, and password fields. `KTextField` and `KTextArea` can drop the label and use the placeholder as its name, and `isError` shows the error state without a message (from 1.0.0-alpha08) |
 | `KSearchBar`, `KSearchView` | Search bar and full-screen search |
 | `KSelect`, `KAutocomplete` | Dropdown select and autocomplete |
 | `KCodeInput`, `KPinDots`, `KKeypad` | One-time code input, PIN dots, and number keypad |
 | `KTagInput`, `KAmountInput` | Tag input and currency amount input with presets |
 | `KColorPicker`, `KSignaturePad` | Color picker and signature pad |
 | `KChatInput` | Chat message input |
-| `rememberKFormState`, `KFormRules`, `Modifier.kFormField`, `KFormErrorSummary` | Form validation rules (sync and async), focus on the first error, and error summary (1.0.0-alpha08, unreleased) |
-| `KPhoneInput` | Phone number input with country code (1.0.0-alpha08, unreleased) |
+| `rememberKFormState`, `KFormRules`, `Modifier.kFormField`, `KFormErrorSummary` | Form validation rules (sync and async), focus on the first error, and error summary (from 1.0.0-alpha08) |
+| `KPhoneInput` | Phone number input with country code (from 1.0.0-alpha08) |
 | `KWheelPicker`, `KDatePicker`, `KTimePicker` | Wheel, date, and time pickers |
 | `KCalendar`, `KWeekStrip` | Month calendar with single or range selection, and a week strip |
 | `KDateRangeDialog`, `KTimeRangeDialog` | Date and time range dialogs with presets |
@@ -176,7 +176,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KSwitchRow`, `KCheckboxRow`, `KRadioRow`, `KValueRow`, `KDisclosureRow` | Rows with a control, value, or chevron |
 | `KDivider`, `KVerticalDivider` | Dividers |
 | `SwipeActionsRow` | Row that reveals actions when swiped |
-| `ReorderableItem`, `Modifier.reorderable` | Long-press drag to reorder in a `LazyColumn`, or in a `LazyRow` with RTL support (1.0.0-alpha08, unreleased) |
+| `ReorderableItem`, `Modifier.reorderable` | Long-press drag to reorder in a `LazyColumn`, or in a `LazyRow` with RTL support (from 1.0.0-alpha08) |
 | `KExpandable`, `KExpandableGroup` | Expandable sections and accordions |
 | `KCard`, `KSelectableCard`, `KMediaCard`, `KHorizontalCard` | Cards |
 | `KCarousel`, `KPageIndicator` | Carousel and page indicator |
@@ -184,7 +184,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KScratchCard` | Scratch to reveal the content underneath |
 | `KAvatar`, `KBadge`, `KStatusBadge` | Avatar with status, badge, and status badge |
 | `KLoadingIndicator` | Loading indicator |
-| `rememberKLoadMoreState`, `kLoadMoreFooter` | Load the next page at the end of a lazy list or grid (1.0.0-alpha08, unreleased) |
+| `rememberKLoadMoreState`, `kLoadMoreFooter` | Load the next page at the end of a lazy list or grid (from 1.0.0-alpha08) |
 
 ### [App bars and tabs](../35-ui-kit.md#앱-바와-탭), [navigation](../35-ui-kit.md#화면-이동), [transitions](../35-ui-kit.md#화면-이동-전환)
 
@@ -217,16 +217,16 @@ Names grouped by section, with a one-line description. Each heading links to the
 | Components | Description |
 | --- | --- |
 | `KToastHost`, `KToaster` | Toast and stacked toasts |
-| `KSnackbarHost`, `KMaterialSnackbarHost` | Snackbar with action. `inline = true` draws it inside a given area (`fillWidth` fills its width), `actionColor` colors the action button, and `KMaterialSnackbarHost` shows Material 3 `SnackbarHostState` snackbars in the kit style (1.0.0-alpha08, unreleased) |
+| `KSnackbarHost`, `KMaterialSnackbarHost` | Snackbar with action. `inline = true` draws it inside a given area (`fillWidth` fills its width), `actionColor` colors the action button, and `KMaterialSnackbarHost` shows Material 3 `SnackbarHostState` snackbars in the kit style (from 1.0.0-alpha08) |
 | `KIslandHost` | Dynamic Island style notification |
-| `KLiveActivityHost`, `KCountdownPill`, `KTimePill` | Live activity capsule with countdown and elapsed-time pills; can be mirrored to system notifications with `kinetica-ui-notifications` (1.0.0-alpha08, unreleased) ([details](../35-ui-kit.md#라이브-활동을-시스템-알림으로도-보이기)) |
+| `KLiveActivityHost`, `KCountdownPill`, `KTimePill` | Live activity capsule with countdown and elapsed-time pills; can be mirrored to system notifications with `kinetica-ui-notifications` (from 1.0.0-alpha08) ([details](../35-ui-kit.md#라이브-활동을-시스템-알림으로도-보이기)) |
 | `KBanner`, `KAlert`, `KNoticeBar` | Banner, inline alert, and scrolling one-line notice |
 | `KProgressBar`, `KProgressRing`, `KWavyProgressBar`, `KWavyProgressRing` | Linear, circular, and wavy progress |
 | `KSegmentedProgressBar`, `KBufferProgressBar`, `KStepProgressBar` | Segmented, buffered, and step progress |
 | `KSkeletonText`, `KSkeletonListItem`, `KSkeletonCard`, `KSkeletonAvatar` | Skeleton placeholders |
 | `KRefreshBox` | Pull to refresh |
 | `KResultMark`, `KResultDialog`, `KEmptyState` | Animated success and failure marks, and empty states |
-| `KPermissionPrompt`, `KPermissionStatus`, `kOpenAppSettings` | Permission explainer with the right button for each status, and a helper that opens the app settings (1.0.0-alpha08, unreleased) |
+| `KPermissionPrompt`, `KPermissionStatus`, `kOpenAppSettings` | Permission explainer with the right button for each status, and a helper that opens the app settings (from 1.0.0-alpha08) |
 
 ### [Charts](../35-ui-kit.md#차트), [more charts](../35-ui-kit.md#차트-더-보기), [data blocks](../35-ui-kit.md#그-밖의-데이터-블록), [layout and tables](../35-ui-kit.md#화면-구성과-데이터-표), [productivity](../35-ui-kit.md#업무-도구)
 
@@ -235,13 +235,13 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KLineChart`, `KAreaChart`, `KBarChart`, `KMultiBarChart` | Line, area, bar, and grouped or stacked bar charts |
 | `KDonutChart`, `KPieChart`, `KGauge` | Donut, pie, and gauge |
 | `KHeatmap`, `KCalendarHeatmap` | Heatmaps |
-| `KRadarChart`, `KTreemap`, `KCandlestickChart` | Radar chart, treemap, and candlestick chart with drag inspection (1.0.0-alpha08, unreleased) |
-| `KReviewSummary`, `KStatCard` | Rating summary (1.0.0-alpha08, unreleased) and stat card |
+| `KRadarChart`, `KTreemap`, `KCandlestickChart` | Radar chart, treemap, and candlestick chart with drag inspection (from 1.0.0-alpha08) |
+| `KReviewSummary`, `KStatCard` | Rating summary (from 1.0.0-alpha08) and stat card |
 | `KTimeline`, `KProfileHeader`, `KPriceTag`, `KPricingCard` | Timeline, profile header, price tag, and pricing card |
 | `KBentoGrid` | Bento grid with mixed cell sizes |
 | `KCommandPalette` | Ctrl+K command palette with shortcuts, recent commands, and Korean initial-consonant search |
 | `KDataTable` | Data table with sortable columns, a pinned first column, and row selection |
-| `KTreeView`, `KKanbanBoard`, `KDayTimeline`, `KMentionInput` | Tree view, kanban board, day timeline, and @mention input (1.0.0-alpha08, unreleased) |
+| `KTreeView`, `KKanbanBoard`, `KDayTimeline`, `KMentionInput` | Tree view, kanban board, day timeline, and @mention input (from 1.0.0-alpha08) |
 
 ### [Media](../35-ui-kit.md#미디어), [photo grid](../35-ui-kit.md#사진-고르기-격자), [photo editing and scanner](../35-ui-kit.md#사진-편집-문서-스캐너-탐색-막대), [layer canvas](../35-ui-kit.md#레이어-편집-캔버스와-도구-줄), [shutter and record](../35-ui-kit.md#셔터와-녹음-버튼), [chat and social](../35-ui-kit.md#채팅과-소셜), [threads and emoji](../35-ui-kit.md#대화-목록과-이모지), [AI chat](../35-ui-kit.md#ai-채팅)
 
@@ -250,18 +250,18 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `KImageViewer` | Photo viewer with zoom and drag to dismiss |
 | `KMiniPlayer`, `KMiniPlayerBar` | Mini player that expands to full screen |
 | `KOnboarding` | Onboarding pager |
-| `KImageCropper`, `KScannerOverlay`, `KQuadEditor` | Image cropper, document scanner overlay, and corner editor (1.0.0-alpha08, unreleased) |
-| `KSeekBar` | Seek bar with chapters (1.0.0-alpha08, unreleased) |
-| `KMediaGrid`, `KMediaGridCell`, `KMediaSection`, `KFilmStrip`, `KMediaSelectionState` | Photo grid with date headers pinned below the top padding, drag selection, capacity-aware select-all, and full-width header and footer slots; thumbnail cell with order badge and a corner accessory button; film strip that can enlarge the current item; and an ordered selection that survives rotation (1.0.0-alpha08, unreleased) |
-| `KZoomCanvas`, `KTransformBox`, `KTransform` | Pinch-zoom editing canvas and a move, scale, rotate box for stickers and text layers, with free X/Y resizing, tap callbacks, and handles kept inside the visible area (1.0.0-alpha08, unreleased) |
-| `KToolStrip`, `KToolItem` | Editor tool strip that scrolls on phones and wraps on wide screens. `arrangement` (Start, Center, Spread), `columns` or `cellWidth` for a grid, `labelMaxLines` up to 2, and keys of any type (1.0.0-alpha08, unreleased) |
-| `KShutterButton`, `KRecordButton`, `KHoldToRecordButton` | Camera shutter with countdown ring, record toggle, and push-to-talk button (1.0.0-alpha08, unreleased) |
-| `KChatBubble`, `KChatThread`, `KTypingIndicator` | Chat bubbles, thread (1.0.0-alpha08, unreleased), and typing indicator |
+| `KImageCropper`, `KScannerOverlay`, `KQuadEditor` | Image cropper, document scanner overlay, and corner editor (from 1.0.0-alpha08) |
+| `KSeekBar` | Seek bar with chapters (from 1.0.0-alpha08) |
+| `KMediaGrid`, `KMediaGridCell`, `KMediaSection`, `KFilmStrip`, `KMediaSelectionState` | Photo grid with date headers pinned below the top padding, drag selection, capacity-aware select-all, and full-width header and footer slots; thumbnail cell with order badge and a corner accessory button; film strip that can enlarge the current item; and an ordered selection that survives rotation (from 1.0.0-alpha08) |
+| `KZoomCanvas`, `KTransformBox`, `KTransform` | Pinch-zoom editing canvas and a move, scale, rotate box for stickers and text layers, with free X/Y resizing, tap callbacks, and handles kept inside the visible area (from 1.0.0-alpha08) |
+| `KToolStrip`, `KToolItem` | Editor tool strip that scrolls on phones and wraps on wide screens. `arrangement` (Start, Center, Spread), `columns` or `cellWidth` for a grid, `labelMaxLines` up to 2, and keys of any type (from 1.0.0-alpha08) |
+| `KShutterButton`, `KRecordButton`, `KHoldToRecordButton` | Camera shutter with countdown ring, record toggle, and push-to-talk button (from 1.0.0-alpha08) |
+| `KChatBubble`, `KChatThread`, `KTypingIndicator` | Chat bubbles, thread (from 1.0.0-alpha08), and typing indicator |
 | `KVoiceRecorderButton`, `KWaveform`, `KLiveWaveform` | Voice recording button and waveforms |
 | `KStoryRing`, `KStoryViewer` | Story ring and story viewer |
 | `KAttachmentChip`, `KFileDropZone`, `KMapPin` | Attachment chip, file drop zone, and map pin |
-| `KEmojiPicker`, `KReactionPicker` | Emoji (1.0.0-alpha08, unreleased) and reaction pickers |
-| `KMarkdownText`, `KCodeBlock`, `KPromptInput`, `KThinkingIndicator` | Streaming Markdown, syntax-highlighted code block, prompt input, and thinking indicator (1.0.0-alpha08, unreleased) |
+| `KEmojiPicker`, `KReactionPicker` | Emoji (from 1.0.0-alpha08) and reaction pickers |
+| `KMarkdownText`, `KCodeBlock`, `KPromptInput`, `KThinkingIndicator` | Streaming Markdown, syntax-highlighted code block, prompt input, and thinking indicator (from 1.0.0-alpha08) |
 
 ### [Effects and motion](../35-ui-kit.md#효과와-모션)
 
@@ -271,7 +271,7 @@ Names grouped by section, with a one-line description. Each heading links to the
 | `Modifier.glassLens`, `KGlassGroup`, `Modifier.scrollEdgeBlur` | Glass lens, liquid-merging glass panels, and progressive edge blur ([details](../35-ui-kit.md#글래스-효과)) |
 | `RollingText`, `TypewriterText`, `ConfettiHost`, `KCopyButton`, morph icons | Rolling numbers, typewriter text, confetti, copy button, and icon morphs ([details](../35-ui-kit.md#글자-배경-파티클)) |
 | `KBlurTextReveal`, `KBubblePicker`, `KMarquee`, `KAnimatedBeam`, `KDock`, `KOrbitingIcons` | Animated components ([details](../35-ui-kit.md#움직이는-컴포넌트)) |
-| `KStretchyHeader`, `KNotificationStack`, `KWordRotate` | Stretchy header, notification stack, and rotating words (1.0.0-alpha08, unreleased) ([details](../35-ui-kit.md#화면-연출)) |
+| `KStretchyHeader`, `KNotificationStack`, `KWordRotate` | Stretchy header, notification stack, and rotating words (from 1.0.0-alpha08) ([details](../35-ui-kit.md#화면-연출)) |
 | `KCircularReveal`, `KSharedTransitionHost`, `Modifier.scrollTransform`, `KFlyToHost` | Reveal, shared element, list scroll effects, and fly-to-cart ([details](../35-ui-kit.md#화면-전환과-목록-모션)) |
 
 ### [Large screens and foldables](../35-ui-kit.md#넓은-화면과-폴더블)

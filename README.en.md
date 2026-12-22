@@ -16,7 +16,7 @@
 > Translated from the Korean [README.md](README.md) at commit `367a320` (2026-11-20). If the two differ, the Korean version is current.
 
 **Kinetica** is a UI kit for Jetpack Compose.
-It ships more than 240 components, from buttons and dialogs to charts, chat, and video call screens, and every press, swipe, and screen change is animated.
+It ships more than 280 components, from buttons and dialogs to charts, chat, and video call screens, and every press, swipe, and screen change is animated.
 
 Pick one surface style and the whole app follows it: see-through glass, clean solid, or a tonal surface tinted with your brand color.
 
@@ -31,7 +31,7 @@ Pick one surface style and the whole app follows it: see-through glass, clean so
 
 ## Features
 
-- **Components**: inputs, selection, lists, cards, bottom sheets, dialogs, toasts, notifications, live activities, data tables, candlestick charts, kanban boards, day timelines, photo viewer, video call screens, and more (240+)
+- **Components**: inputs, selection, lists, cards, bottom sheets, dialogs, toasts, notifications, live activities, data tables, candlestick charts, kanban boards, day timelines, photo viewer, video call screens, and more (280+)
 - **Glass effects**: thumbs that turn into a glass lens while dragged, glass panels that merge like liquid, progressive blur, chips that morph into menus
 - **AI chat UI**: streaming Markdown, syntax-highlighted code blocks, prompt input, thinking indicator
 - **Surface styles**: glass, solid, or tonal; every component follows the choice
@@ -93,17 +93,17 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.naurylab:kinetica-ui:1.0.0-alpha06")
+    implementation("com.naurylab:kinetica-ui:1.0.0-alpha08")
 }
 ```
 
-For the UI kit, `kinetica-ui` is all you need. Add other modules only for the features you use. If you use several modules, a BOM lets you write the version once (from 1.0.0-alpha08, unreleased): `implementation(platform("com.naurylab:kinetica-bom:1.0.0-alpha08"))`, then `implementation("com.naurylab:kinetica-ui")` without a version. See the [quick start](docs/en/36-quick-start.md#1-dependencies).
+For the UI kit, `kinetica-ui` is all you need. Add other modules only for the features you use. If you use several modules, a BOM lets you write the version once (from 1.0.0-alpha08): `implementation(platform("com.naurylab:kinetica-bom:1.0.0-alpha08"))`, then `implementation("com.naurylab:kinetica-ui")` without a version. See the [quick start](docs/en/36-quick-start.md#1-dependencies).
 
 | Module | Purpose |
 | --- | --- |
 | `kinetica-ui` | Components, surface styles, design languages, motion |
-| `kinetica-ui-notifications` | Mirror live activities to system notifications. The notification permissions are merged into the app manifest. From 1.0.0-alpha08, unreleased |
-| `kinetica-ui-testing` | Helpers for finding and driving kit components in the app's Compose tests. Add it only with `testImplementation` or `androidTestImplementation`. From 1.0.0-alpha08, unreleased |
+| `kinetica-ui-notifications` | Mirror live activities to system notifications. The notification permissions are merged into the app manifest. From 1.0.0-alpha08 |
+| `kinetica-ui-testing` | Helpers for finding and driving kit components in the app's Compose tests. Add it only with `testImplementation` or `androidTestImplementation`. From 1.0.0-alpha08 |
 | `kinetica-render-compose`, `kinetica-presets` | The `Modifier.kineticaEffects` effect modifier and presets |
 | `kinetica-board-compose` | Widget board |
 | `kinetica-player-compose`, `kinetica-serialization` | Animation player, server-driven UI |

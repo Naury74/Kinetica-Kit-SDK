@@ -1,6 +1,6 @@
 # 36 — Quick start
 
-> Translated from the Korean [36-quick-start.md](../36-quick-start.md) at commit `08d09f7` (2026-11-20). If the two differ, the Korean version is current.
+> Translated from the Korean [36-quick-start.md](../36-quick-start.md) at commit `212c78a` (2026-12-22). If the two differ, the Korean version is current.
 
 The fastest way to add the Kinetica UI kit and effects to a Compose app. The full component list is in the [UI kit](35-ui-kit.md) guide; press and appear effects are in [33 Effects](../33-effects.md) (Korean).
 
@@ -8,15 +8,15 @@ The fastest way to add the Kinetica UI kit and effects to a Compose app. The ful
 
 ```kotlin
 dependencies {
-    implementation("com.naurylab:kinetica-ui:1.0.0-alpha06")             // UI components and effect modifiers. Usually all you need
-    implementation("com.naurylab:kinetica-render-compose:1.0.0-alpha06") // Optional: Modifier.kineticaEffects, screen transitions, number animation
-    implementation("com.naurylab:kinetica-presets:1.0.0-alpha06")        // Optional: EffectPresets
+    implementation("com.naurylab:kinetica-ui:1.0.0-alpha08")             // UI components and effect modifiers. Usually all you need
+    implementation("com.naurylab:kinetica-render-compose:1.0.0-alpha08") // Optional: Modifier.kineticaEffects, screen transitions, number animation
+    implementation("com.naurylab:kinetica-presets:1.0.0-alpha08")        // Optional: EffectPresets
 }
 ```
 
 `kinetica-ui` is built on Compose foundation and does not depend on Material 3. It works fine next to Material 3 in the same app.
 
-If you use several modules, write the version once with the BOM (from 1.0.0-alpha08, unreleased). Every module also carries the same BOM, so if Kinetica module versions get mixed in the dependency graph, Gradle aligns them all to the higher one.
+If you use several modules, write the version once with the BOM (from 1.0.0-alpha08). Every module also carries the same BOM, so if Kinetica module versions get mixed in the dependency graph, Gradle aligns them all to the higher one.
 
 ```kotlin
 dependencies {
@@ -29,7 +29,7 @@ dependencies {
 
 The app needs compileSdk 36, Kotlin 2.2, Android Gradle Plugin 9.0, and Compose 1.10 (BOM `2025.12.00`) or later. Kinetica does not raise the app's Compose version. See [Versions and compatibility](../compatibility.md) (Korean) for the full range.
 
-Features added after 1.0.0-alpha06 (AI chat, productivity tools, form validation, chat threads, the notification module, Material integration, and so on) are only in the development build until 1.0.0-alpha08 is published (unreleased). See the [CHANGELOG](../../CHANGELOG.md) for what they include.
+Features added after 1.0.0-alpha06 (AI chat, productivity tools, form validation, chat threads, the notification module, Material integration, and so on) arrive in 1.0.0-alpha08. See the [CHANGELOG](../../CHANGELOG.md) for what they include.
 
 ## 2. Theme and surface style
 
@@ -47,7 +47,7 @@ MaterialTheme(colorScheme = scheme, typography = typography) {
 
 Dynamic color (Android 12+) works too: put `dynamicLightColorScheme(context)` or `dynamicDarkColorScheme(context)` in `scheme`. See [With Material themes](35-ui-kit.md#with-material-themes) for an example.
 Without Material 3, pass colors directly, as in `colors = KineticaColors(accent = brandColor)`.
-`SurfaceStyles.material`, `KineticaColors.from`, `KAdaptiveSurfaces`, and `textScale` arrive in 1.0.0-alpha08 (unreleased). On 1.0.0-alpha06, pass `KineticaColors(accent = …)` and choose between `SurfaceStyles.CleanLight` and `CleanDark` with `isSystemInDarkTheme()`.
+`SurfaceStyles.material`, `KineticaColors.from`, `KAdaptiveSurfaces`, and `textScale` arrive in 1.0.0-alpha08. On 1.0.0-alpha06, pass `KineticaColors(accent = …)` and choose between `SurfaceStyles.CleanLight` and `CleanDark` with `isSystemInDarkTheme()`.
 
 Without `surface`, the theme uses the `SurfaceStyles.Liquid` or `LiquidDark` glass surface depending on dark mode. For another look, pass one of these values. Values in `KAdaptiveSurfaces` pick the light or dark side for you based on dark mode.
 

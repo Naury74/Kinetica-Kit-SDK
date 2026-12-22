@@ -118,7 +118,7 @@ sha256과 sha512, 서명의 체크섬까지 넣으면 한 판이 700개를 넘�
 ./gradlew publishDev -PallowDirty=true  # 커밋하지 않은 변경도 올린다
 ```
 
-- 라이브러리 16개와 BOM을 `gradle.properties`의 `KINETICA_DEV_VERSION`(예: `1.0.0-alpha08-SNAPSHOT`)으로 `~/.naurylab/dev-repo`에 서명 없이 올립니다. 위치는 `-PnaurylabDevRepo=<경로>`로 바꿉니다. javadoc jar는 안내 파일만 담으므로 Dokka를 돌리지 않습니다.
+- 라이브러리 16개와 BOM을 `gradle.properties`의 `KINETICA_DEV_VERSION`(예: `1.0.0-alpha09-SNAPSHOT`)으로 `~/.naurylab/dev-repo`에 서명 없이 올립니다. 위치는 `-PnaurylabDevRepo=<경로>`로 바꿉니다. javadoc jar는 안내 파일만 담으므로 Dokka를 돌리지 않습니다.
 - 어느 커밋에서 올렸는지 저장소 맨 위의 `kinetica-dev.txt`에 남습니다. 커밋하지 않은 변경을 올렸다면 커밋 뒤에 `-dirty`가 붙습니다.
 
 받는 쪽 프로젝트에는 한 번만 아래처럼 적어 둡니다. `-PnaurylabDev=true`를 줄 때만 개발 판 저장소를 보고, 그 저장소에서는 `com.naurylab` 묶음만 받습니다.
@@ -139,14 +139,14 @@ dependencyResolutionManagement {
 }
 
 // app/build.gradle.kts
-val kineticaVersion = providers.gradleProperty("kineticaVersion").getOrElse("1.0.0-alpha06")
+val kineticaVersion = providers.gradleProperty("kineticaVersion").getOrElse("1.0.0-alpha08")
 dependencies {
     implementation("com.naurylab:kinetica-ui:$kineticaVersion")
 }
 ```
 
 ```bash
-./gradlew :app:assembleDebug -PnaurylabDev=true -PkineticaVersion=1.0.0-alpha08-SNAPSHOT
+./gradlew :app:assembleDebug -PnaurylabDev=true -PkineticaVersion=1.0.0-alpha09-SNAPSHOT
 ```
 
 플래그를 빼면 Maven Central의 정식 판으로 돌아갑니다. 파일 저장소는 Gradle이 캐시하지 않으므로 `--refresh-dependencies` 없이도 새로 올린 판을 받습니다.
