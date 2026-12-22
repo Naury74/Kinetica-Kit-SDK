@@ -7,7 +7,10 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
@@ -17,10 +20,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -36,6 +41,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -61,6 +67,11 @@ import androidx.compose.ui.unit.dp
  * [blockedReason]을 주면 고르지 않은 칸을 흐리게 막는다. 고를 수 있는 수를 다 채웠거나 지원하지 않는 형식일 때 쓰고,
  * TalkBack은 선택 상태 뒤에 그 까닭을 읽는다. 이미 고른 칸에는 적용하지 않으므로 다 채운 뒤에도 고른 칸을 풀 수 있다.
  * 막힌 칸을 누르면 [onBlockedClick]을 부른다. 토스트로 까닭을 알릴 때 쓰고, null이면 막힌 칸은 누를 수 없다.
+ *
+ * [onAccessoryClick]과 [accessory]를 함께 주면 [accessoryAlignment] 구석에 작은 단추를 둔다. 크게 보기나 정보 단추처럼
+ * 칸을 고르지 않고 따로 할 일에 쓴다. 단추를 눌러도 [onClick]은 불리지 않고, 보이는 크기와 달리 누르는 자리는 48dp다.
+ * 막힌 칸에서도 누를 수 있다. TalkBack은 단추에 따로 멈추지 않고 칸의 사용자 정의 동작([accessoryLabel])으로 같은 일을 한다.
+ * 위 끝 구석에는 선택 표시, 위 시작 구석에는 형식 표시가 있으므로 단추는 아래 구석에 두는 편이 낫다.
  *
  * [blurred]는 민감한 사진처럼 내용을 가린다. Android 12 이상에서는 그림을 흐리게, 그 아래에서는 어둡게 덮어 내용이 보이지 않게 한다.
  *
@@ -92,6 +103,12 @@ import androidx.compose.ui.unit.dp
  * @param typeIcon 형식 표시 아이콘. 움직이는 사진이나 연사처럼 형식을 알릴 때 위 시작 쪽 구석에 그린다.
  * @param typeLabel 형식 이름. [typeIcon]이 없으면 글자로 그리고("GIF"), 있으면 TalkBack만 읽는다.
  * @param shape 칸 모양
+ * @param onAccessoryClick 구석 단추를 누르거나 TalkBack에서 그 동작을 골랐을 때. null이면 단추를 두지 않는다.
+ * @param accessoryLabel 구석 단추 동작을 TalkBack에 알리는 이름. null이면 '더보기'를 쓴다.
+ * @param accessoryAlignment 구석 단추 자리. 기본은 아래 끝 구석이다.
+ * @param accessibilityActions 칸에 더 달 TalkBack 사용자 정의 동작. 구석 단추 동작 뒤에 붙고, 모두 합쳐
+ * [KAccessibilityActions.MAX_PER_NODE]개를 넘는 동작은 버린다.
+ * @param accessory 구석 단추 모양. 24dp 안팎으로 그리고, 사진 위에서도 보이게 바탕을 깔아 준다. null이면 단추를 두지 않는다.
  * @param thumbnail 썸네일. 칸 크기를 꽉 채워 그린다.
  */
 @Suppress("LongParameterList") // 썸네일 칸이 보이는 상태를 하나씩 받는다.
@@ -113,6 +130,11 @@ public fun KMediaGridCell(
     typeIcon: ImageVector? = null,
     typeLabel: String? = null,
     shape: Shape = RectangleShape,
+    onAccessoryClick: (() -> Unit)? = null,
+    accessoryLabel: String? = null,
+    accessoryAlignment: Alignment = Alignment.BottomEnd,
+    accessibilityActions: List<CustomAccessibilityAction> = emptyList(),
+    accessory: (@Composable BoxScope.() -> Unit)? = null,
     thumbnail: @Composable BoxScope.() -> Unit,
 ) {
     val isSelected = selectionMode && selected
@@ -125,6 +147,7 @@ public fun KMediaGridCell(
         label = "media-cell-inset",
     )
     val tint = KineticaTheme.colors.accent.copy(alpha = SELECTED_TINT)
+    val actions = rememberCellActions(onAccessoryClick, accessory, accessoryLabel, accessibilityActions)
     Box(
         modifier
             .aspectRatio(1f)
@@ -143,10 +166,13 @@ public fun KMediaGridCell(
                 this.contentDescription = description
                 if (state != null) stateDescription = state
                 if (selectionMode) toggleableState = ToggleableState(isSelected)
-            },
+            }
+            .kCustomActions(actions),
     ) {
-        CellBody({ inset }, blurred, blocked, thumbnail) { CellMarks(durationMillis, favorite, typeIcon, typeLabel) }
+        val reserve = accessoryCorner(onAccessoryClick, accessory, accessoryAlignment)
+        CellBody({ inset }, blurred, blocked, thumbnail) { CellMarks(durationMillis, favorite, typeIcon, typeLabel, reserve) }
         if (selectionMode) CellBadge(isSelected, order, blocked)
+        CellAccessory(accessoryAlignment, onAccessoryClick, accessory)
     }
 }
 
@@ -207,6 +233,65 @@ private fun BoxScope.CellBadge(selected: Boolean, order: Int?, blocked: Boolean)
     }
 }
 
+/** 구석 단추를 그릴 때 그 구석. 단추가 없으면 null이다. */
+private fun accessoryCorner(onClick: (() -> Unit)?, content: (@Composable BoxScope.() -> Unit)?, alignment: Alignment): Alignment? =
+    alignment.takeIf { onClick != null && content != null }
+
+/** 칸의 TalkBack 사용자 정의 동작. 구석 단추 동작을 맨 앞에 두고 호스트 동작을 잇는다. */
+@Composable
+private fun rememberCellActions(
+    onAccessoryClick: (() -> Unit)?,
+    accessory: (@Composable BoxScope.() -> Unit)?,
+    label: String?,
+    extra: List<CustomAccessibilityAction>,
+): List<CustomAccessibilityAction> {
+    val name = label ?: stringResource(R.string.kinetica_ui_media_accessory)
+    val currentClick by rememberUpdatedState(onAccessoryClick)
+    val shown = onAccessoryClick != null && accessory != null
+    return remember(shown, name, extra) {
+        val own = if (shown) {
+            listOf(
+                CustomAccessibilityAction(name) {
+                    val click = currentClick
+                    click?.invoke()
+                    click != null
+                },
+            )
+        } else {
+            emptyList()
+        }
+        own + extra
+    }
+}
+
+/**
+ * 구석 단추. 누르는 자리는 48dp이고 그 안 구석에 [content]를 그린다. 칸의 사용자 정의 동작이 같은 일을 하므로
+ * TalkBack이 단추에 한 번 더 멈추지 않게 의미를 지운다. [onClick]이나 [content]가 null이면 그리지 않는다.
+ */
+@Composable
+private fun BoxScope.CellAccessory(alignment: Alignment, onClick: (() -> Unit)?, content: (@Composable BoxScope.() -> Unit)?) {
+    if (onClick == null || content == null) return
+    val currentClick by rememberUpdatedState(onClick)
+    val source = remember { MutableInteractionSource() }
+    Box(
+        Modifier
+            .align(alignment)
+            .size(ACCESSORY_TARGET)
+            .clearAndSetSemantics { }
+            .clickable(interactionSource = source, indication = null) { currentClick() },
+        contentAlignment = alignment,
+    ) {
+        Box(
+            Modifier
+                .padding(ACCESSORY_PAD)
+                .clip(CircleShape)
+                .indication(source, KIndication(CircleShape)),
+            contentAlignment = Alignment.Center,
+            content = content,
+        )
+    }
+}
+
 /** TalkBack이 읽는 칸 이름. 형식, 동영상 길이, 즐겨찾기, 가림을 이름 뒤에 붙인다. */
 @Composable
 private fun mediaCellDescription(name: String, typeLabel: String?, durationMillis: Long?, favorite: Boolean, blurred: Boolean): String {
@@ -240,7 +325,13 @@ private fun BoxScope.HiddenMark() {
 
 /** 아래쪽 동영상 길이와 즐겨찾기, 위 시작 쪽 형식 표시. 밝은 사진 위에서도 읽히도록 아래에 옅은 그늘을 깐다. */
 @Composable
-private fun BoxScope.CellMarks(durationMillis: Long?, favorite: Boolean, typeIcon: ImageVector?, typeLabel: String?) {
+private fun BoxScope.CellMarks(
+    durationMillis: Long?,
+    favorite: Boolean,
+    typeIcon: ImageVector?,
+    typeLabel: String?,
+    accessory: Alignment?,
+) {
     if (durationMillis != null || favorite) {
         Box(
             Modifier
@@ -250,7 +341,16 @@ private fun BoxScope.CellMarks(durationMillis: Long?, favorite: Boolean, typeIco
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = SHADE_ALPHA)))),
         )
         Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = MARK_PAD, vertical = MARK_PAD),
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(
+                    // 아래 구석 단추와 겹치지 않게 그쪽 끝을 비워 둔다.
+                    start = if (accessory == Alignment.BottomStart) ACCESSORY_TARGET else MARK_PAD,
+                    end = if (accessory == Alignment.BottomEnd) ACCESSORY_TARGET else MARK_PAD,
+                    top = MARK_PAD,
+                    bottom = MARK_PAD,
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (favorite) {
@@ -295,6 +395,8 @@ private fun MarkText(text: String) {
     )
 }
 
+private val ACCESSORY_TARGET = 48.dp
+private val ACCESSORY_PAD = 6.dp
 private val BADGE: Dp = 22.dp
 private val BADGE_PAD = 6.dp
 private val MARK_ICON = 16.dp

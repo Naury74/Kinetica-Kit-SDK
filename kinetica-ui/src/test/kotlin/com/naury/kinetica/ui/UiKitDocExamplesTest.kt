@@ -862,14 +862,31 @@ private fun BlockPermission() {
 private class DocPhoto(val id: Long, val takenMillis: Long, val label: String, val videoMillis: Long?, val thumb: Painter)
 
 @Composable
+private fun LoadMoreRow() {
+    Text("더 불러오기")
+}
+
+@Composable
+private fun ExpandMark() {
+    Box(Modifier.size(26.dp))
+}
+
+private fun openViewer(photo: DocPhoto) {
+    photo.id
+}
+
+@Composable
 private fun BlockMediaGrid() {
     val photos = List(12) { DocPhoto(it.toLong(), 1_764_000_000_000L - it * 43_200_000L, "사진 $it", if (it % 4 == 0) 65_000L else null, ColorPainter(Color.Gray)) }
     val selection = rememberKMediaSelectionState<Long>(limit = 10)
     KMediaGrid(
         KMediaSection.byDay(photos) { it.takenMillis },
         key = { it.id },
+        contentPadding = PaddingValues(top = 56.dp),
         isSelected = { selection.isSelected(it.id) },
         onSelectedChange = { photo, on -> selection.setSelected(photo.id, on) },
+        selectionCapacity = { selection.remaining },
+        footer = { LoadMoreRow() },
     ) { photo ->
         KMediaGridCell(
             { selection.toggle(photo.id) },
@@ -878,6 +895,9 @@ private fun BlockMediaGrid() {
             order = selection.orderOf(photo.id),
             durationMillis = photo.videoMillis,
             blockedReason = if (selection.isFull) "10장까지 고를 수 있어요" else null,
+            onAccessoryClick = { openViewer(photo) },
+            accessoryLabel = "크게 보기",
+            accessory = { ExpandMark() },
         ) {
             Image(photo.thumb, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }

@@ -9,4 +9,7 @@
     <string name="kinetica_ui_film_position">%1$d จาก %2$d</string>
     <string name="kinetica_ui_film_current">กำลังดู</string>
     <string name="kinetica_ui_film_jump">ไปที่รายการนี้</string>
+    <string name="kinetica_ui_media_accessory">ตัวเลือกเพิ่มเติม</string>
+    <string name="kinetica_ui_media_select_capped">เลือกแล้ว %1$d รายการ เลือกเพิ่มไม่ได้แล้ว</string>
+    <string name="kinetica_ui_media_select_full">เลือกเพิ่มไม่ได้แล้ว</string>
 </resources>

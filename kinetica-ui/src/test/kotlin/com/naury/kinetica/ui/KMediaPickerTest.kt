@@ -1,6 +1,7 @@
 package com.naury.kinetica.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,7 +25,9 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -192,11 +195,17 @@ class KMediaPickerTest {
         KMediaSection("b", (9 until 30).toList(), title = "둘째 묶음"),
     )
 
+    @Suppress("LongParameterList")
     private fun setGrid(
         selected: MutableList<Int>,
         state: LazyGridState,
         direction: LayoutDirection = LayoutDirection.Ltr,
         padding: PaddingValues = PaddingValues(0.dp),
+        header: (@androidx.compose.runtime.Composable () -> Unit)? = null,
+        footer: (@androidx.compose.runtime.Composable () -> Unit)? = null,
+        sectionSelectAll: Boolean = true,
+        capacity: () -> Int = { Int.MAX_VALUE },
+        onLimited: ((Int, Int) -> Unit)? = null,
     ) {
         compose.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
@@ -209,6 +218,11 @@ class KMediaPickerTest {
                         contentPadding = padding,
                         isSelected = { it in selected },
                         onSelectedChange = { item, on -> if (on) selected += item else selected -= item },
+                        sectionSelectAll = sectionSelectAll,
+                        selectionCapacity = capacity,
+                        onSelectAllLimited = onLimited,
+                        header = header,
+                        footer = footer,
                     ) { item ->
                         KMediaGridCell(
                             { if (!selected.remove(item)) selected += item },
@@ -300,6 +314,161 @@ class KMediaPickerTest {
         compose.runOnIdle { kotlinx.coroutines.runBlocking { state.scrollToItem(20) } }
         compose.onNodeWithText("둘째 묶음").assertIsDisplayed()
         assertThat(state.firstVisibleItemIndex).isGreaterThan(10)
+    }
+
+    @Test
+    fun `붙은 머리글은 위 여백 바로 아래에 있고 다음 머리글이 올라오면 밀려 올라간다`() {
+        val state = LazyGridState()
+        setGrid(mutableListOf(), state, padding = PaddingValues(top = 40.dp))
+        val grid = compose.onNodeWithTag("grid").fetchSemanticsNode().boundsInRoot
+        // 스크롤 전 첫 머리글은 위 여백 바로 아래 제자리에 있다. 붙은 머리글 글자도 같은 높이여야 한다.
+        val restingTop = compose.onNodeWithText("첫 묶음").fetchSemanticsNode().boundsInRoot.top
+        assertThat(restingTop).isGreaterThan(grid.top + 40f - 1f)
+        compose.runOnIdle { kotlinx.coroutines.runBlocking { state.scrollToItem(20) } }
+        val pinned = compose.onNodeWithText("둘째 묶음").fetchSemanticsNode()
+        assertThat(pinned.boundsInRoot.top).isWithin(1f).of(restingTop)
+        assertThat(compose.onAllNodesWithText("둘째 묶음").fetchSemanticsNodes()).hasSize(1)
+
+        // 첫 묶음 머리글이 붙은 채로 둘째 묶음 머리글이 그 높이 안으로 올라오면 그만큼 위로 밀린다.
+        compose.runOnIdle {
+            kotlinx.coroutines.runBlocking {
+                state.scrollToItem(10)
+                val next = state.layoutInfo.visibleItemsInfo.first { it.index == 10 }
+                state.scrollBy((next.offset.y - 10).toFloat())
+            }
+        }
+        val first = compose.onNodeWithText("첫 묶음").fetchSemanticsNode().boundsInRoot
+        assertThat(first.top).isLessThan(restingTop - 1f)
+    }
+
+    @Test
+    fun `격자 앞뒤 칸은 모든 열을 차지하고 앞 칸이 있어도 끌어 고르기는 손가락 아래 칸을 맞힌다`() {
+        val selected = androidx.compose.runtime.mutableStateListOf<Int>()
+        val state = LazyGridState()
+        setGrid(
+            selected,
+            state,
+            header = { Box(Modifier.fillMaxWidth().size(400.dp, 60.dp).testTag("top")) },
+            footer = { Box(Modifier.fillMaxWidth().size(400.dp, 48.dp).testTag("bottom")) },
+        )
+        val grid = compose.onNodeWithTag("grid").fetchSemanticsNode().boundsInRoot
+        val top = compose.onNodeWithTag("top").fetchSemanticsNode().boundsInRoot
+        assertThat(top.width).isWithin(1f).of(grid.width)
+        assertThat(top.top).isWithin(1f).of(grid.top)
+        val start = center("c0")
+        val end = center("c2")
+        compose.onNodeWithTag("grid").performTouchInput {
+            down(start)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            moveTo(end)
+            up()
+        }
+        assertThat(selected).containsExactly(0, 1, 2).inOrder()
+        compose.runOnIdle { kotlinx.coroutines.runBlocking { state.scrollToItem(state.layoutInfo.totalItemsCount - 1) } }
+        compose.onNodeWithTag("bottom").assertIsDisplayed()
+        assertThat(compose.onNodeWithTag("bottom").fetchSemanticsNode().boundsInRoot.width).isWithin(1f).of(grid.width)
+    }
+
+    @Test
+    fun `구석 단추를 눌러도 칸을 고르지 않고 TalkBack에는 칸의 사용자 정의 동작으로 보인다`() {
+        var clicks = 0
+        var opens = 0
+        val extra = List(40) { androidx.compose.ui.semantics.CustomAccessibilityAction("동작 $it") { true } }
+        compose.setContent {
+            KineticaTheme {
+                KMediaGridCell(
+                    onClick = { clicks++ },
+                    contentDescription = "사진",
+                    modifier = Modifier.size(120.dp).testTag("cell"),
+                    onAccessoryClick = { opens++ },
+                    accessoryLabel = "크게 보기",
+                    accessibilityActions = extra,
+                    accessory = { Box(Modifier.size(24.dp)) },
+                ) { }
+            }
+        }
+        val cell = compose.onNodeWithTag("cell")
+        // 보이는 단추는 24dp지만 아래 끝 구석 48dp 안이면 단추가 받는다.
+        cell.performTouchInput { click(bottomRight - Offset(44f, 44f)) }
+        assertThat(opens).isEqualTo(1)
+        assertThat(clicks).isEqualTo(0)
+        cell.performTouchInput { click(center) }
+        assertThat(clicks).isEqualTo(1)
+
+        val actions = cell.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.CustomActions]
+        assertThat(actions).hasSize(KAccessibilityActions.MAX_PER_NODE)
+        assertThat(actions.first().label).isEqualTo("크게 보기")
+        compose.runOnIdle { actions.first().action() }
+        assertThat(opens).isEqualTo(2)
+        assertThat(clicks).isEqualTo(1)
+        // 단추는 TalkBack에서 따로 멈추지 않는다.
+        assertThat(compose.onAllNodes(androidx.compose.ui.test.hasClickAction()).fetchSemanticsNodes()).hasSize(1)
+    }
+
+    @Test
+    fun `모두 고르기를 숨길 수 있다`() {
+        setGrid(mutableListOf(), LazyGridState(), sectionSelectAll = false)
+        compose.onNodeWithText("첫 묶음").assertIsDisplayed()
+        assertThat(compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("첫 묶음 모두 선택")).fetchSemanticsNodes()).isEmpty()
+    }
+
+    @Test
+    fun `모두 고르기는 더 고를 수 있는 만큼만 앞에서부터 고르고 못 고른 수를 알린다`() {
+        val selected = androidx.compose.runtime.mutableStateListOf(20)
+        var limited: Pair<Int, Int>? = null
+        setGrid(selected, LazyGridState(), capacity = { 3 - selected.size }, onLimited = { a, b -> limited = a to b })
+        compose.onNode(androidx.compose.ui.test.hasContentDescription("첫 묶음 모두 선택")).performClick()
+        assertThat(selected).containsExactly(20, 0, 1).inOrder()
+        assertThat(limited).isEqualTo(2 to 7)
+    }
+
+    @Test
+    fun `콜백이 없으면 모두 고르기가 막힌 것을 TalkBack에 알린다`() {
+        val selected = androidx.compose.runtime.mutableStateListOf<Int>()
+        setGrid(selected, LazyGridState(), capacity = { 2 - selected.size })
+        compose.onNode(androidx.compose.ui.test.hasContentDescription("첫 묶음 모두 선택")).performClick()
+        assertThat(selected).containsExactly(0, 1).inOrder()
+        val notice = compose.onNode(androidx.compose.ui.test.hasContentDescription("2개를 골랐습니다. 더 고를 수 없습니다."))
+        assertThat(notice.fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion))
+            .isEqualTo(androidx.compose.ui.semantics.LiveRegionMode.Polite)
+    }
+
+    @Test
+    fun `선택 상태는 더 고를 수 있는 수를 알려 준다`() {
+        val state = KMediaSelectionState<Int>(limit = 3, initial = listOf(1))
+        assertThat(state.remaining).isEqualTo(2)
+        state.toggle(2)
+        state.toggle(3)
+        assertThat(state.remaining).isEqualTo(0)
+    }
+
+    @Test
+    fun `필름 줄은 지금 항목을 키우고 줄 높이와 간격을 그만큼 넓혀 둔다`() {
+        var current by mutableIntStateOf(2)
+        compose.setContent {
+            KineticaTheme {
+                KFilmStrip(
+                    count = 6,
+                    currentIndex = current,
+                    onIndexClick = {},
+                    modifier = Modifier.fillMaxWidth().testTag("strip"),
+                    contentDescription = { "사진 ${it + 1}" },
+                    currentScale = 1.25f,
+                ) { }
+            }
+        }
+        fun width(name: String) =
+            compose.onNode(androidx.compose.ui.test.hasContentDescription(name)).fetchSemanticsNode().boundsInRoot.width
+        assertThat(width("사진 3")).isWithin(0.5f).of(60f)
+        assertThat(width("사진 2")).isWithin(0.5f).of(48f)
+        assertThat(compose.onNodeWithTag("strip").fetchSemanticsNode().boundsInRoot.height).isAtLeast(60f)
+        val third = compose.onNode(androidx.compose.ui.test.hasContentDescription("사진 3")).fetchSemanticsNode().boundsInRoot
+        val fourth = compose.onNode(androidx.compose.ui.test.hasContentDescription("사진 4")).fetchSemanticsNode().boundsInRoot
+        assertThat(fourth.left).isAtLeast(third.right)
+        current = 3
+        compose.waitForIdle()
+        assertThat(width("사진 4")).isWithin(0.5f).of(60f)
+        assertThat(width("사진 3")).isWithin(0.5f).of(48f)
     }
 
     @Test

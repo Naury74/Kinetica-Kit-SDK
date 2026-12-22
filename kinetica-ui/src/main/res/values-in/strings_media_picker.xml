@@ -9,4 +9,7 @@
     <string name="kinetica_ui_film_position">%1$d dari %2$d</string>
     <string name="kinetica_ui_film_current">Sedang dilihat</string>
     <string name="kinetica_ui_film_jump">Buka item ini</string>
+    <string name="kinetica_ui_media_accessory">Opsi lainnya</string>
+    <string name="kinetica_ui_media_select_capped">%1$d dipilih. Tidak dapat memilih lagi.</string>
+    <string name="kinetica_ui_media_select_full">Tidak dapat memilih lagi.</string>
 </resources>

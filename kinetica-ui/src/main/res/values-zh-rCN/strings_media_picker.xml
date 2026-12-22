@@ -9,4 +9,7 @@
     <string name="kinetica_ui_film_position">第 %1$d 项，共 %2$d 项</string>
     <string name="kinetica_ui_film_current">正在查看</string>
     <string name="kinetica_ui_film_jump">转到此项</string>
+    <string name="kinetica_ui_media_accessory">更多选项</string>
+    <string name="kinetica_ui_media_select_capped">已选择 %1$d 项，无法再选择更多。</string>
+    <string name="kinetica_ui_media_select_full">无法再选择更多。</string>
 </resources>

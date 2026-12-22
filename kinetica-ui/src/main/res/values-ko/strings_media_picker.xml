@@ -9,4 +9,7 @@
     <string name="kinetica_ui_film_position">%2$d개 중 %1$d번째</string>
     <string name="kinetica_ui_film_current">지금 보는 항목</string>
     <string name="kinetica_ui_film_jump">이 항목으로 이동</string>
+    <string name="kinetica_ui_media_accessory">더보기</string>
+    <string name="kinetica_ui_media_select_capped">%1$d개를 골랐습니다. 더 고를 수 없습니다.</string>
+    <string name="kinetica_ui_media_select_full">더 고를 수 없습니다.</string>
 </resources>

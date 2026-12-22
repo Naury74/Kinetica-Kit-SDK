@@ -1868,7 +1868,7 @@ public final class com/naury/kinetica/ui/KFadingEdgesKt {
 }
 
 public final class com/naury/kinetica/ui/KFilmStripKt {
-	public static final fun KFilmStrip-Romb30k (IILkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/LazyListState;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FFLandroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/graphics/Shape;JLkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;III)V
+	public static final fun KFilmStrip-mpbp7YI (IILkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/LazyListState;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FFLandroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/graphics/Shape;JFLkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/naury/kinetica/ui/KFloatUpState {
@@ -2875,11 +2875,11 @@ public final class com/naury/kinetica/ui/KMediaDateUnit : java/lang/Enum {
 }
 
 public final class com/naury/kinetica/ui/KMediaGridCellKt {
-	public static final fun KMediaGridCell (Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLjava/lang/Integer;ZLjava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/lang/String;ZLjava/lang/Long;ZLandroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Landroidx/compose/ui/graphics/Shape;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun KMediaGridCell (Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLjava/lang/Integer;ZLjava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/lang/String;ZLjava/lang/Long;ZLandroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Landroidx/compose/ui/graphics/Shape;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/Alignment;Ljava/util/List;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/naury/kinetica/ui/KMediaGridKt {
-	public static final fun KMediaGrid-9EhJ_2Y (Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/grid/LazyGridState;FIIFLandroidx/compose/foundation/layout/PaddingValues;ZLjava/time/ZoneId;JLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun KMediaGrid-32O0SI8 (Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/grid/LazyGridState;FIIFLandroidx/compose/foundation/layout/PaddingValues;ZLjava/time/ZoneId;JLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/naury/kinetica/ui/KMediaSection {
@@ -2913,6 +2913,7 @@ public final class com/naury/kinetica/ui/KMediaSelectionState {
 	public final fun getCount ()I
 	public final fun getKeys ()Ljava/util/List;
 	public final fun getLimit ()I
+	public final fun getRemaining ()I
 	public final fun isFull ()Z
 	public final fun isSelected (Ljava/lang/Object;)Z
 	public final fun orderOf (Ljava/lang/Object;)Ljava/lang/Integer;

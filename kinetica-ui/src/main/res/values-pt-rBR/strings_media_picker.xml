@@ -9,4 +9,7 @@
     <string name="kinetica_ui_film_position">%1$d de %2$d</string>
     <string name="kinetica_ui_film_current">Em exibição</string>
     <string name="kinetica_ui_film_jump">Ir para este item</string>
+    <string name="kinetica_ui_media_accessory">Mais opções</string>
+    <string name="kinetica_ui_media_select_capped">%1$d selecionado(s). Não é possível selecionar mais.</string>
+    <string name="kinetica_ui_media_select_full">Não é possível selecionar mais.</string>
 </resources>

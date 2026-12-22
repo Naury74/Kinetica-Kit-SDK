@@ -24,24 +24,52 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-/** 격자 칸 번호와 항목 번호의 대응. 머리글 칸은 -1이다. */
-internal class MediaGridLayout<T>(sections: List<KMediaSection<T>>, titles: List<String?>) {
+/**
+ * 격자 칸 번호와 항목 번호, 묶음 번호의 대응. 머리글과 격자 앞뒤 칸은 항목 번호가 -1이다.
+ * [leading]은 묶음 앞에 놓는 칸 수(격자 앞 칸이 있으면 1)다.
+ */
+internal class MediaGridLayout<T>(sections: List<KMediaSection<T>>, titles: List<String?>, leading: Int = 0) {
     val items: List<T>
     val gridToItem: IntArray
+
+    /** 칸마다 속한 묶음 번호. 격자 앞뒤 칸은 -1이다. */
+    val gridToSection: IntArray
+
+    /** 묶음마다 머리글 칸 번호. 머리글이 없거나 빈 묶음이면 -1이다. */
+    val headerOf: IntArray
 
     init {
         val flat = ArrayList<T>()
         val map = ArrayList<Int>()
+        val owner = ArrayList<Int>()
+        val headers = IntArray(sections.size) { -1 }
+        repeat(leading) {
+            map += -1
+            owner += -1
+        }
         sections.forEachIndexed { index, section ->
             if (section.items.isEmpty()) return@forEachIndexed
-            if (titles[index] != null) map += -1
+            if (titles[index] != null) {
+                headers[index] = map.size
+                map += -1
+                owner += index
+            }
             section.items.forEach {
                 map += flat.size
+                owner += index
                 flat += it
             }
         }
         items = flat
         gridToItem = map.toIntArray()
+        gridToSection = owner.toIntArray()
+        headerOf = headers
+    }
+
+    /** [section] 뒤에서 처음 나오는 머리글의 칸 번호. 없으면 -1이다. */
+    fun nextHeader(section: Int): Int {
+        for (s in section + 1 until headerOf.size) if (headerOf[s] >= 0) return headerOf[s]
+        return -1
     }
 }
 
@@ -113,6 +141,9 @@ internal fun Modifier.mediaDragSelect(
 ): Modifier = pointerInput(drag, state, contentPadding, spacing, rtl) {
     val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     val startPad = contentPadding.calculateStartPadding(direction).toPx()
+    // 반투명 상단 바처럼 위아래 여백을 덮는 영역 뒤에서는 손가락이 격자에 닿지 않으므로 저절로 스크롤하는 띠는 여백 안쪽에서 잰다.
+    val topPad = contentPadding.calculateTopPadding().toPx()
+    val bottomPad = contentPadding.calculateBottomPadding().toPx()
     val gap = spacing.toPx()
     val hit = { position: Offset ->
         state.layoutInfo.mediaCellAt(position, startPad, gap, rtl, size.width)
@@ -120,7 +151,9 @@ internal fun Modifier.mediaDragSelect(
             ?.takeIf { it >= 0 }
     }
     coroutineScope {
-        val scroller = EdgeScroller(this, state, AUTO_SCROLL_EDGE.toPx(), AUTO_SCROLL_SPEED.toPx()) { size.height.toFloat() }
+        val scroller = EdgeScroller(this, state, AUTO_SCROLL_EDGE.toPx(), AUTO_SCROLL_SPEED.toPx(), topPad) {
+            (size.height - bottomPad).coerceAtLeast(topPad)
+        }
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             if (!awaitStillLongPress(down.id, down.position)) return@awaitEachGesture
@@ -173,14 +206,15 @@ private class EdgeScroller(
     private val state: LazyGridState,
     private val edge: Float,
     private val maxSpeed: Float,
-    private val height: () -> Float,
+    private val top: Float,
+    private val bottom: () -> Float,
 ) {
     private var job: Job? = null
     private var y = 0f
 
     fun follow(pointerY: Float, onScrolled: () -> Unit) {
         y = pointerY
-        if (autoScrollSpeed(y, height(), edge, maxSpeed) == 0f) {
+        if (autoScrollSpeed(y - top, bottom() - top, edge, maxSpeed) == 0f) {
             stop()
             return
         }
@@ -191,7 +225,7 @@ private class EdgeScroller(
                 val now = withFrameNanos { it }
                 val dt = if (last == 0L) 0f else (now - last) / NANOS_PER_SECOND
                 last = now
-                val speed = autoScrollSpeed(y, height(), edge, maxSpeed)
+                val speed = autoScrollSpeed(y - top, bottom() - top, edge, maxSpeed)
                 if (speed != 0f && dt > 0f) {
                     state.scrollBy(speed * dt)
                     onScrolled()
@@ -231,6 +265,7 @@ internal fun autoScrollSpeed(y: Float, height: Float, edge: Float, maxSpeed: Flo
 
 internal const val MEDIA_HEADER_TYPE = "kinetica-media-header"
 internal const val MEDIA_CELL_TYPE = "kinetica-media-cell"
+internal const val MEDIA_EXTRA_TYPE = "kinetica-media-extra"
 private val AUTO_SCROLL_EDGE = 64.dp
 private val AUTO_SCROLL_SPEED = 900.dp
 private const val NANOS_PER_SECOND = 1_000_000_000f

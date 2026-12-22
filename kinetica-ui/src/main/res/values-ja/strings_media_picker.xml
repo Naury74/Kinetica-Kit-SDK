@@ -9,4 +9,7 @@
     <string name="kinetica_ui_film_position">%2$d件中%1$d件目</string>
     <string name="kinetica_ui_film_current">表示中</string>
     <string name="kinetica_ui_film_jump">この項目に移動</string>
+    <string name="kinetica_ui_media_accessory">その他のオプション</string>
+    <string name="kinetica_ui_media_select_capped">%1$d件を選択しました。これ以上選択できません。</string>
+    <string name="kinetica_ui_media_select_full">これ以上選択できません。</string>
 </resources>

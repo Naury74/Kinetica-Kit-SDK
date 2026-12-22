@@ -9,4 +9,7 @@
     <string name="kinetica_ui_film_position">%1$d из %2$d</string>
     <string name="kinetica_ui_film_current">Сейчас открыто</string>
     <string name="kinetica_ui_film_jump">Перейти к элементу</string>
+    <string name="kinetica_ui_media_accessory">Другие параметры</string>
+    <string name="kinetica_ui_media_select_capped">Выбрано: %1$d. Больше выбрать нельзя.</string>
+    <string name="kinetica_ui_media_select_full">Больше выбрать нельзя.</string>
 </resources>

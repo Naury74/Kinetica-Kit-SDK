@@ -30,6 +30,9 @@ public class KMediaSelectionState<K : Any>(public val limit: Int = Int.MAX_VALUE
     /** 고른 수 */
     public val count: Int get() = chosen.size
 
+    /** 더 고를 수 있는 수. 0 이상이다. [KMediaGrid]의 selectionCapacity에 그대로 넘긴다. */
+    public val remaining: Int get() = (limit - chosen.size).coerceAtLeast(0)
+
     /** [limit]만큼 골라 더 고를 수 없다. */
     public val isFull: Boolean get() = chosen.size >= limit
 
