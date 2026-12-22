@@ -59,7 +59,7 @@ import kotlinx.coroutines.delay
  * 열 수는 받은 폭에서 [minCellWidth] 칸이 들어가는 만큼이고 [minColumns]~[maxColumns] 안으로 맞춘다.
  * 폰 세로에서는 3열, 펼친 폴더블과 태블릿에서는 더 많은 열이 되고, 접고 펴거나 창 크기가 바뀌면 바로 다시 나눈다.
  *
- * [stickyHeaders]가 true면 스크롤하는 동안 지금 묶음의 머리글이 [contentPadding]의 위 여백 바로 아래에 붙어 있고,
+ * [stickySectionHeaders]가 true면 스크롤하는 동안 지금 묶음의 머리글이 [contentPadding]의 위 여백 바로 아래에 붙어 있고,
  * 다음 묶음 머리글이 올라오면 밀려 올라간다. 반투명 상단 바 뒤로 격자가 지나가도록 위 여백을 준 화면에서도 머리글이 바에 가려지지 않는다.
  *
  * [header]와 [footer]는 모든 열을 차지하는 칸으로 첫 묶음 앞과 마지막 묶음 뒤에 놓인다. 최근 앨범 줄이나 더 불러오는 표시에 쓴다.
@@ -105,12 +105,15 @@ import kotlinx.coroutines.delay
  * @param minColumns 가장 적은 열 수. 1보다 작으면 [IllegalArgumentException]을 던진다.
  * @param maxColumns 가장 많은 열 수. [minColumns]보다 작으면 [IllegalArgumentException]을 던진다.
  * @param spacing 칸 사이 간격
- * @param stickyHeaders 머리글을 위 여백 아래에 붙여 둘지
+ * @param stickySectionHeaders 묶음 머리글을 위 여백 아래에 붙여 둘지
  * @param zone 날짜 머리글을 만들 때 쓰는 시간대
- * @param headerColor 머리글 바탕색. [Color.Unspecified]면 표면 바탕색을 쓰고, 글래스처럼 바탕이 투명하면 표면에 맞춘 불투명에 가까운 색을 쓴다.
+ * @param sectionHeaderColor 묶음 머리글 바탕색. 바탕은 [contentPadding]의 좌우 여백까지 격자 전체 폭에 깔리고 머리글 내용만 여백 안쪽에 놓인다.
+ *   [Color.Unspecified]면 표면 바탕색을 쓰고, 글래스처럼 바탕이 투명하면 표면에 맞춘 불투명에 가까운 색을 쓴다.
  * @param isSelected 항목을 골랐는지. [onSelectedChange]와 함께 주어야 고르기가 켜진다.
  * @param onSelectedChange 끌어 고르기나 머리글 표시로 항목의 선택이 바뀌어야 할 때. 한 번 끌기에서 여러 번 불린다.
  * @param sectionHeader 묶음 머리글을 직접 그릴 때. 묶음과 만든 제목 글을 받는다. null이면 기본 머리글을 쓴다.
+ *   바탕은 [sectionHeaderColor]로 Kinetica가 깔고 좌우 여백도 맞추므로 글자와 단추만 그리면 된다. 붙은 자리와 원래 자리에
+ *   두 번 구성되므로 안의 상태는 호스트가 들고 있어야 한다.
  * @param sectionSelectAll 고르기가 켜졌을 때 기본 머리글에 모두 고르기 표시를 붙일지. [sectionHeader]를 주면 쓰지 않는다.
  * @param selectionCapacity 지금 더 고를 수 있는 수. 머리글의 모두 고르기가 이만큼만 고른다. 0 이하면 하나도 고르지 않는다.
  * @param onSelectAllLimited 모두 고르기가 [selectionCapacity]에 막혀 묶음을 다 고르지 못했을 때. 새로 고른 수와 못 고른 수를 받는다.
@@ -130,9 +133,9 @@ public fun <T> KMediaGrid(
     maxColumns: Int = 8,
     spacing: Dp = 2.dp,
     contentPadding: PaddingValues = PaddingValues(0.dp),
-    stickyHeaders: Boolean = true,
+    stickySectionHeaders: Boolean = true,
     zone: ZoneId = ZoneId.systemDefault(),
-    headerColor: Color = Color.Unspecified,
+    sectionHeaderColor: Color = Color.Unspecified,
     isSelected: ((T) -> Boolean)? = null,
     onSelectedChange: ((T, Boolean) -> Unit)? = null,
     sectionHeader: (@Composable (section: KMediaSection<T>, title: String) -> Unit)? = null,
@@ -161,7 +164,9 @@ public fun <T> KMediaGrid(
             onStart = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
         )
     }
-    val headerFill = headerFill(headerColor)
+    val headerFill = headerFill(sectionHeaderColor)
+    val padStart = contentPadding.calculateStartPadding(direction)
+    val padEnd = contentPadding.calculateEndPadding(direction)
     val notice = remember { mutableStateOf<String?>(null) }
     val selectAll = rememberSelectAll<T>(
         enabled = selecting && sectionSelectAll,
@@ -171,8 +176,8 @@ public fun <T> KMediaGrid(
         onLimited = onSelectAllLimited,
         notice = notice,
     )
-    val pinned by remember(state, layout, stickyHeaders) {
-        derivedStateOf { if (stickyHeaders) state.layoutInfo.pinnedSection(layout) else -1 }
+    val pinned by remember(state, layout, stickySectionHeaders) {
+        derivedStateOf { if (stickySectionHeaders) state.layoutInfo.pinnedSection(layout) else -1 }
     }
     val headerContent: @Composable (Int) -> Unit = { index ->
         val section = sections[index]
@@ -180,7 +185,7 @@ public fun <T> KMediaGrid(
         if (sectionHeader != null) {
             sectionHeader(section, title)
         } else {
-            MediaGridHeader(title, headerFill, section.items, selectAll)
+            MediaGridHeader(title, section.items, selectAll)
         }
     }
     Box(modifier) {
@@ -203,7 +208,11 @@ public fun <T> KMediaGrid(
                     item(key = HEADER_KEY + section.key, span = { GridItemSpan(maxLineSpan) }, contentType = MEDIA_HEADER_TYPE) {
                         // 붙은 머리글이 같은 묶음을 그리는 동안에는 이쪽을 숨긴다. 위 여백 쪽으로 밀려 올라간 머리글이
                         // 반투명 상단 바 너머로 붙은 머리글 바로 위에 겹쳐 보이고, TalkBack도 두 번 읽기 때문이다.
-                        Box(
+                        SectionHeaderFrame(
+                            headerFill,
+                            padStart,
+                            padEnd,
+                            bleed = true,
                             Modifier
                                 .graphicsLayer { alpha = if (pinned == index) 0f else 1f }
                                 .then(if (pinned == index) Modifier.clearAndSetSemantics { } else Modifier),
@@ -224,12 +233,8 @@ public fun <T> KMediaGrid(
                 state,
                 layout,
                 section,
-                Modifier.padding(
-                    start = contentPadding.calculateStartPadding(direction),
-                    top = contentPadding.calculateTopPadding(),
-                    end = contentPadding.calculateEndPadding(direction),
-                ),
-            ) { headerContent(section) }
+                Modifier.padding(top = contentPadding.calculateTopPadding()),
+            ) { SectionHeaderFrame(headerFill, padStart, padEnd, bleed = false) { headerContent(section) } }
         }
         SelectionNotice(notice)
     }
@@ -245,6 +250,42 @@ private fun headerFill(color: Color): Color {
         surface.isDark -> Color(HEADER_DARK)
         else -> Color(HEADER_LIGHT)
     }
+}
+
+/**
+ * 묶음 머리글 틀. 바탕은 격자 전체 폭에 깔고 내용은 [start], [end] 여백 안에 둔다. 격자 칸은 이미 좌우 여백만큼 안쪽에
+ * 놓이므로, 칸 안에서는 [bleed]로 그만큼 양옆으로 넓혀 그린다. 그러지 않으면 여백 띠로 아래 사진이 비쳐 보인다.
+ */
+@Composable
+private fun SectionHeaderFrame(
+    fill: Color,
+    start: Dp,
+    end: Dp,
+    bleed: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier
+            .then(if (bleed) Modifier.bleedHorizontally(start, end) else Modifier)
+            .fillMaxWidth()
+            .background(fill)
+            .padding(start = start, end = end),
+    ) { content() }
+}
+
+/** 받은 폭보다 시작 쪽 [start], 끝 쪽 [end]만큼 넓게 재고 그만큼 바깥으로 놓는다. 부모에게 알리는 크기는 그대로다. */
+private fun Modifier.bleedHorizontally(start: Dp, end: Dp): Modifier = layout { measurable, constraints ->
+    val s = start.roundToPx()
+    val extra = s + end.roundToPx()
+    val wide = if (constraints.hasBoundedWidth) {
+        constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra)
+    } else {
+        constraints
+    }
+    val placeable = measurable.measure(wide)
+    val width = (placeable.width - extra).coerceIn(constraints.minWidth, constraints.maxWidth)
+    layout(width, placeable.height) { placeable.placeRelative(-s, 0) }
 }
 
 /**
@@ -383,13 +424,12 @@ private class MediaSelection<T>(
 }
 
 @Composable
-private fun <T> MediaGridHeader(title: String, fill: Color, items: List<T>, selection: MediaSelection<T>?) {
+private fun <T> MediaGridHeader(title: String, items: List<T>, selection: MediaSelection<T>?) {
     val surface = KineticaTheme.surface
     val selectAllName = stringResource(R.string.kinetica_ui_media_select_section, title)
     Row(
         Modifier
             .fillMaxWidth()
-            .background(fill)
             .padding(start = HEADER_PAD_H, end = if (selection != null) 0.dp else HEADER_PAD_H)
             .padding(vertical = if (selection != null) 0.dp else HEADER_PAD_V),
         verticalAlignment = Alignment.CenterVertically,
